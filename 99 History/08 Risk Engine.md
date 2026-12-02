@@ -1,8 +1,9 @@
 # 08 Risk Engine — Historical Record
 
 - Stage: `08 Risk Engine`
-- Document revision: 1.0
-- Reconciled on: 2026-12-02
+- Document revision: 1.1
+- Reconciled on: 2026-12-01 (America/Costa_Rica)
+- Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only inspection plus test execution
 
 ## 1. Original objective and Blueprint alignment
@@ -85,7 +86,7 @@ Consumer: `09 Paper Trading`.
 
 ## 7. Testing history and current verification results
 
-Executed 2026-12-02:
+Executed 2026-12-01:
 
 ```text
 16 passed
@@ -93,6 +94,32 @@ Executed 2026-12-02:
 
 This matches the historical record of 16 passing tests exactly. Tests cover
 intake validation, the dry-run, and governance preservation.
+
+
+### Cross-stage integration verification (finding H10)
+
+An ephemeral end-to-end chain was executed on 2026-12-01 outside the
+repository, reading repository code only and writing nothing. It built a real
+Stage 06 `RawDiagnosticsHandoffContract` from the Stage 06 test fixture, fed
+it to the Stage 07 adapter and dry-run, and fed the resulting Stage 07
+`RiskHandoffPackage` to the Stage 08 intake.
+
+| Step | Result |
+| --- | --- |
+| Stage 06 produced | `RawDiagnosticsHandoffContract` id `raw-handoff-5f313d01d02fb577` |
+| Stage 07 adapter | `adapter_status = accepted_for_dry_run_only`, `source_artifact_type = RawDiagnosticsHandoffContract` |
+| Stage 07 produced | `RiskHandoffPackage` id `risk-handoff-package-72f4d1ee28e33fee`, `risk_handoff_status = blocked` |
+| Stage 08 intake | ACCEPTED the real Stage 07 package |
+| Stage 08 decided | `risk_decision_status = blocked`, `handoff_to_09 = blocked`, `stage_09_operational_start_allowed = False` |
+
+The contracts fit, and the blocked state propagates correctly end to end.
+
+Important qualification: no such integration test exists inside the
+repository. Each stage's own tests use locally generated synthetic fixtures.
+Stage 07's `default_mock_payload()` and Stage 08's
+`default_stage07_risk_handoff_payload()` both construct their inputs from
+literals, not from the upstream stage. Adding a versioned integration test is
+registered as a V1 Closure Package verification item.
 
 ## 8. Audit history and resolved findings
 
@@ -110,6 +137,13 @@ afterwards; this reconciliation confirms 7 modules and 16 passing tests.
 ## 9. Relevant Git commits
 
 25 commits, 2026-05-31 to 2026-06-22.
+
+Material commits:
+
+| Commit | Date | Artifact |
+| --- | --- | --- |
+| `40ddc02` | 2026-06-04 | Stage closure `99_risk_engine_closure.md` |
+| `87b639a` | 2026-06-22 | Minimal executable dry-run `src/dry_run.py` |
 
 ## 10. Current implementation and closure status
 
@@ -165,4 +199,5 @@ None for V1.
 
 | Rev | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-12-02 | Created during Project Recovery & Historical Reconciliation |
+| 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
+| 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |

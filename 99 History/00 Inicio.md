@@ -1,8 +1,9 @@
 # 00 Inicio — Historical Record
 
 - Stage: `00 Inicio`
-- Document revision: 1.0
-- Reconciled on: 2026-12-02
+- Document revision: 1.1
+- Reconciled on: 2026-12-01 (America/Costa_Rica)
+- Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only repository inspection
 
 ## 1. Original objective and Blueprint alignment
@@ -76,6 +77,13 @@ itself.
 
 6 commits, 2026-05-03 to 2026-06-21.
 
+Material commits:
+
+| Commit | Date | Artifact |
+| --- | --- | --- |
+| `d0ee73a` | 2026-06-06 | `05_pre_stage_09_readiness_plan.md` created |
+| `3012616` | 2026-06-21 | `06_v1_completion_strategy_and_v2_operational_roadmap.md` created |
+
 ## 10. Current implementation and closure status
 
 ```text
@@ -121,4 +129,5 @@ Add the missing decision log entries as part of the V1 Closure Package.
 
 | Rev | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-12-02 | Created during Project Recovery & Historical Reconciliation |
+| 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
+| 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |

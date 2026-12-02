@@ -1,8 +1,9 @@
 # 02 Data Platform — Historical Record
 
 - Stage: `02 Data Platform`
-- Document revision: 1.0
-- Reconciled on: 2026-12-02
+- Document revision: 1.1
+- Reconciled on: 2026-12-01 (America/Costa_Rica)
+- Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only repository inspection
 
 ## 1. Original objective and Blueprint alignment
@@ -71,6 +72,13 @@ record corrects that assumption.
 
 18 commits, 2026-05-03 to 2026-06-08.
 
+Material commits:
+
+| Commit | Date | Artifact |
+| --- | --- | --- |
+| `30363e7` | 2026-05-11 | Stage closure `99_data_platform_v1_closure.md` |
+| `00f924a` | 2026-06-06 | Data gap repair record `13_data_gap_repair_and_backtesting_readiness.md` |
+
 ## 10. Current implementation and closure status
 
 ```text
@@ -122,4 +130,5 @@ that data is current. Not required for V1 closure.
 
 | Rev | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-12-02 | Created during Project Recovery & Historical Reconciliation |
+| 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
+| 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |

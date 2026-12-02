@@ -1,8 +1,9 @@
 # 04 Research Layer — Historical Record
 
 - Stage: `04 Research Layer`
-- Document revision: 1.0
-- Reconciled on: 2026-12-02
+- Document revision: 1.1
+- Reconciled on: 2026-12-01 (America/Costa_Rica)
+- Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only inspection plus test execution
 
 ## 1. Original objective and Blueprint alignment
@@ -63,7 +64,7 @@ converged on the same three corrections. Built across 14 commits in two days,
 
 ## 7. Testing history and current verification results
 
-Executed 2026-12-02:
+Executed 2026-12-01:
 
 ```text
 119 passed
@@ -80,6 +81,12 @@ three corrections were adopted. No post-build audit findings recorded.
 ## 9. Relevant Git commits
 
 14 commits, 2026-05-17 to 2026-05-18.
+
+Material commits:
+
+| Commit | Date | Artifact |
+| --- | --- | --- |
+| `73d1e90` | 2026-05-17 | Stage closure `11_research_closure.md` |
 
 ## 10. Current implementation and closure status
 
@@ -139,4 +146,5 @@ because Motor B evidence has to start here.
 
 | Rev | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-12-02 | Created during Project Recovery & Historical Reconciliation |
+| 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
+| 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |

@@ -1,8 +1,9 @@
 # 09 Paper Trading — Historical Record
 
 - Stage: `09 Paper Trading`
-- Document revision: 1.0
-- Reconciled on: 2026-12-02
+- Document revision: 1.1
+- Reconciled on: 2026-12-01 (America/Costa_Rica)
+- Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only repository inspection
 
 ## 1. Original objective and Blueprint alignment
@@ -82,6 +83,13 @@ honestly through closure and that no readiness is claimed.
 
 5 commits, 2026-05-31 to 2026-06-22.
 
+Material commits:
+
+| Commit | Date | Artifact |
+| --- | --- | --- |
+| `954d07b` | 2026-06-22 | Stage charter `00_stage_charter_blueprint_alignment.md` |
+| `bef3171` | 2026-06-22 | Stage closure `99_paper_trading_closure.md` |
+
 ## 10. Current implementation and closure status
 
 ```text
@@ -155,4 +163,5 @@ project paused.
 
 | Rev | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-12-02 | Created during Project Recovery & Historical Reconciliation |
+| 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
+| 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |

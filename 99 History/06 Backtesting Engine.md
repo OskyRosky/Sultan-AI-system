@@ -1,8 +1,9 @@
 # 06 Backtesting Engine — Historical Record
 
 - Stage: `06 Backtesting Engine`
-- Document revision: 1.0
-- Reconciled on: 2026-12-02
+- Document revision: 1.1
+- Reconciled on: 2026-12-01 (America/Costa_Rica)
+- Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only inspection plus test execution
 
 ## 1. Original objective and Blueprint alignment
@@ -84,7 +85,7 @@ as the formal Stage 06 closure artifact. 20 commits, 2026-05-26 to
 
 ## 7. Testing history and current verification results
 
-Executed 2026-12-02:
+Executed 2026-12-01:
 
 ```text
 282 passed
@@ -94,6 +95,32 @@ This matches the historical record of 282 tests exactly. Two environment
 dependencies had to be installed in the verification environment before the
 suite would run: a current `jsonschema` providing `Draft202012Validator`,
 and `pyarrow` for parquet support. Neither is a code defect.
+
+
+### Cross-stage integration verification (finding H10)
+
+An ephemeral end-to-end chain was executed on 2026-12-01 outside the
+repository, reading repository code only and writing nothing. It built a real
+Stage 06 `RawDiagnosticsHandoffContract` from the Stage 06 test fixture, fed
+it to the Stage 07 adapter and dry-run, and fed the resulting Stage 07
+`RiskHandoffPackage` to the Stage 08 intake.
+
+| Step | Result |
+| --- | --- |
+| Stage 06 produced | `RawDiagnosticsHandoffContract` id `raw-handoff-5f313d01d02fb577` |
+| Stage 07 adapter | `adapter_status = accepted_for_dry_run_only`, `source_artifact_type = RawDiagnosticsHandoffContract` |
+| Stage 07 produced | `RiskHandoffPackage` id `risk-handoff-package-72f4d1ee28e33fee`, `risk_handoff_status = blocked` |
+| Stage 08 intake | ACCEPTED the real Stage 07 package |
+| Stage 08 decided | `risk_decision_status = blocked`, `handoff_to_09 = blocked`, `stage_09_operational_start_allowed = False` |
+
+The contracts fit, and the blocked state propagates correctly end to end.
+
+Important qualification: no such integration test exists inside the
+repository. Each stage's own tests use locally generated synthetic fixtures.
+Stage 07's `default_mock_payload()` and Stage 08's
+`default_stage07_risk_handoff_payload()` both construct their inputs from
+literals, not from the upstream stage. Adding a versioned integration test is
+registered as a V1 Closure Package verification item.
 
 ## 8. Audit history and resolved findings
 
@@ -109,6 +136,13 @@ substantial executable code.
 ## 9. Relevant Git commits
 
 20 commits, 2026-05-26 to 2026-06-21.
+
+Material commits:
+
+| Commit | Date | Artifact |
+| --- | --- | --- |
+| `898cda4` | 2026-05-31 | Motor B Output Contract `18_motor_b_output_contract.md` |
+| `dd2fb28` | 2026-06-21 | Closure package `06B_CLOSURE_PACKAGE.md` and `raw_diagnostics_handoff_contract.py` |
 
 ## 10. Current implementation and closure status
 
@@ -168,4 +202,5 @@ None for V1. This is the first stage to work on in V2.
 
 | Rev | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-12-02 | Created during Project Recovery & Historical Reconciliation |
+| 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
+| 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |

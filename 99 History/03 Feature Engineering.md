@@ -1,8 +1,9 @@
 # 03 Feature Engineering — Historical Record
 
 - Stage: `03 Feature Engineering`
-- Document revision: 1.0
-- Reconciled on: 2026-12-02
+- Document revision: 1.1
+- Reconciled on: 2026-12-01 (America/Costa_Rica)
+- Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only inspection plus test execution
 
 ## 1. Original objective and Blueprint alignment
@@ -76,17 +77,33 @@ code_commit  = 0b70959f21934e9bd2c4e86e09cf19cf8286ab28
 
 ## 7. Testing history and current verification results
 
-Executed 2026-12-02 in an isolated Linux environment:
+Executed 2026-12-01 in an isolated Linux environment.
+
+First run, without Prefect installed:
 
 ```text
 197 passed, 6 failed
 ```
 
-The 6 failures are all in `tests/test_generate_features_flow_orchestration.py`
-with `AttributeError: 'function' object has no attribute 'fn'`. This is a
-missing Prefect installation in the verification environment, not a code
-defect: the code expects Prefect-decorated functions that expose `.fn`.
-These 6 tests remain UNVERIFIED rather than failing.
+The 6 failures were all in `tests/test_generate_features_flow_orchestration.py`
+with `AttributeError: 'function' object has no attribute 'fn'`.
+
+ROOT CAUSE CONFIRMED (finding H02). `flows/generate_features_flow.py` defines a
+fallback decorator when Prefect is not importable. That fallback returns the
+plain function and does not expose the `.fn` attribute that a real Prefect
+`@task` or `@flow` provides. The tests call
+`flow_module.generate_features_flow.fn(...)`, which only exists under real
+Prefect. This is an environment dependency, not an implementation defect.
+
+Second run, with `prefect==3.6.29` installed, the version pinned in
+`poetry.lock`:
+
+```text
+203 passed
+```
+
+All 203 Feature Engineering tests pass. No test in this stage remains
+unverified.
 
 ## 8. Audit history and resolved findings
 
@@ -99,6 +116,13 @@ is good audit practice and was confirmed in this inspection.
 ## 9. Relevant Git commits
 
 23 commits, 2026-05-03 to 2026-06-08. Snapshot code commit `0b70959`.
+
+Material commits:
+
+| Commit | Date | Artifact |
+| --- | --- | --- |
+| `a03c33d` | 2026-05-17 | Stage closure `99_feature_engineering_v1_closure.md` |
+| `0b70959` | 2026-06-08 | Production snapshot code commit recorded in the manifest |
 
 ## 10. Current implementation and closure status
 
@@ -117,7 +141,11 @@ exists as input for Stage 06. It does not mean backtesting ran.
 - A documented historical gap in the 4h series is recorded in
   `docs/gap_report_4h_historical.md`; Stage 06 must be gap-aware.
 - The snapshot is dated 2026-06-08 and has not been regenerated since.
-- 6 orchestration tests cannot run without Prefect.
+- The Prefect fallback decorator in `flows/generate_features_flow.py` does
+  not replicate the real Prefect interface. It omits `.fn`, so the 6
+  orchestration tests silently fail without Prefect rather than skipping.
+  Minor technical debt: a `pytest.importorskip` guard would make the
+  dependency explicit.
 
 ## 12. Remaining V1 work
 
@@ -147,4 +175,5 @@ None for V1. Regenerate the snapshot when V2 backtesting begins.
 
 | Rev | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-12-02 | Created during Project Recovery & Historical Reconciliation |
+| 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
+| 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |

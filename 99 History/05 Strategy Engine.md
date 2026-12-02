@@ -1,8 +1,9 @@
 # 05 Strategy Engine — Historical Record
 
 - Stage: `05 Strategy Engine`
-- Document revision: 1.0
-- Reconciled on: 2026-12-02
+- Document revision: 1.1
+- Reconciled on: 2026-12-01 (America/Costa_Rica)
+- Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only inspection plus test execution
 
 ## 1. Original objective and Blueprint alignment
@@ -66,7 +67,7 @@ two days, 2026-05-23 to 2026-05-24. Decision log runs through D-071.
 
 ## 7. Testing history and current verification results
 
-Executed 2026-12-02:
+Executed 2026-12-01:
 
 ```text
 95 passed
@@ -78,22 +79,48 @@ registry, quality gates, closure and dossier handoff.
 
 ## 8. Audit history and resolved findings
 
-Pre-construction architecture review adopted three corrections. The closure
-document states that formal project-stage closure remains subject to final
-external audit review. No record of that final external audit was found in
-this inspection.
+Pre-construction architecture review adopted three corrections.
+
+FINDING H03 — FINAL EXTERNAL AUDIT NOT LOCATED. A repository-wide search for
+evidence of the final external audit returned only the requirement itself,
+never a result:
+
+| Source | Statement |
+| --- | --- |
+| `docs/34_block_11_validation_and_closure.md` line 55 | "05 Strategy Engine should not be declared finally closed until the external final audit is completed" |
+| `docs/35_strategy_engine_framework_closure.md` line 33 | "Formal project-stage closure remains subject to final external audit review" |
+| `docs/33_strategy_dossier_handoff_contract.md` line 66 | "the package is documented and waiting for final audit" |
+| `reports/strategy_dossier.py` line 197 | raises if "dossier handoff status must remain prepared pending final audit" |
+
+The requirement is enforced in code: `strategy_dossier.py` refuses any handoff
+status other than `prepared pending final audit`. No audit report, no audit
+findings and no waiver exist anywhere in the repository or its Git history.
+
+Status: the audit REMAINS PENDING. It is not waived and must not be treated as
+satisfied. It is registered as a mandatory verification item of the global V1
+Closure Package.
 
 ## 9. Relevant Git commits
 
 15 commits, 2026-05-23 to 2026-05-24.
+
+Material commits:
+
+| Commit | Date | Artifact |
+| --- | --- | --- |
+| `8980191` | 2026-05-24 | Framework closure `35_strategy_engine_framework_closure.md` |
 
 ## 10. Current implementation and closure status
 
 ```text
 stage_status = framework_closure_documented
 closure_artifact = docs/35_strategy_engine_framework_closure.md
-final_external_audit = not_found_in_repository
+final_external_audit = pending_not_performed
+dossier_handoff_status = prepared_pending_final_audit
 ```
+
+Stage 05 is closed as a framework. It is NOT closed as an externally audited
+stage. The two must not be conflated.
 
 ANSWER TO A SPECIFIC OPEN QUESTION: Stage 05 is formally closed. A framework
 closure document exists, plus per-block validation and closure documents for
@@ -115,8 +142,10 @@ closure, and it notes a pending final external audit.
 
 ## 12. Remaining V1 work
 
-Optional: confirm or formally waive the pending final external audit noted
-in the closure document, as part of the V1 Closure Package.
+MANDATORY: perform the final external audit of Stage 05. It cannot be
+waived. The requirement is written into three documents and enforced by
+`reports/strategy_dossier.py`. Carry it as a blocking item of the V1 Closure
+Package.
 
 ## 13. Deferred V2 work
 
@@ -130,8 +159,9 @@ Framework closure satisfied. Empirical closure is V2.
 
 ## 15. Recommended next actions
 
-Treat the pending external audit as a V1 Closure Package item rather than a
-blocker.
+Schedule the final external audit of Stage 05 as part of the V1 Closure
+Package. Until it is performed, Stage 05 should be described as
+"framework closure complete, external audit pending", never as "closed".
 
 ## 16. Evidence references
 
@@ -144,4 +174,5 @@ blocker.
 
 | Rev | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-12-02 | Created during Project Recovery & Historical Reconciliation |
+| 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
+| 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |

@@ -10,7 +10,19 @@ Este repositorio ya contiene las capas iniciales de datos, features, research, s
 
 `06 Backtesting Engine` queda cerrado como motor de raw execution scaffold, raw diagnostics y handoff contractual. Su artefacto terminal es `RawDiagnosticsHandoffContract`; no autoriza paper trading, live trading ni despliegue.
 
-`08 Risk Engine` queda cerrado como framework no operativo con un minimal executable dry-run V1 para validar el handoff de Stage 07 y preservar bloqueos. No crea risk approval, no autoriza Paper Trading, no aprueba capital allocation, no aprueba Live Small y no desbloquea Stage 09. `09 Paper Trading` permanece bloqueado; el orden oficial previo a cualquier discusion de Stage 09 es `General -> 02 -> 06 -> General`, segun [00 Inicio/05_pre_stage_09_readiness_plan.md](<00 Inicio/05_pre_stage_09_readiness_plan.md>).
+`08 Risk Engine` queda cerrado como framework no operativo con un minimal executable dry-run V1 para validar el handoff de Stage 07 y preservar bloqueos. No crea risk approval, no autoriza Paper Trading, no aprueba capital allocation, no aprueba Live Small y no desbloquea Stage 09.
+
+`09 Paper Trading` quedó cerrado el 2026-06-22 como arquitectura no operativa V1, con 8 bloques documentales que definen Motor D y Motor E como contratos. Sigue operativamente bloqueado: `paper_trading_ready = false`, `stage_09_operational_start_allowed = false`, `handoff_to_10 = documentary_only`. El [Pre-Stage 09 Readiness Plan](<00 Inicio/05_pre_stage_09_readiness_plan.md>) se conserva como referencia histórica; su secuencia `General -> 02 -> 06 -> General` fue superada por la frontera V1/V2.
+
+`10 Dashboard + Monitoreo` es el siguiente componente a desarrollar. Recibe de `09` únicamente contexto documental, por lo que en V1 solo puede diseñar contratos de dashboard y monitoreo contra requisitos V2 documentados.
+
+El alcance V1 de `11 Live Small + Escalamiento` está en disputa. El documento de frontera V1/V2 lo incluye en la sección 4 como framework bloqueado, pero lo omite de la secuencia oficial de bloques de la sección 10. Requiere decisión de los orquestadores antes de planificar trabajo. Ver [99 History/11 Live Small + Escalamiento.md](<99 History/11 Live Small + Escalamiento.md>).
+
+El V1 Closure Package global sigue pendiente, y con él dos verificaciones obligatorias: la auditoría externa final de `05 Strategy Engine`, nunca realizada y no renunciable, y tests de integración versionados entre etapas.
+
+El estado reconciliado y verificado del proyecto está en [99 History/MASTER_STATUS.md](<99 History/MASTER_STATUS.md>), revisión 2.0 del 2026-12-01: 730 tests verificados, cadena `06 -> 07 -> 08` verificada end to end con artefactos reales, y la lista completa de pendientes e incertidumbres.
+
+Operación real, capital allocation, activación de Paper Trading y Live Small permanecen bloqueados.
 
 La frontera oficial entre cierre estructural V1 y maduración operativa V2 está definida en [00 Inicio/06_v1_completion_strategy_and_v2_operational_roadmap.md](<00 Inicio/06_v1_completion_strategy_and_v2_operational_roadmap.md>). El contrato de alineación 06→07 para Motor B raw diagnostics está definido en `07 Signal Fusion + LLM Motors/docs/14_motor_b_raw_diagnostics_adapter_contract.md`.
 

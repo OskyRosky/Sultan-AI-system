@@ -1,8 +1,9 @@
 # 07 Signal Fusion + LLM Motors — Historical Record
 
 - Stage: `07 Signal Fusion + LLM Motors`
-- Document revision: 1.0
-- Reconciled on: 2026-12-02
+- Document revision: 1.1
+- Reconciled on: 2026-12-01 (America/Costa_Rica)
+- Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only inspection plus test execution
 
 ## 1. Original objective and Blueprint alignment
@@ -86,7 +87,7 @@ Further architectural points:
 
 ## 7. Testing history and current verification results
 
-Executed 2026-12-02:
+Executed 2026-12-01:
 
 ```text
 15 passed
@@ -95,6 +96,32 @@ Executed 2026-12-02:
 This matches the historical record of 15 passing tests exactly. Tests cover
 the Motor B raw diagnostics adapter, the Stage 07 dry-run, and governance
 preservation. All inputs are synthetic and labeled `synthetic_dry_run_only`.
+
+
+### Cross-stage integration verification (finding H10)
+
+An ephemeral end-to-end chain was executed on 2026-12-01 outside the
+repository, reading repository code only and writing nothing. It built a real
+Stage 06 `RawDiagnosticsHandoffContract` from the Stage 06 test fixture, fed
+it to the Stage 07 adapter and dry-run, and fed the resulting Stage 07
+`RiskHandoffPackage` to the Stage 08 intake.
+
+| Step | Result |
+| --- | --- |
+| Stage 06 produced | `RawDiagnosticsHandoffContract` id `raw-handoff-5f313d01d02fb577` |
+| Stage 07 adapter | `adapter_status = accepted_for_dry_run_only`, `source_artifact_type = RawDiagnosticsHandoffContract` |
+| Stage 07 produced | `RiskHandoffPackage` id `risk-handoff-package-72f4d1ee28e33fee`, `risk_handoff_status = blocked` |
+| Stage 08 intake | ACCEPTED the real Stage 07 package |
+| Stage 08 decided | `risk_decision_status = blocked`, `handoff_to_09 = blocked`, `stage_09_operational_start_allowed = False` |
+
+The contracts fit, and the blocked state propagates correctly end to end.
+
+Important qualification: no such integration test exists inside the
+repository. Each stage's own tests use locally generated synthetic fixtures.
+Stage 07's `default_mock_payload()` and Stage 08's
+`default_stage07_risk_handoff_payload()` both construct their inputs from
+literals, not from the upstream stage. Adding a versioned integration test is
+registered as a V1 Closure Package verification item.
 
 ## 8. Audit history and resolved findings
 
@@ -112,6 +139,14 @@ dedicated test.
 ## 9. Relevant Git commits
 
 22 commits, 2026-05-31 to 2026-06-21.
+
+Material commits:
+
+| Commit | Date | Artifact |
+| --- | --- | --- |
+| `44d8864` | 2026-06-01 | Stage closure `99_signal_fusion_llm_motors_closure.md` |
+| `f1ed144` | 2026-06-21 | Raw diagnostics adapter contract `14_motor_b_raw_diagnostics_adapter_contract.md` |
+| `33076e2` | 2026-06-21 | Minimal executable dry-run `src/dry_run.py` |
 
 ## 10. Current implementation and closure status
 
@@ -168,4 +203,5 @@ None for V1.
 
 | Rev | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-12-02 | Created during Project Recovery & Historical Reconciliation |
+| 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
+| 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
