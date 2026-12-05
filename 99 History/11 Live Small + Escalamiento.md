@@ -1,10 +1,10 @@
 # 11 Live Small + Escalamiento — Historical Record
 
 - Stage: `11 Live Small + Escalamiento`
-- Document revision: 1.4
+- Document revision: 1.5
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
-- Last updated on: 2026-12-05 (America/Costa_Rica), execution Block 2
-- Execution timestamp: 2026-12-02 UTC (reconciliation); 2026-12-05 UTC (Blocks 1 and 2)
+- Last updated on: 2026-12-05 (America/Costa_Rica), execution Block 3
+- Execution timestamp: 2026-12-02 UTC (reconciliation); 2026-12-05 UTC (Blocks 1 to 3)
 - Verification method: direct read-only repository inspection; Block 1 source review and Git scope checks
 
 ## 1. Original objective and Blueprint alignment
@@ -28,7 +28,8 @@ cleanup, when `09 Live Small + Escalamiento` was renamed to
 On 2026-12-05 the 11.A diagnosis was delivered in chat (read-only) and
 execution Block 1 created the Stage 11 charter, the 11.B architecture record
 and the open-issues register. See §18.1. Execution Block 2 created the 11.1,
-11.2 and 11.3 contracts. See §18.2.
+11.2 and 11.3 contracts. See §18.2. Execution Block 3 created the 11.4
+contract. See §18.3.
 
 ## 4. Major architectural decisions
 
@@ -42,6 +43,11 @@ and the open-issues register. See §18.1. Execution Block 2 created the 11.1,
   criteria mapped separately with the combination policy left open; capital
   values and limits recorded with source and basis, without precedence. See
   §18.2.
+- 2026-12-05, Block 3: containment, formal review and reactivation
+  separated; differing drawdown, daily-loss and slippage formulations shown
+  side by side with precedence open; undefined downgrade, rollback and
+  reactivation procedures recorded as undefined with the blocked state
+  preserved. See §18.3.
 
 ## 5. Implemented components and relevant files
 
@@ -53,6 +59,7 @@ Documentation only. No code.
 - `11 Live Small + Escalamiento/docs/01_input_contracts_governance_state.md`
 - `11 Live Small + Escalamiento/docs/02_environment_transition_gates_authorization.md`
 - `11 Live Small + Escalamiento/docs/03_live_environments_capital_risk_limits.md`
+- `11 Live Small + Escalamiento/docs/04_suspension_downgrade_rollback.md`
 - `11 Live Small + Escalamiento/.gitkeep` (pre-existing, retained)
 
 ## 6. Inputs, outputs, dependencies, handoff contracts
@@ -87,11 +94,12 @@ capital_allocation_ready = false
 
 ## 11. Known limitations, gaps, technical debt
 
-Components 11.0 to 11.3 and the architecture record exist; 11.4, 11.5 and
-11.99 do not. Twenty-three open issues are registered in
-`11 Live Small + Escalamiento/docs/open_issues_register.md` (rev 0.2),
+Components 11.0 to 11.4 and the architecture record exist; 11.5 and 11.99 do
+not. Twenty-four open issues are registered in
+`11 Live Small + Escalamiento/docs/open_issues_register.md` (rev 0.3),
 including the Blueprint/Memo capital discrepancy (OI-01), the Blueprint/Memo
-gate differences (OI-16) and D8 (OI-12).
+gate differences (OI-16), the kill-switch and circuit-breaker assignment
+(OI-24) and D8 (OI-12).
 
 ## 12. Remaining V1 work
 
@@ -196,6 +204,7 @@ start it during the current correction cycle.
 - `11 Live Small + Escalamiento/docs/01_input_contracts_governance_state.md`
 - `11 Live Small + Escalamiento/docs/02_environment_transition_gates_authorization.md`
 - `11 Live Small + Escalamiento/docs/03_live_environments_capital_risk_limits.md`
+- `11 Live Small + Escalamiento/docs/04_suspension_downgrade_rollback.md`
 - `01 Blueprint + Memo/Blueprint_Maestro_Trading.docx` (§2, §3.2, §4, §5, §7)
 - `01 Blueprint + Memo/Investment_Memo_Trading.docx` (§2, §5, §7, §10)
 - `00 Inicio/06_v1_completion_strategy_and_v2_operational_roadmap.md`
@@ -211,6 +220,7 @@ start it during the current correction cycle.
 | 1.2 | 2026-12-02 | H01 resolved. Orchestrators selected Option A: Stage 11 is V1 scope as a blocked documentary architecture, operation deferred to V2+. Boundary document amended under authorization. |
 | 1.3 | 2026-12-05 | Execution Block 1 recorded in §18.1. Header, §3, §4, §5, §7, §10 (`stage_status`), §11 and §16 updated. §12 to §15 unchanged; D8 (§12 vs §14; L139 vs L154 in rev 1.2, now L157 vs L172) left as written and registered as OI-12. |
 | 1.4 | 2026-12-05 | Execution Block 2 recorded in §18.2. Header, §3, §4, §5, §11 and §16 updated. §18.1 preserved unchanged; its prerequisite framing of OI-09, OI-11 and OI-16 is corrected in §18.2, not rewritten. §12 to §15 unchanged. |
+| 1.5 | 2026-12-05 | Execution Block 3 recorded in §18.3. Header, §3, §4, §5, §11 and §16 updated. §18.1, §18.2 and §12 to §15 unchanged. |
 
 ## 18. Development log
 
@@ -386,3 +396,127 @@ column, §7.2 automatic deactivation, §10 review on event; Blueprint §7
 deactivation row; `08/docs/05`, `08/docs/10`, `08/docs/14`;
 `10/docs/03` §3–§4, `10/docs/04` §7; `03` §5 of this stage; register OI-05,
 OI-10, OI-21, OI-22. No owner decision is required to start Block 3.
+
+### 18.3 Execution Block 3 — Risk, Suspension and Monitoring (2026-12-05, record rev 1.5)
+
+Assignment. The orchestrators assigned execution Block 3 on 2026-12-05:
+component 11.4 in `11 Live Small + Escalamiento/docs/04_suspension_downgrade_rollback.md`
+(kill-switch, automatic deactivation and suspension; downgrade, rollback,
+formal review and reactivation; monitoring and audit mapping), the
+open-issues register dispositions of OI-05, OI-10, OI-21 and OI-22, and this
+record. D8, the formal closure artifact and the MASTER_STATUS update were
+reserved for Block 4. The single Stage 11 acceptance gate remains at the end
+of Block 4.
+
+Completed work.
+
+- `04` §2: authority and direction of change (risk-reducing changes
+  permitted; risk-increasing changes follow `02` §2 and §6).
+- `04` §3: control catalog C-01 to C-13 with trigger, prescribed action,
+  authority, evidence and open issue: Memo §5.1 loss and drawdown limits
+  (C-01 to C-06); Memo §7.2 and Blueprint §7 automatic deactivation (C-07 to
+  C-10); Blueprint Capa 7 controls without a Memo counterpart (C-11 to C-13);
+  the Stage 08 governance kill-switch triggers (§3.4).
+- `04` §4: drawdown, daily-loss and slippage formulations from Memo §5.1,
+  §5.3, §6, §7.2, Blueprint §3.2, §4 Checklist and §7, and `10/docs/03` §3,
+  side by side; precedence open.
+- `04` §5: lifecycle A (immediate containment), B (formal review), C
+  (reactivation); Memo §10 and §5.1 review wording quoted; undefined items
+  listed.
+- `04` §6: strategy-level downgrade mapped to `08/docs/10`; environment
+  downgrade, capital rollback and limit rollback recorded as undefined, with
+  the decision that a definition would require.
+- `04` §7: per-control observability and audit mapping to `08/docs/05`,
+  `08/docs/10`, `08/docs/14`, `10/docs/03` §3–§4 and `10/docs/04` §7, with
+  owners where defined and gaps.
+- `04` §8–§9: kill-switch testing as a future evidence requirement; live-side
+  isolation during containment undefined.
+- Register rev 0.3: §1.1 dispositions; OI-24; new §2 summary; rev 0.2 summary
+  preserved as §2.2.
+- Cross-references to `04` added in `00` §8, `02` §5, `03` §1 and 11B §5.
+
+Decisions and rationale (source-backed).
+
+- Containment is separated from reactivation because the sources treat them
+  differently: limits are applied automatically by the Risk Engine (Memo §5:
+  "El Risk Engine los aplica automáticamente."), the Kill Switch "may operate
+  independently of Human Review" (`08/docs/05`), and reactivation after a
+  drawdown or kill-switch requires formal review (Memo §10).
+- No precedence is selected between differing formulations (OI-09, OI-16,
+  OI-24), consistent with the Block 2 contracts.
+- Where no source defines a downgrade, rollback, review or reactivation
+  procedure, `04` states it as undefined and keeps the environment stopped
+  until phase C; no procedure or threshold was created.
+- Kill-switch testing remains a future evidence requirement; the Block 3
+  checks are documentary consistency checks only.
+
+New findings.
+
+- OI-24: Memo §5.1 and Blueprint §4 Checklist (Capa 7) assign the
+  kill-switch and circuit breaker differently (daily loss: close all vs
+  automatic kill-switch; drawdown: kill-switch vs circuit breaker); the
+  Blueprint adds pricing-anomaly and model-distribution controls; the
+  deactivation scope differs (Memo unstated, Blueprint "Desactivación de
+  Estrategia"); "circuit breaker" is undefined.
+- OI-22 extended: the `08/docs/05` kill-switch trigger taxonomy (15 triggers)
+  has no drawdown, loss, data-failure, slippage or regime trigger, and
+  `08/docs/05` states the Kill Switch is not an "ordinary drawdown limit".
+
+Source references. Memo §5, §5.1, §5.3, §6, §7.2, §10; Blueprint §2, §3.2
+(Capa 7), §4 Checklist (Capa 7), §7; `01 Blueprint + Memo/04_risk_policy.md`;
+`08/docs/05`, `08/docs/09`, `08/docs/10`, `08/docs/13`, `08/docs/14`;
+`09/docs/04`, `09/docs/05`, `09/docs/99`; `10/docs/02` §3.3, `10/docs/03`
+§3–§4, `10/docs/04` §7, `10/docs/99`.
+
+Changed files.
+
+- Created: `11 Live Small + Escalamiento/docs/04_suspension_downgrade_rollback.md`
+- Modified: `11 Live Small + Escalamiento/docs/open_issues_register.md` (rev 0.3)
+- Modified: `11 Live Small + Escalamiento/docs/00_stage_charter_blueprint_alignment.md` (rev 0.3, §8 only)
+- Modified: `11 Live Small + Escalamiento/docs/02_environment_transition_gates_authorization.md` (rev 0.2, §5 only)
+- Modified: `11 Live Small + Escalamiento/docs/03_live_environments_capital_risk_limits.md` (rev 0.2, §1 only)
+- Modified: `11 Live Small + Escalamiento/docs/11B_architecture_proposal.md` (rev 0.3, §5 only)
+- Modified: `99 History/11 Live Small + Escalamiento.md` (this record)
+
+Git baseline. Block 3 started at HEAD `2d6f8fd` with the Block 2 files and
+edits uncommitted. During Block 3 the owner committed the Block 2 state as
+`4dbab01` (2026-12-05 16:47 America/Costa_Rica). `git show --stat 4dbab01`
+confirms that it contains only the Block 2 state and none of the Block 3
+changes listed above, which remain uncommitted.
+
+Verification results.
+
+- Source wording: every Spanish quotation in `04` matched string-for-string
+  against text extracted from the repository Memo and Blueprint `.docx`
+  files; English quotations matched in `08/docs/05`, `08/docs/10`,
+  `08/docs/14` and `10/docs/03`; the 15-trigger count was checked against
+  `08/docs/05`.
+- Cross-check with `01`–`03`: flag values and line references in `04` §10
+  match `01` §6; transition rules referenced from `02` §2 and §6; limits and
+  Stage 08 mapping consistent with `03` §5.
+- Register: every OI identifier cited in `04` exists; the rev 0.2 summary is
+  preserved verbatim (checked with `diff`).
+- Governance state: no permissive value in any Stage 11 document.
+- Scope and whitespace: `git status`, `git diff --stat`, `git diff --check`;
+  untracked Markdown checked separately for trailing whitespace and conflict
+  markers; source documents outside Stage 11 unchanged.
+- §18.1, §18.2 and §12 to §15 of this record unchanged (checked with `diff`).
+
+Open issues and impact. 24 issues (register rev 0.3). Documentary closeout:
+OI-12 (D8), OI-01 disposition, OI-14 and OI-17. OI-05 and OI-10 are satisfied
+for document completion. All others affect only future activation. None
+prevents Block 4.
+
+Governance state. Unchanged. `stage_11_operational_start_allowed = false`,
+`live_trading_ready = false`, `capital_allocation_ready = false`,
+`risk_approval = false`, `kill_switch_ready = false`,
+`kill_switch_tested = false`, `strategy_promotion_status = not_promoted`.
+`stage_status = in_progress`.
+
+Handoff to Block 4. Component 11.5 (`docs/05_quality_gates.md`), component
+11.99 (`docs/99_live_small_scaling_closure.md`), resolution of D8 (OI-12) in
+§14 of this record, the MASTER_STATUS update and the Stage 11 acceptance
+review. Owner decisions needed for the documentary closure: authorization to
+correct D8; disposition of OI-01; authorization for the decision log and
+MASTER_STATUS updates (OI-17). OI-14 can be closed by a text comparison of the
+Memo copies.

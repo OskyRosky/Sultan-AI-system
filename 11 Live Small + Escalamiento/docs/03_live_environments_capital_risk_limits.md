@@ -18,8 +18,8 @@ v1.1 with its stated basis. No value is created, changed or reconciled. No
 value is active, and no capital is allocatable.
 
 Operational responses (the Memo §5.1 "Acción automática" column), suspension,
-downgrade, rollback and monitoring belong to execution Block 3 (component
-11.4).
+downgrade, rollback and monitoring are documented in
+`04_suspension_downgrade_rollback.md` (component 11.4, execution Block 3).
 
 ## 2. Environment boundaries
 
@@ -168,3 +168,4 @@ environment.
 | Rev | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | Created in execution Block 2. |
+| 0.2 | 2026-12-05 | Execution Block 3: §1 points to `04`. |

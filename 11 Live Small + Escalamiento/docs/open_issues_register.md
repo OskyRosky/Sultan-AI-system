@@ -2,7 +2,7 @@
 
 - Component: 11.0
 - Created: 2026-12-05 (America/Costa_Rica), execution Block 1
-- Revised: 2026-12-05 (America/Costa_Rica), execution Block 2 (rev 0.2)
+- Revised: 2026-12-05 (America/Costa_Rica), execution Block 2 (rev 0.2); execution Block 3 (rev 0.3)
 - Rule: an open issue is never resolved by assumption. Contracts that depend on
   an open issue state the question and cite this register. An unresolved item
   is a blocking state, never a pass.
@@ -41,8 +41,56 @@ future activation, or neither.
 | OI-21 | Live-side isolation | Isolation and credential rules exist only from the paper side (`09/docs/04`); Memo §7.2 and Blueprint §2 state the principle. No source defines live-small/live-scaled separation, live credential scoping or a live startup path. | Record as undefined; carry the paper-side rules as minimum reference. | Before any future live activation. | Recorded in `03` §3. Open. | Future activation |
 | OI-22 | Stage 08 coverage of Memo limits | Stage 08 holds no policy entry with Memo values; no category or template covers leverage, per-trade loss, slippage or order types (`08/docs/04`, `08/docs/09`). | Map to nearest categories; mark "None" where absent; do not create entries. | Before any future live activation (V2 Risk Engine). | Mapping in `03` §5; noted in `01` §3. Open. | Future activation |
 | OI-23 | Memo commitment signature | Memo §10 "Firmas de compromiso": name and date fields are blank in the repository copy. | Record as fact; not evidence for or against authorization. | Before any future live activation. | Recorded in `02` §6. Open. | Future activation (governance) |
+| OI-24 | Kill-switch, circuit-breaker and deactivation assignment | Memo §5.1: daily loss → "Cierre de todas las posiciones abiertas. Sin nuevas entradas ese día."; drawdown 20% → "Kill-switch completo". Blueprint §4 Checklist, Capa 7: "Límite de pérdida diaria con kill-switch automático" and "Drawdown máximo del sistema (circuit breaker)". Blueprint Capa 7 adds "circuit breaker por pricing anómalo" and "kill-switch total si el modelo cambia de distribución". Memo §7.2 deactivation scope unstated; Blueprint §7 "Desactivación de Estrategia". "Circuit breaker" is not defined in any source. | Record all formulations; select none. | Before any future live activation. | — (raised in Block 3; recorded in `04` §3, §4) | Future activation |
+
+## 1.1 Block 3 dispositions (`04_suspension_downgrade_rollback.md`)
+
+| ID | Disposition in `04` | Documentary closeout | Future activation |
+|---|---|---|---|
+| OI-05 | Kill-switch testing stated as a future evidence requirement (`04` §8) with Memo M5, Blueprint B4/BX4 and `09/docs/04` rules; protocol, scenarios, pass criteria and record format undefined; Block 3 checks declared not to be kill-switch tests. | Satisfied: restated in 11.4 | Open: a test protocol and recorded result are required |
+| OI-10 | Containment, formal review and reactivation separated (`04` §5); Memo §10 and §5.1 review requirements quoted; strategy-level downgrade mapped to `08/docs/10`; environment downgrade, capital and limit rollback, review ownership, resumption criteria and cooldown values recorded as undefined (`04` §5, §6); blocked state preserved until phase C. | Satisfied: restated in 11.4 | Open: procedures, owner and records must be defined (owner decision or revised mandate) |
+| OI-21 | Live-side isolation during containment recorded as undefined (`04` §9). | No action required | Open |
+| OI-22 | Extended: the `08/docs/05` kill-switch trigger taxonomy has no drawdown, loss, data-failure, slippage or regime trigger (`04` §3.4, §7); no deactivation, environment-downgrade, review or authorization record schema exists (`04` §7). | No action required | Open: V2 Risk Engine coverage required |
+
+Threshold conflicts referenced in `04`: OI-09 (dollar basis of C-01 to C-06),
+OI-16 (Memo vs Blueprint deactivation wording, C-06, C-07, C-10), OI-19
+(live-scaled basis, C-02), OI-24 (kill-switch and circuit-breaker
+assignment).
 
 ## 2. Status summary
+
+Status after execution Block 3 (rev 0.3). The rev 0.2 summary is preserved
+in §2.2.
+
+Affects the documentary closeout (Block 4):
+
+- OI-12 (D8): Block 4 closeout.
+- OI-01: formal disposition before Stage 11 acceptance.
+- OI-14 and OI-17: before Stage 11 acceptance or closure.
+- OI-05 and OI-10: satisfied for document completion by `04` (§1.1); no
+  further closeout action.
+
+Affects future activation only (open, carried forward; none prevents the
+documentary closeout): OI-01, OI-02, OI-03, OI-04, OI-05, OI-06, OI-07,
+OI-08, OI-09, OI-10, OI-11, OI-15, OI-16, OI-19, OI-21, OI-22, OI-23, OI-24.
+
+Neither (documentation accuracy only): OI-13, OI-18, OI-20.
+
+No issue prevents execution Block 4.
+
+## 2.1 Correction to revision 0.1
+
+Revision 0.1 framed OI-09, OI-11 and OI-16 as prerequisites to writing the
+documentary contracts. That framing was incorrect: the contracts record the
+open questions without resolving them. Original wording, preserved:
+
+- OI-09 "Needed by": "Owner decision before 11.3 is written."
+- OI-11 "Needed by": "Owner decision before 11.1 is written."
+- OI-16 "Needed by": "Owner confirmation before 11.2 is written."
+- §2: "Decisions recommended before the components that use them: OI-11
+  (11.1), OI-16 (11.2), OI-09 (11.3)."
+
+## 2.2 Status summary as of revision 0.2 (preserved)
 
 Affects document completion (must be stated or handled in a later block):
 
@@ -59,21 +107,10 @@ Neither (documentation accuracy only): OI-13, OI-18, OI-20.
 
 No issue prevents execution Block 3.
 
-## 2.1 Correction to revision 0.1
-
-Revision 0.1 framed OI-09, OI-11 and OI-16 as prerequisites to writing the
-documentary contracts. That framing was incorrect: the contracts record the
-open questions without resolving them. Original wording, preserved:
-
-- OI-09 "Needed by": "Owner decision before 11.3 is written."
-- OI-11 "Needed by": "Owner decision before 11.1 is written."
-- OI-16 "Needed by": "Owner confirmation before 11.2 is written."
-- §2: "Decisions recommended before the components that use them: OI-11
-  (11.1), OI-16 (11.2), OI-09 (11.3)."
-
 ## 3. Revision history
 
 | Rev | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | Created in execution Block 1 with OI-01 to OI-17. |
 | 0.2 | 2026-12-05 | Execution Block 2: added "Disposition in Block 2 contracts" and "Affects" columns; corrected the prerequisite framing of OI-09, OI-11 and OI-16 (§2.1, original wording preserved); added OI-18 to OI-23; rewrote §2. |
+| 0.3 | 2026-12-05 | Execution Block 3: added §1.1 (dispositions of OI-05, OI-10, OI-21, OI-22 in `04`); added OI-24; rewrote §2; preserved the rev 0.2 summary as §2.2. |

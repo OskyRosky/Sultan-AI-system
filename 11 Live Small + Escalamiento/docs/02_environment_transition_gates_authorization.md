@@ -156,8 +156,9 @@ No governance identifier exists for T2 (`01_input_contracts_governance_state.md`
 ## 5. Deactivation
 
 Automatic deactivation (Memo §7.2; Blueprint §7), suspension, downgrade,
-rollback and kill-switch responses are documented in execution Block 3
-(component 11.4). They are not transition gates and are not evaluated here.
+rollback and kill-switch responses are documented in
+`04_suspension_downgrade_rollback.md` (component 11.4, execution Block 3).
+They are not transition gates and are not evaluated here.
 
 ## 6. Human authorization
 
@@ -204,3 +205,4 @@ stage_11_operational_start_allowed = false (10 closure L95)
 | Rev | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | Created in execution Block 2. |
+| 0.2 | 2026-12-05 | Execution Block 3: §5 points to `04`. |
