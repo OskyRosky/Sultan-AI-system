@@ -172,10 +172,18 @@ Block 1 — 06→07 Contract Alignment
 Block 2 — 07 Minimal Executable Dry-Run
 Block 3 — 08 Minimal Executable Dry-Run
 Block 4 — 09 Non-Operational Framework Charter
-Block 5 — V1 Closure Package
+Block 5 — 10 Dashboard + Monitoreo V1 Non-Operational Architecture
+Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary Architecture
+Block 7 — V1 Closure Package
 ```
 
 Cada bloque debe preservar la frontera V1/V2 definida en este documento.
+
+La version original de esta seccion listaba cinco bloques y omitia `10` y
+`11`, pese a que la seccion 4 los incluye en el alcance V1 y la seccion 12
+define el rango de cierre como `00-11`. Esa omision fue una inconsistencia de
+planificacion, no una exclusion de alcance. Corregida por la enmienda del
+2026-12-02 registrada en la seccion 13.
 
 ## 11. Operational Interpretation Rules
 
@@ -194,7 +202,58 @@ V1 puede cerrarse cuando la estructura `00-11` este conectada por contratos,
 handoffs, dry-runs minimos y documentos de cierre auditables, siempre que los
 estados de ejecucion real permanezcan bloqueados.
 
+El rango `00-11` es literal. Incluye `10 Dashboard + Monitoreo` como framework
+no operativo y `11 Live Small + Escalamiento` como arquitectura documental
+bloqueada. V1 no puede cerrarse mientras cualquiera de las doce etapas carezca
+de arquitectura documentada y, donde corresponda, de artefacto de cierre.
+
 V2 comienza solo cuando se autorice explicitamente trabajo operativo real:
 backtests reales, OOS, walk-forward, robustness, confidence empirico, runtime
 paper real, dashboard vivo, monitoreo, alertas y eventual live-small.
 
+## 13. Amendment History
+
+### Enmienda 2026-12-02 — Alcance V1 de `11 Live Small + Escalamiento`
+
+Contexto. La reconciliacion historica del 2026-12-01 detecto que este documento
+se contradecia a si mismo respecto a `11 Live Small + Escalamiento`. La seccion
+4 lo incluia en el alcance V1 como framework bloqueado y la seccion 12 definia
+el rango de cierre como `00-11`, pero la seccion 10 omitia tanto `10` como `11`
+de la secuencia oficial de bloques. El hallazgo quedo registrado como H01 en
+`99 History/MASTER_STATUS.md` y en `99 History/11 Live Small + Escalamiento.md`.
+
+Decision de los orquestadores. Opcion A. `11 Live Small + Escalamiento`
+pertenece a V1 exclusivamente como arquitectura documental bloqueada y no
+operativa. Su implementacion y activacion operativa quedan diferidas a V2+.
+
+Esta decision honra las secciones 4 y 12 en su redaccion original. La omision
+de `10` y `11` en la seccion 10 se trata como inconsistencia de planificacion.
+
+Cambios aplicados. Minimos y acotados a reconciliar alcance, secuencia y
+criterio de cierre:
+
+1. Seccion 10: la secuencia pasa de cinco a siete bloques. Se insertan
+   `Block 5 — 10 Dashboard + Monitoreo V1 Non-Operational Architecture` y
+   `Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary
+   Architecture`. El antiguo `Block 5 — V1 Closure Package` pasa a `Block 7`.
+2. Seccion 12: se aclara que el rango `00-11` es literal y que V1 no cierra
+   sin arquitectura documentada en las doce etapas.
+3. Secciones 4, 5, 7, 8 y 9: sin cambios. El alcance V1 original ya incluia
+   `11` y no requiere ampliacion.
+
+Lo que esta enmienda NO hace:
+
+- no autoriza desarrollo de `10` ni de `11`;
+- no modifica ningun flag de gobernanza;
+- no amplia el alcance V1 mas alla de lo que la seccion 4 ya establecia;
+- no habilita live trading, capital allocation ni promocion de estrategias;
+- no modifica el Blueprint Maestro ni el Investment Memo.
+
+Condicion de activacion futura. La autorizacion humana explicita es necesaria
+pero no suficiente para activar live. Toda activacion futura exige ademas que
+se satisfagan los requisitos empiricos, operativos, de promocion y de riesgo
+obligatorios, incluidos los cinco criterios simultaneos del Investment Memo.
+
+Historial de decision preservado. El contenido original de las secciones 1 a 12
+se conserva salvo las dos correcciones enumeradas arriba, ambas documentadas
+aqui. El commit original del documento es `3012616`, 2026-06-21.

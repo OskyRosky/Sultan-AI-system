@@ -1,7 +1,7 @@
 # 09 Paper Trading — Historical Record
 
 - Stage: `09 Paper Trading`
-- Document revision: 1.1
+- Document revision: 1.2
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only repository inspection
@@ -26,8 +26,9 @@ Originally scoped as a 15-block stage covering a full paper trading
 implementation. Rescoped to 8 blocks once the V1/V2 boundary decision
 established that V1 closes architecture, not operation. Built and audited
 over several external audit cycles with corrections applied. 5 commits,
-2026-05-31 to 2026-06-22. The 2026-06-22 commit is the last in the
-repository.
+2026-05-31 to 2026-06-22. `bef3171` of 2026-06-22 was the last commit of the
+original development period; commits made during the December 2026 recovery
+follow it.
 
 ## 4. Major architectural decisions
 
@@ -44,7 +45,9 @@ repository.
 
 ## 5. Implemented components and relevant files
 
-8 documents, no Python.
+Counting definition: implementation modules are `.py` files excluding `test_*.py`; test files are `test_*.py`; documents are `.md`. `__pycache__` is excluded throughout.
+
+0 implementation modules, 0 test files, 8 documents.
 
 | Path | Block |
 | --- | --- |
@@ -150,8 +153,8 @@ false, quality gates and formal closure present.
 
 ## 15. Recommended next actions
 
-None for V1. Stage 09 is the last stage that was worked on before the
-project paused.
+None for V1. Stage 09 was the last stage worked on before the project paused
+in June 2026.
 
 ## 16. Evidence references
 
@@ -165,3 +168,4 @@ project paused.
 | --- | --- | --- |
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
+| 1.2 | 2026-12-02 | Corrected the stale claim that 2026-06-22 holds the repository's latest commit. |

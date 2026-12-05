@@ -1,13 +1,15 @@
 # Sultan AI Trading System — Master Status
 
-- Document revision: 2.0
+- Document revision: 3.0
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
-- Execution timestamp: 2026-12-02 UTC
-- Reconciliation type: Project Recovery & Historical Reconciliation, revision 2
+- Last corrected on: 2026-12-02 (America/Costa_Rica)
+- Execution timestamp of the test run: 2026-12-02 UTC
+- Reconciliation type: Project Recovery & Historical Reconciliation, revision 3 (final corrections)
 - Verification: direct read-only repository inspection, test execution, and an
   ephemeral end-to-end integration check
 - Repository: `/Users/sultan/Trading/Sultan-AI-system`
-- Last commit before this reconciliation: `bef3171`, 2026-06-22
+- Last commit of the original development period: `bef3171`, 2026-06-22
+- Commits made during the December 2026 recovery follow it
 - Inactivity before reconciliation: approximately five months
 
 This is the primary project tracking and orchestration reference. Every claim
@@ -35,16 +37,16 @@ $3,000.
 
 | ID | Finding | Status | Outcome |
 | --- | --- | --- | --- |
-| H01 | Stage 11 V1 scope | REQUIRES ORCHESTRATOR DECISION | The V1/V2 boundary document contradicts itself. Section 4 includes Stage 11 in V1; section 10 omits it from the official block sequence. No later decision supersedes either. Conflict documented, scope not expanded. |
+| H01 | Stage 11 V1 scope | RESOLVED | Orchestrators selected Option A on 2026-12-02: Stage 11 is V1 scope as a blocked, non-operational documentary architecture; operation deferred to V2+. Boundary document amended under authorization. |
 | H02 | Feature Engineering test uncertainty | VERIFIED | Root cause confirmed as a Prefect fallback decorator that omits `.fn`. With `prefect==3.6.29` installed, all 203 tests pass. No unverified tests remain in Stage 03. |
 | H03 | Stage 05 external audit | DOCUMENTED | The audit was never performed. The requirement appears in three documents and is enforced in `reports/strategy_dossier.py`. Registered as a mandatory, non-waivable V1 Closure Package item. |
 | H04 | V2 roadmap sequencing | RESOLVED | Strategic priority and execution dependency now documented separately. See section 9. |
 | H05 | Git traceability | RESOLVED | Material commit hashes and dates added to every stage record. |
-| H06 | Decision log gap | RESOLVED | Eight retrospective entries added to `00 Inicio/03_decision_log.md`, each marked as retrospectively documented. |
+| H06 | Decision log gap | RESOLVED | Nine entries added to `00 Inicio/03_decision_log.md` on 2026-12-01: eight marked `[documentada retrospectivamente 2026-12-01]` plus one same-day entry for the reconciliation itself. A tenth entry recorded the 2026-12-02 Stage 11 decision. The log now holds 17 entries. |
 | H07 | README and backlog stale | RESOLVED | Both updated to the verified state. |
-| H08 | Historical documentation language | REQUIRES ORCHESTRATOR DECISION — decided | The orchestrator confirmed English, consistent with the rest of the repository and with the decision taken at the start of this recovery session. Not executed as written. |
+| H08 | Historical documentation language | RESOLVED | Orchestrator confirmed English, consistent with the rest of the repository and with the decision taken at the start of this recovery session. Not executed as written. |
 | H09 | Date and timezone consistency | RESOLVED | The original date came from the UTC execution environment. All records now carry the America/Costa_Rica reporting date with the UTC execution timestamp preserved. |
-| H10 | Cross-stage integration honesty | VERIFIED | An ephemeral chain confirmed that 06 → 07 → 08 works with real artifacts and that blocked states propagate. No versioned integration test exists in the repository; registered as a V1 Closure Package item. See section 8. |
+| H10 | Cross-stage integration honesty | VERIFIED | An ephemeral executable contract integration check confirmed that 06 → 07 → 08 fits and that blocked states propagate, using artifacts built from synthetic fixtures. Not empirical trading evidence. No permanent integration test exists; registered as a V1 Closure Package item. See section 8. |
 
 ---
 
@@ -107,33 +109,52 @@ approval.
 
 V1 closure does not unlock any of V2.
 
-OPEN CONFLICT: the same document includes Stage 11 in V1 scope at section 4
-and omits it from the official block sequence at section 10. See finding H01
-and `11 Live Small + Escalamiento.md`.
+RESOLVED CONFLICT. The document previously included Stage 11 in V1 scope at
+section 4 while omitting it from the official block sequence at section 10. On
+2026-12-02 the orchestrators selected Option A and authorized a minimal
+amendment. Section 10 now lists seven blocks including Stage 10 and Stage 11,
+section 12 states that the `00-11` range is literal, and a new section 13
+records the amendment. Stage 11 belongs to V1 as a blocked, non-operational
+documentary architecture; its operation remains deferred to V2+. Full detail
+in `11 Live Small + Escalamiento.md`.
+
+Official block sequence after the amendment:
+
+```text
+Block 1 — 06→07 Contract Alignment                                  [done]
+Block 2 — 07 Minimal Executable Dry-Run                             [done]
+Block 3 — 08 Minimal Executable Dry-Run                             [done]
+Block 4 — 09 Non-Operational Framework Charter                      [done]
+Block 5 — 10 Dashboard + Monitoreo V1 Non-Operational Architecture  [next]
+Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary Arch. [pending]
+Block 7 — V1 Closure Package                                        [pending]
+```
 
 ---
 
 ## 5. Status matrix
 
-| Stage | Docs | Modules | Tests verified | Closure artifact | Status |
+| Stage | Docs | Impl + tests | Tests verified | Closure artifact | Status |
 | --- | --- | --- | --- | --- | --- |
 | 00 Inicio | 7 | — | n/a | none by design | open by design |
 | 01 Blueprint + Memo | 5 | — | n/a | v1.1 frozen | complete |
-| 02 Data Platform | 16 | 3 | not executed | `99_data_platform_v1_closure.md` | closed v1 |
-| 03 Feature Engineering | 29 | 35 | 203 passed | `99_feature_engineering_v1_closure.md` | closed |
-| 04 Research Layer | 16 | 20 | 119 passed | `11_research_closure.md` | closed as framework |
-| 05 Strategy Engine | 37 | 38 | 95 passed | `35_strategy_engine_framework_closure.md` | framework closed, EXTERNAL AUDIT PENDING |
-| 06 Backtesting Engine | 21 | 35 | 282 passed | `06B_CLOSURE_PACKAGE.md` | closed as 06B |
-| 07 Signal Fusion + LLM Motors | 16 | 9 | 15 passed | `99_signal_fusion_llm_motors_closure.md` | closed, framework + dry-run |
-| 08 Risk Engine | 19 | 7 | 16 passed | `99_risk_engine_closure.md` | closed, framework + dry-run |
-| 09 Paper Trading | 8 | 0 | none | `99_paper_trading_closure.md` | closed, non-operational |
-| 10 Dashboard + Monitoreo | 0 | 0 | none | none | NOT STARTED |
-| 11 Live Small + Escalamiento | 0 | 0 | none | none | NOT STARTED, scope disputed |
+| 02 Data Platform | 16 | 2 + 1 | not executed | `99_data_platform_v1_closure.md` | closed v1 |
+| 03 Feature Engineering | 29 | 18 + 17 | 203 passed | `99_feature_engineering_v1_closure.md` | closed |
+| 04 Research Layer | 16 | 11 + 9 | 119 passed | `11_research_closure.md` | closed as framework |
+| 05 Strategy Engine | 37 | 28 + 10 | 95 passed | `35_strategy_engine_framework_closure.md` | framework complete, MANDATORY EXTERNAL AUDIT PENDING |
+| 06 Backtesting Engine | 21 | 23 + 12 | 282 passed | `06B_CLOSURE_PACKAGE.md` | closed as 06B |
+| 07 Signal Fusion + LLM Motors | 16 | 9 + 3 | 15 passed | `99_signal_fusion_llm_motors_closure.md` | closed, framework + dry-run |
+| 08 Risk Engine | 19 | 7 + 3 | 16 passed | `99_risk_engine_closure.md` | closed, framework + dry-run |
+| 09 Paper Trading | 8 | 0 + 0 | none | `99_paper_trading_closure.md` | closed, non-operational |
+| 10 Dashboard + Monitoreo | 0 | 0 + 0 | none | none | NOT STARTED, next activity |
+| 11 Live Small + Escalamiento | 0 | 0 + 0 | none | none | NOT STARTED, V1 scope confirmed |
 
-Module counts are implementation modules plus test files combined per
-directory. Test files are counted separately in each stage record.
+Counting definition. "Impl + tests" gives implementation modules first, then
+test files: implementation modules are `.py` files excluding `test_*.py`; test
+files are `test_*.py`; docs are `.md`. `__pycache__` is excluded throughout.
 
-Total tests verified on 2026-12-01: **730 passed, 0 failed, 0 unverified**.
+Total tests verified on 2026-12-01: **730 passed, 0 failed, 1 not executed**
+(the not-executed test is the PostgreSQL connection test in Stage 02).
 
 ---
 
@@ -198,24 +219,32 @@ propagate correctly through the executable path.
 | 08 → 09 | yes | no | no | no | documentary only |
 | 09 → 10 | yes, `handoff_to_10 = documentary_only` | no | no | no | documentary only |
 
-The 06 → 07 → 08 chain was executed on 2026-12-01 with real artifacts, in an
-ephemeral script outside the repository that wrote nothing:
+The 06 → 07 → 08 chain was exercised on 2026-12-01 as an executable contract
+integration check, in an ephemeral script outside the repository that wrote
+nothing. Each artifact was produced by its owning stage's own constructor from
+synthetic test fixtures:
 
 | Step | Result |
 | --- | --- |
-| Stage 06 produced | `RawDiagnosticsHandoffContract` id `raw-handoff-5f313d01d02fb577` |
+| Stage 06 produced | `RawDiagnosticsHandoffContract` id `raw-handoff-5f313d01d02fb577`, built from the Stage 06 synthetic fixture |
 | Stage 07 adapter | `adapter_status = accepted_for_dry_run_only` |
 | Stage 07 produced | `RiskHandoffPackage` id `risk-handoff-package-72f4d1ee28e33fee`, status `blocked` |
 | Stage 08 intake | ACCEPTED the real package |
 | Stage 08 decided | `risk_decision_status = blocked`, `handoff_to_09 = blocked`, `stage_09_operational_start_allowed = False` |
 
-The contracts fit and the blocked state propagates. However, every test
-inside the repository uses locally generated synthetic fixtures: Stage 07's
+The contracts fit and the blocked state propagates. This demonstrates contract
+integration, not empirical trading evidence: no market data, no real backtest
+and no real strategy parameters were involved, and
+`evidence_completeness_level` stayed `framework_only` throughout, which is why
+every gate returned blocked.
+
+Every test inside the repository builds its inputs locally: Stage 07's
 `default_mock_payload()` and Stage 08's
-`default_stage07_risk_handoff_payload()` both build inputs from literals
-rather than from the upstream stage. Adding versioned integration tests is a
-V1 Closure Package verification item, not an implementation defect, since the
-V1 scope does not explicitly require them.
+`default_stage07_risk_handoff_payload()` both construct them from literals
+rather than from the upstream stage. The check above was ephemeral and left no
+artifact behind. A permanent, version-controlled integration test is a V1
+Closure Package verification item, not an implementation defect, since the V1
+scope does not explicitly require one.
 
 Boundaries 08 → 09 and 09 → 10 have no adapter because Stage 09 has no code
 and Stage 10 does not exist. That is correct for V1.
@@ -269,41 +298,42 @@ PARALLELIZABLE WORK:
 
 | # | Task | Type | Status |
 | --- | --- | --- | --- |
-| 1 | Build and close `10 Dashboard + Monitoreo` as a non-operational framework | Development | Next activity |
-| 2 | Stage 11 scope decision | Decision | Awaiting orchestrator, finding H01 |
-| 3 | Build `11 Live Small + Escalamiento` as a blocked framework | Development | Conditional on item 2 |
-| 4 | V1 Closure Package | Development | Pending |
-| 5 | Final external audit of Stage 05 | Audit | Mandatory, finding H03, not waivable |
-| 6 | Versioned integration tests across 06 → 07 → 08 | Verification | Recommended, finding H10 |
-| 7 | Amend the V1/V2 boundary document for internal consistency | Documentation | Conditional on item 2, outside this scope |
+| 1 | Build and close `10 Dashboard + Monitoreo` as a non-operational framework | Development | NEXT ACTIVITY |
+| 2 | Build and close `11 Live Small + Escalamiento` as a blocked documentary architecture | Development | Pending, V1 scope confirmed 2026-12-02 |
+| 3 | Mandatory final external audit of Stage 05 | Verification | Pending, not waivable |
+| 4 | Permanent version-controlled integration test for 06 → 07 → 08 | Verification | Pending |
+| 5 | Verification of other executable handoff boundaries where required | Verification | Pending |
+| 6 | Final aggregate regression testing | Verification | Pending |
+| 7 | V1 Closure Package | Development | Pending |
+| 8 | Full V1 architectural audit and formal closure | Verification | Pending |
 
-Items 5 and 6 are verification obligations of the V1 Closure Package. V1
+Items 3 to 6 and 8 are verification obligations of the V1 Closure Package.
+They are not implemented during documentation-only correction cycles. V1
 cannot honestly be declared closed while an audit its own documents demand
-remains unperformed.
-
----
+remains unevidenced.
 
 ## 11. Open issues and uncertainties
 
 | # | Issue | Severity | Status |
 | --- | --- | --- | --- |
-| 1 | V1/V2 boundary document contradicts itself about Stage 11 | Architectural | Open, needs decision |
-| 2 | Stage 05 external audit never performed | Governance | Open, mandatory |
-| 3 | No versioned integration test across stage boundaries | Verification | Open, recommended |
+| 1 | V1/V2 boundary document contradicted itself about Stage 11 | Architectural | RESOLVED 2026-12-02, Option A, document amended |
+| 2 | Stage 05 external audit unevidenced in the repository | Governance | Open, mandatory |
+| 3 | No permanent version-controlled integration test across stage boundaries | Verification | Open |
 | 4 | Data Platform scheduler state unknown | Operational | UNCERTAIN, see below |
 | 5 | Data freshness not directly verified | Operational | UNCERTAIN, see below |
 | 6 | Prefect fallback decorator does not replicate the real interface | Technical debt | Documented, minor |
 | 7 | Stage 05 mockups are fictitious | By design | Documented |
 | 8 | Two Motor B artifacts coexist | Resolved | Adapter documented, implemented and verified |
 
-UNCERTAINTY 4. The last reconciliation log is `run_20260623T160505Z.log`. That
-establishes only the absence of subsequent logs. It does NOT establish that
-the launchd scheduler is stopped, disabled or failing. The scheduler runs on
-the owner's macOS host, which this reconciliation could not inspect. Treat
-the scheduler state as unknown until checked directly.
+UNCERTAINTY 4. The last reconciliation log on disk is
+`run_20260623T160505Z.log`. That establishes only the absence of later logs in
+the repository. It does NOT establish that the launchd scheduler is stopped,
+disabled, failing, or writing elsewhere. The scheduler runs on the owner's
+macOS host, which this reconciliation did not inspect. Scheduler state is
+UNVERIFIED, not concluded.
 
-UNCERTAINTY 5. Data freshness was not verified. Doing so requires a live
-PostgreSQL connection, which falls outside the read-only scope. The staleness
+UNCERTAINTY 5. Current data freshness was NOT measured. Doing so requires a
+live PostgreSQL connection, outside the read-only scope. Any staleness
 inferred from log absence is an inference, not a measurement.
 
 ---
@@ -327,32 +357,46 @@ Revision 1 corrected five beliefs carried in conversation:
 
 Revision 2 refines items 5 and adds three more:
 
-6. Item 5 was overstated. Stage 11's V1 scope is genuinely disputed inside
-   the authoritative document, not settled in either direction.
+6. Item 5 was overstated. Stage 11's V1 scope was genuinely disputed inside
+   the authoritative document. The orchestrators resolved it on 2026-12-02 in
+   favor of inclusion as a blocked documentary architecture.
 7. The six Feature Engineering test failures were correctly attributed to
    Prefect, and that attribution is now proven rather than assumed.
-8. Stage 05 was described as "closed". It is closed as a framework only; a
-   mandatory external audit remains unperformed.
+8. Stage 05 was described as "closed". It is framework complete only; a
+   mandatory external audit remains unevidenced in the repository.
+
+Revision 3 corrects four further statements of its own earlier revisions:
+
+9. Revision 2 concluded that the Data Platform scheduler had stopped and that
+   data was stale. Neither was measured. Both are now marked UNVERIFIED.
+10. Revision 2 described the integration check as proving the chain works with
+    "real artifacts". The artifacts were structurally genuine but built from
+    synthetic fixtures; the check proves contract integration, not empirical
+    evidence.
+11. Revision 2 reported eight retrospective decision log entries. The file
+    holds nine added entries, eight of them retrospective plus one same-day.
+12. Revision 2 mixed implementation modules and test files in one count. Both
+    are now reported separately with an explicit definition.
 
 ---
 
-## 13. Recommended development sequence
+## 13. Final development sequence
 
-| Order | Work |
-| --- | --- |
-| 1 | Obtain the orchestrator decision on Stage 11 scope (H01) |
-| 2 | Build `10 Dashboard + Monitoreo` V1 framework, block by block |
-| 3 | Close Stage 10 with quality gates and a closure artifact |
-| 4 | If H01 resolves to option A, build and close Stage 11 as a blocked framework |
-| 5 | Perform the Stage 05 external audit |
-| 6 | Add versioned integration tests across 06 → 07 → 08 |
-| 7 | Build the V1 Closure Package across 00-11 |
-| 8 | Full V1 audit |
-| 9 | Plan V2 following the dependency sequence in section 9 |
+| Order | Work | Type | Status |
+| --- | --- | --- | --- |
+| 1 | Final historical reconciliation | Documentation | DONE, 2026-12-02 |
+| 2 | `10 Dashboard + Monitoreo` V1 non-operational architecture | Development | NEXT |
+| 3 | `11 Live Small + Escalamiento` V1 blocked documentary architecture | Development | Pending |
+| 4 | Mandatory Stage 05 external audit | Verification | Pending, parallelizable |
+| 5 | Permanent integration verification 06 → 07 → 08 | Verification | Pending, parallelizable |
+| 6 | Global V1 Closure Package | Development | Pending |
+| 7 | Full V1 audit and formal closure | Verification | Pending |
+| 8 | V2 planning, following the dependency sequence in section 9 | Planning | Pending |
 
-Steps 5 and 6 can run in parallel with steps 2 and 3.
+Items 4 and 5 are independent verification activities and may run in parallel
+with items 2 and 3.
 
----
+THE NEXT DEVELOPMENT ACTIVITY IS STAGE 10 DASHBOARD + MONITOREO.
 
 ## 14. Recommended V1 closure plan
 
@@ -435,3 +479,4 @@ behavior, profitability, edge, or operational readiness.
 | --- | --- | --- |
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation. Twelve stage records plus this master status created from direct repository evidence. |
 | 2.0 | 2026-12-01 | Revision 2. Findings H01-H10 investigated and applied. Stage 11 scope conflict documented as requiring an orchestrator decision. Feature Engineering tests fully verified at 203 passing. Stage 05 external audit registered as mandatory and unperformed. V2 roadmap separated into strategic priority and execution dependency. Material commit hashes added. Decision log, README and backlog reconciled. Reporting date corrected to America/Costa_Rica. Cross-stage integration verified end to end for 06 → 07 → 08. |
+| 3.0 | 2026-12-02 | Revision 3, final corrections. H01 resolved: orchestrators selected Option A and the V1/V2 boundary document was amended under authorization. H08 recorded as resolved. Scheduler state and data freshness marked unverified rather than concluded. Stage 05 described consistently as framework complete with a mandatory unevidenced audit. Integration check reframed as a contract check over synthetic-fixture artifacts. Decision log entry count reconciled to nine added, eight retrospective. Implementation modules and test files counted separately with an explicit definition. Stale last-commit claim corrected. Final development sequence recorded, with Stage 10 confirmed as the next activity. |

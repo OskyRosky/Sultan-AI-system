@@ -1,7 +1,7 @@
 # 02 Data Platform — Historical Record
 
 - Stage: `02 Data Platform`
-- Document revision: 1.1
+- Document revision: 1.2
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only repository inspection
@@ -82,13 +82,17 @@ Material commits:
 ## 10. Current implementation and closure status
 
 ```text
-stage_status = closed_v1_operational_local_platform
-data_gap_status = repaired
-scheduler = launchd (two daily runs)
+stage_status      = closed_v1_operational_local_platform
+data_gap_status   = repaired
+scheduler         = launchd, configured for two daily runs
+scheduler_state   = unverified_as_of_2026-12-01
+data_freshness    = unverified_as_of_2026-12-01
+last_log_on_disk  = run_20260623T160505Z.log
 ```
 
-This is the only stage with a real operational component: the launchd
-scheduler ran daily until 2026-06-23, the date of the last reconciliation log.
+This is the only stage with a real operational component. The launchd
+scheduler produced reconciliation logs daily through 2026-06-23, the date of
+the last log on disk. Its current state has not been verified.
 
 ## 11. Known limitations, gaps, technical debt
 
@@ -106,7 +110,8 @@ is an operational action, not a V1 structural task.
 
 ## 13. Deferred V2 work
 
-- Restart ingestion and bring data current before any paper runtime.
+- Verify scheduler state and data freshness, then bring data current if
+  required, before any paper runtime.
 - Extend the universe beyond BTC and ETH.
 - Resolve the Prefect Server backend or formalize launchd as permanent.
 
@@ -117,8 +122,10 @@ reproducible orchestration, repaired gap, closure document present.
 
 ## 15. Recommended next actions
 
-Before any V2 paper runtime, restart the reconciliation scheduler and verify
-that data is current. Not required for V1 closure.
+Before any V2 paper runtime, verify the launchd scheduler state directly on
+the host and measure data freshness against PostgreSQL. Restart ingestion
+only if that check shows it is needed. Neither action is required for V1
+closure.
 
 ## 16. Evidence references
 
@@ -132,3 +139,4 @@ that data is current. Not required for V1 closure.
 | --- | --- | --- |
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
+| 1.2 | 2026-12-02 | Unsupported conclusions about scheduler state and data freshness replaced with explicit unverified markers. |

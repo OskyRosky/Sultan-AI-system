@@ -1,7 +1,7 @@
 # 10 Dashboard + Monitoreo — Historical Record
 
 - Stage: `10 Dashboard + Monitoreo`
-- Document revision: 1.1
+- Document revision: 1.2
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only repository inspection
@@ -73,7 +73,10 @@ The stage is empty. This is the primary remaining V1 gap.
 
 ## 12. Remaining V1 work
 
-THIS IS ONE OF THE TWO REMAINING V1 BLOCKS.
+THIS IS THE NEXT DEVELOPMENT ACTIVITY. Confirmed as `Block 5 — 10 Dashboard +
+Monitoreo V1 Non-Operational Architecture` by the 2026-12-02 amendment to
+`00 Inicio/06_v1_completion_strategy_and_v2_operational_roadmap.md`, section
+10. Stage 11 follows as Block 6, and the V1 Closure Package as Block 7.
 
 Build Stage 10 as a non-operational dashboard and monitoring framework,
 following the governance pattern established by Stages 07, 08 and 09:
@@ -105,8 +108,9 @@ remain false.
 
 ## 15. Recommended next actions
 
-This is where development resumes. Build Stage 10 before the V1 Closure
-Package.
+This is where development resumes, as Block 5 of the official sequence. Build
+it block by block, following the governance pattern of Stages 07, 08 and 09,
+with a charter first and a formal closure artifact last.
 
 ## 16. Evidence references
 
@@ -120,3 +124,4 @@ Package.
 | --- | --- | --- |
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
+| 1.2 | 2026-12-02 | Confirmed as Block 5 and as the next development activity following the boundary document amendment. |

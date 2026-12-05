@@ -1,7 +1,7 @@
 # 03 Feature Engineering — Historical Record
 
 - Stage: `03 Feature Engineering`
-- Document revision: 1.1
+- Document revision: 1.2
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only inspection plus test execution
@@ -39,7 +39,9 @@ was generated on 2026-06-08. 23 commits, 2026-05-03 to 2026-06-08.
 
 ## 5. Implemented components and relevant files
 
-35 Python modules, 17 test files, 29 documents.
+Counting definition: implementation modules are `.py` files excluding `test_*.py`; test files are `test_*.py`; documents are `.md`. `__pycache__` is excluded throughout.
+
+18 implementation modules, 17 test files, 29 documents. 35 `.py` files in total.
 
 | Path | Purpose |
 | --- | --- |
@@ -177,3 +179,4 @@ None for V1. Regenerate the snapshot when V2 backtesting begins.
 | --- | --- | --- |
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
+| 1.2 | 2026-12-02 | Module and test counts restated with an explicit counting definition. |

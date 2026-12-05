@@ -1,7 +1,7 @@
 # 08 Risk Engine — Historical Record
 
 - Stage: `08 Risk Engine`
-- Document revision: 1.1
+- Document revision: 1.2
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only inspection plus test execution
@@ -59,7 +59,9 @@ Further architectural points:
 
 ## 5. Implemented components and relevant files
 
-19 documents, 7 Python modules, 3 test files.
+Counting definition: implementation modules are `.py` files excluding `test_*.py`; test files are `test_*.py`; documents are `.md`. `__pycache__` is excluded throughout.
+
+7 implementation modules, 3 test files, 19 documents. 10 `.py` files in total.
 
 | Path | Purpose |
 | --- | --- |
@@ -96,13 +98,23 @@ This matches the historical record of 16 passing tests exactly. Tests cover
 intake validation, the dry-run, and governance preservation.
 
 
-### Cross-stage integration verification (finding H10)
+### Cross-stage contract integration check (finding H10)
 
-An ephemeral end-to-end chain was executed on 2026-12-01 outside the
-repository, reading repository code only and writing nothing. It built a real
-Stage 06 `RawDiagnosticsHandoffContract` from the Stage 06 test fixture, fed
-it to the Stage 07 adapter and dry-run, and fed the resulting Stage 07
-`RiskHandoffPackage` to the Stage 08 intake.
+An ephemeral executable contract integration check was run on 2026-12-01
+outside the repository, reading repository code only and writing nothing. It
+built a Stage 06 `RawDiagnosticsHandoffContract` from the Stage 06 synthetic
+test fixture, fed it to the Stage 07 adapter and dry-run, and fed the
+resulting Stage 07 `RiskHandoffPackage` to the Stage 08 intake.
+
+What this is. A verification that the contracts fit and that blocked states
+propagate across real code paths, using artifacts generated from synthetic
+fixtures. The artifacts are structurally genuine: each was produced by the
+owning stage's own constructor, not hand-written.
+
+What this is NOT. It is not empirical trading evidence. No market data, no
+real backtest, no real strategy parameters and no real performance were
+involved at any step. `evidence_completeness_level` stayed `framework_only`
+throughout, which is exactly why every gate returned blocked.
 
 | Step | Result |
 | --- | --- |
@@ -112,14 +124,15 @@ it to the Stage 07 adapter and dry-run, and fed the resulting Stage 07
 | Stage 08 intake | ACCEPTED the real Stage 07 package |
 | Stage 08 decided | `risk_decision_status = blocked`, `handoff_to_09 = blocked`, `stage_09_operational_start_allowed = False` |
 
-The contracts fit, and the blocked state propagates correctly end to end.
+The contracts fit, and the blocked state propagates correctly across the three
+stages.
 
 Important qualification: no such integration test exists inside the
-repository. Each stage's own tests use locally generated synthetic fixtures.
-Stage 07's `default_mock_payload()` and Stage 08's
-`default_stage07_risk_handoff_payload()` both construct their inputs from
-literals, not from the upstream stage. Adding a versioned integration test is
-registered as a V1 Closure Package verification item.
+repository, and this check was ephemeral. Each stage's own tests build their
+inputs locally. Stage 07's `default_mock_payload()` and Stage 08's
+`default_stage07_risk_handoff_payload()` construct inputs from literals rather
+than from the upstream stage. A permanent, version-controlled integration test
+for 06 → 07 → 08 is registered as a V1 Closure Package verification item.
 
 ## 8. Audit history and resolved findings
 
@@ -201,3 +214,4 @@ None for V1.
 | --- | --- | --- |
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
+| 1.2 | 2026-12-02 | Integration check reframed as an executable contract check over synthetic-fixture artifacts, not empirical evidence. Module and test counts made explicit. |

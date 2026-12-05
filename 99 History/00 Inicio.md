@@ -1,7 +1,7 @@
 # 00 Inicio — Historical Record
 
 - Stage: `00 Inicio`
-- Document revision: 1.1
+- Document revision: 1.2
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only repository inspection
@@ -30,7 +30,7 @@ boundary decision. Six commits touch this stage between 2026-05-03 and
 
 ## 4. Major architectural decisions
 
-Recorded in `03_decision_log.md` (7 entries):
+Recorded in `03_decision_log.md` (17 entries as of 2026-12-02):
 
 | Date | Decision |
 | --- | --- |
@@ -41,6 +41,9 @@ Recorded in `03_decision_log.md` (7 entries):
 | 2026-05-31 | Physical repo aligned to official 00-11 sequence; `07 Signal Fusion + LLM Motors` inserted |
 | 2026-05-31 | Motor B classified as State C; Motor B Output Contract created as formal Stage 06 closure |
 | 2026-06-06 | Pre-Stage 09 Readiness Plan created as macro plan before Stage 09 |
+| 2026-06-08 to 2026-06-22 | Eight decisions recorded retrospectively on 2026-12-01: Stage 03 snapshot reclassification, Stage 06 Raw Diagnostics closure, V1/V2 boundary, Stage 07 adapter alignment, Stage 07 dry-run, Stage 08 dry-run, Stage 09 closure, Stage 09 to 10 documentary handoff |
+| 2026-12-01 | Project Recovery & Historical Reconciliation executed, `99 History` created |
+| 2026-12-02 | Option A approved: Stage 11 is V1 scope as a blocked documentary architecture |
 
 ## 5. Implemented components and relevant files
 
@@ -96,15 +99,21 @@ log keeps receiving entries.
 
 ## 11. Known limitations, gaps, technical debt
 
-- `03_decision_log.md` has no entries after 2026-06-06. Decisions taken
-  between 2026-06-06 and 2026-06-22 (Stage 07, 08 and 09 closures) were not
-  recorded centrally.
+- HISTORICAL GAP, NOW RESOLVED. Between 2026-06-06 and 2026-06-22 the log
+  received no entries, so the Stage 07, 08 and 09 closures and the V1/V2
+  boundary decision were never recorded centrally. Nine entries were added on
+  2026-12-01 during the historical reconciliation: eight marked
+  `[documentada retrospectivamente 2026-12-01]` for decisions taken on their
+  original dates, plus one same-day entry for the reconciliation itself. A
+  tenth entry recording the 2026-12-02 Stage 11 scope decision followed. The
+  log now carries 17 entries and no known gap.
 - `04_backlog_inicial.md` is historical and superseded by root `backlog.md`.
 
 ## 12. Remaining V1 work
 
-- Record the Stage 07, 08 and 09 closure decisions in the decision log.
-- Record the V1/V2 boundary decision itself.
+None. The decision log gap was closed on 2026-12-01 and the Stage 11 scope
+decision was recorded on 2026-12-02. The stage stays open by design because
+the log keeps receiving entries as decisions are taken.
 
 ## 13. Deferred V2 work
 
@@ -117,7 +126,9 @@ decision log reflects every material architectural decision.
 
 ## 15. Recommended next actions
 
-Add the missing decision log entries as part of the V1 Closure Package.
+Keep recording decisions as they are taken. The V1 Closure Package should
+verify that no further gap has opened between the last recorded entry and
+closure.
 
 ## 16. Evidence references
 
@@ -131,3 +142,4 @@ Add the missing decision log entries as part of the V1 Closure Package.
 | --- | --- | --- |
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
+| 1.2 | 2026-12-02 | Decision log gap recorded as resolved. Stage 11 scope decision added. |

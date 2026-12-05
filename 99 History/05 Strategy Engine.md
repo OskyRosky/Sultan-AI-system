@@ -1,7 +1,7 @@
 # 05 Strategy Engine — Historical Record
 
 - Stage: `05 Strategy Engine`
-- Document revision: 1.1
+- Document revision: 1.2
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only inspection plus test execution
@@ -39,7 +39,9 @@ two days, 2026-05-23 to 2026-05-24. Decision log runs through D-071.
 
 ## 5. Implemented components and relevant files
 
-38 Python modules, 10 test files, 37 documents, 10 mockup files.
+Counting definition: implementation modules are `.py` files excluding `test_*.py`; test files are `test_*.py`; documents are `.md`. `__pycache__` is excluded throughout.
+
+28 implementation modules, 10 test files, 37 documents. 38 `.py` files in total. The 28 implementation modules include 10 mockup files under `mockups/`, which are explicitly fictitious.
 
 | Path | Purpose |
 | --- | --- |
@@ -81,9 +83,8 @@ registry, quality gates, closure and dossier handoff.
 
 Pre-construction architecture review adopted three corrections.
 
-FINDING H03 — FINAL EXTERNAL AUDIT NOT LOCATED. A repository-wide search for
-evidence of the final external audit returned only the requirement itself,
-never a result:
+FINDING H03 — FINAL EXTERNAL AUDIT NOT EVIDENCED IN THE REPOSITORY. A
+repository-wide search returned the requirement itself, never a result:
 
 | Source | Statement |
 | --- | --- |
@@ -96,9 +97,18 @@ The requirement is enforced in code: `strategy_dossier.py` refuses any handoff
 status other than `prepared pending final audit`. No audit report, no audit
 findings and no waiver exist anywhere in the repository or its Git history.
 
-Status: the audit REMAINS PENDING. It is not waived and must not be treated as
-satisfied. It is registered as a mandatory verification item of the global V1
-Closure Package.
+Scope of this conclusion. The absence of a record in the repository is not
+proof that no audit was ever performed outside it. An audit may have taken
+place in a conversation, a document or a review that was never committed. What
+is established is narrower and sufficient: the repository holds no evidence of
+one, and the code still enforces the pending state, so no downstream consumer
+can treat Stage 05 as audited.
+
+Status: the audit is UNEVIDENCED AND THEREFORE PENDING for every purpose that
+depends on it. It is not waived and must not be treated as satisfied. It is
+registered as a mandatory verification item of the global V1 Closure Package.
+If an audit was in fact performed outside the repository, producing its record
+and updating the dossier handoff status would close this item.
 
 ## 9. Relevant Git commits
 
@@ -119,8 +129,9 @@ final_external_audit = pending_not_performed
 dossier_handoff_status = prepared_pending_final_audit
 ```
 
-Stage 05 is closed as a framework. It is NOT closed as an externally audited
-stage. The two must not be conflated.
+Stage 05 is FRAMEWORK COMPLETE with a MANDATORY FINAL EXTERNAL AUDIT PENDING.
+It is not formally audited closure. The two must not be conflated, and no
+document in this project should describe Stage 05 simply as "closed".
 
 ANSWER TO A SPECIFIC OPEN QUESTION: Stage 05 is formally closed. A framework
 closure document exists, plus per-block validation and closure documents for
@@ -142,8 +153,9 @@ closure, and it notes a pending final external audit.
 
 ## 12. Remaining V1 work
 
-MANDATORY: perform the final external audit of Stage 05. It cannot be
-waived. The requirement is written into three documents and enforced by
+MANDATORY: perform the final external audit of Stage 05, or produce the record
+of one already performed outside the repository. It cannot be waived. The
+requirement is written into three documents and enforced by
 `reports/strategy_dossier.py`. Carry it as a blocking item of the V1 Closure
 Package.
 
@@ -155,13 +167,15 @@ Package.
 
 ## 14. Closure criteria
 
-Framework closure satisfied. Empirical closure is V2.
+Framework closure satisfied. Externally audited closure NOT satisfied:
+the mandatory final external audit is unevidenced. Empirical closure is V2.
 
 ## 15. Recommended next actions
 
 Schedule the final external audit of Stage 05 as part of the V1 Closure
-Package. Until it is performed, Stage 05 should be described as
-"framework closure complete, external audit pending", never as "closed".
+Package, or locate and commit the record of one performed outside the
+repository. Until either happens, describe Stage 05 as "framework complete,
+mandatory final external audit pending", never as "closed".
 
 ## 16. Evidence references
 
@@ -176,3 +190,4 @@ Package. Until it is performed, Stage 05 should be described as
 | --- | --- | --- |
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
+| 1.2 | 2026-12-02 | Audit language made consistent: framework complete with mandatory audit pending. Clarified that absence of a repository record is not proof no audit occurred elsewhere. |

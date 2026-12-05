@@ -16,11 +16,23 @@ Este repositorio ya contiene las capas iniciales de datos, features, research, s
 
 `10 Dashboard + Monitoreo` es el siguiente componente a desarrollar. Recibe de `09` únicamente contexto documental, por lo que en V1 solo puede diseñar contratos de dashboard y monitoreo contra requisitos V2 documentados.
 
-El alcance V1 de `11 Live Small + Escalamiento` está en disputa. El documento de frontera V1/V2 lo incluye en la sección 4 como framework bloqueado, pero lo omite de la secuencia oficial de bloques de la sección 10. Requiere decisión de los orquestadores antes de planificar trabajo. Ver [99 History/11 Live Small + Escalamiento.md](<99 History/11 Live Small + Escalamiento.md>).
+`11 Live Small + Escalamiento` pertenece a V1 exclusivamente como arquitectura documental bloqueada y no operativa, según decisión de los orquestadores del 2026-12-02. Su implementación y activación operativa quedan diferidas a V2+. El documento de frontera V1/V2 fue enmendado ese día para reconciliar alcance, secuencia y criterio de cierre; la enmienda está registrada en su sección 13. La autorización humana explícita es necesaria pero no suficiente para una activación live futura: también deben satisfacerse los requisitos empíricos, operativos, de promoción y de riesgo obligatorios.
 
-El V1 Closure Package global sigue pendiente, y con él dos verificaciones obligatorias: la auditoría externa final de `05 Strategy Engine`, nunca realizada y no renunciable, y tests de integración versionados entre etapas.
+Secuencia oficial de bloques tras la enmienda:
 
-El estado reconciliado y verificado del proyecto está en [99 History/MASTER_STATUS.md](<99 History/MASTER_STATUS.md>), revisión 2.0 del 2026-12-01: 730 tests verificados, cadena `06 -> 07 -> 08` verificada end to end con artefactos reales, y la lista completa de pendientes e incertidumbres.
+```text
+Block 1 — 06→07 Contract Alignment                                  [completado]
+Block 2 — 07 Minimal Executable Dry-Run                             [completado]
+Block 3 — 08 Minimal Executable Dry-Run                             [completado]
+Block 4 — 09 Non-Operational Framework Charter                      [completado]
+Block 5 — 10 Dashboard + Monitoreo V1 Non-Operational Architecture  [siguiente]
+Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary Arch. [pendiente]
+Block 7 — V1 Closure Package                                        [pendiente]
+```
+
+El V1 Closure Package global sigue pendiente, y con él varias verificaciones obligatorias: la auditoría externa final de `05 Strategy Engine`, sin evidencia en el repositorio y no renunciable; un test de integración permanente y versionado para `06 -> 07 -> 08`; la verificación de los demás handoffs ejecutables donde corresponda; una regresión agregada final; y la auditoría arquitectónica completa de V1. `05 Strategy Engine` debe describirse como framework completo con auditoría externa final pendiente, nunca simplemente como cerrado.
+
+El estado reconciliado y verificado del proyecto está en [99 History/MASTER_STATUS.md](<99 History/MASTER_STATUS.md>), revisión 3.0 del 2026-12-02: 730 tests verificados con cero fallos y un test de conexión a PostgreSQL no ejecutado, verificación ejecutable de integración contractual `06 -> 07 -> 08` sobre artefactos construidos desde fixtures sintéticas, y la lista completa de pendientes e incertidumbres. Dos condiciones quedan explícitamente sin verificar: el estado del scheduler launchd de `02 Data Platform` y la frescura actual de los datos.
 
 Operación real, capital allocation, activación de Paper Trading y Live Small permanecen bloqueados.
 
