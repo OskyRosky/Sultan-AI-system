@@ -1,8 +1,9 @@
 # Sultan AI Trading System — Master Status
 
-- Document revision: 3.0
+- Document revision: 3.3
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Last corrected on: 2026-12-02 (America/Costa_Rica)
+- Last updated on: 2026-12-05 (America/Costa_Rica), Stage 10 closure
 - Execution timestamp of the test run: 2026-12-02 UTC
 - Reconciliation type: Project Recovery & Historical Reconciliation, revision 3 (final corrections)
 - Verification: direct read-only repository inspection, test execution, and an
@@ -125,8 +126,8 @@ Block 1 — 06→07 Contract Alignment                                  [done]
 Block 2 — 07 Minimal Executable Dry-Run                             [done]
 Block 3 — 08 Minimal Executable Dry-Run                             [done]
 Block 4 — 09 Non-Operational Framework Charter                      [done]
-Block 5 — 10 Dashboard + Monitoreo V1 Non-Operational Architecture  [next]
-Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary Arch. [pending]
+Block 5 — 10 Dashboard + Monitoreo V1 Non-Operational Architecture  [done, closed 2026-12-05]
+Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary Arch. [next; not started]
 Block 7 — V1 Closure Package                                        [pending]
 ```
 
@@ -146,7 +147,7 @@ Block 7 — V1 Closure Package                                        [pending]
 | 07 Signal Fusion + LLM Motors | 16 | 9 + 3 | 15 passed | `99_signal_fusion_llm_motors_closure.md` | closed, framework + dry-run |
 | 08 Risk Engine | 19 | 7 + 3 | 16 passed | `99_risk_engine_closure.md` | closed, framework + dry-run |
 | 09 Paper Trading | 8 | 0 + 0 | none | `99_paper_trading_closure.md` | closed, non-operational |
-| 10 Dashboard + Monitoreo | 0 | 0 + 0 | none | none | NOT STARTED, next activity |
+| 10 Dashboard + Monitoreo | 11 (10 docs + prototype README) | 0 + 0 Python; TypeScript prototype | prototype build and 127/127 browser checks in the authoring workspace; clean-checkout build of the repository copy on the owner machine's Linux VM shell; owner local launch and visual acceptance on macOS (owner-reported, 2026-12-05) | `99_dashboard_monitoring_closure.md` | closed, non-operational framework + accepted local prototype |
 | 11 Live Small + Escalamiento | 0 | 0 + 0 | none | none | NOT STARTED, V1 scope confirmed |
 
 Counting definition. "Impl + tests" gives implementation modules first, then
@@ -172,7 +173,7 @@ Four distinct levels, deliberately kept separate.
 | 07 | yes | yes, synthetic dry-run only | no | no |
 | 08 | yes | yes, synthetic dry-run only | no | no |
 | 09 | yes | no | no | no |
-| 10 | no | no | no | no |
+| 10 | yes | local prototype on documentary fixtures, plus a read-only view of a Stage 02 historical OHLCV export | no (displays Stage 02 historical data only) | no |
 | 11 | no | no | no | no |
 
 Stage 02 is the only stage that ever ran operationally. Stages 02 and 03 are
@@ -195,6 +196,8 @@ handoff_to_09                      = blocked
 stage_09_operational_start_allowed = false
 handoff_to_10                      = documentary_only
 stage_10_operational_start_allowed = false
+handoff_to_11                      = documentary_only
+stage_11_operational_start_allowed = false
 live_trading_ready                 = false
 live_trading_status                = not_allowed
 capital_allocation_ready           = false
@@ -218,6 +221,7 @@ propagate correctly through the executable path.
 | 07 → 08 | yes | yes, `src/intake.py` | yes | no | YES, this reconciliation |
 | 08 → 09 | yes | no | no | no | documentary only |
 | 09 → 10 | yes, `handoff_to_10 = documentary_only` | no | no | no | documentary only |
+| 10 → 11 | yes, `handoff_to_11 = documentary_only` (Stage 10 closure) | no | no | no | documentary only |
 
 The 06 → 07 → 08 chain was exercised on 2026-12-01 as an executable contract
 integration check, in an ephemeral script outside the repository that wrote
@@ -298,8 +302,8 @@ PARALLELIZABLE WORK:
 
 | # | Task | Type | Status |
 | --- | --- | --- | --- |
-| 1 | Build and close `10 Dashboard + Monitoreo` as a non-operational framework | Development | NEXT ACTIVITY |
-| 2 | Build and close `11 Live Small + Escalamiento` as a blocked documentary architecture | Development | Pending, V1 scope confirmed 2026-12-02 |
+| 1 | Build and close `10 Dashboard + Monitoreo` as a non-operational framework | Development | DONE: closed 2026-12-05 (`99_dashboard_monitoring_closure.md`) |
+| 2 | Build and close `11 Live Small + Escalamiento` as a blocked documentary architecture | Development | NEXT ACTIVITY: not started; requires its own authorization |
 | 3 | Mandatory final external audit of Stage 05 | Verification | Pending, not waivable |
 | 4 | Permanent version-controlled integration test for 06 → 07 → 08 | Verification | Pending |
 | 5 | Verification of other executable handoff boundaries where required | Verification | Pending |
@@ -331,6 +335,15 @@ the repository. It does NOT establish that the launchd scheduler is stopped,
 disabled, failing, or writing elsewhere. The scheduler runs on the owner's
 macOS host, which this reconciliation did not inspect. Scheduler state is
 UNVERIFIED, not concluded.
+
+STAGE 10.C OBSERVATION (2026-12-04, America/Costa_Rica). A read-only
+listing at 2026-12-05T00:50Z found 337 files in the git-ignored folder
+`02 Data Platform/logs/ohlcv_reconciliation/`. The latest is
+`run_20261205T000505Z.log`, which ends with the flow in state `Completed()`
+and Prefect event-emission errors. The statement above that the last log is
+`run_20260623T160505Z.log` is therefore outdated for the current disk.
+Scheduler health and data freshness remain UNVERIFIED. A full correction of
+this section is an open orchestrator decision (10.B D-B6).
 
 UNCERTAINTY 5. Current data freshness was NOT measured. Doing so requires a
 live PostgreSQL connection, outside the read-only scope. Any staleness
@@ -385,8 +398,8 @@ Revision 3 corrects four further statements of its own earlier revisions:
 | Order | Work | Type | Status |
 | --- | --- | --- | --- |
 | 1 | Final historical reconciliation | Documentation | DONE, 2026-12-02 |
-| 2 | `10 Dashboard + Monitoreo` V1 non-operational architecture | Development | NEXT |
-| 3 | `11 Live Small + Escalamiento` V1 blocked documentary architecture | Development | Pending |
+| 2 | `10 Dashboard + Monitoreo` V1 non-operational architecture | Development | DONE, closed 2026-12-05 |
+| 3 | `11 Live Small + Escalamiento` V1 blocked documentary architecture | Development | NEXT (not started) |
 | 4 | Mandatory Stage 05 external audit | Verification | Pending, parallelizable |
 | 5 | Permanent integration verification 06 → 07 → 08 | Verification | Pending, parallelizable |
 | 6 | Global V1 Closure Package | Development | Pending |
@@ -396,7 +409,9 @@ Revision 3 corrects four further statements of its own earlier revisions:
 Items 4 and 5 are independent verification activities and may run in parallel
 with items 2 and 3.
 
-THE NEXT DEVELOPMENT ACTIVITY IS STAGE 10 DASHBOARD + MONITOREO.
+STAGE 10 DASHBOARD + MONITOREO IS CLOSED (2026-12-05) AS A NON-OPERATIONAL
+FRAMEWORK. THE NEXT DEVELOPMENT ACTIVITY IS STAGE 11 AS A BLOCKED DOCUMENTARY
+ARCHITECTURE; IT IS NOT STARTED AND REQUIRES ITS OWN AUTHORIZATION.
 
 ## 14. Recommended V1 closure plan
 
@@ -468,7 +483,7 @@ behavior, profitability, edge, or operational readiness.
 | `07 Signal Fusion + LLM Motors.md` | Fusion, Motor A context, Motor C contract, H10 chain |
 | `08 Risk Engine.md` | Veto authority, gates, kill-switch, H10 chain |
 | `09 Paper Trading.md` | Motor D, Motor E, promotion gate |
-| `10 Dashboard + Monitoreo.md` | Not started; next V1 activity |
+| `10 Dashboard + Monitoreo.md` | 10.A–10.E record; contracts, local prototype, closure and handoff to Stage 11 |
 | `11 Live Small + Escalamiento.md` | Not started; H01 scope conflict in full |
 
 ---
@@ -480,3 +495,6 @@ behavior, profitability, edge, or operational readiness.
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation. Twelve stage records plus this master status created from direct repository evidence. |
 | 2.0 | 2026-12-01 | Revision 2. Findings H01-H10 investigated and applied. Stage 11 scope conflict documented as requiring an orchestrator decision. Feature Engineering tests fully verified at 203 passing. Stage 05 external audit registered as mandatory and unperformed. V2 roadmap separated into strategic priority and execution dependency. Material commit hashes added. Decision log, README and backlog reconciled. Reporting date corrected to America/Costa_Rica. Cross-stage integration verified end to end for 06 → 07 → 08. |
 | 3.0 | 2026-12-02 | Revision 3, final corrections. H01 resolved: orchestrators selected Option A and the V1/V2 boundary document was amended under authorization. H08 recorded as resolved. Scheduler state and data freshness marked unverified rather than concluded. Stage 05 described consistently as framework complete with a mandatory unevidenced audit. Integration check reframed as a contract check over synthetic-fixture artifacts. Decision log entry count reconciled to nine added, eight retrospective. Implementation modules and test files counted separately with an explicit definition. Stale last-commit claim corrected. Final development sequence recorded, with Stage 10 confirmed as the next activity. |
+| 3.1 | 2026-12-04 | Stage 10.C progress. Bounded 10.C work authorized and recorded in the decision log (18th entry). 10.A and 10.B archived under `10 Dashboard + Monitoreo/docs/`. Contracts 00–05 drafted. Local non-operational prototype delivered in `10 Dashboard + Monitoreo/prototype/`, verified in the authoring workspace (build, type check, 93/93 browser checks). Architecture review (10.D) and closure (10.E) pending. Stage 02 log observation added under Uncertainty 4. Operational start remains blocked. |
+| 3.2 | 2026-12-05 | Stage 10 enhancement "Precios históricos": read-only historical OHLCV view (BTCUSDT, ETHUSDT; 4h, 1d) from an offline export of Stage 02 curated Parquet with the Stage 02 duplicate rule; gaps shown unfilled. 127/127 browser checks; plotted candles cross-checked against the source; clean-checkout build of the repository copy verified on the owner machine's Linux VM shell. 10.C history updates applied. Architecture review (10.D) and closure (10.E) pending. Operational start remains blocked. |
+| 3.3 | 2026-12-05 | Stage 10 closed as a non-operational dashboard and monitoring framework (`10 Dashboard + Monitoreo/docs/99_dashboard_monitoring_closure.md`) after the 10.D closeout review (`10D_closeout_review.md`) found no material blockers. Owner local launch and visual acceptance recorded separately from the 127 authoring-workspace checks. `handoff_to_11 = documentary_only`; `stage_11_operational_start_allowed = false`. All paper and live blocks preserved. Global V1 closure still requires Stage 11, the Stage 05 external audit, a permanent integration test, aggregate regression and the V1 Closure Package. |
