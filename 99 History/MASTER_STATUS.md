@@ -1,9 +1,9 @@
 # Sultan AI Trading System — Master Status
 
-- Document revision: 3.3
+- Document revision: 3.4
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Last corrected on: 2026-12-02 (America/Costa_Rica)
-- Last updated on: 2026-12-05 (America/Costa_Rica), Stage 10 closure
+- Last updated on: 2026-12-05 (America/Costa_Rica), Stage 11 documentary package delivered, pending owner acceptance
 - Execution timestamp of the test run: 2026-12-02 UTC
 - Reconciliation type: Project Recovery & Historical Reconciliation, revision 3 (final corrections)
 - Verification: direct read-only repository inspection, test execution, and an
@@ -127,7 +127,7 @@ Block 2 — 07 Minimal Executable Dry-Run                             [done]
 Block 3 — 08 Minimal Executable Dry-Run                             [done]
 Block 4 — 09 Non-Operational Framework Charter                      [done]
 Block 5 — 10 Dashboard + Monitoreo V1 Non-Operational Architecture  [done, closed 2026-12-05]
-Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary Arch. [next; not started]
+Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary Arch. [package delivered 2026-12-05; pending owner acceptance]
 Block 7 — V1 Closure Package                                        [pending]
 ```
 
@@ -148,7 +148,7 @@ Block 7 — V1 Closure Package                                        [pending]
 | 08 Risk Engine | 19 | 7 + 3 | 16 passed | `99_risk_engine_closure.md` | closed, framework + dry-run |
 | 09 Paper Trading | 8 | 0 + 0 | none | `99_paper_trading_closure.md` | closed, non-operational |
 | 10 Dashboard + Monitoreo | 11 (10 docs + prototype README) | 0 + 0 Python; TypeScript prototype | prototype build and 127/127 browser checks in the authoring workspace; clean-checkout build of the repository copy on the owner machine's Linux VM shell; owner local launch and visual acceptance on macOS (owner-reported, 2026-12-05) | `99_dashboard_monitoring_closure.md` | closed, non-operational framework + accepted local prototype |
-| 11 Live Small + Escalamiento | 0 | 0 + 0 | none | none | NOT STARTED, V1 scope confirmed |
+| 11 Live Small + Escalamiento | 9 | 0 + 0 | none; documentary quality gates recorded in `05_quality_gates.md` | `99_live_small_scaling_closure.md` (pending owner acceptance) | DOCUMENTARY PACKAGE COMPLETE, PENDING OWNER ACCEPTANCE; blocked, non-operational |
 
 Counting definition. "Impl + tests" gives implementation modules first, then
 test files: implementation modules are `.py` files excluding `test_*.py`; test
@@ -303,7 +303,7 @@ PARALLELIZABLE WORK:
 | # | Task | Type | Status |
 | --- | --- | --- | --- |
 | 1 | Build and close `10 Dashboard + Monitoreo` as a non-operational framework | Development | DONE: closed 2026-12-05 (`99_dashboard_monitoring_closure.md`) |
-| 2 | Build and close `11 Live Small + Escalamiento` as a blocked documentary architecture | Development | NEXT ACTIVITY: not started; requires its own authorization |
+| 2 | Build and close `11 Live Small + Escalamiento` as a blocked documentary architecture | Development | PACKAGE DELIVERED 2026-12-05 (`99_live_small_scaling_closure.md`); pending owner acceptance |
 | 3 | Mandatory final external audit of Stage 05 | Verification | Pending, not waivable |
 | 4 | Permanent version-controlled integration test for 06 → 07 → 08 | Verification | Pending |
 | 5 | Verification of other executable handoff boundaries where required | Verification | Pending |
@@ -328,6 +328,7 @@ remains unevidenced.
 | 6 | Prefect fallback decorator does not replicate the real interface | Technical debt | Documented, minor |
 | 7 | Stage 05 mockups are fictitious | By design | Documented |
 | 8 | Two Motor B artifacts coexist | Resolved | Adapter documented, implemented and verified |
+| 9 | Stage 11 future-activation requirements not defined by the sources (capital discrepancy OI-01, promotion and scaling measurements, kill-switch test protocol, downgrade and reactivation) | Governance (V2) | Open; registered in `11 Live Small + Escalamiento/docs/open_issues_register.md`; does not block V1 documentary closure |
 
 UNCERTAINTY 4. The last reconciliation log on disk is
 `run_20260623T160505Z.log`. That establishes only the absence of later logs in
@@ -399,7 +400,7 @@ Revision 3 corrects four further statements of its own earlier revisions:
 | --- | --- | --- | --- |
 | 1 | Final historical reconciliation | Documentation | DONE, 2026-12-02 |
 | 2 | `10 Dashboard + Monitoreo` V1 non-operational architecture | Development | DONE, closed 2026-12-05 |
-| 3 | `11 Live Small + Escalamiento` V1 blocked documentary architecture | Development | NEXT (not started) |
+| 3 | `11 Live Small + Escalamiento` V1 blocked documentary architecture | Development | PACKAGE DELIVERED 2026-12-05; pending owner acceptance |
 | 4 | Mandatory Stage 05 external audit | Verification | Pending, parallelizable |
 | 5 | Permanent integration verification 06 → 07 → 08 | Verification | Pending, parallelizable |
 | 6 | Global V1 Closure Package | Development | Pending |
@@ -410,8 +411,9 @@ Items 4 and 5 are independent verification activities and may run in parallel
 with items 2 and 3.
 
 STAGE 10 DASHBOARD + MONITOREO IS CLOSED (2026-12-05) AS A NON-OPERATIONAL
-FRAMEWORK. THE NEXT DEVELOPMENT ACTIVITY IS STAGE 11 AS A BLOCKED DOCUMENTARY
-ARCHITECTURE; IT IS NOT STARTED AND REQUIRES ITS OWN AUTHORIZATION.
+FRAMEWORK. THE STAGE 11 BLOCKED DOCUMENTARY PACKAGE WAS DELIVERED ON
+2026-12-05 AND IS PENDING OWNER ACCEPTANCE; IT CONFERS NO OPERATIONAL
+AUTHORIZATION. AFTER ACCEPTANCE, THE REMAINING V1 WORK IS ITEMS 4 TO 7.
 
 ## 14. Recommended V1 closure plan
 
@@ -484,7 +486,7 @@ behavior, profitability, edge, or operational readiness.
 | `08 Risk Engine.md` | Veto authority, gates, kill-switch, H10 chain |
 | `09 Paper Trading.md` | Motor D, Motor E, promotion gate |
 | `10 Dashboard + Monitoreo.md` | 10.A–10.E record; contracts, local prototype, closure and handoff to Stage 11 |
-| `11 Live Small + Escalamiento.md` | Not started; H01 scope conflict in full |
+| `11 Live Small + Escalamiento.md` | H01 scope conflict in full; 11.A and execution Blocks 1–4 (§18); D8 corrected (§14); package pending owner acceptance |
 
 ---
 
@@ -498,3 +500,4 @@ behavior, profitability, edge, or operational readiness.
 | 3.1 | 2026-12-04 | Stage 10.C progress. Bounded 10.C work authorized and recorded in the decision log (18th entry). 10.A and 10.B archived under `10 Dashboard + Monitoreo/docs/`. Contracts 00–05 drafted. Local non-operational prototype delivered in `10 Dashboard + Monitoreo/prototype/`, verified in the authoring workspace (build, type check, 93/93 browser checks). Architecture review (10.D) and closure (10.E) pending. Stage 02 log observation added under Uncertainty 4. Operational start remains blocked. |
 | 3.2 | 2026-12-05 | Stage 10 enhancement "Precios históricos": read-only historical OHLCV view (BTCUSDT, ETHUSDT; 4h, 1d) from an offline export of Stage 02 curated Parquet with the Stage 02 duplicate rule; gaps shown unfilled. 127/127 browser checks; plotted candles cross-checked against the source; clean-checkout build of the repository copy verified on the owner machine's Linux VM shell. 10.C history updates applied. Architecture review (10.D) and closure (10.E) pending. Operational start remains blocked. |
 | 3.3 | 2026-12-05 | Stage 10 closed as a non-operational dashboard and monitoring framework (`10 Dashboard + Monitoreo/docs/99_dashboard_monitoring_closure.md`) after the 10.D closeout review (`10D_closeout_review.md`) found no material blockers. Owner local launch and visual acceptance recorded separately from the 127 authoring-workspace checks. `handoff_to_11 = documentary_only`; `stage_11_operational_start_allowed = false`. All paper and live blocks preserved. Global V1 closure still requires Stage 11, the Stage 05 external audit, a permanent integration test, aggregate regression and the V1 Closure Package. |
+| 3.4 | 2026-12-05 | Stage 11 documentary package delivered (execution Blocks 1–4): components 11.0–11.5 and 11.99 in `11 Live Small + Escalamiento/docs/`, closure artifact `99_live_small_scaling_closure.md` pending owner acceptance. D8 corrected in the Stage 11 record §14. Status updated in §4, §5, §10, §11 (new item 9), §13 and §16. Governance flags in §7 unchanged; global V1 obligations in §10 items 3–8 and §14 unchanged. |

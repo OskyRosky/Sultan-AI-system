@@ -1,6 +1,6 @@
 # 11 Live Small + Escalamiento — 00 Stage Charter and Blueprint Alignment
 
-- Block: 11.0
+- Component: 11.0
 - Status: draft for the Stage 11 acceptance gate (end of execution Block 4); not accepted
 - Date: 2026-12-05 (America/Costa_Rica)
 - Repository baseline: HEAD `db7d3fd96e544033311deb295e515033d92c39c3`, worktree ` M .DS_Store`, `?? .claude/` (pre-existing, not part of Stage 11)
@@ -163,7 +163,7 @@ approval evidence.
 - `open_issues_register.md`: unresolved source conflicts and undefined measurements.
 - `01_input_contracts_governance_state.md` (11.1), `02_environment_transition_gates_authorization.md` (11.2), `03_live_environments_capital_risk_limits.md` (11.3): execution Block 2.
 - `04_suspension_downgrade_rollback.md` (11.4): execution Block 3.
-- Later documents (05, 99) are produced in subsequent execution blocks.
+- `05_quality_gates.md` (11.5) and `99_live_small_scaling_closure.md` (11.99): execution Block 4.
 
 ## 9. Revision history
 
@@ -172,3 +172,4 @@ approval evidence.
 | 0.1 | 2026-12-05 | Created in execution Block 1. |
 | 0.2 | 2026-12-05 | Execution Block 2: §8 lists `01`–`03`. |
 | 0.3 | 2026-12-05 | Execution Block 3: §8 lists `04`. |
+| 0.4 | 2026-12-05 | Execution Block 4: header field "Block: 11.0" renamed "Component: 11.0" for consistency with `01`–`05` and `99` (quality gate QG-01); §8 lists `05` and `99`. |

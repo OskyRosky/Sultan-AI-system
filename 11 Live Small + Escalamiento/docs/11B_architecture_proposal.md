@@ -75,8 +75,8 @@ service or framework is introduced.
 | `docs/02_environment_transition_gates_authorization.md` | 11.2 | Block 2 (delivered) |
 | `docs/03_live_environments_capital_risk_limits.md` | 11.3 | Block 2 (delivered) |
 | `docs/04_suspension_downgrade_rollback.md` | 11.4 | Block 3 (delivered) |
-| `docs/05_quality_gates.md` | 11.5 | later block, per orchestrator plan |
-| `docs/99_live_small_scaling_closure.md` | 11.99 | Block 4 |
+| `docs/05_quality_gates.md` | 11.5 | Block 4 (delivered) |
+| `docs/99_live_small_scaling_closure.md` | 11.99 | Block 4 (delivered; pending owner acceptance) |
 
 The Block 2 assignment placed 11.1, 11.2 and 11.3 in Block 2 and carried
 operational responses, suspension, downgrade, rollback and monitoring (11.4)
@@ -100,3 +100,4 @@ into Block 3. The placement of 11.5 is decided by the orchestrators.
 | 0.1 | 2026-12-05 | Created in execution Block 1. Records the 11.A diagnosis basis, the Blueprint §7 finding and the seven-component working architecture. |
 | 0.2 | 2026-12-05 | Execution Block 2: §5 inventory updated for `01`–`03` (delivered) and `04` (Block 3). |
 | 0.3 | 2026-12-05 | Execution Block 3: §5 marks `04` delivered. |
+| 0.4 | 2026-12-05 | Execution Block 4: §5 marks `05` and `99` delivered. |

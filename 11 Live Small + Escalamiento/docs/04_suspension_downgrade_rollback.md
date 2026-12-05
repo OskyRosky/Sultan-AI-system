@@ -20,14 +20,25 @@ L108–L109). Source wording is quoted in Spanish from the `.docx` files in
 
 ## 2. Authority and direction of change
 
+V1 scope. This document describes how controls would behave in future live
+environments that do not exist. In V1 there is no live account, no exchange
+connection, no credential, no position and no runtime control
+(`live_access_allowed = false`, `live_credentials_allowed = false`,
+`exchange_connection_eligibility = blocked`; `01` §6). Nothing in this
+document grants any person, process or component authority to open, fund,
+connect to, operate, trade in, close positions in or otherwise act on any
+live or paper account in V1. The words "permitted", "automatic" and "no
+approval needed" below describe the direction of a future control, not a
+present permission.
+
 1. The Risk Engine holds independent veto authority. The Kill Switch is its
    emergency authority; it "may operate independently of Human Review",
    "cannot be used to enable trading" and is "a conservative emergency and
    veto mechanism only" (`08/docs/05` "Kill Switch Authority").
 2. Memo §5: "Estos límites son inapelables. El Risk Engine los aplica
    automáticamente. Ninguna señal, modelo o agente puede superarlos."
-3. Risk-reducing changes (containment, stop, pause, suspension, downgrade)
-   are permitted without prior approval; Stage 08 "can downgrade
+3. In a future live environment, risk-reducing changes (containment, stop,
+   pause, suspension, downgrade) would be permitted without prior approval; Stage 08 "can downgrade
    conservatively, but cannot promote" (`08/docs/10` "Promotion and Downgrade
    Authority").
 4. Risk-increasing changes (resumption, reactivation, re-promotion) follow the
@@ -127,7 +138,7 @@ Observations, not resolutions:
 
 | Phase | What happens | Approval needed | Source |
 |---|---|---|---|
-| A. Immediate containment | The prescribed action of §3 (stop loss, close all, pause, total stop, kill-switch, deactivation) | None; risk-reducing; automatic per Memo §5 | Memo §5, §5.1, §7.2; Blueprint §7 "La seguridad prevalece."; `08/docs/05` |
+| A. Immediate containment | The prescribed action of §3 (stop loss, close all, pause, total stop, kill-switch, deactivation), in a future live environment only | None in a future live environment; risk-reducing; automatic per Memo §5. Not applicable in V1: no live environment exists | Memo §5, §5.1, §7.2; Blueprint §7 "La seguridad prevalece."; `08/docs/05` |
 | B. Formal review | Review before any resumption | Review must be completed | See below |
 | C. Reactivation | Resumption of trading in an environment | Every requirement satisfied, Risk Engine not vetoing, explicit human approval (`02` §6) | V1/V2 boundary §13; `08/docs/13`; `09/docs/05` |
 
@@ -158,7 +169,7 @@ cannot start.
 
 | Kind | Defined by | Status |
 |---|---|---|
-| Strategy-level downgrade (blocked, review required, suspended, degraded, rejected) | `08/docs/10` "Conservative Downgrade Rule", "Downgrade Trigger Taxonomy" | Documentary; risk-reducing; permitted without approval |
+| Strategy-level downgrade (blocked, review required, suspended, degraded, rejected) | `08/docs/10` "Conservative Downgrade Rule", "Downgrade Trigger Taxonomy" | Documentary; risk-reducing; permitted by Stage 08 as a documentary state only |
 | Environment downgrade live-scaled → live-small | No source | Undefined |
 | Environment downgrade live → paper | No source | Undefined |
 | Capital rollback (for example from live-scaled to live-small capital) | No source | Undefined |
@@ -247,3 +258,4 @@ No control in this document is implemented or active.
 | Rev | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | Created in execution Block 3. |
+| 0.2 | 2026-12-05 | Execution Block 4 (finding F-01): added the V1 scope statement to §2 and qualified §2 item 3, §5 phase A and §6 so that containment wording cannot be read as authority to operate any account in V1. |

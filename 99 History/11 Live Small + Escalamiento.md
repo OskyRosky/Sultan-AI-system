@@ -1,10 +1,10 @@
 # 11 Live Small + Escalamiento — Historical Record
 
 - Stage: `11 Live Small + Escalamiento`
-- Document revision: 1.5
+- Document revision: 1.6
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
-- Last updated on: 2026-12-05 (America/Costa_Rica), execution Block 3
-- Execution timestamp: 2026-12-02 UTC (reconciliation); 2026-12-05 UTC (Blocks 1 to 3)
+- Last updated on: 2026-12-05 (America/Costa_Rica), execution Block 4; package pending owner acceptance
+- Execution timestamp: 2026-12-02 UTC (reconciliation); 2026-12-05 UTC (Blocks 1 to 4)
 - Verification method: direct read-only repository inspection; Block 1 source review and Git scope checks
 
 ## 1. Original objective and Blueprint alignment
@@ -29,7 +29,8 @@ On 2026-12-05 the 11.A diagnosis was delivered in chat (read-only) and
 execution Block 1 created the Stage 11 charter, the 11.B architecture record
 and the open-issues register. See §18.1. Execution Block 2 created the 11.1,
 11.2 and 11.3 contracts. See §18.2. Execution Block 3 created the 11.4
-contract. See §18.3.
+contract. See §18.3. Execution Block 4 created 11.5 and 11.99, corrected D8
+and delivered the package for owner acceptance. See §18.4.
 
 ## 4. Major architectural decisions
 
@@ -48,6 +49,9 @@ contract. See §18.3.
   side by side with precedence open; undefined downgrade, rollback and
   reactivation procedures recorded as undefined with the blocked state
   preserved. See §18.3.
+- 2026-12-05, Block 4: D8 corrected in §14; documentary package (11.0–11.5,
+  11.99) delivered pending owner acceptance; containment wording in 11.4
+  restricted to future live environments. See §18.4.
 
 ## 5. Implemented components and relevant files
 
@@ -60,6 +64,8 @@ Documentation only. No code.
 - `11 Live Small + Escalamiento/docs/02_environment_transition_gates_authorization.md`
 - `11 Live Small + Escalamiento/docs/03_live_environments_capital_risk_limits.md`
 - `11 Live Small + Escalamiento/docs/04_suspension_downgrade_rollback.md`
+- `11 Live Small + Escalamiento/docs/05_quality_gates.md`
+- `11 Live Small + Escalamiento/docs/99_live_small_scaling_closure.md` (pending owner acceptance)
 - `11 Live Small + Escalamiento/.gitkeep` (pre-existing, retained)
 
 ## 6. Inputs, outputs, dependencies, handoff contracts
@@ -70,8 +76,9 @@ Documentation only. No code.
 
 ## 7. Testing history and current verification results
 
-No code, no tests. Block 1 verification was documentary: source and
-reference review, governance-state review and Git scope checks (§18.1).
+No code, no tests. Verification in every block was documentary (§18.1–§18.4).
+The Stage 11 documentary quality gates QG-01 to QG-11 passed in execution
+Block 4 (`11 Live Small + Escalamiento/docs/05_quality_gates.md` §3).
 
 ## 8. Audit history and resolved findings
 
@@ -84,7 +91,7 @@ No commits touching content.
 ## 10. Current implementation and closure status
 
 ```text
-stage_status = in_progress
+stage_status = documentary_package_complete_pending_owner_acceptance
 v1_scope = confirmed_blocked_documentary_architecture
 operational_status = non_operational
 live_trading_ready = false
@@ -94,12 +101,13 @@ capital_allocation_ready = false
 
 ## 11. Known limitations, gaps, technical debt
 
-Components 11.0 to 11.4 and the architecture record exist; 11.5 and 11.99 do
-not. Twenty-four open issues are registered in
-`11 Live Small + Escalamiento/docs/open_issues_register.md` (rev 0.3),
-including the Blueprint/Memo capital discrepancy (OI-01), the Blueprint/Memo
-gate differences (OI-16), the kill-switch and circuit-breaker assignment
-(OI-24) and D8 (OI-12).
+All seven components exist. Twenty-seven issues are registered in
+`11 Live Small + Escalamiento/docs/open_issues_register.md` (rev 0.4). No
+package defect is open. Eighteen issues remain open as future activation
+requirements, including the Blueprint/Memo capital discrepancy (OI-01), the
+Blueprint/Memo gate differences (OI-16) and the kill-switch and
+circuit-breaker assignment (OI-24). Four are outside the package (OI-13,
+OI-18, OI-26, OI-27).
 
 ## 12. Remaining V1 work
 
@@ -187,8 +195,28 @@ unlocked by V1 closure.
 
 ## 14. Closure criteria
 
-Stage 11 V1 closes when the blocked framework exists with every live flag
-false and explicit human authorization declared as the only unlock path.
+Stage 11 V1 closes, as a documentary architecture, when the seven components
+exist, the Stage 11 documentary quality gates
+(`11 Live Small + Escalamiento/docs/05_quality_gates.md`) pass, every live,
+paper, capital, risk and promotion flag remains false or blocked, and the
+owner explicitly accepts the closure package
+(`11 Live Small + Escalamiento/docs/99_live_small_scaling_closure.md`).
+
+V1 documentary closure confers no operational authorization. Future live
+activation requires explicit human authorization and the fulfillment of all
+mandatory empirical, operational, promotion and risk prerequisites, with the
+Risk Engine veto preserved. Human authorization is necessary but not
+sufficient (V1/V2 boundary §13; §12 "Activation condition" of this record).
+
+Correction history (D8, OI-12). Up to record revision 1.5 this section read:
+"Stage 11 V1 closes when the blocked framework exists with every live flag
+false and explicit human authorization declared as the only unlock path."
+That wording contradicted §12 "Activation condition" of this record and
+V1/V2 boundary §13, which state that human authorization is necessary but not
+sufficient. The inconsistency was recorded as D8 in
+`10 Dashboard + Monitoreo/docs/99_dashboard_monitoring_closure.md`, registered
+as OI-12 in Stage 11 execution Block 1, and corrected in execution Block 4
+(record revision 1.6).
 
 ## 15. Recommended next actions
 
@@ -205,6 +233,8 @@ start it during the current correction cycle.
 - `11 Live Small + Escalamiento/docs/02_environment_transition_gates_authorization.md`
 - `11 Live Small + Escalamiento/docs/03_live_environments_capital_risk_limits.md`
 - `11 Live Small + Escalamiento/docs/04_suspension_downgrade_rollback.md`
+- `11 Live Small + Escalamiento/docs/05_quality_gates.md`
+- `11 Live Small + Escalamiento/docs/99_live_small_scaling_closure.md`
 - `01 Blueprint + Memo/Blueprint_Maestro_Trading.docx` (§2, §3.2, §4, §5, §7)
 - `01 Blueprint + Memo/Investment_Memo_Trading.docx` (§2, §5, §7, §10)
 - `00 Inicio/06_v1_completion_strategy_and_v2_operational_roadmap.md`
@@ -221,6 +251,7 @@ start it during the current correction cycle.
 | 1.3 | 2026-12-05 | Execution Block 1 recorded in §18.1. Header, §3, §4, §5, §7, §10 (`stage_status`), §11 and §16 updated. §12 to §15 unchanged; D8 (§12 vs §14; L139 vs L154 in rev 1.2, now L157 vs L172) left as written and registered as OI-12. |
 | 1.4 | 2026-12-05 | Execution Block 2 recorded in §18.2. Header, §3, §4, §5, §11 and §16 updated. §18.1 preserved unchanged; its prerequisite framing of OI-09, OI-11 and OI-16 is corrected in §18.2, not rewritten. §12 to §15 unchanged. |
 | 1.5 | 2026-12-05 | Execution Block 3 recorded in §18.3. Header, §3, §4, §5, §11 and §16 updated. §18.1, §18.2 and §12 to §15 unchanged. |
+| 1.6 | 2026-12-05 | Execution Block 4 recorded in §18.4. D8 corrected in §14 with the original wording and correction history preserved. Header, §3, §4, §5, §7, §10 (`stage_status`), §11 and §16 updated. §18.1 to §18.3 unchanged. Package pending owner acceptance. |
 
 ## 18. Development log
 
@@ -520,3 +551,106 @@ review. Owner decisions needed for the documentary closure: authorization to
 correct D8; disposition of OI-01; authorization for the decision log and
 MASTER_STATUS updates (OI-17). OI-14 can be closed by a text comparison of the
 Memo copies.
+
+### 18.4 Execution Block 4 — Verification and Closure Package (2026-12-05, record rev 1.6)
+
+Assignment. The orchestrators assigned execution Block 4 on 2026-12-05:
+component 11.5 (`11 Live Small + Escalamiento/docs/05_quality_gates.md`) with
+checks run and results recorded; component 11.99
+(`11 Live Small + Escalamiento/docs/99_live_small_scaling_closure.md`) marked
+pending owner acceptance; correction of D8 (OI-12) in §14 of this record;
+dispositions of OI-01, OI-14, OI-17 and every other issue; a check that the
+containment wording of 11.4 cannot be read as authority to operate a live
+account in V1; this record. Stage 11 remains in progress pending the single
+owner acceptance review.
+
+Git baseline. At the start of Block 4 the branch was `main` at HEAD `4dbab01`
+with the Block 3 changes uncommitted. During Block 4 the owner committed the
+Block 3 state as `eab28df` (2026-12-05 16:54 America/Costa_Rica). `git show`
+confirms that `eab28df` contains none of the Block 4 changes listed below,
+which remain uncommitted.
+
+Work completed.
+
+- 11.5: eleven documentary quality gates (QG-01 to QG-11) defined, run and
+  recorded (`05` §2–§3); findings corrected (`05` §4); future operational
+  requirements listed as not evaluated (`05` §5); checks not performed
+  (`05` §6).
+- 11.99: component inventory, verification evidence, final governance state,
+  explicit statement that closure confers no operational authorization,
+  remaining issues, handoff to global V1 verification, owner decision
+  requested; status pending owner acceptance.
+- D8: §14 rewritten. V1 documentary closure confers no operational
+  authorization; future live activation requires explicit human
+  authorization and the fulfillment of all mandatory empirical, operational,
+  promotion and risk prerequisites. The original §14 wording and the
+  correction history are preserved in §14.
+- Register rev 0.4: final dispositions with class for all 27 issues (§1.2);
+  OI-14 verification record (§3); new OI-25 to OI-27.
+- `04` rev 0.2: V1 scope statement and conditional containment wording (OI-25).
+- `00` rev 0.4: header aligned ("Component: 11.0"); §8 lists `05` and `99`.
+- `99 History/MASTER_STATUS.md` rev 3.4 and a decision log entry (OI-17).
+
+Sources. Investment Memo `.docx` (repository copy and claude.ai Project copy
+`Investment_Memo_Trading_v1.1.docx`); Blueprint `.docx` (repository copy;
+Project copy footer observed); V1/V2 boundary §4, §10, §12, §13;
+`08/docs/17`, `09/docs/99`, `10/docs/99`; Stage 11 components and register.
+
+Dispositions.
+
+- OI-01: open; both capital figures kept with their sources (Memo $1,500;
+  Blueprint maximum 5–10% of total capital); to be resolved before any future
+  activation.
+- OI-14: resolved. The repository Memo (23,323 bytes, SHA-256
+  `e4251e661c2caa6a558b4069e689d0497635a74d0ff7382b0e0ec851beec1608`) and the
+  Project Memo text were normalized and compared word by word; no word
+  differs; only formatting differs. The Project returned text, so no
+  byte-level comparison was possible. No citation is affected.
+- OI-17: resolved by MASTER_STATUS rev 3.4 (§4, §5, §10, §11 item 9, §13,
+  §16, §17) and the decision log entry of 2026-12-05. Global V1 obligations
+  in MASTER_STATUS §10 items 3–8 and §14 unchanged.
+- OI-12: resolved (above). OI-25: resolved (above).
+- All other issues: see register §1.2. No package defect remains open;
+  eighteen future-activation requirements remain open; OI-13, OI-18, OI-26
+  and OI-27 are outside the package.
+
+Findings corrected. OI-25 (containment wording), QG-01 (charter header), OI-12
+(D8). New findings recorded: OI-26 (decision log blank line at L23 breaks the
+table; pre-existing, not modified) and OI-27 (Blueprint footer "Versión 1.0"
+in both copies).
+
+Changed files.
+
+- Created: `11 Live Small + Escalamiento/docs/05_quality_gates.md`
+- Created: `11 Live Small + Escalamiento/docs/99_live_small_scaling_closure.md`
+- Modified: `11 Live Small + Escalamiento/docs/04_suspension_downgrade_rollback.md` (rev 0.2)
+- Modified: `11 Live Small + Escalamiento/docs/open_issues_register.md` (rev 0.4)
+- Modified: `11 Live Small + Escalamiento/docs/00_stage_charter_blueprint_alignment.md` (rev 0.4)
+- Modified: `11 Live Small + Escalamiento/docs/11B_architecture_proposal.md` (rev 0.4)
+- Modified: `99 History/MASTER_STATUS.md` (rev 3.4)
+- Modified: `00 Inicio/03_decision_log.md` (one row added)
+- Modified: `99 History/11 Live Small + Escalamiento.md` (this record)
+
+Checks and results. QG-01 to QG-11 passed (`05` §3), including source
+quotations, line references, cross-contract consistency, governance states,
+issue dispositions, V1/V2 boundary, containment wording, unchanged
+authoritative sources, this record's preserved sections, and
+`git diff --check` with a separate scan of untracked Markdown. Not performed:
+kill-switch testing, runtime or code execution (none exists or is permitted),
+byte-level Memo comparison, full Blueprint copy comparison.
+
+Issues carried forward. Eighteen future-activation requirements (register
+§1.2) carried to V2 or a later authorized phase; OI-13, OI-18, OI-26 and OI-27
+carried to the global V1 audit.
+
+Governance state. Unchanged. `stage_11_operational_start_allowed = false`,
+`live_trading_ready = false`, `capital_allocation_ready = false`,
+`risk_approval = false`, `kill_switch_ready = false`,
+`kill_switch_tested = false`, `paper_to_live_small_ready = false`,
+`live_small_candidate = false`, `strategy_promotion_status = not_promoted`.
+`stage_status = documentary_package_complete_pending_owner_acceptance`.
+
+Pending acceptance. The package awaits the owner's explicit acceptance or
+rejection (`99_live_small_scaling_closure.md` §8). Acceptance has not been
+granted and is not recorded. If granted, it will be recorded in a new entry
+of this record; it will not change any operational flag.
