@@ -161,10 +161,12 @@ approval evidence.
 
 - `11B_architecture_proposal.md`: internal architecture and document inventory.
 - `open_issues_register.md`: unresolved source conflicts and undefined measurements.
-- Later documents (01–05, 99) are produced in subsequent execution blocks.
+- `01_input_contracts_governance_state.md` (11.1), `02_environment_transition_gates_authorization.md` (11.2), `03_live_environments_capital_risk_limits.md` (11.3): execution Block 2.
+- Later documents (04, 05, 99) are produced in subsequent execution blocks.
 
 ## 9. Revision history
 
 | Rev | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | Created in execution Block 1. |
+| 0.2 | 2026-12-05 | Execution Block 2: §8 lists `01`–`03`. |

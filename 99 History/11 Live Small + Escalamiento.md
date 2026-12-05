@@ -1,10 +1,10 @@
 # 11 Live Small + Escalamiento — Historical Record
 
 - Stage: `11 Live Small + Escalamiento`
-- Document revision: 1.3
+- Document revision: 1.4
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
-- Last updated on: 2026-12-05 (America/Costa_Rica), execution Block 1
-- Execution timestamp: 2026-12-02 UTC (reconciliation); 2026-12-05 UTC (Block 1)
+- Last updated on: 2026-12-05 (America/Costa_Rica), execution Block 2
+- Execution timestamp: 2026-12-02 UTC (reconciliation); 2026-12-05 UTC (Blocks 1 and 2)
 - Verification method: direct read-only repository inspection; Block 1 source review and Git scope checks
 
 ## 1. Original objective and Blueprint alignment
@@ -27,7 +27,8 @@ cleanup, when `09 Live Small + Escalamiento` was renamed to
 
 On 2026-12-05 the 11.A diagnosis was delivered in chat (read-only) and
 execution Block 1 created the Stage 11 charter, the 11.B architecture record
-and the open-issues register. See §18.1.
+and the open-issues register. See §18.1. Execution Block 2 created the 11.1,
+11.2 and 11.3 contracts. See §18.2.
 
 ## 4. Major architectural decisions
 
@@ -36,6 +37,11 @@ and the open-issues register. See §18.1.
   11.2, 11.3, 11.4, 11.5, 11.99), recorded in
   `11 Live Small + Escalamiento/docs/11B_architecture_proposal.md` §4. Subject
   to the Stage 11 acceptance gate at the end of Block 4.
+- 2026-12-05, Block 2: governance vocabulary preserved per source stage
+  (`blocked` in 08, `not_allowed` in 09); Memo and Blueprint transition
+  criteria mapped separately with the combination policy left open; capital
+  values and limits recorded with source and basis, without precedence. See
+  §18.2.
 
 ## 5. Implemented components and relevant files
 
@@ -44,6 +50,9 @@ Documentation only. No code.
 - `11 Live Small + Escalamiento/docs/00_stage_charter_blueprint_alignment.md`
 - `11 Live Small + Escalamiento/docs/11B_architecture_proposal.md`
 - `11 Live Small + Escalamiento/docs/open_issues_register.md`
+- `11 Live Small + Escalamiento/docs/01_input_contracts_governance_state.md`
+- `11 Live Small + Escalamiento/docs/02_environment_transition_gates_authorization.md`
+- `11 Live Small + Escalamiento/docs/03_live_environments_capital_risk_limits.md`
 - `11 Live Small + Escalamiento/.gitkeep` (pre-existing, retained)
 
 ## 6. Inputs, outputs, dependencies, handoff contracts
@@ -78,9 +87,11 @@ capital_allocation_ready = false
 
 ## 11. Known limitations, gaps, technical debt
 
-Only component 11.0 and the architecture record exist. Seventeen open issues
-are registered in `11 Live Small + Escalamiento/docs/open_issues_register.md`,
-including the Blueprint/Memo capital discrepancy (OI-01) and D8 (OI-12).
+Components 11.0 to 11.3 and the architecture record exist; 11.4, 11.5 and
+11.99 do not. Twenty-three open issues are registered in
+`11 Live Small + Escalamiento/docs/open_issues_register.md` (rev 0.2),
+including the Blueprint/Memo capital discrepancy (OI-01), the Blueprint/Memo
+gate differences (OI-16) and D8 (OI-12).
 
 ## 12. Remaining V1 work
 
@@ -182,6 +193,9 @@ start it during the current correction cycle.
 - `11 Live Small + Escalamiento/docs/00_stage_charter_blueprint_alignment.md`
 - `11 Live Small + Escalamiento/docs/11B_architecture_proposal.md`
 - `11 Live Small + Escalamiento/docs/open_issues_register.md`
+- `11 Live Small + Escalamiento/docs/01_input_contracts_governance_state.md`
+- `11 Live Small + Escalamiento/docs/02_environment_transition_gates_authorization.md`
+- `11 Live Small + Escalamiento/docs/03_live_environments_capital_risk_limits.md`
 - `01 Blueprint + Memo/Blueprint_Maestro_Trading.docx` (§2, §3.2, §4, §5, §7)
 - `01 Blueprint + Memo/Investment_Memo_Trading.docx` (§2, §5, §7, §10)
 - `00 Inicio/06_v1_completion_strategy_and_v2_operational_roadmap.md`
@@ -196,6 +210,7 @@ start it during the current correction cycle.
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
 | 1.2 | 2026-12-02 | H01 resolved. Orchestrators selected Option A: Stage 11 is V1 scope as a blocked documentary architecture, operation deferred to V2+. Boundary document amended under authorization. |
 | 1.3 | 2026-12-05 | Execution Block 1 recorded in §18.1. Header, §3, §4, §5, §7, §10 (`stage_status`), §11 and §16 updated. §12 to §15 unchanged; D8 (§12 vs §14; L139 vs L154 in rev 1.2, now L157 vs L172) left as written and registered as OI-12. |
+| 1.4 | 2026-12-05 | Execution Block 2 recorded in §18.2. Header, §3, §4, §5, §11 and §16 updated. §18.1 preserved unchanged; its prerequisite framing of OI-09, OI-11 and OI-16 is corrected in §18.2, not rewritten. §12 to §15 unchanged. |
 
 ## 18. Development log
 
@@ -255,3 +270,119 @@ Governance state. Unchanged. `stage_11_operational_start_allowed = false`,
 Next block. Execution Block 2, as assigned by the orchestrators. Recommended
 start: 11.1 input contracts and governance-state registry, after the OI-11
 decision.
+
+### 18.2 Execution Block 2 — Transitions, Environments and Capital (2026-12-05, record rev 1.4)
+
+Assignment. The orchestrators assigned execution Block 2 on 2026-12-05:
+components 11.1 (input contracts and governance states), 11.2 (transition
+contracts and human authorization) and 11.3 (environments and capital), the
+open-issues register update, and this record. Work and verification in one
+pass. Block 3 was not to be started. The single Stage 11 acceptance gate
+remains at the end of Block 4; D8 remains scheduled for the Block 4 closeout.
+
+Completed work.
+
+- 11.1: inputs from Stages 08, 09 and 10 with source, owner, V1 state and
+  evidence required for future activation; a 25-row governance-state registry
+  with owning document and line references; terminology rules; preserved
+  boundaries (Risk Engine veto, `handoff_to_11 = documentary_only`).
+- 11.2: transition T1 (paper → live-small) and T2 (live-small → live-scaled).
+  Memo §7.2 five simultaneous criteria quoted verbatim (M1–M5) with required
+  evidence, existing flags and current status; Blueprint §7 conditions and
+  blocking conditions quoted verbatim (B1–B5, BX1–BX4; SB1–SB6, SBX1–SBX3);
+  separate comparison tables (matching, source-only, conflicting); human
+  authorization rule; current status: both transitions blocked.
+- 11.3: Paper, Live-small and Live-scaled boundaries (Memo §7.1, §2.2);
+  isolation rules (Memo §7.2 note, Blueprint §2, `09/docs/04`); Memo capital
+  values and Blueprint capital constraints quoted verbatim; Memo §5.1–§5.3
+  limits with percentage, dollar figure, stated basis and the nearest Stage 08
+  category and template; mandate constraints on limit changes.
+- Register rev 0.2: disposition and "Affects" columns for every issue; new
+  OI-18 to OI-23; status summary separating document completion from future
+  activation.
+
+Decisions and rationale (source-backed).
+
+- OI-11: `live_trading_status = blocked` (Stage 08, e.g. `08/docs/17` L54) and
+  `live_trading_status = not_allowed` (Stage 09, `09/docs/99` L18) are kept in
+  their source contracts. Both block. `08/docs/02` L112 defines the field as
+  source-declared, and `10/docs/01` §3 already preserves the vocabulary
+  without normalization. No new identifier was introduced; T2 is described in
+  prose.
+- OI-16: Blueprint §7 and Memo §7.2 are mapped separately. The combination
+  policy is open; transitions are blocked regardless, because no criterion is
+  evaluated.
+- OI-01 and OI-09: values are recorded with source and basis; no value or
+  precedence is selected.
+- M1 is quoted exactly; the Memo does not specify consecutive weeks.
+- Operational responses, suspension, downgrade, rollback and monitoring were
+  not documented; they belong to 11.4 in Block 3.
+
+Correction of Block 1 wording. §18.1 states "Decisions recommended before
+use: OI-11 (11.1), OI-16 (11.2), OI-09 (11.3)" and "Recommended start: 11.1 …
+after the OI-11 decision". Those statements framed the three issues as
+prerequisites to writing the documentary contracts, which they are not. §18.1
+is preserved as written; the correction is recorded here and in the register
+§2.1 (original wording preserved).
+
+New findings.
+
+- OI-18: `09/docs/04` L144 attributes the `$1,500` paper notional to the
+  Blueprint; the figure is in the Memo only. Stage 09 not modified.
+- OI-19: "Hasta $3,000" does not state whether it is total or additional
+  capital, nor the meaning of "capital asignado" in live-scaled.
+- OI-20: the Blueprint has two sections numbered 4; Stage 11 cites them with
+  their titles.
+- OI-21: no source defines live-side isolation.
+- OI-22: Stage 08 holds no policy entry with Memo values and has no category
+  or template for leverage, per-trade loss, slippage or order types.
+- OI-23: the Memo §10 commitment-signature fields are blank in the repository
+  copy.
+
+Changed files.
+
+- Created: `11 Live Small + Escalamiento/docs/01_input_contracts_governance_state.md`
+- Created: `11 Live Small + Escalamiento/docs/02_environment_transition_gates_authorization.md`
+- Created: `11 Live Small + Escalamiento/docs/03_live_environments_capital_risk_limits.md`
+- Modified: `11 Live Small + Escalamiento/docs/open_issues_register.md` (rev 0.2)
+- Modified: `11 Live Small + Escalamiento/docs/00_stage_charter_blueprint_alignment.md` (rev 0.2, §8 only)
+- Modified: `11 Live Small + Escalamiento/docs/11B_architecture_proposal.md` (rev 0.2, §5 only)
+- Modified: `99 History/11 Live Small + Escalamiento.md` (this record)
+
+Checks and results.
+
+- Source wording: every Spanish quotation in `02` and `03` was matched
+  string-for-string against text extracted from the repository `.docx` files
+  of the Memo and the Blueprint, and the boundary-document quotation against
+  its Markdown source. All matched.
+- References: line numbers in `01` were checked with `grep -n` against
+  `08/docs/17`, `09/docs/99` and `10/docs/99`; referenced documents exist.
+- Consistency between contracts: OI identifiers cited in `00`–`03` exist in
+  the register; flags in `02` §7 and `03` §7 match `01` §6.
+- Governance state: no permissive value in any Stage 11 document; all
+  inherited flags unchanged.
+- Scope: `git status` and `git diff` show only Stage 11 documents and this
+  record; source documents in `01 Blueprint + Memo/`, Stages 08–10 and the
+  boundary document unchanged. `git diff --check` clean for tracked files; new
+  untracked files checked separately for trailing whitespace and conflict
+  markers.
+
+Open issues and impact. 23 issues (register rev 0.2). None prevents Block 3.
+Document completion: OI-05 and OI-10 must be restated in 11.4 (Block 3);
+OI-12 at the Block 4 closeout; OI-14 and OI-17 before acceptance or closure.
+All other issues affect only future activation; OI-01 also needs a formal
+disposition before Stage 11 acceptance.
+
+Governance state. Unchanged. `stage_11_operational_start_allowed = false`,
+`live_trading_ready = false`, `capital_allocation_ready = false`,
+`risk_approval = false`, `paper_to_live_small_ready = false`,
+`live_small_candidate = false`, `strategy_promotion_status = not_promoted`.
+`stage_status = in_progress`.
+
+Handoff to Block 3. Component 11.4 (`docs/04_suspension_downgrade_rollback.md`):
+kill-switch, automatic deactivation, suspension, downgrade, rollback and
+monitoring and audit requirements. Inputs: Memo §5.1 "Acción automática"
+column, §7.2 automatic deactivation, §10 review on event; Blueprint §7
+deactivation row; `08/docs/05`, `08/docs/10`, `08/docs/14`;
+`10/docs/03` §3–§4, `10/docs/04` §7; `03` §5 of this stage; register OI-05,
+OI-10, OI-21, OI-22. No owner decision is required to start Block 3.
