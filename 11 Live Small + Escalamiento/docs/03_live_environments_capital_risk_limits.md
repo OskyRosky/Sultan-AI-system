@@ -1,7 +1,7 @@
 # 11 Live Small + Escalamiento — 03 Live Environments, Capital and Risk Limits
 
 - Component: 11.3
-- Status: draft for the Stage 11 acceptance gate (end of execution Block 4); not accepted
+- Status: accepted by the owner on 2026-12-05 as part of the Stage 11 V1 documentary closure (`99_live_small_scaling_closure.md` §8); confers no operational authorization
 - Date: 2026-12-05 (America/Costa_Rica), execution Block 2
 - Repository baseline: HEAD `2d6f8fd`
 - Related: `01_input_contracts_governance_state.md`, `02_environment_transition_gates_authorization.md`, `open_issues_register.md`
@@ -169,3 +169,4 @@ environment.
 |---|---|---|
 | 0.1 | 2026-12-05 | Created in execution Block 2. |
 | 0.2 | 2026-12-05 | Execution Block 3: §1 points to `04`. |
+| 0.3 | 2026-12-05 | Status line updated: owner acceptance of the Stage 11 V1 documentary closure. Content unchanged. |

@@ -1,9 +1,9 @@
 # 11 Live Small + Escalamiento — Historical Record
 
 - Stage: `11 Live Small + Escalamiento`
-- Document revision: 1.6
+- Document revision: 1.7
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
-- Last updated on: 2026-12-05 (America/Costa_Rica), execution Block 4; package pending owner acceptance
+- Last updated on: 2026-12-05 (America/Costa_Rica), owner acceptance of the Stage 11 V1 documentary closure
 - Execution timestamp: 2026-12-02 UTC (reconciliation); 2026-12-05 UTC (Blocks 1 to 4)
 - Verification method: direct read-only repository inspection; Block 1 source review and Git scope checks
 
@@ -30,7 +30,8 @@ execution Block 1 created the Stage 11 charter, the 11.B architecture record
 and the open-issues register. See §18.1. Execution Block 2 created the 11.1,
 11.2 and 11.3 contracts. See §18.2. Execution Block 3 created the 11.4
 contract. See §18.3. Execution Block 4 created 11.5 and 11.99, corrected D8
-and delivered the package for owner acceptance. See §18.4.
+and delivered the package for owner acceptance. See §18.4. The owner accepted
+the Stage 11 V1 documentary closure on 2026-12-05. See §18.5.
 
 ## 4. Major architectural decisions
 
@@ -65,7 +66,7 @@ Documentation only. No code.
 - `11 Live Small + Escalamiento/docs/03_live_environments_capital_risk_limits.md`
 - `11 Live Small + Escalamiento/docs/04_suspension_downgrade_rollback.md`
 - `11 Live Small + Escalamiento/docs/05_quality_gates.md`
-- `11 Live Small + Escalamiento/docs/99_live_small_scaling_closure.md` (pending owner acceptance)
+- `11 Live Small + Escalamiento/docs/99_live_small_scaling_closure.md` (accepted by the owner on 2026-12-05)
 - `11 Live Small + Escalamiento/.gitkeep` (pre-existing, retained)
 
 ## 6. Inputs, outputs, dependencies, handoff contracts
@@ -91,7 +92,7 @@ No commits touching content.
 ## 10. Current implementation and closure status
 
 ```text
-stage_status = documentary_package_complete_pending_owner_acceptance
+stage_status = live_small_scaling_blocked_documentary_architecture_closed
 v1_scope = confirmed_blocked_documentary_architecture
 operational_status = non_operational
 live_trading_ready = false
@@ -220,9 +221,17 @@ as OI-12 in Stage 11 execution Block 1, and corrected in execution Block 4
 
 ## 15. Recommended next actions
 
-The scope decision is settled. Build this stage only after Stage 10 closes.
-Keep it small: a blocked documentary framework, not an implementation. Do not
-start it during the current correction cycle.
+Stage 11 is closed as a blocked documentary architecture (§18.5). The next
+activity is global V1 verification (`99 History/MASTER_STATUS.md` §10 items
+3–8, §13). Operational work on live-small or live-scaled belongs to V2 or a
+later authorized phase and must first resolve the future activation
+requirements in `11 Live Small + Escalamiento/docs/open_issues_register.md`
+§1.2.
+
+Superseded text (record revision 1.6 and earlier): "The scope decision is
+settled. Build this stage only after Stage 10 closes. Keep it small: a blocked
+documentary framework, not an implementation. Do not start it during the
+current correction cycle."
 
 ## 16. Evidence references
 
@@ -252,6 +261,7 @@ start it during the current correction cycle.
 | 1.4 | 2026-12-05 | Execution Block 2 recorded in §18.2. Header, §3, §4, §5, §11 and §16 updated. §18.1 preserved unchanged; its prerequisite framing of OI-09, OI-11 and OI-16 is corrected in §18.2, not rewritten. §12 to §15 unchanged. |
 | 1.5 | 2026-12-05 | Execution Block 3 recorded in §18.3. Header, §3, §4, §5, §11 and §16 updated. §18.1, §18.2 and §12 to §15 unchanged. |
 | 1.6 | 2026-12-05 | Execution Block 4 recorded in §18.4. D8 corrected in §14 with the original wording and correction history preserved. Header, §3, §4, §5, §7, §10 (`stage_status`), §11 and §16 updated. §18.1 to §18.3 unchanged. Package pending owner acceptance. |
+| 1.7 | 2026-12-05 | Owner acceptance of the Stage 11 V1 documentary closure recorded in §18.5. `stage_status` in §10 updated to `live_small_scaling_blocked_documentary_architecture_closed`. Header, §3, §5 and §15 updated (superseded §15 text preserved). §18.1 to §18.4 unchanged. |
 
 ## 18. Development log
 
@@ -654,3 +664,67 @@ Pending acceptance. The package awaits the owner's explicit acceptance or
 rejection (`99_live_small_scaling_closure.md` §8). Acceptance has not been
 granted and is not recorded. If granted, it will be recorded in a new entry
 of this record; it will not change any operational flag.
+
+### 18.5 Owner Acceptance — Stage 11 V1 Documentary Closure (2026-12-05, record rev 1.7)
+
+Decision. On 2026-12-05 (America/Costa_Rica) the owner stated in the session:
+"I accept the Stage 11 V1 documentary closure package." The accepted package
+is `11 Live Small + Escalamiento/docs/99_live_small_scaling_closure.md`
+together with components 11.0 to 11.5, the 11.B architecture record and the
+open-issues register (rev 0.4), as committed by the owner in `1a338f7`.
+
+Owner instructions recorded with the acceptance:
+
+- record the acceptance in a new entry of this record and keep §18.4 as the
+  record of the Block 4 execution;
+- update `stage_status` to reflect documentary closure;
+- in the closure artifact, record the acceptance and the documentary handoff
+  to global V1 verification in prose and remove the descriptive fields
+  `acceptance_status` and `handoff_to_global_v1_verification`;
+- update `99 History/MASTER_STATUS.md` to reflect the accepted closure;
+- keep the Spanish decision log entry of 2026-12-05 as written;
+- preserve all operational flags, the unresolved activation requirements and
+  the global V1 obligations.
+
+Effect. Stage 11 is closed as a blocked, non-operational documentary
+architecture. `stage_status = live_small_scaling_blocked_documentary_architecture_closed`.
+The acceptance confers no operational authorization (§14; closure artifact
+§5). Future live activation still requires explicit human authorization and
+the fulfillment of all mandatory empirical, operational, promotion and risk
+prerequisites, with the Risk Engine veto preserved.
+
+Changes made to record the acceptance.
+
+- `11 Live Small + Escalamiento/docs/99_live_small_scaling_closure.md`
+  (rev 0.2): status line, §1 and §8 record the acceptance; §7 states the
+  documentary handoff in prose; the two descriptive fields removed.
+- Components `00`–`05` and `11B_architecture_proposal.md`: status lines
+  changed from "not accepted" to accepted as part of the documentary closure,
+  so that no component contradicts the closure artifact.
+- `99 History/MASTER_STATUS.md` (rev 3.5): Stage 11 shown as closed by owner
+  acceptance in the header, §4, §5, §10, §13, §16 and §17.
+- This record: header, §3, §5, §10, §15 and this entry.
+- `00 Inicio/03_decision_log.md`: unchanged at the owner's instruction. Its
+  2026-12-05 Stage 11 row records the package as pending acceptance, which was
+  accurate when written; this entry records the acceptance that followed.
+
+Agreement check. The closure artifact, this record and MASTER_STATUS were
+compared after the update: all three state that Stage 11 is closed as a
+blocked documentary architecture by owner acceptance on 2026-12-05, that the
+closure confers no operational authorization, and that the global V1
+obligations remain pending. The governance flags in the closure artifact §4
+match `01_input_contracts_governance_state.md` §6 and MASTER_STATUS §7.
+
+Preserved. Every operational flag is unchanged:
+`stage_11_operational_start_allowed = false`, `live_trading_ready = false`,
+`capital_allocation_ready = false`, `risk_approval = false`,
+`kill_switch_ready = false`, `kill_switch_tested = false`,
+`paper_to_live_small_ready = false`, `live_small_candidate = false`,
+`strategy_promotion_status = not_promoted`. The eighteen future activation
+requirements remain open (register §1.2). The global V1 obligations remain
+pending: mandatory external audit of Stage 05; permanent 06 → 07 → 08
+integration test; other executable handoff boundaries where required;
+aggregate regression; V1 Closure Package; full V1 audit and formal closure.
+OI-13, OI-18, OI-26 and OI-27 are carried to the global V1 audit.
+
+Next. Global V1 verification (MASTER_STATUS §10 items 3–8, §13 items 4–7).

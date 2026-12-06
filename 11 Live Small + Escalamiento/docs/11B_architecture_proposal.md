@@ -4,7 +4,7 @@
 - Phase: 11.B, internal architecture and document inventory
 - Recorded: 2026-12-05 (America/Costa_Rica), execution Block 1
 - Repository state: HEAD `db7d3fd`, worktree ` M .DS_Store`, `?? .claude/` (pre-existing)
-- Status: working architecture for execution Blocks 1–4; subject to the single Stage 11 acceptance gate at the end of Block 4; not accepted
+- Status: architecture of the Stage 11 V1 documentary closure, accepted by the owner on 2026-12-05 (`99_live_small_scaling_closure.md` §8)
 
 > Provenance. Sections 1 and 2 condense the 11.A diagnosis delivered in the
 > session chat on 2026-12-05 (read-only repository inspection). Section 2 also
@@ -76,7 +76,7 @@ service or framework is introduced.
 | `docs/03_live_environments_capital_risk_limits.md` | 11.3 | Block 2 (delivered) |
 | `docs/04_suspension_downgrade_rollback.md` | 11.4 | Block 3 (delivered) |
 | `docs/05_quality_gates.md` | 11.5 | Block 4 (delivered) |
-| `docs/99_live_small_scaling_closure.md` | 11.99 | Block 4 (delivered; pending owner acceptance) |
+| `docs/99_live_small_scaling_closure.md` | 11.99 | Block 4 (delivered); accepted by the owner on 2026-12-05 |
 
 The Block 2 assignment placed 11.1, 11.2 and 11.3 in Block 2 and carried
 operational responses, suspension, downgrade, rollback and monitoring (11.4)
@@ -101,3 +101,4 @@ into Block 3. The placement of 11.5 is decided by the orchestrators.
 | 0.2 | 2026-12-05 | Execution Block 2: §5 inventory updated for `01`–`03` (delivered) and `04` (Block 3). |
 | 0.3 | 2026-12-05 | Execution Block 3: §5 marks `04` delivered. |
 | 0.4 | 2026-12-05 | Execution Block 4: §5 marks `05` and `99` delivered. |
+| 0.5 | 2026-12-05 | Status line and §5 row for `99` updated: owner acceptance. Previous status: "working architecture for execution Blocks 1–4; subject to the single Stage 11 acceptance gate at the end of Block 4; not accepted". |

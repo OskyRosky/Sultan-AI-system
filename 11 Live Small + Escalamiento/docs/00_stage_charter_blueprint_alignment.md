@@ -1,7 +1,7 @@
 # 11 Live Small + Escalamiento — 00 Stage Charter and Blueprint Alignment
 
 - Component: 11.0
-- Status: draft for the Stage 11 acceptance gate (end of execution Block 4); not accepted
+- Status: accepted by the owner on 2026-12-05 as part of the Stage 11 V1 documentary closure (`99_live_small_scaling_closure.md` §8); confers no operational authorization
 - Date: 2026-12-05 (America/Costa_Rica)
 - Repository baseline: HEAD `db7d3fd96e544033311deb295e515033d92c39c3`, worktree ` M .DS_Store`, `?? .claude/` (pre-existing, not part of Stage 11)
 - Companion documents: `11B_architecture_proposal.md`, `open_issues_register.md`
@@ -173,3 +173,4 @@ approval evidence.
 | 0.2 | 2026-12-05 | Execution Block 2: §8 lists `01`–`03`. |
 | 0.3 | 2026-12-05 | Execution Block 3: §8 lists `04`. |
 | 0.4 | 2026-12-05 | Execution Block 4: header field "Block: 11.0" renamed "Component: 11.0" for consistency with `01`–`05` and `99` (quality gate QG-01); §8 lists `05` and `99`. |
+| 0.5 | 2026-12-05 | Status line updated: owner acceptance of the Stage 11 V1 documentary closure. Content unchanged. |

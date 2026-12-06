@@ -1,7 +1,7 @@
 # 11 Live Small + Escalamiento — 04 Kill-Switch, Suspension, Downgrade and Rollback
 
 - Component: 11.4
-- Status: draft for the Stage 11 acceptance gate (end of execution Block 4); not accepted
+- Status: accepted by the owner on 2026-12-05 as part of the Stage 11 V1 documentary closure (`99_live_small_scaling_closure.md` §8); confers no operational authorization
 - Date: 2026-12-05 (America/Costa_Rica), execution Block 3
 - Repository baseline: HEAD `2d6f8fd`
 - Related: `01_input_contracts_governance_state.md`, `02_environment_transition_gates_authorization.md`, `03_live_environments_capital_risk_limits.md`, `open_issues_register.md`
@@ -259,3 +259,4 @@ No control in this document is implemented or active.
 |---|---|---|
 | 0.1 | 2026-12-05 | Created in execution Block 3. |
 | 0.2 | 2026-12-05 | Execution Block 4 (finding F-01): added the V1 scope statement to §2 and qualified §2 item 3, §5 phase A and §6 so that containment wording cannot be read as authority to operate any account in V1. |
+| 0.3 | 2026-12-05 | Status line updated: owner acceptance of the Stage 11 V1 documentary closure. Content unchanged. |

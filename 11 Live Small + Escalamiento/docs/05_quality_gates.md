@@ -1,7 +1,7 @@
 # 11 Live Small + Escalamiento — 05 Quality Gates
 
 - Component: 11.5
-- Status: results recorded in execution Block 4; package pending owner acceptance; not accepted
+- Status: results recorded in execution Block 4; accepted by the owner on 2026-12-05 as part of the Stage 11 V1 documentary closure (`99_live_small_scaling_closure.md` §8); confers no operational authorization
 - Date: 2026-12-05 (America/Costa_Rica), execution Block 4
 - Repository baseline: HEAD `eab28df`; Block 4 changes uncommitted
 
@@ -93,10 +93,14 @@ These remain blocked and are outside documentary acceptance:
 
 ## 7. Acceptance
 
-Pending owner decision (`99_live_small_scaling_closure.md` §8).
+Accepted by the owner on 2026-12-05 (`99_live_small_scaling_closure.md` §8;
+`99 History/11 Live Small + Escalamiento.md` §18.5). The gates in §3 were not
+re-run for the acceptance; the content they verified is unchanged apart from
+status lines and the closure record.
 
 ## 8. Revision history
 
 | Rev | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | Created in execution Block 4 with recorded results. |
+| 0.2 | 2026-12-05 | Status line and §7 updated: owner acceptance recorded. |

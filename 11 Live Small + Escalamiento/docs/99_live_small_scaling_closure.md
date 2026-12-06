@@ -1,24 +1,25 @@
 # 11 Live Small + Escalamiento — 99 Closure Package
 
 - Component: 11.99
-- Status: PENDING OWNER ACCEPTANCE. This artifact does not close Stage 11 until
-  the owner explicitly accepts it; acceptance is recorded only in
-  `99 History/11 Live Small + Escalamiento.md`.
-- Date: 2026-12-05 (America/Costa_Rica), execution Block 4
-- Repository baseline: HEAD `4dbab01`; Block 3 and Block 4 changes uncommitted
+- Status: ACCEPTED by the owner on 2026-12-05 as the Stage 11 V1 documentary
+  closure. The acceptance is recorded in
+  `99 History/11 Live Small + Escalamiento.md` §18.5. It confers no
+  operational authorization (§5).
+- Date: 2026-12-05 (America/Costa_Rica), execution Block 4; acceptance recorded the same day
+- Repository baseline: delivered at HEAD `eab28df`; the owner committed the Block 4 package as `1a338f7`; acceptance recorded on top of `1a338f7`
 
 ## 1. Closure identity
 
 ```text
 stage                              = 11 Live Small + Escalamiento
 closure_type                       = V1 blocked documentary architecture
-acceptance_status                  = pending_owner_acceptance
 operational_status                 = non_operational
 stage_11_operational_start_allowed = false
 ```
 
-`acceptance_status` is a descriptive field of this artifact only. It is not a
-governance flag and grants nothing.
+The owner accepted this closure package on 2026-12-05. With that acceptance,
+Stage 11 is closed as a blocked, non-operational documentary architecture.
+The acceptance does not change any governance flag (§4).
 
 Scope basis: Option A (2026-12-02), V1/V2 boundary
 `00 Inicio/06_v1_completion_strategy_and_v2_operational_roadmap.md` §4, §10
@@ -105,13 +106,11 @@ From `docs/open_issues_register.md` §1.2:
 
 ## 7. Handoff to global V1 verification
 
-```text
-handoff_to_global_v1_verification = documentary_only
-```
-
-This field is descriptive. Global V1 verification may receive this package,
-the open-issues register and the Stage 11 history. It may not receive any
-readiness, approval, evidence of performance or permission.
+Stage 11 hands off to global V1 verification on a documentary basis only.
+Global V1 verification may receive this package, the open-issues register and
+the Stage 11 history. It may not receive any readiness, approval, evidence of
+performance or permission, and it may not treat the Stage 11 closure as
+satisfying any future activation requirement.
 
 Global V1 obligations, unchanged (`99 History/MASTER_STATUS.md` §10 items 3–8,
 §13, §14):
@@ -125,15 +124,18 @@ Global V1 obligations, unchanged (`99 History/MASTER_STATUS.md` §10 items 3–8
 
 Items for the global V1 audit from Stage 11: OI-13, OI-18, OI-26, OI-27.
 
-## 8. Owner decision requested
+## 8. Owner acceptance
 
-Accept or reject this Stage 11 V1 documentary closure package. On acceptance,
-the acceptance is recorded in `99 History/11 Live Small + Escalamiento.md`,
-`stage_status` changes to a closed documentary value, and every operational
-flag stays as in §4.
+On 2026-12-05 the owner accepted this Stage 11 V1 documentary closure
+package. The acceptance is recorded in
+`99 History/11 Live Small + Escalamiento.md` §18.5, where `stage_status` was
+updated to `live_small_scaling_blocked_documentary_architecture_closed`.
+Every operational flag in §4 is unchanged, the future activation requirements
+in §6 remain open, and the global V1 obligations in §7 remain pending.
 
 ## 9. Revision history
 
 | Rev | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | Created in execution Block 4; pending owner acceptance. |
+| 0.2 | 2026-12-05 | Owner acceptance recorded (status, §1, §8). The descriptive fields `acceptance_status` and `handoff_to_global_v1_verification` were removed at the owner's instruction; the acceptance and the documentary handoff are stated in prose (§1, §7). |

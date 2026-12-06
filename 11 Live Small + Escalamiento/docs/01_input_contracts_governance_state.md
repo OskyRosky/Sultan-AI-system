@@ -1,7 +1,7 @@
 # 11 Live Small + Escalamiento — 01 Input Contracts and Governance State
 
 - Component: 11.1
-- Status: draft for the Stage 11 acceptance gate (end of execution Block 4); not accepted
+- Status: accepted by the owner on 2026-12-05 as part of the Stage 11 V1 documentary closure (`99_live_small_scaling_closure.md` §8); confers no operational authorization
 - Date: 2026-12-05 (America/Costa_Rica), execution Block 2
 - Repository baseline: HEAD `2d6f8fd`, worktree `?? .claude/` (pre-existing, not part of Stage 11)
 - Related: `00_stage_charter_blueprint_alignment.md`, `02_environment_transition_gates_authorization.md`, `03_live_environments_capital_risk_limits.md`, `open_issues_register.md`
@@ -154,3 +154,4 @@ identifier is needed for V2 remains in OI-11.
 | Rev | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-05 | Created in execution Block 2. |
+| 0.2 | 2026-12-05 | Status line updated: owner acceptance of the Stage 11 V1 documentary closure. Content unchanged. |
