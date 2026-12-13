@@ -1,10 +1,10 @@
 # Sultan AI Trading System — V1 Final Verification & Closure
 
-- Document revision: 0.8
-- Last updated on: 2026-12-12 (America/Costa_Rica), Block B accepted by the owner; Block C in execution
+- Document revision: 0.9
+- Last updated on: 2026-12-12 (America/Costa_Rica), Block C executed and ready for review
 - Created on: 2026-12-12 (America/Costa_Rica)
 - Process: V1 Final Verification & Closure (PoC → MVP transition)
-- Current activity: Block C final aggregate regression
+- Current activity: Block C ready for auditor and owner review
 - Executor: Claude (technical executor)
 - Orchestrators and auditors: project owner (final authority) and ChatGPT (co-orchestrator)
 - V1 formal closure status: NOT CLOSED. Requires Blocks A–E acceptance and owner acceptance (Block F).
@@ -26,6 +26,7 @@ edge, production readiness, or authorization to trade or allocate capital.
 | 0.1 | 2026-12-12 | Created during the Initial Closure Baseline. Repository baseline, stage status, six-block plan, initial findings F-01 to F-16 and proposed execution sequence recorded. No existing file modified. |
 | 0.2 | 2026-12-12 | Executor access arrangement recorded (§2.1). Owner access question and instruction to keep this record updated added to §8.1. No other file modified. |
 | 0.3 | 2026-12-12 | Initial Closure Baseline accepted by the owner; block tracker (§6) updated with closure conditions; status-reporting convention recorded (§8.1). No other file modified. |
+| 0.9 | 2026-12-12 | Block C executed on HEAD `b35b369` plus working tree; evidence in `99 History/V1_CLOSURE_C_FINAL_REGRESSION.md`. Tracker, §6, §9, §11 and §16 updated. |
 | 0.8 | 2026-12-12 | Block B accepted by the owner after ChatGPT review; D-04 resolved. Block C authorized. |
 | 0.7 | 2026-12-12 | Block A accepted by the owner after ChatGPT review. Block B executed: mandatory chain re-verified, coverage matrix and D-04 disposition, new 04 → 05 drift test, F-17 quantified; evidence in `99 History/V1_CLOSURE_B_INTEGRATION.md`. Tracker, §8, §9 and §16 updated. |
 | 0.6 | 2026-12-12 | Block A: ChatGPT audit findings A-01 to A-04 remediated and verified by the executor; evidence in `99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` §9. Tracker, §8, F-02 and §16 updated. |
@@ -135,7 +136,7 @@ A block is marked CLOSED only after the orchestrators have reviewed its evidence
 | Initial Closure Baseline | CLOSED (owner accepted 2026-12-12) | — |
 | A — Stage 05 external audit | CLOSED (owner accepted 2026-12-12 after ChatGPT review) | Store the original audit report at `V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` when provided (traceability, non-blocking). Evidence: `V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` |
 | B — Cross-stage integration | CLOSED (owner accepted 2026-12-12 after ChatGPT review) | — Evidence: `V1_CLOSURE_B_INTEGRATION.md` |
-| C — Aggregate regression | IN PROGRESS | Full suites executed and recorded; PostgreSQL decision D-03 |
+| C — Aggregate regression | READY FOR AUDITOR AND OWNER REVIEW | Full suites executed and recorded; PostgreSQL decision D-03 |
 | D — Documentation reconciliation & Closure Package | WAITING ON C | Findings F-05 to F-16 resolved or dispositioned; decisions D-02, D-05; Closure Package created |
 | E — Final architectural audit | WAITING ON A–D | Independent review of all V1 evidence; no open blockers |
 | F — Owner acceptance & manual commit | WAITING ON E | Explicit owner acceptance; closure recorded; owner manual commit |
@@ -174,6 +175,16 @@ A block is marked CLOSED only after the orchestrators have reviewed its evidence
 - Block B evidence: `99 History/V1_CLOSURE_B_INTEGRATION.md`. Mandatory chain 14 passed (re-run); new `tests/integration/test_v1_handoff_04_05_status_vocabulary.py` 19 passed, mismatch detection shown on an isolated copy (4 of 4 mutations detected). D-04 disposition per boundary in that file §4. F-17 quantified: 177 of 286 Stage 06 tests fail without local Parquet. Prefect 3.6.29 required for Stage 03 orchestration tests (B-01).
 - Next: auditor and owner review of Block B. Block C not started.
 
+### 6.5 Block C — 2026-12-12, rev 0.9
+
+- Evidence: `99 History/V1_CLOSURE_C_FINAL_REGRESSION.md`. Snapshot: HEAD `b35b369993b279f93a5c17ae20615dd243d364a8` plus working tree (untracked Block B test included).
+- Environment: Python 3.11.9 with all Linux-applicable `poetry.lock` packages (Prefect 3.6.29); Node 22.23.5 / npm 10.9.9.
+- Python (separate totals): Stage 03 203, 04 119, 05 108, 06 286, 07 15, 08 16 passed; integration 04 → 05 19, 06 → 07 → 08 14 passed; 0 failed, 0 errors, 0 skipped. Stage 02: no offline suite; PostgreSQL script NOT EXECUTED (D-03, not authorized).
+- Stage 10: typecheck and build pass (VM and container); browser checks 126/127 with system Chrome; the failure is `/favicon.ico` 404 requested by full Chrome (C-01), bundled Chromium unavailable.
+- Stage 11 documentary gates QG-01 to QG-11 re-checked: all pass. Repository governance checks: pass.
+- F-17: with Parquet 286 passed; without, 177 failed / 109 passed (unchanged).
+- Next: auditor and owner review; decisions on C-01 and D-03. Block D not started.
+
 ---
 
 ## 7. Acceptance criteria for each block (proposed, pending orchestrator approval)
@@ -208,6 +219,7 @@ A block is marked CLOSED only after the orchestrators have reviewed its evidence
 | D-02 | OI-13: tracking document `V1_STAGE_STATUS_AND_CLOSURE_PLAN.md` | Recommend recording that this document supersedes it and closing OI-13. |
 | D-03 | PostgreSQL connection test (`02 Data Platform/flows/test_postgres_connection.py`) | Execute in Block C with explicit owner authorization (local DB access), or record as not-executed with justification. |
 | D-04 | Scope of extra executable integration checks (Block B) (RESOLVED 2026-12-12 with Block B acceptance, per `V1_CLOSURE_B_INTEGRATION.md` §4: 04 → 05 test added; 03 → 06, 05 → 06 covered; 02 → 03, 03 → 04, 04 → 07 deferred; 08 → 09, 09 → 10, 10 → 11 documentary) | Executor recommendation in §10.3: one new lightweight 04 → 05 vocabulary-alignment test; no new tests for 02 → 03, 03 → 04, 03 → 06, 04 → 07, 05 → 06 with recorded justification; F-17 handled in Block C. Awaiting decision. |
+| D-03b | Block C: accept the Stage 10 browser result 126/127 (C-01, favicon request by full Chrome) as an environment deviation, or re-run with Playwright's bundled Chromium on the owner machine | Awaiting decision |
 | D-05 | Empty root folders `V1/`, `V2/`, `V3/` and tracked `Claude outputs/Stage10_10C_delivery.zip` | Leave, document, or remove (owner decision). |
 
 ---
@@ -235,6 +247,7 @@ Severity: Blocker (prevents V1 closure), Major (material inaccuracy or missing v
 | F-15 | Minor | OI-27: Blueprint `.docx` footer reads "Versión 1.0 \| Marzo 2026" while body states v1.1. Blueprint is frozen; any change requires separate owner authorization. Recommend record-only. | Register L47 | D | Open |
 | F-17 | Major | QUANTIFIED 2026-12-12: 177 of 286 Stage 06 tests fail without the local Parquet (`V1_CLOSURE_B_INTEGRATION.md` §5). Stage 06 tests that exercise 03 → 06 (`test_feature_snapshot_loader.py`, `test_strategy_dossier_adapter.py` and others) copy the four parquet files declared in the Stage 03 manifest from `data/features/technical_v1/1.0.0/`. Those files exist locally but are git-ignored (`.gitignore` L30). A clean checkout cannot reproduce these tests. | manifest `parquet_paths`; `git ls-files`; `.gitignore` | C, D | Open; to be quantified in Block C and recorded as a reproducibility limitation |
 | F-19 | Info | After the accepted external audit, the enforced dossier handoff status is still named `dossier_prepared_pending_final_audit`. Changing it would alter a Stage 05 contract and the Stage 06 expectations; recommend keeping it for V1 and documenting the meaning in Block D. | `05/reports/strategy_dossier.py` L39, L195–197 | D | Open, for orchestrator decision |
+| C-01 | Minor | Stage 10 browser check 126/127: `/favicon.ico` 404 under full Chrome; prototype has no favicon | `V1_CLOSURE_C_FINAL_REGRESSION.md` §4.2 | C (decision), D | Open |
 | F-18 | Info | Stages 06, 07 and 08 reuse top-level module names (`contracts`, `audit_trace`, `dry_run`), so they cannot share one Python import path. The integration test loads each stage in isolation. Not a defect for V1; a packaging item for V2. | `06/contracts/`, `07/src/contracts.py`, `08/src/contracts.py` | D (V2 carry-forward) | Recorded |
 | F-16 | Info | Empty root folders `V1/`, `V2/`, `V3/` (2026-12-05, not tracked by git) and a tracked delivery zip `Claude outputs/Stage10_10C_delivery.zip` are not referenced by the stage records. | `ls`; `git ls-files` | D | Open, decision D-05 |
 
@@ -344,6 +357,8 @@ fallback decorator technical debt (MASTER_STATUS §11 item 6).
 | 2026-12-12 | Access confirmation | `7f99e1a` | — | this document (rev 0.2) |
 | 2026-12-12 | Owner manual commit `b12e40b` (rev 0.2 of this document, plus `.DS_Store`) | `b12e40b` | — | — |
 | 2026-12-12 | Baseline acceptance recorded | `b12e40b` | — | this document (rev 0.3) |
+| 2026-12-12 | Owner manual commit `6ac751c` (Block B deliverables, A-evidence rev 0.4, tracker rev 0.8, `docs/09` status line) | `6ac751c` | — | — |
+| 2026-12-12 | Block C (tested snapshot identical in code to `6ac751c`) | `6ac751c` | `99 History/V1_CLOSURE_C_FINAL_REGRESSION.md` | B evidence (rev 0.2); this document (rev 0.9) |
 | 2026-12-12 | Owner manual commit `b35b369` (Block A remediation, evidence rev 0.3, tracker rev 0.6, `.DS_Store`) | `b35b369` | — | — |
 | 2026-12-12 | Block A acceptance and Block B | `b35b369` | `tests/integration/test_v1_handoff_04_05_status_vocabulary.py`; `99 History/V1_CLOSURE_B_INTEGRATION.md` | `05 Strategy Engine/docs/09_strategy_quality_gates.md` (rubric status line); A evidence file (rev 0.4); this document (rev 0.7) |
 | 2026-12-12 | Block A audit remediation | `2b16c49` | `05 Strategy Engine/tests/test_audit_remediation_a01_a02.py`; `06 Backtesting Engine/tests/test_strategy_dossier_adapter_stage05_validation.py` | Stage 05 `inputs_contract.py`, `candidate_registry.py`, `strategy_closure.py`, `docs/09_strategy_quality_gates.md`; Stage 06 `strategy_dossier_adapter.py`; evidence file (rev 0.3); this document (rev 0.6) |
