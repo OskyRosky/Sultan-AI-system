@@ -1,10 +1,10 @@
 # Sultan AI Trading System — V1 Final Verification & Closure
 
-- Document revision: 0.2
-- Last updated on: 2026-12-12 (America/Costa_Rica), executor access arrangement recorded
+- Document revision: 0.4
+- Last updated on: 2026-12-12 (America/Costa_Rica), Block A evidence package prepared; Block B mandatory 06 → 07 → 08 test implemented; D-04 recommendation
 - Created on: 2026-12-12 (America/Costa_Rica)
 - Process: V1 Final Verification & Closure (PoC → MVP transition)
-- Current activity: Initial Closure Baseline (read-only inspection)
+- Current activity: Block A evidence preparation and Block B execution, awaiting orchestrator review
 - Executor: Claude (technical executor)
 - Orchestrators and auditors: project owner (final authority) and ChatGPT (co-orchestrator)
 - V1 formal closure status: NOT CLOSED. Requires Blocks A–E acceptance and owner acceptance (Block F).
@@ -25,6 +25,8 @@ edge, production readiness, or authorization to trade or allocate capital.
 | --- | --- | --- |
 | 0.1 | 2026-12-12 | Created during the Initial Closure Baseline. Repository baseline, stage status, six-block plan, initial findings F-01 to F-16 and proposed execution sequence recorded. No existing file modified. |
 | 0.2 | 2026-12-12 | Executor access arrangement recorded (§2.1). Owner access question and instruction to keep this record updated added to §8.1. No other file modified. |
+| 0.3 | 2026-12-12 | Initial Closure Baseline accepted by the owner; block tracker (§6) updated with closure conditions; status-reporting convention recorded (§8.1). No other file modified. |
+| 0.4 | 2026-12-12 | Owner authorization for Block A evidence preparation and Block B recorded (§8.1). Block A evidence package created (`99 History/V1 Closure/A_Stage05_Audit_Evidence_Package.md`); audit not performed, D-01 open. Block B: permanent test `tests/integration/test_v1_handoff_06_07_08.py` (14 tests) implemented, passing and mutation-checked (§10); handoff coverage assessment and D-04 recommendation (§8.2, §10.3). F-03 and F-04 updated; F-17 and F-18 added. No existing application code, contract, test or authoritative document modified. |
 
 ---
 
@@ -122,15 +124,17 @@ capital, changes to risk limits, the V1/V2 boundary, Stage 12, renumbering.
 
 ## 6. Work-block execution tracker
 
-| Block | Status | Notes |
+A block is marked CLOSED only after the orchestrators have reviewed its evidence.
+
+| Block | Status | Remaining to close |
 | --- | --- | --- |
-| Initial Closure Baseline | DONE (pending orchestrator review) | This revision |
-| A — Stage 05 external audit | NOT STARTED | Independence arrangement requires orchestrator decision (§8, D-01) |
-| B — Cross-stage integration | NOT STARTED | |
-| C — Aggregate regression | NOT STARTED | Depends on B; PostgreSQL decision D-03 |
-| D — Documentation reconciliation & Closure Package | NOT STARTED | Inconsistencies confirmed in §12 |
-| E — Final architectural audit | NOT STARTED | Depends on A–D |
-| F — Owner acceptance & manual commit | NOT STARTED | Depends on E |
+| Initial Closure Baseline | CLOSED (owner accepted 2026-12-12) | — |
+| A — Stage 05 external audit | EVIDENCE PREPARED; AUDIT NOT STARTED | Independent reviewer decision D-01; audit report; orchestrator acceptance |
+| B — Cross-stage integration | IN PROGRESS (mandatory test done, awaiting review) | Orchestrator review of the 06 → 07 → 08 test; D-04 decision; any additional tests authorized under D-04 |
+| C — Aggregate regression | WAITING ON B | Full suites executed and recorded; PostgreSQL decision D-03 |
+| D — Documentation reconciliation & Closure Package | WAITING ON C | Findings F-05 to F-16 resolved or dispositioned; decisions D-02, D-05; Closure Package created |
+| E — Final architectural audit | WAITING ON A–D | Independent review of all V1 evidence; no open blockers |
+| F — Owner acceptance & manual commit | WAITING ON E | Explicit owner acceptance; closure recorded; owner manual commit |
 
 ### 6.1 Initial Closure Baseline — 2026-12-12, rev 0.1
 
@@ -140,6 +144,16 @@ capital, changes to risk limits, the V1/V2 boundary, Stage 12, renumbering.
 - Files modified: none.
 - Verification commands: `git branch --show-current`, `git log`, `git show --stat`, `git status --porcelain -uall`, `grep -rniE`, `find`, `ls`, `tail` (read-only).
 - Tests executed: none (regression deferred to Block C as instructed).
+- Next authorized activity: none until orchestrator review.
+
+### 6.2 Block A evidence preparation and Block B — 2026-12-12, rev 0.4
+
+- Scope authorized: prepare the Block A evidence package (not the audit); implement the mandatory 06 → 07 → 08 integration test; assess remaining handoffs and recommend D-04. D-01 kept open.
+- Work performed: read Stage 06 handoff, registry, metrics and simulation contracts; Stage 07 adapter, normalizer, fusion, confidence, risk handoff, dry-run; Stage 08 intake, gates, decision, dry-run; Stage 05 package layout, docs and tests; cross-stage references in Stages 03–08.
+- Files created: `tests/integration/test_v1_handoff_06_07_08.py`; `99 History/V1 Closure/A_Stage05_Audit_Evidence_Package.md`.
+- Files modified: this document only.
+- Environment: owner machine Linux VM shell; Python 3.10.12; isolated virtual environment outside the repository with pytest 9.2.0, pandas 2.3.3, pyarrow 25.0.1, jsonschema 4.26.0.
+- Verification commands and results: see §10.
 - Next authorized activity: none until orchestrator review.
 
 ---
@@ -161,6 +175,8 @@ capital, changes to risk limits, the V1/V2 boundary, Stage 12, renumbering.
 
 - 2026-12-12: session master prompt "V1 — Final Verification & Closure"; immediate assignment Initial Closure Baseline (§13 of the prompt).
 - 2026-12-12: owner asked the executor to confirm read and write access to the repository folder (confirmed, §2.1) and to keep this record updated.
+- 2026-12-12: owner accepted the Initial Closure Baseline. Reporting convention: every executor report to the owner includes the full block status table with what remains to close each block.
+- 2026-12-12: owner authorized (1) preparation of the Block A evidence package and (2) Block B with the mandatory 06 → 07 → 08 integration test, plus an assessment of remaining handoffs with D-04 recommendations based on specific coverage gaps. D-01 stays open while the owner confirms an independent reviewer. Block A evidence preparation must be reported separately from the audit itself.
 
 ### 8.2 Decisions required (open)
 
@@ -169,7 +185,7 @@ capital, changes to risk limits, the V1/V2 boundary, Stage 12, renumbering.
 | D-01 | Independent arrangement for the Stage 05 external audit | (a) ChatGPT as independent auditor over an evidence package prepared by Claude; (b) a separate Claude agent with no prior authoring context, under orchestrator-written criteria, with orchestrator acceptance; (c) human external reviewer. An executor self-assessment does not qualify. |
 | D-02 | OI-13: tracking document `V1_STAGE_STATUS_AND_CLOSURE_PLAN.md` | Recommend recording that this document supersedes it and closing OI-13. |
 | D-03 | PostgreSQL connection test (`02 Data Platform/flows/test_postgres_connection.py`) | Execute in Block C with explicit owner authorization (local DB access), or record as not-executed with justification. |
-| D-04 | Scope of extra executable integration checks (Block B) | Given F-04, decide whether 03 → 06 and 05 → 06 existing tests suffice, and whether 02 → 03, 03 → 04, 04 → 05 and 04 → 07 need new tests. |
+| D-04 | Scope of extra executable integration checks (Block B) | Executor recommendation in §10.3: one new lightweight 04 → 05 vocabulary-alignment test; no new tests for 02 → 03, 03 → 04, 03 → 06, 04 → 07, 05 → 06 with recorded justification; F-17 handled in Block C. Awaiting decision. |
 | D-05 | Empty root folders `V1/`, `V2/`, `V3/` and tracked `Claude outputs/Stage10_10C_delivery.zip` | Leave, document, or remove (owner decision). |
 
 ---
@@ -182,8 +198,8 @@ Severity: Blocker (prevents V1 closure), Major (material inaccuracy or missing v
 | --- | --- | --- | --- | --- | --- |
 | F-01 | Info | HEAD is `7f99e1a`, three commits after `1a338f7`; only `d278185` has content (Stage 11 acceptance). Baseline references are consistent. | `git show --stat` | — | Recorded |
 | F-02 | Blocker | No Stage 05 external audit evidence exists anywhere in the repository. Requirement stated in `05/docs/34` L55, `05/docs/35` L33, `05/docs/33` L64–66, enforced in `05/reports/strategy_dossier.py` L195–197. | Repository-wide search for audit reports | A | Open |
-| F-03 | Blocker | No permanent cross-stage integration test for 06 → 07 → 08. Root `tests/` is empty; 07 and 08 tests build inputs from literals. | `ls tests`; MASTER_STATUS §8 | B | Open |
-| F-04 | Major | MASTER_STATUS §8 understates existing cross-stage coverage: `06/tests/test_strategy_dossier_adapter.py` imports Stage 05 code (`05/mockups/strategy_dossier_mockups.py` → `05/reports/strategy_dossier.py`) and Stage 03 manifest and schema; `06/tests/test_feature_snapshot_loader.py` reads Stage 03 manifest, schema and gap report. 05 → 06 and 03 → 06 therefore have executable cross-stage component tests, to be confirmed in Block B. | Test file imports L12–35 | B, D | Open |
+| F-03 | Blocker | No permanent cross-stage integration test for 06 → 07 → 08. Root `tests/` is empty; 07 and 08 tests build inputs from literals. | `ls tests`; MASTER_STATUS §8 | B | Addressed by `tests/integration/test_v1_handoff_06_07_08.py` (rev 0.4); closes on orchestrator review |
+| F-04 | Major | CONFIRMED in rev 0.4 (§10.3). MASTER_STATUS §8 understates existing cross-stage coverage: `06/tests/test_strategy_dossier_adapter.py` imports Stage 05 code (`05/mockups/strategy_dossier_mockups.py` → `05/reports/strategy_dossier.py`) and Stage 03 manifest and schema; `06/tests/test_feature_snapshot_loader.py` reads Stage 03 manifest, schema and gap report. 05 → 06 and 03 → 06 therefore have executable cross-stage component tests, to be confirmed in Block B. | Test file imports L12–35 | B, D | Open |
 | F-05 | Major | MASTER_STATUS §6 row 11 states documentary maturity "no" although nine Stage 11 documents exist and are owner-accepted (prompt item 6). | MASTER_STATUS §6 | D | Open |
 | F-06 | Major | MASTER_STATUS §8 states "Stage 10 does not exist" (prompt item 7). | MASTER_STATUS §8 final paragraph | D | Open |
 | F-07 | Minor | Stage 10 record L135–136 states Stage 11 "is not started" (prompt item 4). | `10 Dashboard + Monitoreo.md` | D | Open |
@@ -195,14 +211,74 @@ Severity: Blocker (prevents V1 closure), Major (material inaccuracy or missing v
 | F-13 | Minor | OI-13: `V1_STAGE_STATUS_AND_CLOSURE_PLAN.md` does not exist. | Register L33, L84 | D | Open, decision D-02 |
 | F-14 | Minor | OI-18: `09/docs/04` L144 attributes the $1,500 paper notional to the Blueprint; the figure is in Memo §2.1, §2.2, §7.1. Stage 09 is closed; correction requires authorization. | Register L38 | D | Open |
 | F-15 | Minor | OI-27: Blueprint `.docx` footer reads "Versión 1.0 \| Marzo 2026" while body states v1.1. Blueprint is frozen; any change requires separate owner authorization. Recommend record-only. | Register L47 | D | Open |
+| F-17 | Major | Stage 06 tests that exercise 03 → 06 (`test_feature_snapshot_loader.py`, `test_strategy_dossier_adapter.py` and others) copy the four parquet files declared in the Stage 03 manifest from `data/features/technical_v1/1.0.0/`. Those files exist locally but are git-ignored (`.gitignore` L30). A clean checkout cannot reproduce these tests. | manifest `parquet_paths`; `git ls-files`; `.gitignore` | C, D | Open; to be quantified in Block C and recorded as a reproducibility limitation |
+| F-18 | Info | Stages 06, 07 and 08 reuse top-level module names (`contracts`, `audit_trace`, `dry_run`), so they cannot share one Python import path. The integration test loads each stage in isolation. Not a defect for V1; a packaging item for V2. | `06/contracts/`, `07/src/contracts.py`, `08/src/contracts.py` | D (V2 carry-forward) | Recorded |
 | F-16 | Info | Empty root folders `V1/`, `V2/`, `V3/` (2026-12-05, not tracked by git) and a tracked delivery zip `Claude outputs/Stage10_10C_delivery.zip` are not referenced by the stage records. | `ls`; `git ls-files` | D | Open, decision D-05 |
 
 ---
 
 ## 10. Integration verification evidence
 
-Not yet executed. Historical: ephemeral 06 → 07 → 08 contract check of
-2026-12-01 (MASTER_STATUS §8). Current permanent coverage: see F-03 and F-04.
+Historical: ephemeral 06 → 07 → 08 contract check of 2026-12-01 (MASTER_STATUS §8).
+
+### 10.1 Permanent 06 → 07 → 08 test (Block B, rev 0.4)
+
+File: `tests/integration/test_v1_handoff_06_07_08.py` (14 tests). Root
+`pyproject.toml` already declares `testpaths = ["tests"]`.
+
+Construction. The only synthetic input is a Stage 06 raw `SimulationResult`
+fixture mirroring the Stage 06 unit-test fixture. From it the test uses Stage 06
+`calculate_performance_diagnostics`, `create_raw_diagnostics_registry_record` and
+`create_raw_diagnostics_handoff_contract`; the serialized contract becomes Motor B
+input to Stage 07 `run_stage07_dry_run` (Motor A and Motor C are Stage 07 V1
+mocks with no executable upstream); the serialized `RiskHandoffPackage` goes to
+Stage 08 `run_stage08_dry_run`. Each stage is imported in isolation (F-18). No
+market data, real backtest or strategy parameters. Contract integration only.
+
+| Requirement | Test |
+| --- | --- |
+| Stage 06 RawDiagnosticsHandoffContract construction | `test_stage06_builds_raw_diagnostics_handoff_contract` |
+| Stage 07 Motor B adapter intake | `test_stage07_motor_b_adapter_accepts_stage06_contract` |
+| Stage 07 normalization, fusion, RiskHandoffPackage | `test_traceability_across_06_07_08` |
+| Stage 08 package acceptance | `test_traceability_across_06_07_08` |
+| Stage 08 risk decision | `test_stage08_risk_decision_blocks` |
+| Traceability and artifact relationships | `test_traceability_across_06_07_08`, `test_chain_is_deterministic` |
+| Blocked governance propagation | `test_blocked_governance_propagates_through_chain` |
+| Rejection of invalid or incomplete handoffs | `test_stage06_rejects_inconsistent_registry_lineage`, `test_incomplete_stage06_handoff_fails_closed_and_stays_blocked`, `test_invalid_stage06_scope_fails_closed`, `test_stage08_rejects_raw_stage06_contract_bypassing_stage07`, `test_stage08_rejects_stage07_intermediate_artifacts`, `test_stage08_rejects_package_with_wrong_target`, `test_stage08_rejects_package_missing_critical_field` |
+| Risk Engine veto | `test_risk_engine_veto_holds_against_optimistic_upstream_claims` |
+
+Result (repo root, `python -m pytest tests/integration -q -p no:cacheprovider`):
+14 passed, 0 failed, 0 skipped.
+
+### 10.2 Mutation check (sensitivity of the test)
+
+Run on a temporary copy of the repository outside the connected folder,
+deleted afterwards. Repository files were not modified.
+
+| Mutation | Result |
+| --- | --- |
+| Baseline copy | 14 passed |
+| M1 Stage 08 `RISK_DECISION_STATUS` set to `approved` | 4 failed |
+| M2 Stage 07 package drops fused-candidate lineage | 1 failed |
+| M3 Stage 07 Motor B adapter no longer fails closed | 2 failed |
+| M4 Stage 08 intake accepts raw Stage 06 source and missing fields | 3 failed |
+| M5 Stage 07 `PAPER_TRADING_READY` set to `True` | 1 failed |
+| Restored copy | 14 passed |
+
+### 10.3 Remaining handoff assessment and D-04 recommendation
+
+| Boundary | Executable today | Existing coverage | Gap | Recommendation |
+| --- | --- | --- | --- | --- |
+| 02 → 03 | yes; `03/features/ohlcv_loader.py` reads PostgreSQL `public.ohlcv_curated` | none without a database | needs live PostgreSQL | No new V1 test; decide with D-03 in Block C |
+| 03 → 04 | no; Stage 04 `build_research_dataset` takes in-memory DataFrames, no Stage 04 code reads Stage 03 output | Stage 04 unit tests only | conceptual boundary | No new test; classify as in-memory/conceptual for V1, V2 item |
+| 03 → 06 | yes; Stage 06 loader reads Stage 03 manifest, schema and snapshot | 9 Stage 06 test files reference Stage 03 artifacts | reproducibility only (F-17) | Covered; record F-17 limitation |
+| 04 → 05 | no; Stage 05 `strategy/inputs_contract.py` mirrors Stage 04 vocabularies, no import | none; statuses aligned by inspection (05 `SourceStatus` = union of 04 hypothesis and findings `VALID_STATUSES`) | silent vocabulary drift possible | ADD one lightweight test asserting the alignment; reads code only, no data |
+| 04 → 07 | no; Stage 07 Motor A is a V1 mock | none | Motor A real input is V2 | No new test; classify as documentary for V1 |
+| 05 → 06 | yes; Stage 06 adapter consumes a Stage 05 `StrategyDossier` built by Stage 05 code | `06/tests/test_strategy_dossier_adapter.py`, 22 passed 2026-12-12 | none for V1 | Covered |
+| 06 → 07 → 08 | yes | new permanent test (§10.1) | — | Done, pending review |
+| 08 → 09 | no; Stage 09 has no code | — | — | Documentary only, no adapter |
+| 09 → 10 | no; Stage 10 prototype runs on documentary fixtures | — | — | Documentary only, no adapter |
+| 10 → 11 | no; Stage 11 has no code | — | — | Documentary only, no adapter |
 
 ## 11. Regression test results
 
@@ -225,7 +301,8 @@ code constants scheduled for Block E.
 ## 14. Remaining limitations and unresolved issues
 
 - Stage 05 external audit unevidenced (F-02).
-- No permanent integration test (F-03).
+- Permanent 06 → 07 → 08 integration test implemented, pending review (F-03).
+- Stage 06 tests depend on untracked local parquet data (F-17).
 - Scheduler health and data freshness unverified (F-10).
 - PostgreSQL test not executed (D-03).
 - Eighteen Stage 11 future-activation requirements open (register §1.2); carried to V2, not resolved by V1 closure.
@@ -242,6 +319,9 @@ fallback decorator technical debt (MASTER_STATUS §11 item 6).
 | --- | --- | --- | --- | --- |
 | 2026-12-12 | Initial Closure Baseline | `7f99e1a` | this document (rev 0.1) | none |
 | 2026-12-12 | Access confirmation | `7f99e1a` | — | this document (rev 0.2) |
+| 2026-12-12 | Owner manual commit `b12e40b` (rev 0.2 of this document, plus `.DS_Store`) | `b12e40b` | — | — |
+| 2026-12-12 | Baseline acceptance recorded | `b12e40b` | — | this document (rev 0.3) |
+| 2026-12-12 | Block A evidence and Block B | `b12e40b` | `tests/integration/test_v1_handoff_06_07_08.py`; `99 History/V1 Closure/A_Stage05_Audit_Evidence_Package.md` | this document (rev 0.4) |
 
 ## 17. Final architectural audit results
 
