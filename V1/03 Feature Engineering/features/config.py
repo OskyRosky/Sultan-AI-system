@@ -17,10 +17,12 @@ except ImportError:
 
 
 FEATURE_ENGINEERING_DIR = Path(__file__).resolve().parents[1]
-PROJECT_ROOT = FEATURE_ENGINEERING_DIR.parent
+# V1 archive layout: stages live under V1/, shared data/ stays at the repository root.
+STAGES_ROOT = FEATURE_ENGINEERING_DIR.parent
+PROJECT_ROOT = FEATURE_ENGINEERING_DIR.parents[1]
 DATA_FEATURES_DIR = PROJECT_ROOT / "data" / "features"
 LOCAL_ENV_FILE = FEATURE_ENGINEERING_DIR / ".env"
-DATA_PLATFORM_ENV_FILE = PROJECT_ROOT / "02 Data Platform" / ".env"
+DATA_PLATFORM_ENV_FILE = STAGES_ROOT / "02 Data Platform" / ".env"
 
 DB_NAME = "sultan_ai"
 DB_USER = "sultan_user"

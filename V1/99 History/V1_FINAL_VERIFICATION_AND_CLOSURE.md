@@ -1,13 +1,13 @@
 # Sultan AI Trading System — V1 Final Verification & Closure
 
-- Document revision: 0.15
-- Last updated on: 2026-12-12 (America/Costa_Rica), Block E executor verification delivered for review
+- Document revision: 0.17
+- Last updated on: 2026-12-12 (America/Costa_Rica), Block E accepted; V1 formally accepted by the owner (Block F)
 - Created on: 2026-12-12 (America/Costa_Rica)
 - Process: V1 Final Verification & Closure (PoC → MVP transition)
-- Current activity: Block E awaiting auditor and owner review
+- Current activity: V1 closed; archive relocation into `V1/` and owner's manual closure commit
 - Executor: Claude (technical executor)
 - Orchestrators and auditors: project owner (final authority) and ChatGPT (co-orchestrator)
-- V1 formal closure status: NOT CLOSED. Requires Blocks A–E acceptance and owner acceptance (Block F).
+- V1 formal closure status: CLOSED as a Proof of Concept — formally accepted by the owner on 2026-12-12 (America/Costa_Rica). Evidence baseline `9173af2`; closure commit pending (owner).
 
 ---
 
@@ -26,6 +26,8 @@ edge, production readiness, or authorization to trade or allocate capital.
 | 0.1 | 2026-12-12 | Created during the Initial Closure Baseline. Repository baseline, stage status, six-block plan, initial findings F-01 to F-16 and proposed execution sequence recorded. No existing file modified. |
 | 0.2 | 2026-12-12 | Executor access arrangement recorded (§2.1). Owner access question and instruction to keep this record updated added to §8.1. No other file modified. |
 | 0.3 | 2026-12-12 | Initial Closure Baseline accepted by the owner; block tracker (§6) updated with closure conditions; status-reporting convention recorded (§8.1). No other file modified. |
+| 0.17 | 2026-12-12 | V1 archive relocation: `00`–`11` and `99 History` moved into `V1/`; root symlink for `02 Data Platform`; minimal path adjustments; verification recorded (§6.11; package §16). |
+| 0.16 | 2026-12-12 | Block F: owner accepted Block E and formally accepted V1 as a Proof of Concept; F-20 resolved (decision log), E-01 and E-02 corrected; §6, §6.10, §8.1, §9.1, §17, §18 updated. Evidence baseline `9173af2`; closure commit pending. |
 | 0.15 | 2026-12-12 | Block E executor verification delivered: `99 History/V1_CLOSURE_E_FINAL_ARCHITECTURAL_AUDIT.md` (recommendation: accept; no blocker; findings E-01 to E-03; Block F prerequisites). |
 | 0.14 | 2026-12-12 | Block D accepted by the owner after ChatGPT's review of the corrected package; Block E authorized. Tracker, §6.8 Block E baseline, §8.1, §16 updated. |
 | 0.13 | 2026-12-12 | Original Stage 05 audit report stored unchanged at `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` (SHA-256 verified); Block A row, §9.1 F-02 and §16 updated. |
@@ -167,8 +169,8 @@ A block is marked CLOSED only after the orchestrators have reviewed its evidence
 | B — Cross-stage integration | CLOSED (owner accepted 2026-12-12 after ChatGPT review) | — Evidence: `V1_CLOSURE_B_INTEGRATION.md` |
 | C — Aggregate regression | CLOSED (owner accepted 2026-12-12 after ChatGPT review) | — Evidence: `V1_CLOSURE_C_FINAL_REGRESSION.md` (exceptions C-01, D-03, F-17 accepted) |
 | D — Documentation reconciliation & Closure Package | CLOSED (owner accepted 2026-12-12 after ChatGPT review) | — Evidence: `V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md` |
-| E — Final architectural audit | AWAITING AUDITOR AND OWNER REVIEW (executor recommendation: accept) | Independent review of all V1 evidence; no open blockers |
-| F — Owner acceptance & manual commit | WAITING ON E | Explicit owner acceptance; decision-log entries (F-20); closure recorded; owner manual commit |
+| E — Final architectural audit | CLOSED (owner accepted 2026-12-12 after ChatGPT review) | Independent review of all V1 evidence; no open blockers |
+| F — Owner acceptance & manual commit | V1 FORMALLY ACCEPTED 2026-12-12; closure recorded | Owner's manual closure commit (reference to be recorded after commit) |
 
 ### 6.1 Initial Closure Baseline — 2026-12-12, rev 0.1
 
@@ -213,6 +215,21 @@ A block is marked CLOSED only after the orchestrators have reviewed its evidence
 - Stage 11 documentary gates QG-01 to QG-11 re-checked: all pass. Repository governance checks: pass.
 - F-17: with Parquet 286 passed; without, 177 failed / 109 passed (unchanged).
 - Next: auditor and owner review; decisions on C-01 and D-03. Block D not started.
+
+### 6.11 V1 archive relocation — 2026-12-12, rev 0.17
+
+- Owner decision (2026-12-12): move all 13 directories into `V1/` and keep a root symlink `02 Data Platform -> V1/02 Data Platform` so the LaunchAgents' absolute path keeps working (owner chose this option when asked; LaunchAgents not modified).
+- Collision check: `V1/` was empty. 13 directories moved, 20,054 files preserved; no stage directory left at the root except the symlink.
+- Path adjustments, verification and remaining unverified items: package §16. Stage 05 audit report SHA-256 unchanged.
+- This document now lives at `V1/99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md`; earlier path references in this record describe the pre-relocation layout.
+
+### 6.10 Block F — formal V1 acceptance — 2026-12-12, rev 0.16
+
+- Baseline verified: branch `main`, HEAD `9173af2adb13247269ab68f427687e04c617b086` (2026-12-12 20:15 -0600) contains all evidence through Block E; working tree clean except `M .DS_Store` and `?? .claude/settings.local.json` (both excluded).
+- Owner decisions (2026-12-12, America/Costa_Rica): Block E accepted after ChatGPT's review; V1 formally accepted as a Proof of Concept; relocation of `00`–`11` and `99 History` into `V1/` authorized.
+- F-20 resolved: nine entries added to `00 Inicio/03_decision_log.md` with original dates (2026-12-05 Stage 11 acceptance; 2026-12-12 closure decisions and V1 acceptance) and the entry-date marker. E-01 and E-02 corrected.
+- Accepted limitations unchanged: C-01, D-03 (four items), F-17, C-02, C-03, B-02, F-18; 18 Stage 11 future-activation requirements open. All operational restrictions and governance flags unchanged.
+- Closure commit: pending; the owner commits manually in GitHub Desktop.
 
 ### 6.9 Block E — 2026-12-12, rev 0.15
 
@@ -260,6 +277,7 @@ A block is marked CLOSED only after the orchestrators have reviewed its evidence
 
 ### 8.1 Received instructions
 
+- 2026-12-12: owner accepted Block E after ChatGPT's review and formally accepted V1 as a Proof of Concept; authorized relocating `00 Inicio` … `11 Live Small + Escalamiento` and `99 History` into `V1/` with only the path adjustments needed to preserve behavior; no service reconfiguration; owner commits manually.
 - 2026-12-12: owner accepted Block D after ChatGPT's review of the corrected package and authorized Block E. The original audit report may stay uncommitted until the owner's final manual commit. Formal V1 acceptance not recorded.
 - 2026-12-12: session master prompt "V1 — Final Verification & Closure"; immediate assignment Initial Closure Baseline (§13 of the prompt).
 - 2026-12-12: owner asked the executor to confirm read and write access to the repository folder (confirmed, §2.1) and to keep this record updated.
@@ -310,7 +328,7 @@ Same dispositions as `V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md` §6.
 | F-17 | Accepted limitation, carried to V2: 286/286 with local Parquet, 109/286 without (177 missing-file failures) |
 | F-18 | Carried to V2 |
 | F-19 | Corrected (Stage 05 record §10, rev 1.4): V1 permits the verified synthetic 05 → 06 handoff; identifier preserved |
-| F-20 | OPEN, assigned to Block F |
+| F-20 | Resolved in Block F: nine decision-log entries with original dates and the marker `[registrada en el decision log 2026-12-12]` |
 | C-01 | Accepted: 126/127 with system Chrome; bundled-Chromium run unverified |
 | C-02 | Accepted limitation |
 | C-03 | Accepted limitation, carried to V2 |
@@ -318,6 +336,9 @@ Same dispositions as `V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md` §6.
 | B-02 | Carried to V2 |
 | D-03 | Not executed; four items carried to V2 separately |
 | P11 | The four transferred Stage 11 issues (OI-13, OI-18, OI-26, OI-27) were reviewed; no separate P11 register or mapping was identified |
+| E-01 | Corrected: MASTER_STATUS §4 cites amendment commit `222f7fa` |
+| E-02 | Corrected: README, backlog, MASTER_STATUS §13 note |
+| E-03 | Recorded (Info); no action required |
 | Stage 11 future activation | 18 requirements remain OPEN |
 
 ### 9.2 Historical register (rows as first recorded; Status column updated only where noted)
@@ -483,6 +504,8 @@ the Prefect fallback decorator technical debt (MASTER_STATUS §11 item 6).
 | 2026-12-12 | Baseline acceptance recorded | `b12e40b` | — | this document (rev 0.3) |
 | 2026-12-12 | Owner manual commit `6ac751c` (Block B deliverables, A-evidence rev 0.4, tracker rev 0.8, `docs/09` status line) | `6ac751c` | — | — |
 | 2026-12-12 | Owner manual commit `f5a5f4c` (Block C deliverable, tracker rev 0.9) | `f5a5f4c` | — | — |
+| 2026-12-12 | Owner manual commit `9173af2` (Block D acceptance, Block E report, Stage 05 audit report) | `9173af2` | — | — |
+| 2026-12-12 | Block F: formal V1 acceptance | `9173af2` | — | decision log; README; backlog; MASTER_STATUS (3.9); package (0.5); E report (0.2); `00 Inicio.md` (1.4); this document (0.16) |
 | 2026-12-12 | Block E executor verification | `52a95d7` | `99 History/V1_CLOSURE_E_FINAL_ARCHITECTURAL_AUDIT.md` | this document (rev 0.15) |
 | 2026-12-12 | Block D acceptance, Block E authorized | `52a95d7` | — | D package (rev 0.4); MASTER_STATUS (rev 3.8); this document (rev 0.14) |
 | 2026-12-12 | Original audit report stored | `52a95d7` | `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` | A evidence (rev 0.5); D package (rev 0.3); `05 Strategy Engine.md` (rev 1.5); MASTER_STATUS §11; this document (rev 0.13) |
@@ -498,6 +521,8 @@ the Prefect fallback decorator technical debt (MASTER_STATUS §11 item 6).
 
 ## 17. Final architectural audit results
 
+ACCEPTED by the owner on 2026-12-12 after ChatGPT's review.
+
 Executor verification delivered 2026-12-12: `99 History/V1_CLOSURE_E_FINAL_ARCHITECTURAL_AUDIT.md`
 (rev 0.1). Checklist: 6 PASS, 3 PASS WITH ACCEPTED LIMITATION, 1 PASS with
 F-20 open by design; no FAIL; NOT VERIFIED only for the accepted exceptions
@@ -507,4 +532,17 @@ decision.
 
 ## 18. Owner acceptance and formal V1 closure status
 
-V1 is NOT formally closed. No owner acceptance recorded for this process.
+V1 is CLOSED as a Proof of Concept. Formal owner acceptance: 2026-12-12
+(America/Costa_Rica), after acceptance of Blocks A–E.
+
+- Evidence baseline: `9173af2adb13247269ab68f427687e04c617b086`.
+- Closure commit: PENDING — to be recorded after the owner's manual commit.
+- Meaning: architectural and technical feasibility established. No empirical
+  trading edge, profitability, statistical validation or operational
+  readiness is claimed. No authorization for paper trading, live trading or
+  capital allocation. V1 closure authorizes V2 planning only; V2 development
+  requires its own authorization.
+- Accepted limitations carried to V2: package §11.
+
+Historical (rev 0.15 and earlier): "V1 is NOT formally closed. No owner
+acceptance recorded for this process."

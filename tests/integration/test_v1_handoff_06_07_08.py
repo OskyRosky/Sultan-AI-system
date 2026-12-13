@@ -28,9 +28,10 @@ import pytest
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-STAGE06_ROOT = REPO_ROOT / "06 Backtesting Engine"
-STAGE07_SRC = REPO_ROOT / "07 Signal Fusion + LLM Motors" / "src"
-STAGE08_SRC = REPO_ROOT / "08 Risk Engine" / "src"
+V1_ROOT = REPO_ROOT / "V1"  # stage folders archived under V1/
+STAGE06_ROOT = V1_ROOT / "06 Backtesting Engine"
+STAGE07_SRC = V1_ROOT / "07 Signal Fusion + LLM Motors" / "src"
+STAGE08_SRC = V1_ROOT / "08 Risk Engine" / "src"
 
 BASE_TIME = datetime(2026, 1, 1, tzinfo=timezone.utc)
 

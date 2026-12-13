@@ -2,8 +2,8 @@
 """Offline export of Stage 02 curated OHLCV for the Stage 10 prototype.
 
 Reads   data/curated/ohlcv/{SYMBOL}/{TIMEFRAME}/ohlcv_{run_id}.parquet  (read-only)
-Writes  10 Dashboard + Monitoreo/prototype/public/data/ohlcv/{SYMBOL}_{TIMEFRAME}.json
-        10 Dashboard + Monitoreo/prototype/public/data/ohlcv/manifest.json
+Writes  V1/10 Dashboard + Monitoreo/prototype/public/data/ohlcv/{SYMBOL}_{TIMEFRAME}.json
+        V1/10 Dashboard + Monitoreo/prototype/public/data/ohlcv/manifest.json
 
 Rules (reused from 02 Data Platform):
 - Unique key: exchange + symbol + timeframe + timestamp
@@ -36,7 +36,7 @@ KEY = ["exchange", "symbol", "timeframe", "timestamp"]
 OHLCV = ["open", "high", "low", "close", "volume"]
 INTERVALS = {"1d": pd.Timedelta(days=1), "4h": pd.Timedelta(hours=4)}
 SOURCE_DIR = Path("data/curated/ohlcv")
-OUT_DIR = Path("10 Dashboard + Monitoreo/prototype/public/data/ohlcv")
+OUT_DIR = Path("V1/10 Dashboard + Monitoreo/prototype/public/data/ohlcv")
 
 
 def iso(ts: pd.Timestamp | None) -> str | None:

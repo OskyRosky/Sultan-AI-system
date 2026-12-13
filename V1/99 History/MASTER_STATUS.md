@@ -1,10 +1,11 @@
 # Sultan AI Trading System — Master Status
 
-- Document revision: 3.8
+- Document revision: 3.10
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Last corrected on: 2026-12-02 (America/Costa_Rica)
-- Last updated on: 2026-12-12 (America/Costa_Rica), V1 Final Verification & Closure: Blocks A–D accepted; Block E authorized
-- Current phase: V1 Final Verification & Closure (`99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md`); Block E authorized; V1 is NOT formally closed
+- Last updated on: 2026-12-12 (America/Costa_Rica), V1 formally accepted by the owner on 2026-12-12 (America/Costa_Rica) as a Proof of Concept; Blocks A–E accepted
+- Current phase: V1 CLOSED as a Proof of Concept (formal owner acceptance 2026-12-12; evidence baseline `9173af2`; closure commit pending). V2 not started.
+- Repository layout: since 2026-12-12 the stage folders `00`–`11` and `99 History` live under `V1/`; read stage paths in this document relative to `V1/` (closure package §16).
 - Execution timestamp of the test run: 2026-12-02 UTC
 - Reconciliation type: Project Recovery & Historical Reconciliation, revision 3 (final corrections)
 - Verification: direct read-only repository inspection, test execution, and an
@@ -95,7 +96,8 @@ sequential. Motor C can modulate Motor A weights during high-severity events.
 ## 4. Current V1/V2 boundary
 
 Authority: `00 Inicio/06_v1_completion_strategy_and_v2_operational_roadmap.md`,
-commit `3012616`, 2026-06-21.
+commit `3012616`, 2026-06-21; amendment of 2026-12-02 (section 13) committed
+in `222f7fa`, 2026-12-04 (E-01).
 
 V1 is structural completion: contract-connected, audit-ready, traceable,
 non-operational where required, blocked-by-default for paper and live
@@ -129,7 +131,7 @@ Block 3 — 08 Minimal Executable Dry-Run                             [done]
 Block 4 — 09 Non-Operational Framework Charter                      [done]
 Block 5 — 10 Dashboard + Monitoreo V1 Non-Operational Architecture  [done, closed 2026-12-05]
 Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary Arch. [done, documentary closure accepted 2026-12-05]
-Block 7 — V1 Closure Package                                        [in progress: V1 Final Verification & Closure; Blocks A–D accepted 2026-12-12; Block E authorized]
+Block 7 — V1 Closure Package                                        [done: Blocks A–E accepted; V1 formally accepted 2026-12-12]
 ```
 
 ---
@@ -333,7 +335,7 @@ PARALLELIZABLE WORK:
 | 5 | Verification of other executable handoff boundaries where required | Verification | DONE: accepted 2026-12-12 (Block B, D-04) |
 | 6 | Final aggregate regression testing | Verification | DONE: accepted 2026-12-12 (Block C) |
 | 7 | V1 Closure Package | Development | DONE: accepted 2026-12-12 (Block D) |
-| 8 | Full V1 architectural audit and formal closure | Verification | Pending (Blocks E and F) |
+| 8 | Full V1 architectural audit and formal closure | Verification | DONE: Block E accepted; V1 formally accepted 2026-12-12; closure commit pending (owner) |
 
 Items 3 to 6 and 8 are verification obligations of the V1 Closure Package.
 They are not implemented during documentation-only correction cycles. V1
@@ -439,8 +441,8 @@ Revision 3 corrects four further statements of its own earlier revisions:
 | 4 | Mandatory Stage 05 external audit | Verification | DONE 2026-12-12 (Block A) |
 | 5 | Permanent integration verification 06 → 07 → 08 | Verification | DONE 2026-12-12 (Block B) |
 | 6 | Global V1 Closure Package | Development | DONE 2026-12-12 (Block D accepted) |
-| 7 | Full V1 audit and formal closure | Verification | Pending: Block E authorized 2026-12-12; Block F after E |
-| 8 | V2 planning, following the dependency sequence in section 9 | Planning | Pending |
+| 7 | Full V1 audit and formal closure | Verification | DONE 2026-12-12 (Blocks E, F) |
+| 8 | V2 planning, following the dependency sequence in section 9 | Planning | Pending; requires its own authorization |
 
 Items 4 and 5 are independent verification activities and may run in parallel
 with items 2 and 3.
@@ -450,10 +452,12 @@ FRAMEWORK. STAGE 11 LIVE SMALL + ESCALAMIENTO IS CLOSED (2026-12-05, OWNER
 ACCEPTANCE) AS A BLOCKED DOCUMENTARY ARCHITECTURE; IT CONFERS NO OPERATIONAL
 AUTHORIZATION. THE REMAINING V1 WORK IS ITEMS 4 TO 7.
 
-UPDATE 2026-12-12: items 4 and 5 are done and accepted; the aggregate
-regression is accepted; item 6 is proposed in
-`V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md`; item 7 (Blocks E and F)
-remains. V1 is not formally closed.
+UPDATE 2026-12-12 (final): items 4 to 7 are done. The aggregate regression,
+the V1 Closure Package (`V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md`)
+and the final architectural audit (`V1_CLOSURE_E_FINAL_ARCHITECTURAL_AUDIT.md`)
+are accepted, and V1 was formally accepted by the owner on 2026-12-12. Earlier
+wording of this note (written before Block D acceptance) said item 6 was
+proposed and that V1 was not formally closed; corrected for E-02.
 
 ## 14. Recommended V1 closure plan
 
@@ -547,6 +551,7 @@ suite in its own process. Totals are not summed across categories.
 | `V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` | Block A: Stage 05 audit evidence, remediation A-01 to A-04, acceptance |
 | `V1_CLOSURE_B_INTEGRATION.md` | Block B: integration tests, handoff coverage matrix, D-04 |
 | `V1_CLOSURE_C_FINAL_REGRESSION.md` | Block C: final aggregate regression, D-03, F-17 |
+| `V1_CLOSURE_E_FINAL_ARCHITECTURAL_AUDIT.md` | Block E: final architectural audit (accepted 2026-12-12) |
 | `V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md` | Block D: documentation reconciliation and V1 Closure Package (accepted 2026-12-12) |
 | `11 Live Small + Escalamiento.md` | H01 scope conflict in full; 11.A and execution Blocks 1–4 (§18.1–§18.4); D8 corrected (§14); owner acceptance of the documentary closure (§18.5) |
 
@@ -563,6 +568,8 @@ suite in its own process. Totals are not summed across categories.
 | 3.2 | 2026-12-05 | Stage 10 enhancement "Precios históricos": read-only historical OHLCV view (BTCUSDT, ETHUSDT; 4h, 1d) from an offline export of Stage 02 curated Parquet with the Stage 02 duplicate rule; gaps shown unfilled. 127/127 browser checks; plotted candles cross-checked against the source; clean-checkout build of the repository copy verified on the owner machine's Linux VM shell. 10.C history updates applied. Architecture review (10.D) and closure (10.E) pending. Operational start remains blocked. |
 | 3.3 | 2026-12-05 | Stage 10 closed as a non-operational dashboard and monitoring framework (`10 Dashboard + Monitoreo/docs/99_dashboard_monitoring_closure.md`) after the 10.D closeout review (`10D_closeout_review.md`) found no material blockers. Owner local launch and visual acceptance recorded separately from the 127 authoring-workspace checks. `handoff_to_11 = documentary_only`; `stage_11_operational_start_allowed = false`. All paper and live blocks preserved. Global V1 closure still requires Stage 11, the Stage 05 external audit, a permanent integration test, aggregate regression and the V1 Closure Package. |
 | 3.4 | 2026-12-05 | Stage 11 documentary package delivered (execution Blocks 1–4): components 11.0–11.5 and 11.99 in `11 Live Small + Escalamiento/docs/`, closure artifact `99_live_small_scaling_closure.md` pending owner acceptance. D8 corrected in the Stage 11 record §14. Status updated in §4, §5, §10, §11 (new item 9), §13 and §16. Governance flags in §7 unchanged; global V1 obligations in §10 items 3–8 and §14 unchanged. |
+| 3.10 | 2026-12-12 | V1 archive layout: stage folders and `99 History` moved into `V1/` (this file is now `V1/99 History/MASTER_STATUS.md`); root symlink `02 Data Platform`; see closure package §16. Path references below describe the pre-relocation layout. |
+| 3.9 | 2026-12-12 | V1 formally accepted by the owner as a Proof of Concept; Block E accepted. Header, §4 (E-01 amendment commit `222f7fa`; Block 7 done), §10 item 8, §13 (E-02 note corrected; items 7–8), §16 updated. Evidence baseline `9173af2`; closure commit pending (owner). Governance flags §7 unchanged. |
 | 3.8 | 2026-12-12 | Block D (V1 Closure Package) accepted by the owner; Block E authorized (header, §4, §10 item 7, §13 item 6–7). Governance flags §7 unchanged. V1 not formally closed. |
 | 3.7 | 2026-12-12 | Original Stage 05 audit report stored and indexed (§11 item 2, §16). Governance flags §7 unchanged. |
 | 3.6 | 2026-12-12 | V1 Final Verification & Closure, Block D reconciliation. Header phase line; H03 resolved and H10 updated (§2); Block 7 in progress (§4); Stage 05 and 06 rows updated with 2026-12-12 counts and audit acceptance, 2026-12-12 totals added (§5); Stage 02 and Stage 11 maturity corrected (§6); current integration status §8.0 added, historical table kept as §8.1, "Stage 10 does not exist" corrected; §10, §11 (Uncertainty 4 corrected per D-B6, F-17 added), §13 updated; §15.1 final regression added; V1 closure documents indexed (§16). Governance flags §7 unchanged. Historical text preserved. |

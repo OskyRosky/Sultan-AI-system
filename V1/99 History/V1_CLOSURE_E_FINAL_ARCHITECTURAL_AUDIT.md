@@ -1,10 +1,11 @@
 # Block E — Final Architectural Audit (executor verification)
 
-- Document revision: 0.1
+- Document revision: 0.2
 - Date: 2026-12-12 (America/Costa_Rica)
 - Prepared by: Claude (technical executor). This is the executor's verification and recommendation, not an independent audit verdict.
 - Independent review: ChatGPT. Decision: Oscar (owner).
-- Status: AWAITING AUDITOR AND OWNER REVIEW. Block E is not closed. V1 is not formally closed.
+- Status: ACCEPTED by the owner on 2026-12-12 after ChatGPT's review. Findings E-01 and E-02 corrected and F-20 resolved in Block F. V1 formally accepted by the owner on 2026-12-12 (America/Costa_Rica) as a Proof of Concept.
+- Original status (rev 0.1): awaiting auditor and owner review.
 
 Provenance labels: EXEC = executed by Claude in this block; EXEC-A..D =
 executed by Claude in an earlier accepted block; AUDIT = ChatGPT independent
@@ -161,3 +162,4 @@ Determining criteria:
 | Rev | Date | Change |
 | --- | --- | --- |
 | 0.1 | 2026-12-12 | Executor verification and recommendation delivered for review. |
+| 0.2 | 2026-12-12 | Owner acceptance recorded; E-01, E-02 and F-20 closed in Block F. |

@@ -12,7 +12,7 @@ echo "VS Code CLI:"
 code --version | head -n 3
 echo ""
 
-echo "## Repository stage structure"
+echo "## Repository stage structure (V1 archive)"
 for stage in \
   "00 Inicio" \
   "01 Blueprint + Memo" \
@@ -27,10 +27,10 @@ for stage in \
   "10 Dashboard + Monitoreo" \
   "11 Live Small + Escalamiento"
 do
-  if [ -d "$stage" ]; then
-    echo "$stage: present"
+  if [ -d "V1/$stage" ]; then
+    echo "V1/$stage: present"
   else
-    echo "$stage: missing"
+    echo "V1/$stage: missing"
   fi
 done
 echo ""

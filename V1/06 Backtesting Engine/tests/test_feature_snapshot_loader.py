@@ -50,7 +50,7 @@ def _write_manifest(tmp_path: Path, payload: dict[str, object]) -> Path:
 def _copy_declared_parquets(tmp_path: Path, payload: dict[str, object]) -> None:
     for series in payload["series"]:
         for parquet_path in series["parquet_paths"]:
-            source_path = REPO_ROOT / parquet_path
+            source_path = REPO_ROOT.parent / parquet_path  # data/ is at the repository root, above V1/
             target_path = tmp_path / parquet_path
             target_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source_path, target_path)

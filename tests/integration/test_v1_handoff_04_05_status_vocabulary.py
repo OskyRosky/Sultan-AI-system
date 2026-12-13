@@ -22,8 +22,9 @@ import pytest
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-STAGE04_RESEARCH = REPO_ROOT / "04 Research Layer" / "research"
-STAGE05_ROOT = REPO_ROOT / "05 Strategy Engine"
+V1_ROOT = REPO_ROOT / "V1"  # stage folders archived under V1/
+STAGE04_RESEARCH = V1_ROOT / "04 Research Layer" / "research"
+STAGE05_ROOT = V1_ROOT / "05 Strategy Engine"
 
 
 def _load_stage04_module(name: str):

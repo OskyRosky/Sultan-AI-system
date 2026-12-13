@@ -240,6 +240,8 @@ Horarios:
 18:05 America/Costa_Rica
 ```
 
+Nota (2026-12-12, archivo de V1): la carpeta real ahora es `V1/02 Data Platform`. La ruta de abajo, usada por los LaunchAgents, se mantiene válida mediante el symlink `02 Data Platform -> V1/02 Data Platform` en la raíz del repositorio; los plist no se modificaron. El script ejecuta `V1/02 Data Platform/flows/ingest_ohlcv_flow.py` y escribe sus logs en `V1/02 Data Platform/logs/ohlcv_reconciliation/`.
+
 Ambos LaunchAgents ejecutan:
 
 ```bash

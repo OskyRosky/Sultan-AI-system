@@ -1,7 +1,7 @@
 # 00 Inicio — Historical Record
 
 - Stage: `00 Inicio`
-- Document revision: 1.3
+- Document revision: 1.4
 - Last updated on: 2026-12-12 (America/Costa_Rica), V1 closure Block D reconciliation
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
@@ -114,13 +114,13 @@ log keeps receiving entries.
   2026-12-01 and 2026-12-02 rows broke the Markdown table so that later rows
   did not render. The blank line was removed and a blank line was added before
   the retrospective-entries note. No entry text changed.
-- OPEN FOR BLOCK F. Decisions taken after 2026-12-05 are not yet in the log:
+- RESOLVED IN BLOCK F (2026-12-12, F-20). Nine entries were added with their original decision dates and the marker `[registrada en el decision log 2026-12-12]`; the log holds 29 entries. Original text: "OPEN FOR BLOCK F. Decisions taken after 2026-12-05 are not yet in the log:
   Stage 11 owner acceptance (2026-12-05, recorded in the Stage 11 history
   §18.5; the 2026-12-05 log row was kept as written at the owner's
   instruction) and the V1 Final Verification & Closure decisions of
   2026-12-12 (Block A to C acceptances, D-01, D-03, D-04 dispositions). They
   are recorded in `99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md` §8 and are
-  proposed for the log at Block F.
+  proposed for the log at Block F."
 - `04_backlog_inicial.md` is historical and superseded by root `backlog.md`.
 
 ## 12. Remaining V1 work
@@ -157,4 +157,5 @@ closure.
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
 | 1.2 | 2026-12-02 | Decision log gap recorded as resolved. Stage 11 scope decision added. |
+| 1.4 | 2026-12-12 | V1 closure Block F: F-20 resolved (nine decision-log entries, 29 total). |
 | 1.3 | 2026-12-12 | V1 closure Block D: entry count updated to 20 (17 as of 2026-12-02 preserved); OI-26 table break corrected in `03_decision_log.md`; decisions after 2026-12-05 identified as pending log entries for Block F. |

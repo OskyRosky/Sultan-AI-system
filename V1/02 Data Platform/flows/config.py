@@ -10,7 +10,8 @@ from dotenv import load_dotenv
 
 
 DATA_PLATFORM_DIR = Path(__file__).resolve().parents[1]
-PROJECT_ROOT = DATA_PLATFORM_DIR.parent
+# V1 archive layout: stages live under V1/, shared data/ stays at the repository root.
+PROJECT_ROOT = DATA_PLATFORM_DIR.parents[1]
 DEFAULT_ENV_FILE = DATA_PLATFORM_DIR / ".env"
 
 

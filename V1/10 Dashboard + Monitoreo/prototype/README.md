@@ -21,13 +21,15 @@ Contracts: `../docs/00_…` through `../docs/05_quality_gates.md`.
 
 ## Setup and launch (clean checkout)
 
+Paths updated 2026-12-12 for the V1 archive layout (stage folders under `V1/`).
+
 1. Export the local historical prices (offline; reads Stage 02 curated Parquet, writes JSON into `public/data/ohlcv/`). Run from the **repository root**:
 
    ```bash
    cd /Users/sultan/Trading/Sultan-AI-system
    python3 -m venv /tmp/sultan-export-venv
    /tmp/sultan-export-venv/bin/pip install pandas pyarrow
-   /tmp/sultan-export-venv/bin/python "10 Dashboard + Monitoreo/prototype/scripts/export_ohlcv.py"
+   /tmp/sultan-export-venv/bin/python "V1/10 Dashboard + Monitoreo/prototype/scripts/export_ohlcv.py"
    ```
 
    `--report-only` prints coverage, duplicates, conflicts and gaps without writing anything.
@@ -37,7 +39,7 @@ Contracts: `../docs/00_…` through `../docs/05_quality_gates.md`.
 2. Build and start the prototype:
 
    ```bash
-   cd "/Users/sultan/Trading/Sultan-AI-system/10 Dashboard + Monitoreo/prototype"
+   cd "/Users/sultan/Trading/Sultan-AI-system/V1/10 Dashboard + Monitoreo/prototype"
    npm ci
    npm run build
    npm run start

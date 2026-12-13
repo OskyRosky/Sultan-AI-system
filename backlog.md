@@ -2,10 +2,12 @@
 
 ## Ahora
 
+- Desde el cierre de V1 las carpetas de etapas y `99 History` están en `V1/`; las rutas de las secciones históricas de abajo se conservan como fueron escritas.
+
 - Mantener alineada la estructura física del repositorio con la secuencia oficial 00-11 del Blueprint Maestro.
-- Usar `00 Inicio/06_v1_completion_strategy_and_v2_operational_roadmap.md` como frontera oficial entre cierre estructural V1 y maduración operativa V2.
-- Consultar `99 History/MASTER_STATUS.md` como referencia principal de estado verificado.
-- Completar V1 Final Verification & Closure (`99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md`): revisión y aceptación del Bloque D (V1 Closure Package propuesto), luego Bloque E (auditoría arquitectónica final) y Bloque F (aceptación formal y commit manual del propietario). No iniciar V2 antes de cerrar V1.
+- Usar `V1/00 Inicio/06_v1_completion_strategy_and_v2_operational_roadmap.md` como frontera oficial entre cierre estructural V1 y maduración operativa V2.
+- Consultar `V1/99 History/MASTER_STATUS.md` como referencia principal de estado verificado.
+- V1 cerrado: aceptado formalmente por el propietario el 2026-12-12 como Proof of Concept (`V1/99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md`). Pendiente solo el commit manual de cierre del propietario. Siguiente: planificación de V2, que requiere su propia autorización; no se inicia desarrollo V2 sin ella.
 
 ## Bloques completados
 
@@ -20,11 +22,11 @@
 
 ## Siguiente
 
-- `Block 7 — V1 Closure Package`: Bloque D propuesto (`99 History/V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md`), pendiente de aceptación; luego Bloques E y F.
+- `Block 7 — V1 Closure Package`: completado. Bloques D, E y F aceptados el 2026-12-12 (`V1/99 History/V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md`, `V1/99 History/V1_CLOSURE_E_FINAL_ARCHITECTURAL_AUDIT.md`).
 
 ## Decisiones resueltas
 
-- 2026-12-02. Alcance V1 de `11 Live Small + Escalamiento`: Opción A. Pertenece a V1 exclusivamente como arquitectura documental bloqueada y no operativa; implementación y activación diferidas a V2+. El documento de frontera V1/V2 fue enmendado bajo autorización explícita: la sección 10 pasa a siete bloques incorporando `10` y `11`, la sección 12 aclara que el rango `00-11` es literal, y la sección 13 registra la enmienda. Detalle en `99 History/11 Live Small + Escalamiento.md`.
+- 2026-12-02. Alcance V1 de `11 Live Small + Escalamiento`: Opción A. Pertenece a V1 exclusivamente como arquitectura documental bloqueada y no operativa; implementación y activación diferidas a V2+. El documento de frontera V1/V2 fue enmendado bajo autorización explícita: la sección 10 pasa a siete bloques incorporando `10` y `11`, la sección 12 aclara que el rango `00-11` es literal, y la sección 13 registra la enmienda. Detalle en `V1/99 History/11 Live Small + Escalamiento.md`.
 - 2026-12-12. D-01 (auditor independiente: ChatGPT), D-03 (PostgreSQL no ejecutado; llevado a V2) y D-04 (cobertura de handoffs) resueltos.
 - Pendientes para revisión del Bloque D: D-02 / OI-13 (cubrir el seguimiento con MASTER_STATUS y el tracker de cierre en lugar de crear un documento duplicado) y D-05 (carpetas vacías `V1/`, `V2/`, `V3/` y ZIP de entrega de `10`).
 

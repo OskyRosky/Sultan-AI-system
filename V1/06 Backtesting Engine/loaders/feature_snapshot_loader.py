@@ -69,7 +69,7 @@ class FeatureSnapshotLoader:
         self.schema_path = (
             Path(schema_path)
             if schema_path is not None
-            else self.repo_root
+            else _stages_root()
             / "03 Feature Engineering/schemas/feature_snapshot_manifest_schema.json"
         )
 
@@ -210,4 +210,10 @@ def _require_single_value(
 
 
 def _default_repo_root() -> Path:
+    # V1 archive layout: repository root (where data/ lives) is above V1/.
+    return Path(__file__).resolve().parents[3]
+
+
+def _stages_root() -> Path:
+    # Directory that holds the stage folders (V1/).
     return Path(__file__).resolve().parents[2]

@@ -1,10 +1,11 @@
 # Block D — Documentation Reconciliation and V1 Closure Package
 
-- Document revision: 0.4
+- Document revision: 0.6
 - Date: 2026-12-12 (America/Costa_Rica)
 - Executor: Claude (technical executor)
 - Reviewers: Oscar (owner) and ChatGPT (auditor)
 - Status: Block D ACCEPTED by the owner on 2026-12-12 after ChatGPT's review of the corrected package. Block E (final architectural audit) authorized. Formal V1 acceptance pending (Block E, then Block F owner acceptance). V1 is NOT formally closed.
+- Status (rev 0.5): Block E accepted; V1 formally accepted by the owner on 2026-12-12 (America/Costa_Rica) as a Proof of Concept. Closure commit pending (owner).
 - Status history: rev 0.1 proposed; rev 0.2 correction pass; rev 0.3 audit report stored, ready for review; rev 0.4 accepted.
 
 Sultan AI Trading System V1 is a Proof of Concept. Its closure establishes
@@ -123,7 +124,7 @@ Dispositions: CORRECTED (Block D documentation change), RESOLVED (earlier block)
 | B-02 | 02 → 03, 03 → 04, 04 → 07 not executable in V1 | CARRIED TO V2 | §4 |
 | D-03 | PostgreSQL items | CARRIED TO V2, four items separately | §10 |
 | OI-26 | Decision log table break | CORRECTED | see F-09 |
-| F-20 | Decisions after 2026-12-05 not yet in `00 Inicio/03_decision_log.md` (Stage 11 acceptance; V1 closure Blocks A–C; D-01 to D-05) | OPEN — assigned to Block F; stays open until the entries exist | `00 Inicio.md` §11; each entry keeps its original decision date separate from the date of entry |
+| F-20 | Decisions after 2026-12-05 not yet in `00 Inicio/03_decision_log.md` (Stage 11 acceptance; V1 closure Blocks A–C; D-01 to D-05) | RESOLVED in Block F (2026-12-12): nine entries added with original dates and the marker `[registrada en el decision log 2026-12-12]` | `00 Inicio.md` §11; each entry keeps its original decision date separate from the date of entry |
 | H-items | Recovery findings H01–H10 | RESOLVED (H03 on 2026-12-12) | MASTER_STATUS §2 |
 
 Remaining Stage 11 items: the four issues transferred to the global audit
@@ -233,15 +234,17 @@ convention. F-20 stays open until the entries exist.
 From the repository root, with Python 3.11.9 and the `poetry.lock` packages
 (Block C §3 lists the method), each suite in its own process:
 
+Commands updated for the V1 archive layout (§16):
+
 ```bash
 export PYTHONDONTWRITEBYTECODE=1
-for s in "03 Feature Engineering" "04 Research Layer" "05 Strategy Engine" \
-         "06 Backtesting Engine" "07 Signal Fusion + LLM Motors" "08 Risk Engine"; do
+for s in "V1/03 Feature Engineering" "V1/04 Research Layer" "V1/05 Strategy Engine" \
+         "V1/06 Backtesting Engine" "V1/07 Signal Fusion + LLM Motors" "V1/08 Risk Engine"; do
   (cd "$s" && python -m pytest tests -q -p no:cacheprovider)
 done
 python -m pytest tests/integration/test_v1_handoff_04_05_status_vocabulary.py -q -p no:cacheprovider
 python -m pytest tests/integration/test_v1_handoff_06_07_08.py -q -p no:cacheprovider
-cd "10 Dashboard + Monitoreo/prototype" && npm ci && npm run typecheck && npm run build
+cd "V1/10 Dashboard + Monitoreo/prototype" && npm ci && npm run typecheck && npm run build
 npm run start   # then, with Playwright Chromium: python3 -I qa/browser_check.py http://localhost:3000 /tmp/stage10-qa
 ```
 
@@ -260,7 +263,7 @@ require the OHLCV export. PostgreSQL checks require separate authorization.
 
 ## 12. Acceptance checklist for Block E
 
-Block E authorized on 2026-12-12 with Block D acceptance. Baseline to audit: `V1_FINAL_VERIFICATION_AND_CLOSURE.md` §6.8.
+Block E authorized on 2026-12-12 with Block D acceptance. Baseline to audit: `V1_FINAL_VERIFICATION_AND_CLOSURE.md` §6.8. Result: Block E accepted on 2026-12-12 (`V1_CLOSURE_E_FINAL_ARCHITECTURAL_AUDIT.md`).
 
 - [ ] All twelve stages exist with a closure artifact or justified exception (§2).
 - [ ] Stage 05 external audit accepted; original report stored and hash-verified (§3).
@@ -288,11 +291,52 @@ authorization, which is necessary but not sufficient.
 - Stage 10 browser checks under Playwright's bundled Chromium (C-01).
 - Whether any "P11" item exists outside the four transferred Stage 11 issues: no separate register or mapping was identified (§6).
 
+## 16. V1 archive relocation (2026-12-12, Block F)
+
+Authorized by the owner with formal V1 acceptance. The directories
+`00 Inicio` … `11 Live Small + Escalamiento` and `99 History` were moved
+unchanged into `V1/` (20,054 files; names and contents preserved). Shared
+resources stay at the repository root: `data/`, `tests/`, `scripts/`,
+`configs/`, `pyproject.toml`, `poetry.lock`. A root symlink
+`02 Data Platform -> V1/02 Data Platform` keeps the absolute path used by the
+owner's two LaunchAgents (`com.sultan.ohlcv.reconciliation.morning/.evening`);
+no LaunchAgent or external service was changed.
+
+Path paragraphs elsewhere in this package and in the closure evidence
+describe the audited snapshot `9173af2` (pre-relocation layout) and are kept
+as written; read stage paths as relative to `V1/` from now on.
+
+Path adjustments made to preserve behaviour (no logic change):
+
+| File (new path) | Change |
+| --- | --- |
+| `V1/02 Data Platform/flows/config.py` | default `PROJECT_ROOT` = repository root (`parents[1]` of the stage dir) |
+| `V1/03 Feature Engineering/features/config.py` | `PROJECT_ROOT` = repository root; `STAGES_ROOT` for the Stage 02 `.env` |
+| `V1/06 Backtesting Engine/loaders/feature_snapshot_loader.py` | default repository root `parents[3]`; default schema from the stages root |
+| `V1/06 Backtesting Engine/tests/test_feature_snapshot_loader.py` | Parquet fixtures copied from the repository root |
+| `tests/integration/test_v1_handoff_04_05_status_vocabulary.py`, `tests/integration/test_v1_handoff_06_07_08.py` | `V1_ROOT` for stage folders |
+| `V1/02 Data Platform/scripts/run_ohlcv_reconciliation.sh` | log dir and flow path under `V1/` |
+| `V1/10 Dashboard + Monitoreo/prototype/scripts/export_ohlcv.py` | output dir under `V1/` |
+| `check_sultan_stack.sh` | stage presence checked under `V1/` |
+| `.gitignore` | reconciliation-log rule moved to `V1/02 Data Platform/logs/ohlcv_reconciliation/*` |
+
+Verification after the move (EXEC, Python 3.11.9 `poetry.lock` stack):
+integration 04 → 05 19 and 06 → 07 → 08 14 passed; root `pytest` 33 passed;
+Stage 03 203, 04 119, 05 108, 06 286, 07 15, 08 16 passed. Stage 02 config via
+the root symlink, Stage 03 config and the Stage 06 loader default all resolve
+`data/` at the repository root. Ignore rules verified for `.env`, reconciliation
+logs, `node_modules`, `.next`, the OHLCV export and `data/`. Stage 05 audit
+report SHA-256 unchanged. Not verified: an actual launchd run after the move
+(next scheduled run 2026-12-13 10:05 America/Costa_Rica) and Stage 10
+`npm run build` at the new path (the generated `.next` must be rebuilt).
+
 ## 15. Revision history
 
 | Rev | Date | Change |
 | --- | --- | --- |
 | 0.1 | 2026-12-12 | V1 Closure Package proposed; documentation reconciled in Block D. |
+| 0.6 | 2026-12-12 | V1 archive relocation recorded (§16); reproduction commands updated for `V1/`. |
+| 0.5 | 2026-12-12 | Block F: Block E accepted; V1 formally accepted as a Proof of Concept; F-20 resolved. |
 | 0.4 | 2026-12-12 | Block D accepted by the owner after ChatGPT's review of the corrected package; Block E authorized. F-02 row records the archived, hash-verified report separately from remediation and acceptance. C-01, D-03, F-17 dispositions unchanged; F-20 open, assigned to Block F. |
 | 0.3 | 2026-12-12 | Original Stage 05 audit report stored unchanged at `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` (SHA-256 verified); §3 traceability wording replaced with the actual result; evidence index and Block E checklist updated. |
 | 0.2 | 2026-12-12 | Correction pass (auditor corrections agreed by the owner): F-19 dossier wording corrected (§3, §6); D-02 and D-05 recorded as resolved, F-20 assigned to Block F, P11 statement (§6, §8); tracker current sections aligned. Package remains ready for review. |
