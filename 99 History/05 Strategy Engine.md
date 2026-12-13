@@ -1,7 +1,7 @@
 # 05 Strategy Engine — Historical Record
 
 - Stage: `05 Strategy Engine`
-- Document revision: 1.3
+- Document revision: 1.5
 - Last updated on: 2026-12-12 (America/Costa_Rica), external audit accepted (V1 closure Block A); Block D reconciliation
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
@@ -112,8 +112,10 @@ A-04; A-01 to A-03 were corrected in Stage 05 and the Stage 06 dossier adapter
 with 17 new tests, and A-04 added a manual complexity rubric to
 `docs/09_strategy_quality_gates.md`. The owner accepted Block A on 2026-12-12
 after ChatGPT's review of the remediation. The audit verdict is attributed to
-the auditor. The original audit report is not yet stored in the repository
-(reserved path `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md`). H03 is
+the auditor. The original audit report is stored unchanged at
+`99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` (SHA-256 verified,
+2026-12-12); its verdict required the A-01 to A-04 corrections before
+acceptance. H03 is
 resolved. The paragraphs below are the 2026-12-02 status, preserved.
 
 Status (2026-12-02): the audit is UNEVIDENCED AND THEREFORE PENDING for every purpose that
@@ -159,11 +161,23 @@ Three meanings of "closure" are kept distinct (F-12):
 Dossier state (F-19). Every V1 `StrategyDossier` keeps the identifier
 `dossier_prepared_pending_final_audit`, enforced by
 `reports/strategy_dossier.py` (L39, L195–197) and expected by the Stage 06
-adapter. It is an artifact-level contract state: each individual dossier is
-prepared and still subject to a final audit before any downstream use. The
-accepted project audit of the Stage 05 framework does not change that state
-for any dossier, and the identifier is preserved unchanged in V1. Changing it
-would be a contract change outside V1 closure scope.
+adapter. It is the artifact-level contract state required by the V1
+05 → 06 handoff contract (`docs/33_strategy_dossier_handoff_contract.md`).
+In V1 that state permits the verified synthetic 05 → 06 contract handoff:
+the Stage 06 `StrategyDossierAdapter` accepts a dossier in this state after
+its existing intake checks and the Stage 05 `validate_strategy_dossier` call
+(Block A, A-03), and the adapted package carries the non-operational
+governance state unchanged (`V1_CLOSURE_B_INTEGRATION.md` §4.1, 26 passing
+adapter tests). The accepted project audit of the Stage 05 framework does not
+change the identifier, and it does not authorize empirical evaluation,
+backtesting on real evidence, strategy promotion or any operational use; those
+remain V2 matters under their own gates. The identifier, code, contracts and
+validators are unchanged.
+
+Correction history (revision 1.4, V1 closure Block D correction pass). Revision
+1.3 described the state as meaning that "each individual dossier is prepared
+and still subject to a final audit before any downstream use". That wording
+contradicted the verified V1 05 → 06 contract handoff and is withdrawn.
 
 Superseded text (revision 1.2): "Stage 05 is FRAMEWORK COMPLETE with a
 MANDATORY FINAL EXTERNAL AUDIT PENDING. It is not formally audited closure.
@@ -183,15 +197,15 @@ distinction above.
 - No `validated_strategy_candidate` with empirical evidence.
 - The final external audit referenced by the closure document was not
   located in the repository on 2026-12-02. RESOLVED 2026-12-12 (Block A);
-  the original auditor report is still to be stored.
+  the original auditor report is stored (`V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md`).
 - The manual complexity rubric (A-04) is reviewer-applied; there is no
   automated complexity scoring by design.
 
 ## 12. Remaining V1 work
 
 None blocking. The mandatory external audit was performed and accepted on
-2026-12-12 (Block A). Traceability follow-up: store the original auditor report
-at `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` when provided.
+2026-12-12 (Block A). The original auditor report is stored at
+`99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md`.
 
 Superseded text (revision 1.2): "MANDATORY: perform the final external audit
 of Stage 05, or produce the record of one already performed outside the
@@ -214,8 +228,7 @@ unevidenced.")
 ## 15. Recommended next actions
 
 Describe Stage 05 as "framework complete, external audit accepted
-(2026-12-12)". Do not describe it as empirically validated or promoted. Store
-the original auditor report when provided. (Revision 1.2 recommended
+(2026-12-12)". Do not describe it as empirically validated or promoted. (Revision 1.2 recommended
 scheduling the audit; done.)
 
 ## 16. Evidence references
@@ -224,6 +237,7 @@ scheduling the audit; done.)
 - `05 Strategy Engine/docs/31_strategy_closure_contract.md`
 - `05 Strategy Engine/docs/33_strategy_dossier_handoff_contract.md`
 - `05 Strategy Engine/mockups/`
+- `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` (original audit report, ChatGPT)
 - `99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` (audit evidence, remediation A-01 to A-04, owner acceptance)
 
 ## 17. Document revision history
@@ -233,4 +247,6 @@ scheduling the audit; done.)
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
 | 1.2 | 2026-12-02 | Audit language made consistent: framework complete with mandatory audit pending. Clarified that absence of a repository record is not proof no audit occurred elsewhere. |
+| 1.5 | 2026-12-12 | Original audit report stored and referenced (§8, §11, §12, §15, §16). |
+| 1.4 | 2026-12-12 | V1 closure Block D correction pass: F-19 dossier-state wording corrected in §10 (V1 permits the verified synthetic 05 → 06 contract handoff under intake validation and non-operational governance; no empirical or operational authorization); revision 1.3 wording recorded as withdrawn. |
 | 1.3 | 2026-12-12 | V1 closure Block D: external audit accepted (Block A) recorded in §8, §10, §11, §12, §14, §15, §16; §10 contradiction resolved (F-12) with the three meanings of closure; `dossier_prepared_pending_final_audit` explained as an artifact-level contract state (F-19). Superseded text preserved. |

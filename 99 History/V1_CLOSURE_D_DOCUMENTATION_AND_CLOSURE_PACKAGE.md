@@ -1,10 +1,11 @@
 # Block D — Documentation Reconciliation and V1 Closure Package
 
-- Document revision: 0.1
+- Document revision: 0.4
 - Date: 2026-12-12 (America/Costa_Rica)
 - Executor: Claude (technical executor)
 - Reviewers: Oscar (owner) and ChatGPT (auditor)
-- Status: V1 CLOSURE PACKAGE PROPOSED. Formal acceptance pending (Block D review, then Block E audit and Block F owner acceptance). V1 is NOT formally closed.
+- Status: Block D ACCEPTED by the owner on 2026-12-12 after ChatGPT's review of the corrected package. Block E (final architectural audit) authorized. Formal V1 acceptance pending (Block E, then Block F owner acceptance). V1 is NOT formally closed.
+- Status history: rev 0.1 proposed; rev 0.2 correction pass; rev 0.3 audit report stored, ready for review; rev 0.4 accepted.
 
 Sultan AI Trading System V1 is a Proof of Concept. Its closure establishes
 architectural and technical feasibility only. It does not establish empirical
@@ -48,8 +49,9 @@ No Stage 12 exists; numbering 00–11 unchanged.
 - Evidence and remediation: `V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` (package §0–§7; remediation §9; acceptance §10).
 - Auditor: ChatGPT (AUDIT). Findings A-01 to A-04. A-01 to A-03 corrected with 17 tests, each negative test shown failing on a pre-fix copy (EXEC). A-04 manual complexity rubric in `05 Strategy Engine/docs/09_strategy_quality_gates.md`.
 - Owner acceptance: 2026-12-12, after ChatGPT's review of the remediation.
-- Original auditor report: NOT STORED. Traceability follow-up: place it unchanged at `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` when the owner provides it. The evidence package is not a substitute for it and the report has not been reconstructed.
-- F-19: V1 dossiers keep `dossier_prepared_pending_final_audit` as their artifact-level contract state; project audit acceptance does not change it (`99 History/05 Strategy Engine.md` §10).
+- Original auditor report: STORED unchanged at `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` on 2026-12-12, copied from the owner-identified source `/Users/sultan/Documents/Codex/2026-12-12/new-chat/outputs/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` (read-only access). SHA-256 of source and destination: `5384300033d3b37c35a1c4d248467df217195e9b2761540c00aca8645c5e32b9`, equal to the reviewed original; byte comparison identical (8750 bytes). Traceability follow-up closed.
+- Original audit verdict (auditor's record, unchanged): the audit was performed and the Stage 05 final audit requirement was NOT yet satisfied for closure, pending correction and verification of findings A-01 to A-04. The remediation (evidence §9) and the owner's acceptance after ChatGPT's review of that remediation (evidence §10) are later, separate records.
+- F-19: V1 dossiers keep `dossier_prepared_pending_final_audit` as their artifact-level contract state. In V1 this state permits the verified synthetic 05 → 06 contract handoff, subject to the Stage 06 intake checks (including the Stage 05 validator added in A-03) and the non-operational governance state (§4). Audit acceptance does not authorize empirical evaluation or operational use. Identifier, code, contracts and validators unchanged (`99 History/05 Strategy Engine.md` §10, rev 1.4).
 
 ## 4. Handoffs (Block B, accepted)
 
@@ -96,7 +98,7 @@ Dispositions: CORRECTED (Block D documentation change), RESOLVED (earlier block)
 | ID | Finding | Disposition | Evidence / change |
 | --- | --- | --- | --- |
 | F-01 | Baseline references | RESOLVED | tracker §2 |
-| F-02 | Stage 05 audit unevidenced | RESOLVED (Block A) | §3; follow-up: store auditor report |
+| F-02 | Stage 05 audit unevidenced | RESOLVED (Block A) | Three separate records: (1) original audit report with verdict "requirement not yet satisfied pending A-01 to A-04", archived unchanged at `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md`, SHA-256 `5384300033d3b37c35a1c4d248467df217195e9b2761540c00aca8645c5e32b9` verified; (2) remediation, `V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` §9; (3) owner acceptance after ChatGPT review, same file §10 (§3) |
 | F-03 | No permanent 06 → 07 → 08 test | RESOLVED (Block B) | §4 |
 | F-04 | MASTER_STATUS §8 understated coverage | CORRECTED | MASTER_STATUS §8.0 added, §8.1 historical |
 | F-05 | MASTER_STATUS §6 Stage 11 documentary "no" | CORRECTED | MASTER_STATUS §6 row 11 |
@@ -107,13 +109,13 @@ Dispositions: CORRECTED (Block D documentation change), RESOLVED (earlier block)
 | F-10 / D-B6 | Stage 02 scheduler and freshness wording | CORRECTED | `02 Data Platform.md` §10, §11, §13 (rev 1.3); MASTER_STATUS §6, §11 Uncertainty 4. Observed logs separated from scheduler health, database connectivity / live read, and data freshness |
 | F-11 | README and backlog stale | CORRECTED | `README.md`, `backlog.md` (Spanish, historical text preserved) |
 | F-12 | Stage 05 contradictory closure statements | CORRECTED | `05 Strategy Engine.md` §10 (rev 1.3): three meanings of closure |
-| F-13 / OI-13 / D-02 | Missing `V1_STAGE_STATUS_AND_CLOSURE_PLAN.md` | OPEN — owner decision (§8) | recommendation: satisfied by MASTER_STATUS + tracker |
+| F-13 / OI-13 / D-02 | Missing `V1_STAGE_STATUS_AND_CLOSURE_PLAN.md` | RESOLVED (owner agreed 2026-12-12) | `MASTER_STATUS.md` and `V1_FINAL_VERIFICATION_AND_CLOSURE.md` satisfy the tracking need; no duplicate document (§8) |
 | F-14 / OI-18 | Stage 09 attributes the $1,500 paper notional to the Blueprint | CORRECTED (erratum recorded; closed Stage 09 doc unchanged) | `09 Paper Trading.md` §11 (rev 1.3); re-check: Blueprint `.docx` 0 occurrences, Memo 9 |
 | F-15 / OI-27 | Blueprint footer "Versión 1.0 \| Marzo 2026" vs v1.1 | ACCEPTED LIMITATION (recorded; frozen document unchanged) | `01 Blueprint + Memo.md` §11 (rev 1.2); effect cosmetic, no citation depends on it |
-| F-16 / D-05 | Empty `V1/`, `V2/`, `V3/`; tracked `Claude outputs/Stage10_10C_delivery.zip` | OPEN — owner decision (§8); preserved | §8 |
+| F-16 / D-05 | Empty `V1/`, `V2/`, `V3/`; tracked `Claude outputs/Stage10_10C_delivery.zip` | RESOLVED (owner agreed 2026-12-12): retained; closure evidence does not depend on them | §8; nothing deleted or moved |
 | F-17 | Stage 06 needs four local Parquet | ACCEPTED LIMITATION, CARRIED TO V2 | §5 |
 | F-18 | Stages 06/07/08 share top-level module names | CARRIED TO V2 (packaging) | Block B §7 |
-| F-19 | Dossier state name after accepted audit | CORRECTED (explained; identifier preserved) | `05 Strategy Engine.md` §10 |
+| F-19 | Dossier state name after accepted audit | CORRECTED (rev 0.2 wording: V1 permits the verified synthetic 05 → 06 handoff under intake validation and non-operational governance; identifier preserved) | `05 Strategy Engine.md` §10 (rev 1.4) |
 | C-01 | Browser 126/127, favicon 404 | ACCEPTED (Block C) | bundled-Chromium run UNVERIFIED; adding a favicon is a V2 cosmetic item |
 | C-02 | `griffecli` needs `colorama` (lock marks it Windows-only) | ACCEPTED LIMITATION | Block C §3 |
 | C-03 | Stage 10 OHLCV export is local | ACCEPTED LIMITATION, CARRIED TO V2 | §5 |
@@ -121,15 +123,14 @@ Dispositions: CORRECTED (Block D documentation change), RESOLVED (earlier block)
 | B-02 | 02 → 03, 03 → 04, 04 → 07 not executable in V1 | CARRIED TO V2 | §4 |
 | D-03 | PostgreSQL items | CARRIED TO V2, four items separately | §10 |
 | OI-26 | Decision log table break | CORRECTED | see F-09 |
-| F-20 | Decisions after 2026-12-05 not yet in `00 Inicio/03_decision_log.md` (Stage 11 acceptance; V1 closure Blocks A–C and D-01/D-03/D-04) | OPEN — proposed for Block F | `00 Inicio.md` §11 |
+| F-20 | Decisions after 2026-12-05 not yet in `00 Inicio/03_decision_log.md` (Stage 11 acceptance; V1 closure Blocks A–C; D-01 to D-05) | OPEN — assigned to Block F; stays open until the entries exist | `00 Inicio.md` §11; each entry keeps its original decision date separate from the date of entry |
 | H-items | Recovery findings H01–H10 | RESOLVED (H03 on 2026-12-12) | MASTER_STATUS §2 |
 
 Remaining Stage 11 items: the four issues transferred to the global audit
 (OI-13, OI-18, OI-26, OI-27; definitions read from
 `11 Live Small + Escalamiento/docs/open_issues_register.md` rows and §1.2) are
-dispositioned above. No separate "P11" register exists in the repository; this
-package treats the four transferred issues as the applicable P11 items
-(assumption, flagged for review). The eighteen future-activation requirements
+dispositioned above. P11: the four transferred Stage 11 issues were reviewed and dispositioned
+above; no separate P11 register or mapping was identified in the repository. The eighteen future-activation requirements
 stay OPEN and are carried forward unchanged (§10).
 
 ## 7. Governance state and architecture invariants
@@ -185,7 +186,7 @@ Invariant checks (EXEC):
 PoC closure is not empirical validation: no real backtest, OOS, walk-forward,
 robustness test, empirical confidence or strategy promotion exists.
 
-## 8. Owner decisions visible for Block D review
+## 8. Owner decisions (recorded 2026-12-12)
 
 D-02 / OI-13 (definition from register: "`99 History/V1_STAGE_STATUS_AND_CLOSURE_PLAN.md`
 does not exist anywhere in the repository; the Stage 11 master prompt lists it
@@ -193,8 +194,8 @@ does not exist anywhere in the repository; the Stage 11 master prompt lists it
 it from the requirements"). Coverage today: `99 History/MASTER_STATUS.md` holds
 project-wide stage status (§5, §6, §8, §10, §13), and
 `99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md` holds the closure plan,
-tracker, decisions and findings. RECOMMENDATION: record these two documents as
-satisfying OI-13 and do not create a duplicate. Awaiting owner decision.
+tracker, decisions and findings. DISPOSITION (owner agreed 2026-12-12): these two documents satisfy OI-13; no
+duplicate status-plan document is created.
 
 D-05. Facts: `V1/`, `V2/`, `V3/` are empty directories created 2026-12-05,
 not tracked by Git (Git does not track empty directories) and not referenced by
@@ -202,9 +203,14 @@ any record. `Claude outputs/Stage10_10C_delivery.zip` (SHA-256 `843a8f099dc5`,
 69 entries under `10 Dashboard + Monitoreo/` and `_10C_history_updates/`) is
 tracked since `db7d3fd` (2026-12-05) and is a Stage 10.C delivery archive, not
 a closure artifact. Impact on closure: none; no evidence depends on them.
-RECOMMENDATION: keep both as they are for V1 and record them as non-evidentiary;
-the owner may delete or reorganize them later outside V1 closure. Nothing was
-deleted, moved or reorganized.
+DISPOSITION (owner agreed 2026-12-12): both are retained as they are; closure
+evidence does not depend on them. Nothing was deleted, moved or reorganized.
+
+F-20 (assigned to Block F). Decision-log entries for decisions after
+2026-12-05 will be added in Block F. Each entry keeps its original decision
+date in the Fecha column; the date it is entered in the log is marked
+separately, following the existing `[documentada retrospectivamente ...]`
+convention. F-20 stays open until the entries exist.
 
 ## 9. Evidence index
 
@@ -212,7 +218,8 @@ deleted, moved or reorganized.
 | --- | --- |
 | `99 History/MASTER_STATUS.md` (rev 3.6) | Primary project status |
 | `99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md` | Closure tracker, decisions, findings register |
-| `99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` | Block A |
+| `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` | Original Stage 05 audit report by ChatGPT, stored unchanged (SHA-256 `5384300033d3b37c35a1c4d248467df217195e9b2761540c00aca8645c5e32b9`) |
+| `99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` | Block A evidence, remediation and acceptance |
 | `99 History/V1_CLOSURE_B_INTEGRATION.md` | Block B |
 | `99 History/V1_CLOSURE_C_FINAL_REGRESSION.md` | Block C |
 | `99 History/V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md` | This package |
@@ -253,14 +260,16 @@ require the OHLCV export. PostgreSQL checks require separate authorization.
 
 ## 12. Acceptance checklist for Block E
 
+Block E authorized on 2026-12-12 with Block D acceptance. Baseline to audit: `V1_FINAL_VERIFICATION_AND_CLOSURE.md` §6.8.
+
 - [ ] All twelve stages exist with a closure artifact or justified exception (§2).
-- [ ] Stage 05 external audit accepted; original report stored or follow-up accepted (§3).
+- [ ] Stage 05 external audit accepted; original report stored and hash-verified (§3).
 - [ ] Required executable handoffs verified; documentary handoffs classified (§4).
 - [ ] Regression evidence complete with exceptions named (§5).
 - [ ] Five motors and three transversal layers correctly represented (§7).
 - [ ] Risk Engine veto and absence of LLM execution authority verified (§7).
 - [ ] No unauthorized operational functionality (§7).
-- [ ] Every material finding resolved or dispositioned; open decisions D-02, D-05, F-20 decided (§6, §8).
+- [ ] Every material finding resolved or dispositioned; D-02 and D-05 resolved; F-20 entries added in Block F (§6, §8).
 - [ ] No unsupported readiness or profitability claim in the records.
 - [ ] Historical records, this package, the tracker and MASTER_STATUS agree.
 
@@ -277,11 +286,13 @@ authorization, which is necessary but not sufficient.
 
 - Scheduler health, database connectivity, the live 02 → 03 read and data freshness (D-03).
 - Stage 10 browser checks under Playwright's bundled Chromium (C-01).
-- The content of the original ChatGPT audit report (not provided).
-- The meaning of "P11 reconciliation findings" beyond the four transferred Stage 11 issues (§6).
+- Whether any "P11" item exists outside the four transferred Stage 11 issues: no separate register or mapping was identified (§6).
 
 ## 15. Revision history
 
 | Rev | Date | Change |
 | --- | --- | --- |
 | 0.1 | 2026-12-12 | V1 Closure Package proposed; documentation reconciled in Block D. |
+| 0.4 | 2026-12-12 | Block D accepted by the owner after ChatGPT's review of the corrected package; Block E authorized. F-02 row records the archived, hash-verified report separately from remediation and acceptance. C-01, D-03, F-17 dispositions unchanged; F-20 open, assigned to Block F. |
+| 0.3 | 2026-12-12 | Original Stage 05 audit report stored unchanged at `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` (SHA-256 verified); §3 traceability wording replaced with the actual result; evidence index and Block E checklist updated. |
+| 0.2 | 2026-12-12 | Correction pass (auditor corrections agreed by the owner): F-19 dossier wording corrected (§3, §6); D-02 and D-05 recorded as resolved, F-20 assigned to Block F, P11 statement (§6, §8); tracker current sections aligned. Package remains ready for review. |
