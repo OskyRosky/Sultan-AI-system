@@ -1,7 +1,8 @@
 # 00 Inicio — Historical Record
 
 - Stage: `00 Inicio`
-- Document revision: 1.2
+- Document revision: 1.3
+- Last updated on: 2026-12-12 (America/Costa_Rica), V1 closure Block D reconciliation
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only repository inspection
@@ -30,7 +31,7 @@ boundary decision. Six commits touch this stage between 2026-05-03 and
 
 ## 4. Major architectural decisions
 
-Recorded in `03_decision_log.md` (17 entries as of 2026-12-02):
+Recorded in `03_decision_log.md` (20 entries as of 2026-12-12; 17 as of 2026-12-02):
 
 | Date | Decision |
 | --- | --- |
@@ -106,7 +107,20 @@ log keeps receiving entries.
   `[documentada retrospectivamente 2026-12-01]` for decisions taken on their
   original dates, plus one same-day entry for the reconciliation itself. A
   tenth entry recording the 2026-12-02 Stage 11 scope decision followed. The
-  log now carries 17 entries and no known gap.
+  log carried 17 entries on 2026-12-02. Three further entries followed
+  (2026-12-04 Stage 10.C authorization; 2026-12-05 Stage 10 closure; 2026-12-05
+  Stage 11 package delivery), for 20 entries as of 2026-12-12.
+- OI-26, CORRECTED 2026-12-12 (V1 closure Block D). A blank line between the
+  2026-12-01 and 2026-12-02 rows broke the Markdown table so that later rows
+  did not render. The blank line was removed and a blank line was added before
+  the retrospective-entries note. No entry text changed.
+- OPEN FOR BLOCK F. Decisions taken after 2026-12-05 are not yet in the log:
+  Stage 11 owner acceptance (2026-12-05, recorded in the Stage 11 history
+  §18.5; the 2026-12-05 log row was kept as written at the owner's
+  instruction) and the V1 Final Verification & Closure decisions of
+  2026-12-12 (Block A to C acceptances, D-01, D-03, D-04 dispositions). They
+  are recorded in `99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md` §8 and are
+  proposed for the log at Block F.
 - `04_backlog_inicial.md` is historical and superseded by root `backlog.md`.
 
 ## 12. Remaining V1 work
@@ -143,3 +157,4 @@ closure.
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
 | 1.2 | 2026-12-02 | Decision log gap recorded as resolved. Stage 11 scope decision added. |
+| 1.3 | 2026-12-12 | V1 closure Block D: entry count updated to 20 (17 as of 2026-12-02 preserved); OI-26 table break corrected in `03_decision_log.md`; decisions after 2026-12-05 identified as pending log entries for Block F. |

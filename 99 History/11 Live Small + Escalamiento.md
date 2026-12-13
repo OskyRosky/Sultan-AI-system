@@ -1,9 +1,9 @@
 # 11 Live Small + Escalamiento — Historical Record
 
 - Stage: `11 Live Small + Escalamiento`
-- Document revision: 1.7
+- Document revision: 1.8
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
-- Last updated on: 2026-12-05 (America/Costa_Rica), owner acceptance of the Stage 11 V1 documentary closure
+- Last updated on: 2026-12-12 (America/Costa_Rica), V1 closure Block D reconciliation
 - Execution timestamp: 2026-12-02 UTC (reconciliation); 2026-12-05 UTC (Blocks 1 to 4)
 - Verification method: direct read-only repository inspection; Block 1 source review and Git scope checks
 
@@ -20,8 +20,8 @@ scaling, and the continuous review cycle.
 
 ## 3. Historical development summary
 
-Never started. The directory was created during the 2026-05-31 repository
-cleanup, when `09 Live Small + Escalamiento` was renamed to
+Not started before 2026-12-05 (revision 1.2 read "Never started."). The
+directory was created during the 2026-05-31 repository cleanup, when `09 Live Small + Escalamiento` was renamed to
 `11 Live Small + Escalamiento`. It contained only `.gitkeep` until
 2026-12-05.
 
@@ -71,9 +71,18 @@ Documentation only. No code.
 
 ## 6. Inputs, outputs, dependencies, handoff contracts
 
-- Expected input: Stage 10 handoff, plus a satisfied promotion gate from
-  Stage 09.
-- Not yet defined.
+- Inputs defined on 2026-12-05 in
+  `11 Live Small + Escalamiento/docs/01_input_contracts_governance_state.md`:
+  Stage 08 (§3), Stage 09 (§4) and Stage 10 (§5), with the governance state
+  registry in §6. The Stage 10 handoff is `handoff_to_11 = documentary_only`
+  (`10/docs/99` L94); `stage_11_operational_start_allowed = false`.
+- Future activation also requires a satisfied Stage 09 promotion gate and the
+  open future-activation requirements (register §1.2).
+- Outputs: documentation only; no downstream handoff in V1.
+- Superseded text (revision 1.7 and earlier): "Expected input: Stage 10
+  handoff, plus a satisfied promotion gate from Stage 09." / "Not yet defined."
+  Verified on both sides in V1 closure Block B
+  (`99 History/V1_CLOSURE_B_INTEGRATION.md` §4.3).
 
 ## 7. Testing history and current verification results
 
@@ -83,11 +92,26 @@ Block 4 (`11 Live Small + Escalamiento/docs/05_quality_gates.md` §3).
 
 ## 8. Audit history and resolved findings
 
-None.
+- 11.A diagnosis and Blocks 1–4: 27 issues registered and dispositioned in
+  `docs/open_issues_register.md` (rev 0.4), four package defects resolved
+  (§18.4); D8 corrected (§14).
+- Documentary quality gates QG-01 to QG-11 passed in Block 4 and were
+  re-checked in V1 closure Block C, all passing
+  (`99 History/V1_CLOSURE_C_FINAL_REGRESSION.md` §4.3).
+- OI-13, OI-18, OI-26, OI-27 dispositioned in the V1 Closure Package
+  (`99 History/V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md`).
+- Revision 1.7 and earlier read "None." here.
 
 ## 9. Relevant Git commits
 
-No commits touching content.
+| Commit | Date | Content |
+| --- | --- | --- |
+| `1a338f7` | 2026-12-05 | Stage 11 documentary package (components, register rev 0.4, quality gates, closure artifact) as accepted by the owner |
+| `d278185` | 2026-12-05 | Owner acceptance recorded (record rev 1.7, closure artifact rev 0.2, component status lines, MASTER_STATUS 3.5) |
+
+Earlier Stage 11 package commits of 2026-12-05 precede `1a338f7`
+(`git log -- "11 Live Small + Escalamiento"`). Revision 1.7 and earlier read
+"No commits touching content."
 
 ## 10. Current implementation and closure status
 
@@ -261,6 +285,7 @@ current correction cycle."
 | 1.4 | 2026-12-05 | Execution Block 2 recorded in §18.2. Header, §3, §4, §5, §11 and §16 updated. §18.1 preserved unchanged; its prerequisite framing of OI-09, OI-11 and OI-16 is corrected in §18.2, not rewritten. §12 to §15 unchanged. |
 | 1.5 | 2026-12-05 | Execution Block 3 recorded in §18.3. Header, §3, §4, §5, §11 and §16 updated. §18.1, §18.2 and §12 to §15 unchanged. |
 | 1.6 | 2026-12-05 | Execution Block 4 recorded in §18.4. D8 corrected in §14 with the original wording and correction history preserved. Header, §3, §4, §5, §7, §10 (`stage_status`), §11 and §16 updated. §18.1 to §18.3 unchanged. Package pending owner acceptance. |
+| 1.8 | 2026-12-12 | V1 closure Block D: §3, §6, §8, §9 corrected (inputs defined in `01`; audit/QG history; commits `1a338f7`, `d278185`); superseded text preserved. §12 to §18 unchanged. |
 | 1.7 | 2026-12-05 | Owner acceptance of the Stage 11 V1 documentary closure recorded in §18.5. `stage_status` in §10 updated to `live_small_scaling_blocked_documentary_architecture_closed`. Header, §3, §5 and §15 updated (superseded §15 text preserved). §18.1 to §18.4 unchanged. |
 
 ## 18. Development log

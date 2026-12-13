@@ -1,9 +1,9 @@
 # 10 Dashboard + Monitoreo — Historical Record
 
 - Stage: `10 Dashboard + Monitoreo`
-- Document revision: 1.5
+- Document revision: 1.6
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
-- Last updated on: 2026-12-05 (America/Costa_Rica), 10.D closeout review and 10.E closure
+- Last updated on: 2026-12-12 (America/Costa_Rica), V1 closure Block D reconciliation
 - Execution timestamp: 2026-12-02 UTC (reconciliation); 2026-12-05 UTC (10.C verification)
 - Verification method: direct read-only repository inspection; prototype build and browser checks in the authoring workspace; 10.D closeout review; owner local launch and visual acceptance (owner-reported)
 
@@ -113,7 +113,7 @@ stage_10_operational_start_allowed = false
 
 ## 12. Remaining V1 work
 
-None for Stage 10. Global V1 items outside Stage 10: Stage 11 blocked documentary architecture, Stage 05 external audit, permanent 06 → 07 → 08 integration test, aggregate regression run, V1 Closure Package.
+None for Stage 10. Status of the global V1 items listed here on 2026-12-05, as of 2026-12-12: Stage 11 closed by owner acceptance (2026-12-05); Stage 05 external audit accepted (Block A); permanent 06 → 07 → 08 integration test added (Block B); aggregate regression accepted (Block C, Stage 10 browser checks 126/127 with system Chrome, favicon 404, C-01); V1 Closure Package proposed in `99 History/V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md` (Block D).
 
 - Preserve: `stage_10_operational_start_allowed = false`, no live data feeds, no real alerting, no runtime.
 
@@ -132,8 +132,15 @@ and all operational flags remain false.
 
 ## 15. Recommended next actions
 
-Stage 10 is closed. The next V1 development activity is Stage 11 as a blocked
-documentary architecture; it requires its own authorization and is not started.
+Stage 10 is closed. Stage 11 was subsequently built and closed as a blocked
+documentary architecture (owner acceptance 2026-12-05). The project is in V1
+Final Verification & Closure (`99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md`).
+D-B6 (full correction of MASTER_STATUS §11 Uncertainty 4) was carried to the
+V1 Closure Package and is dispositioned there (Block D).
+
+Superseded text (revision 1.5): "Stage 10 is closed. The next V1 development
+activity is Stage 11 as a blocked documentary architecture; it requires its
+own authorization and is not started."
 
 ## 16. Evidence references
 
@@ -151,6 +158,7 @@ documentary architecture; it requires its own authorization and is not started.
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
 | 1.2 | 2026-12-02 | Confirmed as Block 5 and as the next development activity following the boundary document amendment. |
+| 1.6 | 2026-12-12 | V1 closure Block D: §12 and §15 updated (Stage 11 closed; global V1 items status; D-B6 pointer); superseded §15 text preserved. |
 | 1.5 | 2026-12-05 | 10.D closeout review complete without material blockers; 10.E closure recorded with documentary handoff to Stage 11; owner local launch and visual acceptance recorded separately from the authoring-environment checks; remaining decisions dispositioned. Stage 10 closed as non-operational. |
 | 1.4 | 2026-12-05 | Recorded the "Precios históricos" enhancement: verified Stage 02 source, offline export, view, verification results and links. Stage remains non-operational and not closed. |
 | 1.3 | 2026-12-04 | Recorded 10.A, 10.B and 10.C milestones, authorization, architecture decisions, prototype location and links to the technical deliverables. Stage remains non-operational and not closed. |

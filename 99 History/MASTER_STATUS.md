@@ -1,9 +1,10 @@
 # Sultan AI Trading System — Master Status
 
-- Document revision: 3.5
+- Document revision: 3.6
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Last corrected on: 2026-12-02 (America/Costa_Rica)
-- Last updated on: 2026-12-05 (America/Costa_Rica), Stage 11 V1 documentary closure accepted by the owner
+- Last updated on: 2026-12-12 (America/Costa_Rica), V1 Final Verification & Closure: Blocks A–C accepted, Block D V1 Closure Package proposed
+- Current phase: V1 Final Verification & Closure (`99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md`); V1 is NOT formally closed
 - Execution timestamp of the test run: 2026-12-02 UTC
 - Reconciliation type: Project Recovery & Historical Reconciliation, revision 3 (final corrections)
 - Verification: direct read-only repository inspection, test execution, and an
@@ -40,14 +41,14 @@ $3,000.
 | --- | --- | --- | --- |
 | H01 | Stage 11 V1 scope | RESOLVED | Orchestrators selected Option A on 2026-12-02: Stage 11 is V1 scope as a blocked, non-operational documentary architecture; operation deferred to V2+. Boundary document amended under authorization. |
 | H02 | Feature Engineering test uncertainty | VERIFIED | Root cause confirmed as a Prefect fallback decorator that omits `.fn`. With `prefect==3.6.29` installed, all 203 tests pass. No unverified tests remain in Stage 03. |
-| H03 | Stage 05 external audit | DOCUMENTED | The audit was never performed. The requirement appears in three documents and is enforced in `reports/strategy_dossier.py`. Registered as a mandatory, non-waivable V1 Closure Package item. |
+| H03 | Stage 05 external audit | RESOLVED 2026-12-12 | External audit by ChatGPT; findings A-01 to A-04 remediated; Block A accepted by the owner (`V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md`). Original 2026-12-02 outcome: The audit was never performed. The requirement appears in three documents and is enforced in `reports/strategy_dossier.py`. Registered as a mandatory, non-waivable V1 Closure Package item. |
 | H04 | V2 roadmap sequencing | RESOLVED | Strategic priority and execution dependency now documented separately. See section 9. |
 | H05 | Git traceability | RESOLVED | Material commit hashes and dates added to every stage record. |
 | H06 | Decision log gap | RESOLVED | Nine entries added to `00 Inicio/03_decision_log.md` on 2026-12-01: eight marked `[documentada retrospectivamente 2026-12-01]` plus one same-day entry for the reconciliation itself. A tenth entry recorded the 2026-12-02 Stage 11 decision. The log now holds 17 entries. |
 | H07 | README and backlog stale | RESOLVED | Both updated to the verified state. |
 | H08 | Historical documentation language | RESOLVED | Orchestrator confirmed English, consistent with the rest of the repository and with the decision taken at the start of this recovery session. Not executed as written. |
 | H09 | Date and timezone consistency | RESOLVED | The original date came from the UTC execution environment. All records now carry the America/Costa_Rica reporting date with the UTC execution timestamp preserved. |
-| H10 | Cross-stage integration honesty | VERIFIED | An ephemeral executable contract integration check confirmed that 06 → 07 → 08 fits and that blocked states propagate, using artifacts built from synthetic fixtures. Not empirical trading evidence. No permanent integration test exists; registered as a V1 Closure Package item. See section 8. |
+| H10 | Cross-stage integration honesty | VERIFIED | An ephemeral executable contract integration check confirmed that 06 → 07 → 08 fits and that blocked states propagate, using artifacts built from synthetic fixtures. Not empirical trading evidence. No permanent integration test existed then; one was added on 2026-12-12 (Block B). See section 8. |
 
 ---
 
@@ -128,7 +129,7 @@ Block 3 — 08 Minimal Executable Dry-Run                             [done]
 Block 4 — 09 Non-Operational Framework Charter                      [done]
 Block 5 — 10 Dashboard + Monitoreo V1 Non-Operational Architecture  [done, closed 2026-12-05]
 Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary Arch. [done, documentary closure accepted 2026-12-05]
-Block 7 — V1 Closure Package                                        [pending]
+Block 7 — V1 Closure Package                                        [in progress: V1 Final Verification & Closure; Blocks A–C accepted 2026-12-12, Block D package proposed]
 ```
 
 ---
@@ -142,8 +143,8 @@ Block 7 — V1 Closure Package                                        [pending]
 | 02 Data Platform | 16 | 2 + 1 | not executed | `99_data_platform_v1_closure.md` | closed v1 |
 | 03 Feature Engineering | 29 | 18 + 17 | 203 passed | `99_feature_engineering_v1_closure.md` | closed |
 | 04 Research Layer | 16 | 11 + 9 | 119 passed | `11_research_closure.md` | closed as framework |
-| 05 Strategy Engine | 37 | 28 + 10 | 95 passed | `35_strategy_engine_framework_closure.md` | framework complete, MANDATORY EXTERNAL AUDIT PENDING |
-| 06 Backtesting Engine | 21 | 23 + 12 | 282 passed | `06B_CLOSURE_PACKAGE.md` | closed as 06B |
+| 05 Strategy Engine | 37 | 28 + 11 | 108 passed (2026-12-12; 95 on 2026-12-01) | `35_strategy_engine_framework_closure.md` | framework complete, external audit accepted 2026-12-12 (Block A) |
+| 06 Backtesting Engine | 21 | 23 + 13 | 286 passed (2026-12-12; 282 on 2026-12-01); 177 need local untracked Parquet (F-17) | `06B_CLOSURE_PACKAGE.md` | closed as 06B |
 | 07 Signal Fusion + LLM Motors | 16 | 9 + 3 | 15 passed | `99_signal_fusion_llm_motors_closure.md` | closed, framework + dry-run |
 | 08 Risk Engine | 19 | 7 + 3 | 16 passed | `99_risk_engine_closure.md` | closed, framework + dry-run |
 | 09 Paper Trading | 8 | 0 + 0 | none | `99_paper_trading_closure.md` | closed, non-operational |
@@ -157,6 +158,12 @@ files are `test_*.py`; docs are `.md`. `__pycache__` is excluded throughout.
 Total tests verified on 2026-12-01: **730 passed, 0 failed, 1 not executed**
 (the not-executed test is the PostgreSQL connection test in Stage 02).
 
+Stage suites verified on 2026-12-12 (V1 closure Block C, Python 3.11.9 with
+the `poetry.lock` stack): **747 passed, 0 failed, 0 skipped** (Stage 03 203,
+04 119, 05 108, 06 286, 07 15, 08 16), plus the two permanent integration
+suites, **33 passed** (04 → 05 19, 06 → 07 → 08 14). The PostgreSQL script is
+still NOT EXECUTED. Details: `V1_CLOSURE_C_FINAL_REGRESSION.md`.
+
 ---
 
 ## 6. Documentary vs executable vs empirical vs operational maturity
@@ -165,7 +172,7 @@ Four distinct levels, deliberately kept separate.
 
 | Stage | Documentary | Executable | Empirical | Operational |
 | --- | --- | --- | --- | --- |
-| 02 | yes | yes | yes, real market data ingested | ran daily until 2026-06-23; current state unverified |
+| 02 | yes | yes | yes, real market data ingested | reconciliation logs observed through 2026-12-13; scheduler health, database connectivity and data freshness unverified (corrected 2026-12-12; previously "ran daily until 2026-06-23") |
 | 03 | yes | yes | yes, snapshot of 45,012 rows | snapshot not regenerated since 2026-06-08 |
 | 04 | yes | yes, in-memory only | no | no |
 | 05 | yes | yes, mockup inputs only | no | no |
@@ -174,7 +181,7 @@ Four distinct levels, deliberately kept separate.
 | 08 | yes | yes, synthetic dry-run only | no | no |
 | 09 | yes | no | no | no |
 | 10 | yes | local prototype on documentary fixtures, plus a read-only view of a Stage 02 historical OHLCV export | no (displays Stage 02 historical data only) | no |
-| 11 | no | no | no | no |
+| 11 | yes, nine documents accepted by the owner 2026-12-05 (corrected 2026-12-12; previously "no") | no | no | no |
 
 Stage 02 is the only stage that ever ran operationally. Stages 02 and 03 are
 the only stages holding real empirical data.
@@ -212,6 +219,21 @@ propagate correctly through the executable path.
 ---
 
 ## 8. Cross-stage integration status
+
+### 8.0 Current status (2026-12-12, V1 closure Block B, accepted)
+
+| Boundary | Classification | Evidence |
+| --- | --- | --- |
+| 02 → 03 | deferred (needs PostgreSQL, D-03); static column contract verified | `V1_CLOSURE_B_INTEGRATION.md` §4.1 |
+| 03 → 04 | deferred; no executable wiring in V1 | same |
+| 03 → 06 | covered by Stage 06 tests (local Parquet, F-17) | same |
+| 04 → 05 | covered by permanent test `tests/integration/test_v1_handoff_04_05_status_vocabulary.py` (19) | same §4.2 |
+| 04 → 07 | deferred; Motor A input is a V1 mock | same |
+| 05 → 06 | covered by Stage 06 dossier adapter tests (26, incl. Stage 05 validator at intake) | same |
+| 06 → 07 → 08 | covered by permanent test `tests/integration/test_v1_handoff_06_07_08.py` (14) | same §3 |
+| 08 → 09, 09 → 10, 10 → 11 | documentary only, verified on both sides | same §4.3 |
+
+### 8.1 Historical status (2026-12-01/02)
 
 | Boundary | Documented contract | Implemented adapter | Component test | Executable integration test | Verified end to end |
 | --- | --- | --- | --- | --- | --- |
@@ -251,7 +273,9 @@ Closure Package verification item, not an implementation defect, since the V1
 scope does not explicitly require one.
 
 Boundaries 08 → 09 and 09 → 10 have no adapter because Stage 09 has no code
-and Stage 10 does not exist. That is correct for V1.
+and, for 09 → 10, the handoff is `documentary_only`. That is correct for V1.
+(Corrected 2026-12-12; the 2026-12-02 text said "Stage 10 does not exist",
+which was outdated once Stage 10 was built and closed on 2026-12-05.)
 
 ---
 
@@ -304,12 +328,12 @@ PARALLELIZABLE WORK:
 | --- | --- | --- | --- |
 | 1 | Build and close `10 Dashboard + Monitoreo` as a non-operational framework | Development | DONE: closed 2026-12-05 (`99_dashboard_monitoring_closure.md`) |
 | 2 | Build and close `11 Live Small + Escalamiento` as a blocked documentary architecture | Development | DONE: documentary closure accepted by the owner 2026-12-05 (`99_live_small_scaling_closure.md`) |
-| 3 | Mandatory final external audit of Stage 05 | Verification | Pending, not waivable |
-| 4 | Permanent version-controlled integration test for 06 → 07 → 08 | Verification | Pending |
-| 5 | Verification of other executable handoff boundaries where required | Verification | Pending |
-| 6 | Final aggregate regression testing | Verification | Pending |
-| 7 | V1 Closure Package | Development | Pending |
-| 8 | Full V1 architectural audit and formal closure | Verification | Pending |
+| 3 | Mandatory final external audit of Stage 05 | Verification | DONE: accepted 2026-12-12 (Block A) |
+| 4 | Permanent version-controlled integration test for 06 → 07 → 08 | Verification | DONE: accepted 2026-12-12 (Block B) |
+| 5 | Verification of other executable handoff boundaries where required | Verification | DONE: accepted 2026-12-12 (Block B, D-04) |
+| 6 | Final aggregate regression testing | Verification | DONE: accepted 2026-12-12 (Block C) |
+| 7 | V1 Closure Package | Development | PROPOSED 2026-12-12 (Block D), pending acceptance |
+| 8 | Full V1 architectural audit and formal closure | Verification | Pending (Blocks E and F) |
 
 Items 3 to 6 and 8 are verification obligations of the V1 Closure Package.
 They are not implemented during documentation-only correction cycles. V1
@@ -321,16 +345,27 @@ remains unevidenced.
 | # | Issue | Severity | Status |
 | --- | --- | --- | --- |
 | 1 | V1/V2 boundary document contradicted itself about Stage 11 | Architectural | RESOLVED 2026-12-02, Option A, document amended |
-| 2 | Stage 05 external audit unevidenced in the repository | Governance | Open, mandatory |
-| 3 | No permanent version-controlled integration test across stage boundaries | Verification | Open |
-| 4 | Data Platform scheduler state unknown | Operational | UNCERTAIN, see below |
-| 5 | Data freshness not directly verified | Operational | UNCERTAIN, see below |
+| 2 | Stage 05 external audit unevidenced in the repository | Governance | RESOLVED 2026-12-12 (Block A); original auditor report still to be stored |
+| 3 | No permanent version-controlled integration test across stage boundaries | Verification | RESOLVED 2026-12-12 (Block B: 04 → 05 and 06 → 07 → 08) |
+| 4 | Data Platform scheduler state unknown | Operational | UNVERIFIED; logs observed through 2026-12-13; carried to V2 (D-03), see below |
+| 5 | Data freshness not directly verified | Operational | UNVERIFIED; carried to V2 (D-03) |
 | 6 | Prefect fallback decorator does not replicate the real interface | Technical debt | Documented, minor |
 | 7 | Stage 05 mockups are fictitious | By design | Documented |
 | 8 | Two Motor B artifacts coexist | Resolved | Adapter documented, implemented and verified |
+| 10 | Stage 06: 177 of 286 tests need four local untracked Parquet files (F-17) | Reproducibility | Accepted V1 limitation; carried to V2 (`V1_CLOSURE_C_FINAL_REGRESSION.md` §6) |
 | 9 | Stage 11 future-activation requirements not defined by the sources (capital discrepancy OI-01, promotion and scaling measurements, kill-switch test protocol, downgrade and reactivation) | Governance (V2) | Open; registered in `11 Live Small + Escalamiento/docs/open_issues_register.md`; does not block V1 documentary closure |
 
-UNCERTAINTY 4. The last reconciliation log on disk is
+UNCERTAINTY 4 — CORRECTED 2026-12-12 (D-B6, V1 closure Block D). Four items
+are kept separate. (a) Observed logs: the git-ignored folder
+`02 Data Platform/logs/ohlcv_reconciliation/` holds 349 files with run logs on
+189 days from 2026-06-06 to 2026-12-13; between 2026-06-24 and 2026-12-13 only
+2026-10-10 and 2026-11-22 have none; the latest run log ends "Finished" and
+recent logs contain Prefect event-emission errors. (b) Scheduler health on the
+macOS host: UNVERIFIED. (c) Database connectivity and the live 02 → 03 read:
+NOT EXECUTED (D-03). (d) Data freshness: NOT MEASURED. The 2026-12-02 text
+and the 10.C observation below are preserved as historical.
+
+Historical (2026-12-02): UNCERTAINTY 4. The last reconciliation log on disk is
 `run_20260623T160505Z.log`. That establishes only the absence of later logs in
 the repository. It does NOT establish that the launchd scheduler is stopped,
 disabled, failing, or writing elsewhere. The scheduler runs on the owner's
@@ -401,10 +436,10 @@ Revision 3 corrects four further statements of its own earlier revisions:
 | 1 | Final historical reconciliation | Documentation | DONE, 2026-12-02 |
 | 2 | `10 Dashboard + Monitoreo` V1 non-operational architecture | Development | DONE, closed 2026-12-05 |
 | 3 | `11 Live Small + Escalamiento` V1 blocked documentary architecture | Development | DONE, documentary closure accepted 2026-12-05 |
-| 4 | Mandatory Stage 05 external audit | Verification | Pending, parallelizable |
-| 5 | Permanent integration verification 06 → 07 → 08 | Verification | Pending, parallelizable |
-| 6 | Global V1 Closure Package | Development | Pending |
-| 7 | Full V1 audit and formal closure | Verification | Pending |
+| 4 | Mandatory Stage 05 external audit | Verification | DONE 2026-12-12 (Block A) |
+| 5 | Permanent integration verification 06 → 07 → 08 | Verification | DONE 2026-12-12 (Block B) |
+| 6 | Global V1 Closure Package | Development | PROPOSED 2026-12-12 (Block D) |
+| 7 | Full V1 audit and formal closure | Verification | Pending (Blocks E, F) |
 | 8 | V2 planning, following the dependency sequence in section 9 | Planning | Pending |
 
 Items 4 and 5 are independent verification activities and may run in parallel
@@ -414,6 +449,11 @@ STAGE 10 DASHBOARD + MONITOREO IS CLOSED (2026-12-05) AS A NON-OPERATIONAL
 FRAMEWORK. STAGE 11 LIVE SMALL + ESCALAMIENTO IS CLOSED (2026-12-05, OWNER
 ACCEPTANCE) AS A BLOCKED DOCUMENTARY ARCHITECTURE; IT CONFERS NO OPERATIONAL
 AUTHORIZATION. THE REMAINING V1 WORK IS ITEMS 4 TO 7.
+
+UPDATE 2026-12-12: items 4 and 5 are done and accepted; the aggregate
+regression is accepted; item 6 is proposed in
+`V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md`; item 7 (Blocks E and F)
+remains. V1 is not formally closed.
 
 ## 14. Recommended V1 closure plan
 
@@ -469,6 +509,22 @@ The aggregate suite passes. This demonstrates contract correctness and
 framework behavior against synthetic fixtures. It does not demonstrate market
 behavior, profitability, edge, or operational readiness.
 
+### 15.1 Final aggregate regression (2026-12-12, V1 closure Block C, accepted)
+
+Snapshot code identical to commit `6ac751c`. Python 3.11.9, `poetry.lock`
+versions (pandas 3.0.2, pyarrow 24.0.0, prefect 3.6.29, pytest 9.0.3). Each
+suite in its own process. Totals are not summed across categories.
+
+| Suite | Result |
+| --- | --- |
+| Stage 03 / 04 / 05 / 06 / 07 / 08 | 203 / 119 / 108 / 286 / 15 / 16 passed; 0 failed, 0 skipped |
+| Integration 04 → 05 / 06 → 07 → 08 | 19 / 14 passed |
+| Stage 02 PostgreSQL script | NOT EXECUTED (D-03) |
+| Stage 10 typecheck / build | pass / pass |
+| Stage 10 browser checks | 126/127 with system Chrome; failure = `/favicon.ico` 404 (C-01); bundled-Chromium run unverified |
+| Stage 11 documentary gates | QG-01 to QG-11 re-checked, all pass |
+| Stage 06 without local Parquet | 109 passed, 177 failed (missing files, F-17) |
+
 ---
 
 ## 16. Reference index
@@ -486,6 +542,11 @@ behavior, profitability, edge, or operational readiness.
 | `08 Risk Engine.md` | Veto authority, gates, kill-switch, H10 chain |
 | `09 Paper Trading.md` | Motor D, Motor E, promotion gate |
 | `10 Dashboard + Monitoreo.md` | 10.A–10.E record; contracts, local prototype, closure and handoff to Stage 11 |
+| `V1_FINAL_VERIFICATION_AND_CLOSURE.md` | V1 Final Verification & Closure tracker: blocks, decisions, findings register |
+| `V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` | Block A: Stage 05 audit evidence, remediation A-01 to A-04, acceptance |
+| `V1_CLOSURE_B_INTEGRATION.md` | Block B: integration tests, handoff coverage matrix, D-04 |
+| `V1_CLOSURE_C_FINAL_REGRESSION.md` | Block C: final aggregate regression, D-03, F-17 |
+| `V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md` | Block D: documentation reconciliation and proposed V1 Closure Package |
 | `11 Live Small + Escalamiento.md` | H01 scope conflict in full; 11.A and execution Blocks 1–4 (§18.1–§18.4); D8 corrected (§14); owner acceptance of the documentary closure (§18.5) |
 
 ---
@@ -501,4 +562,5 @@ behavior, profitability, edge, or operational readiness.
 | 3.2 | 2026-12-05 | Stage 10 enhancement "Precios históricos": read-only historical OHLCV view (BTCUSDT, ETHUSDT; 4h, 1d) from an offline export of Stage 02 curated Parquet with the Stage 02 duplicate rule; gaps shown unfilled. 127/127 browser checks; plotted candles cross-checked against the source; clean-checkout build of the repository copy verified on the owner machine's Linux VM shell. 10.C history updates applied. Architecture review (10.D) and closure (10.E) pending. Operational start remains blocked. |
 | 3.3 | 2026-12-05 | Stage 10 closed as a non-operational dashboard and monitoring framework (`10 Dashboard + Monitoreo/docs/99_dashboard_monitoring_closure.md`) after the 10.D closeout review (`10D_closeout_review.md`) found no material blockers. Owner local launch and visual acceptance recorded separately from the 127 authoring-workspace checks. `handoff_to_11 = documentary_only`; `stage_11_operational_start_allowed = false`. All paper and live blocks preserved. Global V1 closure still requires Stage 11, the Stage 05 external audit, a permanent integration test, aggregate regression and the V1 Closure Package. |
 | 3.4 | 2026-12-05 | Stage 11 documentary package delivered (execution Blocks 1–4): components 11.0–11.5 and 11.99 in `11 Live Small + Escalamiento/docs/`, closure artifact `99_live_small_scaling_closure.md` pending owner acceptance. D8 corrected in the Stage 11 record §14. Status updated in §4, §5, §10, §11 (new item 9), §13 and §16. Governance flags in §7 unchanged; global V1 obligations in §10 items 3–8 and §14 unchanged. |
+| 3.6 | 2026-12-12 | V1 Final Verification & Closure, Block D reconciliation. Header phase line; H03 resolved and H10 updated (§2); Block 7 in progress (§4); Stage 05 and 06 rows updated with 2026-12-12 counts and audit acceptance, 2026-12-12 totals added (§5); Stage 02 and Stage 11 maturity corrected (§6); current integration status §8.0 added, historical table kept as §8.1, "Stage 10 does not exist" corrected; §10, §11 (Uncertainty 4 corrected per D-B6, F-17 added), §13 updated; §15.1 final regression added; V1 closure documents indexed (§16). Governance flags §7 unchanged. Historical text preserved. |
 | 3.5 | 2026-12-05 | Stage 11 V1 documentary closure accepted by the owner (recorded in `11 Live Small + Escalamiento.md` §18.5). Status updated in the header, §4, §5, §10 item 2, §13 item 3 and §16. Governance flags in §7, §11 item 9 and the global V1 obligations in §10 items 3–8 and §14 unchanged. |

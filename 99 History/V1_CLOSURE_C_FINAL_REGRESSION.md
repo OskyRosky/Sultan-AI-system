@@ -1,10 +1,11 @@
 # Block C — Final Aggregate Regression
 
-- Document revision: 0.1
+- Document revision: 0.2
 - Date: 2026-12-12 (America/Costa_Rica)
 - Executor: Claude (technical executor)
 - Reviewers: Oscar (owner) and ChatGPT (auditor)
-- Status: READY FOR AUDITOR AND OWNER REVIEW, with one browser-check deviation and one unexecuted check that need an orchestrator decision (§9). Not accepted. Block C is not closed by this document.
+- Status: ACCEPTED by the owner on 2026-12-12 after ChatGPT's independent review, with the dispositions in §13.
+- Original status (rev 0.1): READY FOR AUDITOR AND OWNER REVIEW, with one browser-check deviation and one unexecuted check that need an orchestrator decision (§9). Not accepted. Block C is not closed by this document.
 
 All results below are contract and framework verification on synthetic,
 fictitious or historical fixtures. They do not demonstrate market behavior,
@@ -288,3 +289,19 @@ new file: clean. Nothing staged, committed or pushed by the executor.
 | Rev | Date | Change |
 | --- | --- | --- |
 | 0.1 | 2026-12-12 | Initial Block C evidence, ready for review. |
+| 0.2 | 2026-12-12 | Owner acceptance and accepted dispositions recorded (§13). |
+
+## 13. Owner acceptance and accepted dispositions (2026-12-12)
+
+Block C was accepted by the owner after ChatGPT's independent review, with:
+
+- C-01: Stage 10 browser verification accepted as 126/127 with system Google
+  Chrome; the single failure is the `/favicon.ico` 404. Typecheck and build
+  passed. A run with the documented Playwright bundled Chromium remains
+  UNVERIFIED for Block C.
+- D-03: PostgreSQL verification NOT EXECUTED. Database connectivity, the live
+  02 → 03 read, scheduler health and data freshness are carried separately to V2.
+- F-17: Stage 06 286/286 with the four local Parquet fixtures; 109 passed and
+  177 failed without them (missing files). Both permanent integration suites
+  pass without them. The reproducibility limitation is carried into the V1
+  Closure Package.

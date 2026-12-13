@@ -1,7 +1,8 @@
 # 05 Strategy Engine — Historical Record
 
 - Stage: `05 Strategy Engine`
-- Document revision: 1.2
+- Document revision: 1.3
+- Last updated on: 2026-12-12 (America/Costa_Rica), external audit accepted (V1 closure Block A); Block D reconciliation
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only inspection plus test execution
@@ -104,7 +105,18 @@ is established is narrower and sufficient: the repository holds no evidence of
 one, and the code still enforces the pending state, so no downstream consumer
 can treat Stage 05 as audited.
 
-Status: the audit is UNEVIDENCED AND THEREFORE PENDING for every purpose that
+UPDATE 2026-12-12 (V1 closure Block A). The external audit was performed by
+ChatGPT as independent auditor over the evidence package
+`99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md`. It raised findings A-01 to
+A-04; A-01 to A-03 were corrected in Stage 05 and the Stage 06 dossier adapter
+with 17 new tests, and A-04 added a manual complexity rubric to
+`docs/09_strategy_quality_gates.md`. The owner accepted Block A on 2026-12-12
+after ChatGPT's review of the remediation. The audit verdict is attributed to
+the auditor. The original audit report is not yet stored in the repository
+(reserved path `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md`). H03 is
+resolved. The paragraphs below are the 2026-12-02 status, preserved.
+
+Status (2026-12-02): the audit is UNEVIDENCED AND THEREFORE PENDING for every purpose that
 depends on it. It is not waived and must not be treated as satisfied. It is
 registered as a mandatory verification item of the global V1 Closure Package.
 If an audit was in fact performed outside the repository, producing its record
@@ -123,21 +135,42 @@ Material commits:
 ## 10. Current implementation and closure status
 
 ```text
-stage_status = framework_closure_documented
+stage_status = framework_closure_documented_external_audit_accepted
 closure_artifact = docs/35_strategy_engine_framework_closure.md
-final_external_audit = pending_not_performed
-dossier_handoff_status = prepared_pending_final_audit
+final_external_audit = performed_by_chatgpt_remediation_accepted_2026-12-12
+dossier_handoff_status = dossier_prepared_pending_final_audit   (artifact-level contract state, unchanged)
 ```
 
-Stage 05 is FRAMEWORK COMPLETE with a MANDATORY FINAL EXTERNAL AUDIT PENDING.
-It is not formally audited closure. The two must not be conflated, and no
-document in this project should describe Stage 05 simply as "closed".
+As of 2026-12-12 Stage 05 is FRAMEWORK COMPLETE WITH THE MANDATORY EXTERNAL
+AUDIT ACCEPTED (V1 closure Block A). This is project-level audit acceptance of
+a conceptual framework; it is not empirical validation, strategy promotion or
+backtest authorization.
 
-ANSWER TO A SPECIFIC OPEN QUESTION: Stage 05 is formally closed. A framework
-closure document exists, plus per-block validation and closure documents for
-blocks 02 through 11, plus `31_strategy_closure_contract.md` and
-`33_strategy_dossier_handoff_contract.md`. The closure is a framework
-closure, and it notes a pending final external audit.
+Three meanings of "closure" are kept distinct (F-12):
+
+- Internal candidate closure: `docs/10_strategy_closure.md` and
+  `reports/strategy_closure.py`, the `StrategyClosureRecord` a candidate
+  reaches inside Stage 05 (`closed_pending_dossier_handoff`).
+- Framework closure: `docs/35_strategy_engine_framework_closure.md`
+  (2026-05-24), which made formal stage closure subject to the external audit.
+- Formal project-stage acceptance: satisfied on 2026-12-12 by the accepted
+  external audit (Block A).
+
+Dossier state (F-19). Every V1 `StrategyDossier` keeps the identifier
+`dossier_prepared_pending_final_audit`, enforced by
+`reports/strategy_dossier.py` (L39, L195–197) and expected by the Stage 06
+adapter. It is an artifact-level contract state: each individual dossier is
+prepared and still subject to a final audit before any downstream use. The
+accepted project audit of the Stage 05 framework does not change that state
+for any dossier, and the identifier is preserved unchanged in V1. Changing it
+would be a contract change outside V1 closure scope.
+
+Superseded text (revision 1.2): "Stage 05 is FRAMEWORK COMPLETE with a
+MANDATORY FINAL EXTERNAL AUDIT PENDING. It is not formally audited closure.
+[...] ANSWER TO A SPECIFIC OPEN QUESTION: Stage 05 is formally closed. [...]
+The closure is a framework closure, and it notes a pending final external
+audit." The last paragraph contradicted the first; both are replaced by the
+distinction above.
 
 ## 11. Known limitations, gaps, technical debt
 
@@ -149,15 +182,21 @@ closure, and it notes a pending final external audit.
 - No executed handoff to Stage 06.
 - No `validated_strategy_candidate` with empirical evidence.
 - The final external audit referenced by the closure document was not
-  located in the repository.
+  located in the repository on 2026-12-02. RESOLVED 2026-12-12 (Block A);
+  the original auditor report is still to be stored.
+- The manual complexity rubric (A-04) is reviewer-applied; there is no
+  automated complexity scoring by design.
 
 ## 12. Remaining V1 work
 
-MANDATORY: perform the final external audit of Stage 05, or produce the record
-of one already performed outside the repository. It cannot be waived. The
-requirement is written into three documents and enforced by
-`reports/strategy_dossier.py`. Carry it as a blocking item of the V1 Closure
-Package.
+None blocking. The mandatory external audit was performed and accepted on
+2026-12-12 (Block A). Traceability follow-up: store the original auditor report
+at `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` when provided.
+
+Superseded text (revision 1.2): "MANDATORY: perform the final external audit
+of Stage 05, or produce the record of one already performed outside the
+repository. It cannot be waived. [...] Carry it as a blocking item of the V1
+Closure Package."
 
 ## 13. Deferred V2 work
 
@@ -167,15 +206,17 @@ Package.
 
 ## 14. Closure criteria
 
-Framework closure satisfied. Externally audited closure NOT satisfied:
-the mandatory final external audit is unevidenced. Empirical closure is V2.
+Framework closure satisfied. Externally audited acceptance satisfied on
+2026-12-12 (Block A). Empirical closure is V2. (Revision 1.2 read: "Externally
+audited closure NOT satisfied: the mandatory final external audit is
+unevidenced.")
 
 ## 15. Recommended next actions
 
-Schedule the final external audit of Stage 05 as part of the V1 Closure
-Package, or locate and commit the record of one performed outside the
-repository. Until either happens, describe Stage 05 as "framework complete,
-mandatory final external audit pending", never as "closed".
+Describe Stage 05 as "framework complete, external audit accepted
+(2026-12-12)". Do not describe it as empirically validated or promoted. Store
+the original auditor report when provided. (Revision 1.2 recommended
+scheduling the audit; done.)
 
 ## 16. Evidence references
 
@@ -183,6 +224,7 @@ mandatory final external audit pending", never as "closed".
 - `05 Strategy Engine/docs/31_strategy_closure_contract.md`
 - `05 Strategy Engine/docs/33_strategy_dossier_handoff_contract.md`
 - `05 Strategy Engine/mockups/`
+- `99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` (audit evidence, remediation A-01 to A-04, owner acceptance)
 
 ## 17. Document revision history
 
@@ -191,3 +233,4 @@ mandatory final external audit pending", never as "closed".
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
 | 1.2 | 2026-12-02 | Audit language made consistent: framework complete with mandatory audit pending. Clarified that absence of a repository record is not proof no audit occurred elsewhere. |
+| 1.3 | 2026-12-12 | V1 closure Block D: external audit accepted (Block A) recorded in §8, §10, §11, §12, §14, §15, §16; §10 contradiction resolved (F-12) with the three meanings of closure; `dossier_prepared_pending_final_audit` explained as an artifact-level contract state (F-19). Superseded text preserved. |

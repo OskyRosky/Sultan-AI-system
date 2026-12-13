@@ -1,7 +1,8 @@
 # 01 Blueprint + Memo — Historical Record
 
 - Stage: `01 Blueprint + Memo`
-- Document revision: 1.1
+- Document revision: 1.2
+- Last updated on: 2026-12-12 (America/Costa_Rica), V1 closure Block D (OI-27)
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only repository inspection
@@ -94,6 +95,13 @@ operational_status = not_applicable
   V1/V2 boundary introduced later in `00 Inicio/06_...md`.
 - Layer-to-stage mapping is implicit, not written down in the Blueprint
   itself. This record documents it for the first time.
+- OI-27 (observed 2026-12-05, re-checked 2026-12-12). The repository copy of
+  `Blueprint_Maestro_Trading.docx` has the footer "Versión 1.0 | Marzo 2026"
+  while its title page and closing state v1.1; the Investment Memo footer reads
+  "Alineado con Blueprint Maestro v1.1". Effect: cosmetic version-label
+  inconsistency; no citation depends on the footer. Disposition: recorded
+  only. The Blueprint and Memo are frozen authoritative documents and were not
+  modified; any correction needs separate owner authorization.
 
 ## 12. Remaining V1 work
 
@@ -124,3 +132,4 @@ Do not modify. Treat as the authority for any scope dispute.
 | --- | --- | --- |
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
+| 1.2 | 2026-12-12 | V1 closure Block D: OI-27 Blueprint footer discrepancy recorded in §11; frozen documents unchanged. |

@@ -14,9 +14,9 @@ Este repositorio ya contiene las capas iniciales de datos, features, research, s
 
 `09 Paper Trading` quedó cerrado el 2026-06-22 como arquitectura no operativa V1, con 8 bloques documentales que definen Motor D y Motor E como contratos. Sigue operativamente bloqueado: `paper_trading_ready = false`, `stage_09_operational_start_allowed = false`, `handoff_to_10 = documentary_only`. El [Pre-Stage 09 Readiness Plan](<00 Inicio/05_pre_stage_09_readiness_plan.md>) se conserva como referencia histórica; su secuencia `General -> 02 -> 06 -> General` fue superada por la frontera V1/V2.
 
-`10 Dashboard + Monitoreo` es el siguiente componente a desarrollar. Recibe de `09` únicamente contexto documental, por lo que en V1 solo puede diseñar contratos de dashboard y monitoreo contra requisitos V2 documentados.
+`10 Dashboard + Monitoreo` quedó cerrado el 2026-12-05 como framework de dashboard y monitoreo V1 no operativo, con un prototipo local sobre fixtures documentales. Recibe de `09` únicamente contexto documental (`handoff_to_10 = documentary_only`) y entrega a `11` solo continuidad documental (`handoff_to_11 = documentary_only`).
 
-`11 Live Small + Escalamiento` pertenece a V1 exclusivamente como arquitectura documental bloqueada y no operativa, según decisión de los orquestadores del 2026-12-02. Su implementación y activación operativa quedan diferidas a V2+. El documento de frontera V1/V2 fue enmendado ese día para reconciliar alcance, secuencia y criterio de cierre; la enmienda está registrada en su sección 13. La autorización humana explícita es necesaria pero no suficiente para una activación live futura: también deben satisfacerse los requisitos empíricos, operativos, de promoción y de riesgo obligatorios.
+`11 Live Small + Escalamiento` pertenece a V1 exclusivamente como arquitectura documental bloqueada y no operativa, según decisión de los orquestadores del 2026-12-02, y quedó cerrada por aceptación del propietario el 2026-12-05. Su implementación y activación operativa quedan diferidas a V2+. El documento de frontera V1/V2 fue enmendado ese día para reconciliar alcance, secuencia y criterio de cierre; la enmienda está registrada en su sección 13. La autorización humana explícita es necesaria pero no suficiente para una activación live futura: también deben satisfacerse los requisitos empíricos, operativos, de promoción y de riesgo obligatorios.
 
 Secuencia oficial de bloques tras la enmienda:
 
@@ -25,14 +25,16 @@ Block 1 — 06→07 Contract Alignment                                  [complet
 Block 2 — 07 Minimal Executable Dry-Run                             [completado]
 Block 3 — 08 Minimal Executable Dry-Run                             [completado]
 Block 4 — 09 Non-Operational Framework Charter                      [completado]
-Block 5 — 10 Dashboard + Monitoreo V1 Non-Operational Architecture  [siguiente]
-Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary Arch. [pendiente]
-Block 7 — V1 Closure Package                                        [pendiente]
+Block 5 — 10 Dashboard + Monitoreo V1 Non-Operational Architecture  [completado 2026-12-05]
+Block 6 — 11 Live Small + Escalamiento V1 Blocked Documentary Arch. [completado 2026-12-05]
+Block 7 — V1 Closure Package                                        [en curso: V1 Final Verification & Closure]
 ```
 
-El V1 Closure Package global sigue pendiente, y con él varias verificaciones obligatorias: la auditoría externa final de `05 Strategy Engine`, sin evidencia en el repositorio y no renunciable; un test de integración permanente y versionado para `06 -> 07 -> 08`; la verificación de los demás handoffs ejecutables donde corresponda; una regresión agregada final; y la auditoría arquitectónica completa de V1. `05 Strategy Engine` debe describirse como framework completo con auditoría externa final pendiente, nunca simplemente como cerrado.
+Fase actual (2026-12-12): V1 Final Verification & Closure, registrada en [99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md](<99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md>). Bloques aceptados por el propietario tras revisión independiente de ChatGPT: A (auditoría externa de `05 Strategy Engine`, hallazgos A-01 a A-04 corregidos), B (tests de integración permanentes `04 -> 05` y `06 -> 07 -> 08` y matriz de handoffs) y C (regresión agregada final). El Bloque D propone el V1 Closure Package en [99 History/V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md](<99 History/V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md>); faltan la auditoría arquitectónica final (E) y la aceptación formal del propietario (F). V1 no está cerrado formalmente. `05 Strategy Engine` se describe como framework completo con auditoría externa aceptada (2026-12-12); no está validado empíricamente.
 
-El estado reconciliado y verificado del proyecto está en [99 History/MASTER_STATUS.md](<99 History/MASTER_STATUS.md>), revisión 3.0 del 2026-12-02: 730 tests verificados con cero fallos y un test de conexión a PostgreSQL no ejecutado, verificación ejecutable de integración contractual `06 -> 07 -> 08` sobre artefactos construidos desde fixtures sintéticas, y la lista completa de pendientes e incertidumbres. Dos condiciones quedan explícitamente sin verificar: el estado del scheduler launchd de `02 Data Platform` y la frescura actual de los datos.
+Texto anterior (2026-12-02), conservado como histórico: el V1 Closure Package global estaba pendiente con la auditoría externa de `05`, el test de integración permanente `06 -> 07 -> 08`, la verificación de los demás handoffs, la regresión agregada final y la auditoría arquitectónica completa de V1.
+
+El estado reconciliado y verificado del proyecto está en [99 History/MASTER_STATUS.md](<99 History/MASTER_STATUS.md>), revisión 3.6 del 2026-12-12. Regresión final del Bloque C (Python 3.11.9 con `poetry.lock`): 747 tests de etapas y 33 de integración pasan, cero fallos; Stage 10 typecheck y build pasan, browser checks 126/127 (favicon 404 con Chrome del sistema); compuertas documentales de `11` re-verificadas. Sin verificar y llevados a V2: conexión a PostgreSQL, lectura real `02 -> 03`, salud del scheduler launchd y frescura de los datos. Limitación de reproducibilidad: 177 de 286 tests de `06` requieren cuatro archivos Parquet locales no versionados (F-17).
 
 Operación real, capital allocation, activación de Paper Trading y Live Small permanecen bloqueados.
 
@@ -63,17 +65,17 @@ El documento rector del proyecto es:
 - `04 Research Layer/`: research cuantitativo auditado y framework de evidencia.
 - `05 Strategy Engine/`: construcción gobernada de candidatos, reglas, quality gates y dossiers.
 - `06 Backtesting Engine/`: framework/director de evaluación histórica gobernada.
-- `07 Signal Fusion + LLM Motors/`: etapa futura para completar Motor A, agregar Motor C y construir Signal Fusion.
-- `08 Risk Engine/`: etapa futura para controles de riesgo, veto y kill-switch.
-- `09 Paper Trading/`: etapa futura para operación simulada en tiempo real.
-- `10 Dashboard + Monitoreo/`: etapa futura para métricas, alertas y observabilidad.
-- `11 Live Small + Escalamiento/`: etapa futura para exposición mínima bajo controles estrictos.
+- `07 Signal Fusion + LLM Motors/`: framework V1 con dry-run ejecutable (Motor A y C como contratos/mocks, Signal Fusion); operación real en V2.
+- `08 Risk Engine/`: framework V1 con dry-run ejecutable; veto absoluto y bloqueos preservados; controles operativos en V2.
+- `09 Paper Trading/`: arquitectura V1 no operativa (Motor D y E como contratos); runtime de paper en V2.
+- `10 Dashboard + Monitoreo/`: framework V1 no operativo con prototipo local; observabilidad real en V2.
+- `11 Live Small + Escalamiento/`: arquitectura documental V1 bloqueada; cualquier activación queda fuera de V1.
 
 ## Nota sobre 07 Signal Fusion + LLM Motors
 
 `07` no debe rehacer Motor A desde cero. Parte del trabajo de Motor A ya existe parcialmente en `04 Research Layer`, especialmente `Regime Detection v1`. La futura etapa 07 debe tomar ese trabajo como input parcial, completar lo que falte del Motor A macro/fundamental, agregar Motor C como LLM/event classifier y construir la fusión de señales entre Motor A, Motor B y Motor C.
 
-No se debe construir `07`, `08 Risk Engine`, paper trading ni live-small hasta validar los outputs reales de las etapas previas y sus límites.
+No se debe construir `07`, `08 Risk Engine`, paper trading ni live-small hasta validar los outputs reales de las etapas previas y sus límites. (Nota 2026-12-12: `07` y `08` se construyeron después como frameworks V1 con dry-run no operativo, conforme a la frontera V1/V2; la restricción sigue vigente para su operación real, paper trading y live-small.)
 
 ## Estructura técnica conservada
 

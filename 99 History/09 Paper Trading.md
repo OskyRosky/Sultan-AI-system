@@ -1,7 +1,8 @@
 # 09 Paper Trading — Historical Record
 
 - Stage: `09 Paper Trading`
-- Document revision: 1.2
+- Document revision: 1.3
+- Last updated on: 2026-12-12 (America/Costa_Rica), V1 closure Block D errata (OI-18)
 - Reconciled on: 2026-12-01 (America/Costa_Rica)
 - Execution timestamp: 2026-12-02 UTC
 - Verification method: direct read-only repository inspection
@@ -125,6 +126,16 @@ any operational trading code.
 
 Motor D and Motor E are the only two motors with no executable code at all.
 
+ERRATUM (OI-18, V1 closure Block D, 2026-12-12). `09 Paper Trading/docs/04_paper_environment_safety_controls.md`
+L144 calls the `$1,500` paper notional a "Blueprint notional capital
+requirement", and its "Blueprint Role Of The Paper Environment" section
+(L11–L17) repeats the attribution. The figure appears in the Investment Memo
+(§2.1, §2.2, §7.1; nine occurrences in the `.docx` text) and not in the
+Blueprint `.docx` (zero occurrences), re-checked on 2026-12-12. The value and
+every blocked state are unaffected; only the attribution is wrong. The closed
+Stage 09 document is left unchanged; read "Blueprint" in those lines as
+"Investment Memo". Stage 11 already cites the Memo (`11/docs/03` §4.3).
+
 ## 12. Remaining V1 work
 
 None. The stage is closed.
@@ -169,3 +180,4 @@ in June 2026.
 | 1.0 | 2026-12-01 | Created during Project Recovery & Historical Reconciliation |
 | 1.1 | 2026-12-01 | Revision 2 reconciliation. Applied findings H01-H10. Date corrected from the UTC execution timestamp to the America/Costa_Rica reporting timezone. |
 | 1.2 | 2026-12-02 | Corrected the stale claim that 2026-06-22 holds the repository's latest commit. |
+| 1.3 | 2026-12-12 | V1 closure Block D: OI-18 erratum recorded in §11 (paper notional source is the Investment Memo); closed Stage 09 document unchanged. |
