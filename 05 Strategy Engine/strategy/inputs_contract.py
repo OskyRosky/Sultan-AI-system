@@ -258,5 +258,9 @@ def _falsification_criteria_present(
     strategy_input: ResearchEvidenceInput | FindingInput | HypothesisInput,
 ) -> bool | None:
     if isinstance(strategy_input, HypothesisInput):
-        return bool(strategy_input.falsification_criteria)
+        # A-01: criteria made only of empty or whitespace strings are absent.
+        return any(
+            isinstance(criterion, str) and criterion.strip()
+            for criterion in strategy_input.falsification_criteria
+        )
     return None

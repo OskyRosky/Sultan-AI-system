@@ -1,7 +1,7 @@
 # Sultan AI Trading System — V1 Final Verification & Closure
 
-- Document revision: 0.4
-- Last updated on: 2026-12-12 (America/Costa_Rica), Block A evidence package prepared; Block B mandatory 06 → 07 → 08 test implemented; D-04 recommendation
+- Document revision: 0.6
+- Last updated on: 2026-12-12 (America/Costa_Rica), Block A audit remediation A-01 to A-04 verified by executor
 - Created on: 2026-12-12 (America/Costa_Rica)
 - Process: V1 Final Verification & Closure (PoC → MVP transition)
 - Current activity: Block A evidence preparation and Block B execution, awaiting orchestrator review
@@ -26,7 +26,9 @@ edge, production readiness, or authorization to trade or allocate capital.
 | 0.1 | 2026-12-12 | Created during the Initial Closure Baseline. Repository baseline, stage status, six-block plan, initial findings F-01 to F-16 and proposed execution sequence recorded. No existing file modified. |
 | 0.2 | 2026-12-12 | Executor access arrangement recorded (§2.1). Owner access question and instruction to keep this record updated added to §8.1. No other file modified. |
 | 0.3 | 2026-12-12 | Initial Closure Baseline accepted by the owner; block tracker (§6) updated with closure conditions; status-reporting convention recorded (§8.1). No other file modified. |
-| 0.4 | 2026-12-12 | Owner authorization for Block A evidence preparation and Block B recorded (§8.1). Block A evidence package created (`99 History/V1 Closure/A_Stage05_Audit_Evidence_Package.md`); audit not performed, D-01 open. Block B: permanent test `tests/integration/test_v1_handoff_06_07_08.py` (14 tests) implemented, passing and mutation-checked (§10); handoff coverage assessment and D-04 recommendation (§8.2, §10.3). F-03 and F-04 updated; F-17 and F-18 added. No existing application code, contract, test or authoritative document modified. |
+| 0.6 | 2026-12-12 | Block A: ChatGPT audit findings A-01 to A-04 remediated and verified by the executor; evidence in `99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` §9. Tracker, §8, F-02 and §16 updated. |
+| 0.5 | 2026-12-12 | Owner file-layout instruction recorded (§8.1). Evidence package moved from the `V1 Closure/` subfolder to `99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md`; references updated. |
+| 0.4 | 2026-12-12 | Owner authorization for Block A evidence preparation and Block B recorded (§8.1). Block A evidence package created (`99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md`); audit not performed, D-01 open. Block B: permanent test `tests/integration/test_v1_handoff_06_07_08.py` (14 tests) implemented, passing and mutation-checked (§10); handoff coverage assessment and D-04 recommendation (§8.2, §10.3). F-03 and F-04 updated; F-17 and F-18 added. No existing application code, contract, test or authoritative document modified. |
 
 ---
 
@@ -129,7 +131,7 @@ A block is marked CLOSED only after the orchestrators have reviewed its evidence
 | Block | Status | Remaining to close |
 | --- | --- | --- |
 | Initial Closure Baseline | CLOSED (owner accepted 2026-12-12) | — |
-| A — Stage 05 external audit | EVIDENCE PREPARED; AUDIT NOT STARTED | Independent reviewer decision D-01; audit report; orchestrator acceptance |
+| A — Stage 05 external audit | REMEDIATION VERIFIED BY EXECUTOR, AWAITING AUDITOR AND OWNER REVIEW | Auditor review of A-01 to A-03 corrections; owner acceptance of the A-04 rubric; orchestrator acceptance. Evidence: `V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` §9 |
 | B — Cross-stage integration | IN PROGRESS (mandatory test done, awaiting review) | Orchestrator review of the 06 → 07 → 08 test; D-04 decision; any additional tests authorized under D-04 |
 | C — Aggregate regression | WAITING ON B | Full suites executed and recorded; PostgreSQL decision D-03 |
 | D — Documentation reconciliation & Closure Package | WAITING ON C | Findings F-05 to F-16 resolved or dispositioned; decisions D-02, D-05; Closure Package created |
@@ -150,11 +152,19 @@ A block is marked CLOSED only after the orchestrators have reviewed its evidence
 
 - Scope authorized: prepare the Block A evidence package (not the audit); implement the mandatory 06 → 07 → 08 integration test; assess remaining handoffs and recommend D-04. D-01 kept open.
 - Work performed: read Stage 06 handoff, registry, metrics and simulation contracts; Stage 07 adapter, normalizer, fusion, confidence, risk handoff, dry-run; Stage 08 intake, gates, decision, dry-run; Stage 05 package layout, docs and tests; cross-stage references in Stages 03–08.
-- Files created: `tests/integration/test_v1_handoff_06_07_08.py`; `99 History/V1 Closure/A_Stage05_Audit_Evidence_Package.md`.
+- Files created: `tests/integration/test_v1_handoff_06_07_08.py`; `99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md`.
 - Files modified: this document only.
 - Environment: owner machine Linux VM shell; Python 3.10.12; isolated virtual environment outside the repository with pytest 9.2.0, pandas 2.3.3, pyarrow 25.0.1, jsonschema 4.26.0.
 - Verification commands and results: see §10.
 - Next authorized activity: none until orchestrator review.
+
+### 6.3 Block A audit remediation — 2026-12-12, rev 0.6
+
+- Scope authorized: correct audit findings A-01 to A-04 from the ChatGPT audit report; verify; record evidence in `99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md`.
+- Result: A-01, A-02, A-03 corrected in Stage 05 and the Stage 06 adapter, with 17 new tests; every negative test failed on a pre-fix copy and passes now. A-04 manual complexity rubric documented, ready for owner review.
+- Suites (separate totals): Stage 05 108 passed; Stage 06 dossier adapter 26 passed (22 pre-existing + 4 new); Stage 06 full 286 passed; integration 06 → 07 → 08 14 passed. No failures, skips or unexecuted suites. Stage 06 results depend on local parquet (F-17).
+- Full proof, Git scope and commands: evidence file §9.
+- Next: auditor and owner review. Block A not closed.
 
 ---
 
@@ -177,12 +187,14 @@ A block is marked CLOSED only after the orchestrators have reviewed its evidence
 - 2026-12-12: owner asked the executor to confirm read and write access to the repository folder (confirmed, §2.1) and to keep this record updated.
 - 2026-12-12: owner accepted the Initial Closure Baseline. Reporting convention: every executor report to the owner includes the full block status table with what remains to close each block.
 - 2026-12-12: owner authorized (1) preparation of the Block A evidence package and (2) Block B with the mandatory 06 → 07 → 08 integration test, plus an assessment of remaining handoffs with D-04 recommendations based on specific coverage gaps. D-01 stays open while the owner confirms an independent reviewer. Block A evidence preparation must be reported separately from the audit itself.
+- 2026-12-12: owner authorized remediation of ChatGPT audit findings A-01 to A-04 (Stage 05 and the Stage 06 dossier adapter), with full evidence in `V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md`. Block A must not be declared closed by the executor.
+- 2026-12-12: owner file-layout instruction. All V1 closure documents live flat in the root of `99 History`, with no subfolders, named `V1_CLOSURE_<BLOCK>_<TOPIC>.md` (for example `V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md`). Executable tests remain in `tests/`.
 
 ### 8.2 Decisions required (open)
 
 | ID | Decision | Options |
 | --- | --- | --- |
-| D-01 | Independent arrangement for the Stage 05 external audit | (a) ChatGPT as independent auditor over an evidence package prepared by Claude; (b) a separate Claude agent with no prior authoring context, under orchestrator-written criteria, with orchestrator acceptance; (c) human external reviewer. An executor self-assessment does not qualify. |
+| D-01 | Independent arrangement for the Stage 05 external audit (RESOLVED 2026-12-12: ChatGPT audited; findings A-01 to A-04) | (a) ChatGPT as independent auditor over an evidence package prepared by Claude; (b) a separate Claude agent with no prior authoring context, under orchestrator-written criteria, with orchestrator acceptance; (c) human external reviewer. An executor self-assessment does not qualify. |
 | D-02 | OI-13: tracking document `V1_STAGE_STATUS_AND_CLOSURE_PLAN.md` | Recommend recording that this document supersedes it and closing OI-13. |
 | D-03 | PostgreSQL connection test (`02 Data Platform/flows/test_postgres_connection.py`) | Execute in Block C with explicit owner authorization (local DB access), or record as not-executed with justification. |
 | D-04 | Scope of extra executable integration checks (Block B) | Executor recommendation in §10.3: one new lightweight 04 → 05 vocabulary-alignment test; no new tests for 02 → 03, 03 → 04, 03 → 06, 04 → 07, 05 → 06 with recorded justification; F-17 handled in Block C. Awaiting decision. |
@@ -197,7 +209,7 @@ Severity: Blocker (prevents V1 closure), Major (material inaccuracy or missing v
 | ID | Severity | Finding | Evidence | Target block | Status |
 | --- | --- | --- | --- | --- | --- |
 | F-01 | Info | HEAD is `7f99e1a`, three commits after `1a338f7`; only `d278185` has content (Stage 11 acceptance). Baseline references are consistent. | `git show --stat` | — | Recorded |
-| F-02 | Blocker | No Stage 05 external audit evidence exists anywhere in the repository. Requirement stated in `05/docs/34` L55, `05/docs/35` L33, `05/docs/33` L64–66, enforced in `05/reports/strategy_dossier.py` L195–197. | Repository-wide search for audit reports | A | Open |
+| F-02 | Blocker | AUDIT PERFORMED BY CHATGPT 2026-12-12; remediation verified by executor, awaiting review (evidence file §9). Originally: no Stage 05 external audit evidence exists anywhere in the repository. Requirement stated in `05/docs/34` L55, `05/docs/35` L33, `05/docs/33` L64–66, enforced in `05/reports/strategy_dossier.py` L195–197. | Repository-wide search for audit reports | A | Open |
 | F-03 | Blocker | No permanent cross-stage integration test for 06 → 07 → 08. Root `tests/` is empty; 07 and 08 tests build inputs from literals. | `ls tests`; MASTER_STATUS §8 | B | Addressed by `tests/integration/test_v1_handoff_06_07_08.py` (rev 0.4); closes on orchestrator review |
 | F-04 | Major | CONFIRMED in rev 0.4 (§10.3). MASTER_STATUS §8 understates existing cross-stage coverage: `06/tests/test_strategy_dossier_adapter.py` imports Stage 05 code (`05/mockups/strategy_dossier_mockups.py` → `05/reports/strategy_dossier.py`) and Stage 03 manifest and schema; `06/tests/test_feature_snapshot_loader.py` reads Stage 03 manifest, schema and gap report. 05 → 06 and 03 → 06 therefore have executable cross-stage component tests, to be confirmed in Block B. | Test file imports L12–35 | B, D | Open |
 | F-05 | Major | MASTER_STATUS §6 row 11 states documentary maturity "no" although nine Stage 11 documents exist and are owner-accepted (prompt item 6). | MASTER_STATUS §6 | D | Open |
@@ -321,7 +333,10 @@ fallback decorator technical debt (MASTER_STATUS §11 item 6).
 | 2026-12-12 | Access confirmation | `7f99e1a` | — | this document (rev 0.2) |
 | 2026-12-12 | Owner manual commit `b12e40b` (rev 0.2 of this document, plus `.DS_Store`) | `b12e40b` | — | — |
 | 2026-12-12 | Baseline acceptance recorded | `b12e40b` | — | this document (rev 0.3) |
-| 2026-12-12 | Block A evidence and Block B | `b12e40b` | `tests/integration/test_v1_handoff_06_07_08.py`; `99 History/V1 Closure/A_Stage05_Audit_Evidence_Package.md` | this document (rev 0.4) |
+| 2026-12-12 | Block A audit remediation | `2b16c49` | `05 Strategy Engine/tests/test_audit_remediation_a01_a02.py`; `06 Backtesting Engine/tests/test_strategy_dossier_adapter_stage05_validation.py` | Stage 05 `inputs_contract.py`, `candidate_registry.py`, `strategy_closure.py`, `docs/09_strategy_quality_gates.md`; Stage 06 `strategy_dossier_adapter.py`; evidence file (rev 0.3); this document (rev 0.6) |
+| 2026-12-12 | Owner manual commit `2b16c49` (rev 0.4, evidence package in subfolder, integration test, `.DS_Store`) | `2b16c49` | — | — |
+| 2026-12-12 | Evidence package moved to `99 History` root | `2b16c49` | `99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` (moved) | this document (rev 0.5) |
+| 2026-12-12 | Block A evidence and Block B | `b12e40b` | `tests/integration/test_v1_handoff_06_07_08.py`; `99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` | this document (rev 0.4) |
 
 ## 17. Final architectural audit results
 

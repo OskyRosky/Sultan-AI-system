@@ -141,6 +141,13 @@ def validate_strategy_closure_record(record: StrategyClosureRecord) -> StrategyC
         record.upstream_falsification_references,
         "upstream_falsification_references",
     )
+    # A-02: references must equal those derived from the governed source chain.
+    if record.upstream_falsification_references != _upstream_falsification_references(
+        record.quality_assessment,
+    ):
+        raise ValueError(
+            "upstream_falsification_references must match the governed source chain"
+        )
     _require_text(record.non_approval_statement, "non_approval_statement")
     _require_text(record.audit_reference, "audit_reference")
 

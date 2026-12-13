@@ -121,6 +121,17 @@ def validate_registry_entry(
     _require_non_empty_tuple(entry.regime_frame_ids, "regime_frame_ids")
     _require_non_empty_tuple(entry.rule_ids, "rule_ids")
 
+    # A-02: derived lineage must match the candidate's actual artifacts.
+    candidate = entry.strategy_candidate
+    if entry.source_hypothesis_ids != _source_hypothesis_ids(candidate):
+        raise ValueError("source_hypothesis_ids must match the strategy candidate lineage")
+    if entry.signal_ids != _signal_ids(candidate):
+        raise ValueError("signal_ids must match the strategy candidate lineage")
+    if entry.regime_frame_ids != _regime_frame_ids(candidate):
+        raise ValueError("regime_frame_ids must match the strategy candidate lineage")
+    if entry.rule_ids != _rule_ids(candidate):
+        raise ValueError("rule_ids must match the strategy candidate lineage")
+
     return entry
 
 

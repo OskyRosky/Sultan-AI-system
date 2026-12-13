@@ -30,7 +30,10 @@ STRATEGY_ENGINE_ROOT = Path(__file__).resolve().parents[2] / "05 Strategy Engine
 if str(STRATEGY_ENGINE_ROOT) not in sys.path:
     sys.path.insert(0, str(STRATEGY_ENGINE_ROOT))
 
-from reports.strategy_dossier import StrategyDossier  # noqa: E402
+from reports.strategy_dossier import (  # noqa: E402
+    StrategyDossier,
+    validate_strategy_dossier,
+)
 
 
 @dataclass(frozen=True)
@@ -175,6 +178,7 @@ class StrategyDossierAdapter:
         _reject_archived_or_deprecated(dossier)
         _validate_feature_compatibility(dossier, self.input_package)
         _validate_series_availability(dossier, self.input_package)
+        _validate_stage05_dossier_contract(dossier)
 
         series = {
             key: AdaptedSeriesReference(
@@ -230,6 +234,19 @@ def _require_strategy_dossier(dossier: StrategyDossier | None) -> StrategyDossie
     if not isinstance(dossier, StrategyDossier):
         raise TypeError("dossier must be a StrategyDossier")
     return dossier
+
+
+def _validate_stage05_dossier_contract(dossier: StrategyDossier) -> None:
+    """A-03: apply the official Stage 05 dossier validator at Stage 06 intake.
+
+    Runs after the existing identity, archive/deprecation, feature and series
+    checks so their behavior and messages are unchanged.
+    """
+
+    try:
+        validate_strategy_dossier(dossier)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"StrategyDossier failed Stage 05 validation: {exc}") from exc
 
 
 def _extract_strategy_identity(dossier: StrategyDossier) -> dict[str, str]:
