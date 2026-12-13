@@ -1,6 +1,6 @@
 # Block A — Stage 05 Strategy Engine External Audit: Evidence Package
 
-- Package revision: 0.3
+- Package revision: 0.4
 - Last updated on: 2026-12-12 (America/Costa_Rica), audit remediation A-01 to A-04 (§9)
 - Prepared on: 2026-12-12 (America/Costa_Rica)
 - Prepared by: Claude (technical executor)
@@ -8,6 +8,8 @@
 - Repository HEAD at preparation: `b12e40b` (working tree: only the closure record modified; `05 Strategy Engine/` clean)
 - Last commit touching `05 Strategy Engine/`: `8980191`, 2026-05-24
 - Reviewer: ChatGPT (independent audit report with findings A-01 to A-04). Audit verdict attributed to the auditor; remediation below performed by the executor.
+- Block A status: ACCEPTED by the owner on 2026-12-12 after ChatGPT's independent review of the remediation (§10).
+- Original audit report: not provided to the executor; reserved path `99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` (not yet created).
 
 ## 0. Status and independence statement
 
@@ -194,6 +196,7 @@ d875085e88e7 215 ./tests/test_strategy_closure.py
 | --- | --- | --- |
 | 0.1 | 2026-12-12 | Initial evidence package prepared by the executor. No audit performed. Reviewer pending (D-01). |
 | 0.2 | 2026-12-12 | Moved to the root of `99 History` and renamed (owner instruction: no subfolders). Proposed audit report path updated. Content otherwise unchanged. |
+| 0.4 | 2026-12-12 | §10 added: owner acceptance of Block A recorded. Original audit report not yet stored. |
 | 0.3 | 2026-12-12 | §9 added: remediation of audit findings A-01 to A-04 with before/after evidence, suite results and Git scope. Sections 0–7 preserved as originally written (the §7 inventory reflects the pre-remediation state; post-remediation hashes in §9.7). |
 
 ---
@@ -354,3 +357,17 @@ Not closed. A-04 rubric awaits owner acceptance.
 | D — Documentation and Closure Package | WAITING ON C | F-05 to F-18; D-02, D-05 |
 | E — Final architectural audit | WAITING ON A–D | Independent review |
 | F — Owner acceptance and manual commit | WAITING ON E | Owner acceptance and commit |
+
+---
+
+## 10. Owner acceptance (2026-12-12)
+
+Block A was accepted by the owner on 2026-12-12 after ChatGPT's independent
+review of the A-01 to A-04 remediation. The acceptance includes the A-04 manual
+complexity rubric, whose status line in
+`05 Strategy Engine/docs/09_strategy_quality_gates.md` was updated accordingly.
+The audit verdict remains attributed to ChatGPT. The original audit report has
+not been provided to the executor; when provided it will be stored unchanged at
+`99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` and linked here.
+`dossier_prepared_pending_final_audit` remains the enforced dossier handoff
+status by design; changing it is outside V1 closure scope.

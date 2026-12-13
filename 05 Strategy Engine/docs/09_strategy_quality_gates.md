@@ -65,7 +65,7 @@ Candidate design should avoid unnecessary degrees of freedom. Complexity must be
 
 ### V1 Manual Complexity Review Rubric
 
-Status: ready for owner review (added 2026-12-12, V1 closure Block A, audit finding A-04). Not yet accepted.
+Status: accepted by the owner on 2026-12-12 as part of V1 closure Block A (audit finding A-04).
 
 This rubric operationalizes the existing conceptual `structural_complexity` gate. It does not replace the gate, add automated scoring, or set numerical limits. A human reviewer applies it and records the outcome in the `structural_complexity` `QualityGateResult` (`passed`, `assessment_summary`, `limitations`, `audit_reference`).
 
