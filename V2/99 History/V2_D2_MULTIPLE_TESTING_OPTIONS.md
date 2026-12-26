@@ -1,0 +1,17 @@
+# D2 — When may a research result influence strategy selection?
+
+Prepared 2026-12-26 for owner decision. OPEN. V2.0 planning.
+
+Stage 04 closed as a framework. Multiple-testing correction remains unimplemented. MASTER_STATUS §3 records 432+ tests for two pairs. The final V2 family size depends on the registered selection procedure.
+
+| Option | Cost and schedule | Evidence supported | Claim or action ruled out |
+| --- | --- | --- | --- |
+| A. Preregister and implement Holm before empirical selection | Moderate upfront statistical design and validation. Adjustment itself is inexpensive. Earliest auditable selection after one planned run. | Strong family-wise error control with valid input p-values, including under dependence among hypotheses. | Selecting an unadjusted winner or promoting a failed test on these data. Large families can leave modest real effects undetected. |
+| B. Preregister Benjamini–Yekutieli at 5% before research | Similar setup. More candidates may require independent confirmation, with no guaranteed gain in yield. | Controls the expected false discovery proportion under general dependence. Suitable for a discovery shortlist. | A 5% bound on the probability of any false discovery, or a strategy decision based on the shortlist alone. |
+| C. Explore first, implement confirmatory correction later | Fastest descriptive output. A second, locked evaluation requires untouched data and may require waiting for new observations. | Hypothesis generation now, confirmatory evidence only after a prospectively specified independent evaluation. | Using the first run to advance strategies or converting an adaptively selected winner into independent evidence by adjusting only the winners. |
+
+**Recommend A.** Stage 05 consumes selected evidence, so the first decision should protect the whole intake against even one false positive. Define one family as every eligible test that could earn a place in that intake, across assets, features, horizons, timeframes, regimes, directions and parameter variants actually searched. Count a preregistered pooled test once if it alone drives selection. If individual pairs can win separately, count their tests too. Preserve all attempts, missing tests and exclusions, with no shrinking the denominator after seeing results.
+
+Before opening outcomes, register each null, unit of analysis, primary metric, direction, minimum meaningful effect, common time splits, and inference procedure valid for serial dependence and overlapping returns. Keep market dates aligned across pairs in resampling. Validate type-I error on suitable null data. Freeze the family and splits, including the untouched chronological holdout. Proposed Stage 04 screen: Holm-adjusted p ≤ 0.05, expected direction and prespecified material effect. For multiple surviving claims assessed on the holdout, define a separate confirmatory family and apply Holm there too. Require the prespecified direction and effect there, and record failures. A pass earns human review for Stage 05. Stage 06 still owes governed cost-aware OOS, walk-forward and robustness evidence. Reserve distinct data for any later test labelled untouched. A zero-candidate intake is valid.
+
+Project references: V2 MASTER_STATUS §§3–4; V1/04 Research Layer/docs/11_research_closure.md, “Remaining Risks” and “Readiness Criteria For 05 Strategy Engine”. Statistical reference: [R stats documentation for p.adjust](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html).
