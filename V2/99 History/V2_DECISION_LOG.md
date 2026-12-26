@@ -9,6 +9,8 @@ written down; if a row is retrospective, say so in the row.
 | 2026-12-26 | V1 closed as Proof of Concept; V2 opens as Minimum Viable Product with everything functional and verified but no capital committed; V3 reserved for live trading with real money. | V1 proved architectural feasibility. The owner wants the system working for real, and fully corroborated, before any money is at risk. | V2 inherits every V1 governance flag unchanged. V2 closure does not authorize live trading. |
 | 2026-12-26 | The `Investment_Memo_Trading.docx` §7.2 promotion gate is adopted unchanged as the V2 acceptance criterion, with technical completion separated from campaign outcome across five milestones. | The gate defines what "ready for live" means, but conflates whether the software works with whether a strategy earns. Separating them lets the team report accurately when the MVP is sound and the strategy is not. | V2 ends when all five conditions hold. Four of them (OI-02 to OI-05) are not yet measurable and must be defined first. Criteria 1 and 2 run in calendar time. |
 | 2026-12-26 | Working model reduced from fourteen chats to three: General, V2 Build, V2 Web. | Fourteen chats in V1 made the project hard to follow and let state drift out of the repository. | Each chat must write its state into `V2/99 History/` while working, not at the end. |
+| 2026-12-26 | D1, D2 and D3 are prepared by V2 General — question, options, consequences, recommendation — and decided by the owner, not by the executing chat. | The three decisions change the scope and the credibility of everything downstream. A chat that both frames and resolves them has no check on it. | V2 General produces an options paper per decision. No Build block starts on dependent work until the owner's decision is recorded in this file. |
+| 2026-12-26 | `V2/99 History/MASTER_STATUS.md` is authoritative on V2 state; chat prompts are starting material and go stale. | The first version of the General prompt declared V2 `IN PROGRESS` while the tracker said `NOT STARTED`. Two sources of truth is how the V1 December drift started. | Every chat reads MASTER_STATUS before reporting state, and corrects the prompt where they disagree rather than repeating it. |
 
 ## Open decisions
 
@@ -22,3 +24,18 @@ These block the build. See `MASTER_STATUS.md` §3 for the full statement of each
 
 D3 would require amending the Investment Memo, which is a frozen authoritative
 document. That amendment needs separate owner authorization.
+
+## Open questions that do not block the build
+
+| ID | Question | Must be answered before |
+| --- | --- | --- |
+| OI-02 | Paper PnL window definition | The paper campaign starts |
+| OI-03 | Backtest/paper gap metric | The paper campaign starts |
+| OI-04 | Paper MDD basis | The paper campaign starts |
+| OI-05 | Kill-switch test definition | The paper campaign starts |
+| OI-06 | What status is recorded if the MVP works and the paper campaign ends below the thresholds | Stage 09 runs |
+
+OI-06 was opened 2026-12-26 on the reasoning that a rule written after the
+result gets written to fit it. The expected answer is that milestones 1 to 3
+can be met while milestone 4 is refused, `strategy_promotion_status` stays
+`not_promoted`, and the campaign is documented as completed and failed.

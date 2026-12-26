@@ -1,8 +1,9 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.3
+- Document revision: 0.4
 - Created: 2026-12-26 (America/Costa_Rica)
-- Phase: V2 — Minimum Viable Product. NOT STARTED.
+- Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
+  started 2026-12-26); IMPLEMENTATION NOT STARTED.
 - Predecessor: V1 closed as Proof of Concept, owner acceptance 2026-12-12,
   closure commit `0795c67`. Full record in `V1/99 History/`.
 
@@ -20,10 +21,18 @@ verified, but without committing capital. V3 is live trading with money.
 | Version | Goal | State |
 | --- | --- | --- |
 | V1 | Architecture, contracts, governance, honest blocked states | CLOSED 2026-12-12 |
-| V2 | Everything functional and corroborated; paper trading real; no capital | NOT STARTED |
+| V2 | Everything functional and corroborated; paper trading real; no capital | V2.0 PLANNING IN PROGRESS; IMPLEMENTATION NOT STARTED |
 | V3 | Live trading with real capital, scaling | FUTURE |
 
 V2 does not rebuild V1. It matures what exists.
+
+V2 has two start dates and they are not interchangeable. Planning started
+2026-12-26, when the three V2 chats were opened. Implementation starts when
+the first Build or Web block is authorized, which cannot happen before D1, D2
+and D3 are decided. Reporting "V2 in progress" without that distinction
+overstates what exists, which is the failure mode this document exists to
+prevent. This file is authoritative on V2 state: where a chat prompt or a
+report disagrees with it, this file is right and the other is stale.
 
 ---
 
@@ -74,7 +83,16 @@ enough. Milestones 4 and 5 are the gate to V3.
 ## 3. Open decisions that block the build
 
 Each changes the scope of everything downstream. Record their resolution in
-`V2_DECISION_LOG.md`.
+`V2_DECISION_LOG.md`. V2 General prepares each one — question, options,
+consequences, recommendation — and the owner decides. A decision that is not
+written down did not happen.
+
+A fourth question, OI-06, does not block the build but must be answered before
+Stage 09 runs: what status is recorded if the MVP works and the paper campaign
+ends below the promotion-gate thresholds. Decided afterwards, the rule gets
+written to fit the result. The expected answer is that milestones 1 to 3 can
+be met while milestone 4 is refused, with `strategy_promotion_status` staying
+`not_promoted` and the campaign documented as completed and failed.
 
 What they block, precisely: the data pipeline (D1), the empirical research and
 any use of its results to select strategies (D2), and strategy semantics,
@@ -240,7 +258,7 @@ executes; the owner performs every commit and push manually.
 
 | Block | Work | State |
 | --- | --- | --- |
-| V2.0 | Architecture, roadmap, decisions D1–D3 | Not started |
+| V2.0 | Architecture, roadmap, decisions D1–D3 | In progress, opened 2026-12-26 |
 | V2.1 | Stages 02 + 03: data and features, 22 pairs | Not started |
 | V2.2 | Stage 04: empirical research | Not started |
 | V2.3 | Stage 05: real strategies | Not started |
@@ -280,6 +298,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.4 | 2026-12-26 | Second audit round, findings raised by ChatGPT and verified against the repository. State contradiction resolved: planning start (V2.0, 2026-12-26) separated from implementation start, and this file declared authoritative over the chat prompts. V2.0 marked in progress. §3 reframed: V2 General prepares decisions, the owner decides. OI-06 opened: the status to record if the MVP works and the paper campaign fails, to be answered before Stage 09. Corrections also applied to the three chat prompts: Stage 05 test count 95 to 108 (the 95 are 2026-12-01, pre-remediation); Motor A restated as not wired to Stage 04 at all, boundary 04 to 07 deferred with a `MotorAContextMock` input, in place of the misleading "diagnostics, not a rolling engine"; per-decision blocking tabulated in Build §6; the Web fixtures rule split into demonstration and operational views; the role model stated identically in all three. |
 | 0.3 | 2026-12-26 | Audit corrections. Promotion gate sourced to the .docx, not the .md summary; five milestones separated so technical completion is not conflated with campaign results; the four unmeasurable criteria named. §3 boundary between blocked and parallelizable work made explicit. Index paths corrected for stages 06-08, the second integration test added, the two audit reports distinguished. Precedence over the V1 roadmap on live capital recorded. Sections reordered. |
 | 0.2 | 2026-12-26 | Index of V1 material added, in place of a separate handoff document. |
 | 0.1 | 2026-12-26 | Created at the V1 → V2 transition. V1 carry-forward, dependency sequence, three blocking decisions, promotion gate adopted as the V2 acceptance criterion, working model. No V2 work started. |
