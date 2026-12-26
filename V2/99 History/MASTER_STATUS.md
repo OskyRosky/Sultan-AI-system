@@ -1,0 +1,248 @@
+# Sultan AI Trading System — V2 Master Status
+
+- Document revision: 0.2
+- Created: 2026-12-26 (America/Costa_Rica)
+- Phase: V2 — Minimum Viable Product. NOT STARTED.
+- Predecessor: V1 closed as Proof of Concept, owner acceptance 2026-12-12,
+  closure commit `0795c67`. Full record in `V1/99 History/`.
+
+This is the primary tracking reference for V2. Keep it current while work is
+in progress, not only at the end. The V1 recovery of December 2026 cost two
+days because state lived in conversations instead of the repository.
+
+---
+
+## 1. What V2 is
+
+V1 proved the architecture works. V2 makes it work for real, with everything
+verified, but without committing capital. V3 is live trading with money.
+
+| Version | Goal | State |
+| --- | --- | --- |
+| V1 | Architecture, contracts, governance, honest blocked states | CLOSED 2026-12-12 |
+| V2 | Everything functional and corroborated; paper trading real; no capital | NOT STARTED |
+| V3 | Live trading with real capital, scaling | FUTURE |
+
+V2 does not rebuild V1. It matures what exists.
+
+---
+
+## 2. Where V2 ends
+
+V2 is complete when the Investment Memo promotion gate is satisfied. Five
+conditions, all simultaneously:
+
+| # | Criterion | Threshold |
+| --- | --- | --- |
+| 1 | Positive paper PnL | 4 weeks |
+| 2 | Executed trades | minimum 20 |
+| 3 | Maximum drawdown in paper | below 15% |
+| 4 | Backtest/paper gap | below 20% |
+| 5 | Kill-switch | tested and working |
+
+This gate already exists in `01 Blueprint + Memo/01_investment_memo.md` §7.2.
+It is adopted unchanged as the V2 acceptance criterion.
+
+Note on schedule: criteria 1 and 2 run in calendar time, not working time. The
+paper campaign cannot be compressed. Plan the build so the paper runtime is
+ready early enough for those four weeks to run before V3.
+
+---
+
+## 3. Open decisions that block the build
+
+These three must be settled before writing code. Each changes the scope of
+everything downstream. Record their resolution in `V2_DECISION_LOG.md`.
+
+### D1 — Historical universe and survivorship bias
+
+The universe grows from 2 pairs (BTCUSDT, ETHUSDT) to roughly 22 USDT pairs.
+The Investment Memo defines the universe as BTC/ETH plus top-20 altcoins with
+monthly review by CoinGecko ranking.
+
+Problem: today's top 20 is not 2018's top 20. Backtesting the current top 20
+over history uses information that did not exist at the time, and inflates
+results.
+
+Options: reconstruct the historical ranking month by month; or accept the bias
+and document it explicitly as a known limitation of every backtest.
+
+Related: altcoins have shorter histories than BTC (2017-08-17). Backtests will
+not be comparable across pairs without an explicit policy.
+
+### D2 — Multiple testing correction
+
+`04 Research Layer/docs/11_research_closure.md` records multiple testing
+correction as required but not implemented. At 2 pairs that already meant 432+
+simultaneous tests. At 22 pairs the count multiplies.
+
+Without correction, the research layer will find edges that are noise. The
+whole system is built not to overstate evidence; this is where it would fail.
+
+Decision: implement before the empirical research runs, or after. Recommended
+before.
+
+### D3 — Spot or futures
+
+The Investment Memo defines the universe as spot. Short positions are not
+possible in spot.
+
+If V2 is to open short positions, the mandate needs futures or perpetuals,
+which brings liquidation risk, funding rates, a different execution adapter and
+different risk limits. This is a mandate decision, not a technical one, and it
+would require amending the Investment Memo.
+
+---
+
+## 4. Dependency sequence
+
+From `V1/99 History/MASTER_STATUS.md` §9. The bottleneck is empirical evidence
+for Motor B, and it cannot be approached directly.
+
+| Order | Stage | Work | Depends on |
+| --- | --- | --- | --- |
+| 1 | 02 | Verify platform health, restore freshness, extend to 22 pairs | D1 |
+| 2 | 03 | Regenerate feature snapshots for the full universe | 1 |
+| 3 | 04 | Empirical research and statistical validation | 2, D2 |
+| 4 | 05 | Real strategy candidates from research evidence | 3, D3 |
+| 5 | 06 | Governed backtests, OOS, walk-forward, robustness | 4 |
+| 6 | 07 | Integrate Motor A, B and C with validated evidence | 5 |
+| 7 | 08 | Operational risk controls, tested kill-switch | 6 |
+| 8 | 09 | Motor D, Motor E, paper runtime | 7 |
+| 9 | 10 | Dashboard connected to real results, with methodology | parallel from 3 |
+
+Parallelizable from the start: Motor C LLM implementation (Stage 07), and the
+web work (Stage 10).
+
+Safety constraint inherited from V1: observability and monitoring must exist
+BEFORE the paper runtime is activated.
+
+---
+
+## 5. Web deliverable
+
+The owner's requirement, recorded 2026-12-26: the site must carry the
+methodology, not only the numbers. Whoever opens it should see what is being
+analyzed, why, and under what rules a long or short position would be opened.
+
+Design constraint: the site must read methodology from the same contracts and
+documents that govern the system, not restate them. Duplicated methodology
+drifts out of sync, as `MASTER_STATUS.md` and the stage records did in
+December 2026.
+
+Starting point: the Stage 10 V1 prototype (Next.js, React, TypeScript) in
+`V1/10 Dashboard + Monitoreo/prototype/`, which already answers the ten
+operational questions and marks the provenance of every value.
+
+---
+
+## 6. Carry-forward from V1
+
+From `V1/99 History/V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md` §11.
+
+Technical:
+
+| ID | Item |
+| --- | --- |
+| D-03 | Database connectivity; live 02 → 03 read; launchd scheduler health including Prefect event errors; `ohlcv_curated` data freshness |
+| F-17, C-03 | Versioned fixture or documented regeneration for the Stage 06 snapshot and the Stage 10 export |
+| B-02 | Executable wiring and tests for 02 → 03, 03 → 04, 04 → 07 |
+| F-18 | Packaging to remove module-name collisions (`contracts`, `audit_trace`, `dry_run` repeat across stages 06, 07, 08) |
+| C-01 | Re-run Stage 10 browser checks with Playwright's bundled Chromium; optionally add a favicon |
+| — | Prefect fallback decorator does not expose `.fn`; a `pytest.importorskip` guard would make the dependency explicit |
+
+Governance: eighteen Stage 11 future-activation requirements remain OPEN
+(OI-01 to OI-11, OI-15, OI-16, OI-19, OI-21, OI-22, OI-23, OI-24). Full text in
+`V1/11 Live Small + Escalamiento/docs/open_issues_register.md` §1.2. Several
+must be resolved before the promotion gate can even be measured: OI-02 (paper
+PnL window), OI-03 (backtest/paper gap metric), OI-04 (paper MDD basis) and
+OI-05 (kill-switch test definition) define four of the five criteria in §2.
+
+---
+
+## 7. Governance flags
+
+Every V1 flag carries into V2 unchanged until real evidence changes it.
+
+```text
+evidence_completeness_level = framework_only
+confidence_status           = confidence_not_available
+confidence_score            = null
+paper_trading_ready         = false
+live_trading_ready          = false
+live_trading_status         = not_allowed
+capital_allocation_ready    = false
+risk_approval               = false
+strategy_promotion_status   = not_promoted
+```
+
+V2 closure does not unlock V3. The Risk Engine keeps absolute veto authority.
+No LLM gains execution authority.
+
+---
+
+## 8. Working model
+
+Three chats, replacing the fourteen used in V1:
+
+| Chat | Scope |
+| --- | --- |
+| General | Direction, decisions, orchestration |
+| V2 Build | Stages 02 through 09: data, research, strategies, backtesting, risk, paper runtime |
+| V2 Web | Stage 10: front end, visualization, methodology, monitoring |
+
+Rule: each chat writes its state into this folder while working, not at the
+end. A chat that fills up is replaced by a new one that starts from these
+documents. Nothing of value lives only in a conversation.
+
+Roles unchanged from V1: the owner and ChatGPT orchestrate and audit; Claude
+executes; the owner performs every commit and push manually.
+
+---
+
+## 9. Block tracker
+
+| Block | Work | State |
+| --- | --- | --- |
+| V2.0 | Architecture, roadmap, decisions D1–D3 | Not started |
+| V2.1 | Stages 02 + 03: data and features, 22 pairs | Not started |
+| V2.2 | Stage 04: empirical research | Not started |
+| V2.3 | Stage 05: real strategies | Not started |
+| V2.4 | Stage 06: real backtesting, OOS, walk-forward | Not started |
+| V2.5 | Stage 07: Motor C LLM | Not started, parallelizable |
+| V2.6 | Stages 08 + 09: risk and paper runtime | Not started |
+| V2.7 | Stage 10: web with methodology | Not started, parallelizable |
+
+---
+
+## 11. Where V1 material lives
+
+Nothing from V1 is restated here. This is the index.
+
+| Looking for | Read |
+| --- | --- |
+| Original vision, mandate, risk policy, promotion rules | `V1/01 Blueprint + Memo/` (Blueprint v1.1, Investment Memo v1.1, both frozen) |
+| What each of the twelve stages built, with evidence | `V1/99 History/00 Inicio.md` through `11 Live Small + Escalamiento.md` |
+| Overall V1 state, test counts, governance flags, integration matrix | `V1/99 History/MASTER_STATUS.md` rev 3.10 |
+| Stage 05 external audit, its findings and remediation | `V1/99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` and `..._AUDIT_REPORT.md` |
+| Permanent 06 → 07 → 08 integration test and handoff coverage | `V1/99 History/V1_CLOSURE_B_INTEGRATION.md`; test at `tests/integration/test_v1_handoff_06_07_08.py` |
+| Final regression results and environment | `V1/99 History/V1_CLOSURE_C_FINAL_REGRESSION.md` |
+| Full V1 Closure Package, carry-forward, findings register | `V1/99 History/V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md` |
+| Final architectural audit | `V1/99 History/V1_CLOSURE_E_FINAL_ARCHITECTURAL_AUDIT.md` |
+| Blow-by-blow record of the closure, Blocks A–F | `V1/99 History/V1_FINAL_VERIFICATION_AND_CLOSURE.md` |
+| Every architectural decision through 2026-12-12 | `V1/00 Inicio/03_decision_log.md` |
+| The eighteen open activation requirements | `V1/11 Live Small + Escalamiento/docs/open_issues_register.md` §1.2 |
+| Reusable code: Stage 10 web prototype | `V1/10 Dashboard + Monitoreo/prototype/` |
+| Reusable code: contracts, adapters, dry-runs | `V1/06`, `V1/07/src/`, `V1/08/src/` |
+
+V1 is closed and its documents are historical. Correct them only to fix a
+factual error, and record the correction in their revision history.
+
+---
+
+## 10. Revision history
+
+| Rev | Date | Change |
+| --- | --- | --- |
+| 0.2 | 2026-12-26 | Index of V1 material added as §11, in place of a separate handoff document. |
+| 0.1 | 2026-12-26 | Created at the V1 → V2 transition. V1 carry-forward, dependency sequence, three blocking decisions, promotion gate adopted as the V2 acceptance criterion, working model. No V2 work started. |
