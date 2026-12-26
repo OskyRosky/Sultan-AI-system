@@ -21,6 +21,7 @@ STEPS = ["Scoped", "Authorized", "In progress", "Delivered", "Audited", "Accepte
 PHASES = {"Not started": -1, "Returned": 3}
 PHASES.update({s: i for i, s in enumerate(STEPS)})
 TYPES = {"Planning", "Implementation"}
+DELIVERIES = {"First", "Outside"}
 AUDITORS = {"Owner", "ChatGPT", "Owner and ChatGPT"}
 BLOCKING = ("D1", "D2", "D3")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
@@ -176,7 +177,7 @@ def load():
         elif x["State"] != "OPEN":
             fail(f"Decision {x['ID']}: state must be OPEN or DECIDED YYYY-MM-DD")
         states[x["ID"]] = bool(m)
-        papers = sorted(HERE.glob(f"V2_{x['ID']}_*_OPTIONS.md"))
+        papers = sorted(HERE.glob(f"V2_{x['ID'].split('-')[0]}_*_OPTIONS.md"))
         if len(papers) != 1:
             fail(f"Decision {x['ID']}: expected one options paper, found {len(papers)}")
         x["paper"] = f"[Options paper]({quote(papers[0].name)})"
@@ -184,8 +185,8 @@ def load():
 
     blocks = table(section(master, "## 9.", "MASTER_STATUS"), "Block", "MASTER_STATUS §9")
     for b in blocks:
-        if b["Phase"] not in PHASES or b["Type"] not in TYPES:
-            fail(f"{b['Block']}: unknown phase or type")
+        if b["Phase"] not in PHASES or b["Type"] not in TYPES or b["Delivery"] not in DELIVERIES:
+            fail(f"{b['Block']}: unknown phase, type or delivery")
         if b["Record"] == "—":
             if b["Phase"] != "Not started":
                 fail(f"{b['Block']} is '{b['Phase']}' but has no record")
@@ -198,6 +199,8 @@ def load():
         path = target(m.group(2), b["Block"])
         load_record(b, path.name, path.read_text(encoding="utf-8"))
         given = b["gates"].get("Authorized", {}).get("given")
+        if b["Delivery"] == "Outside" and (given or PHASES[b["Phase"]] >= 1):
+            fail(f"{b['Block']}: outside the first delivery, so it cannot be authorized")
         if undecided and b["Type"] == "Implementation" and (given or PHASES[b["Phase"]] >= 1):
             fail(f"{b['Block']}: cannot be authorized while {', '.join(undecided)} is undecided")
 
@@ -232,6 +235,8 @@ def track(b):
 def permission(b):
     if b["Type"] == "Planning":
         return f"Planning opened {b['gates']['Opened']['Date']}. No implementation authorization."
+    if b["Delivery"] == "Outside":
+        return "Outside the first delivery. Not committed."
     gate = b.get("gates", {}).get("Authorized")
     return f"Authorized by the owner {gate['Date']}." if gate and gate["given"] else "Not authorized."
 
@@ -242,13 +247,13 @@ def render(d):
     now = "".join(
         f'<p class="next"><b>{fmt(b["Block"])}</b> {fmt(b["Waiting on"])}</p>' for b in active
     ) or '<p class="next">No block is active.</p>'
-    impl = [b for b in d["blocks"] if b["Type"] == "Implementation"]
+    impl = [b for b in d["blocks"] if b["Type"] == "Implementation" and b["Delivery"] == "First"]
     given = sum(bool(b.get("gates") and b["gates"]["Authorized"]["given"]) for b in impl)
     left = d["undecided"]
     gate = (
-        f"Implementation: {given} of {len(impl)} blocks authorized. "
+        f"First delivery: signals only. {given} of its {len(impl)} implementation blocks authorized. "
         + (f"Still undecided: {', '.join(left)}. " if left else "D1, D2 and D3 are decided. ")
-        + "Each block also needs its own dated authorization from the owner, so deciding D1 alone does not start V2.1."
+        + "Each block also needs its own dated authorization from the owner."
     )
     rows = "".join(
         f'<article class="{"idle" if b["Phase"] == "Not started" else ""}">'
@@ -325,7 +330,7 @@ footer{{margin-top:48px;color:var(--mut);font-size:14px}}
 <section><h2>Waiting on</h2>{now}<p class="gate">{gate}</p></section>
 <section><h2>Blocks</h2>{rows}</section>
 {crit}
-<section><h2>Decisions required before implementation</h2><div class="scroll"><table>{decisions}</table></div></section>
+<section><h2>Decisions</h2><div class="scroll"><table>{decisions}</table></div></section>
 <section><h2>Governance flags</h2><div class="scroll"><table>{flags}</table></div></section>
 <footer>Generated from {sources} and the block records. Do not edit: run <code>build_status_board.py</code>.</footer>
 </main></body></html>

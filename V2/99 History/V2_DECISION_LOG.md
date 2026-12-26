@@ -14,6 +14,8 @@ written down; if a row is retrospective, say so in the row.
 | 2026-12-26 | The six-phase block cycle documented in `MASTER_STATUS.md` rev 0.6 §8 is approved: Scoped, Authorized, In progress, Delivered, Audited, Accepted, with Returned for rejected criteria. | Work advances in blocks that the owner and ChatGPT can audit, with evidence, verdicts and acceptance recorded separately and visible on the board. | Applies to every V2 block. Approving the cycle authorizes no block and gives no audit verdict or acceptance. |
 | 2026-12-26 | Web implementation with fixtures waits until D1, D2 and D3 are recorded and the owner explicitly authorizes the Web block. | MASTER_STATUS §1 and §3 disagreed. One authorization rule for all implementation avoids exceptions, at the cost of V2.7 not advancing in the meantime. | V2.7 stays `Not started`. The Web brief is aligned. Permitted diagnostic work (MASTER_STATUS §3) is unchanged. |
 | 2026-12-26 | D1: historical universe reconstructed point in time (option A). (1) The list is reviewed on the first Monday of each month and governs new entries only. (2) Memo §3.2 exclusions are checked daily and block an asset at once. (3) The top 20 altcoins are counted after removing stablecoins, wrapped tokens and assets without a Binance USDT pair; with BTC and ETH the ceiling is 22, and empty places are not filled with assets that fail the filters. (4) CoinMarketCap is the source for historical rankings. (5) Months or exclusions without sufficient evidence are marked unverified and support no mandate-level claim. | Using today's list over history keeps only assets known to have survived. LUNA ranked 8 on 2022-05-02 and was delisted on 2022-05-13; today's list would hide that loss. Monthly admission is stable, auditable and already in the Memo; weekly review would not have removed LUNA, still ranked 14 on 2022-05-09. Fast protection comes from exclusions and risk rules. | Points 2 to 4 are owner clarifications of Memo §§3.1 and 3.2; the frozen document is not edited. Meets V2.1's technical dependency and does not authorize V2.1. Any data subscription needs separate owner approval. Options: [V2_D1_HISTORICAL_UNIVERSE_OPTIONS.md](V2_D1_HISTORICAL_UNIVERSE_OPTIONS.md). |
+| 2026-12-26 | First V2 delivery: real market data, visual market analysis, and explained, timestamped bullish and bearish signals. The system identifies rising, falling or ranging conditions, marks support and resistance zones, shows the price action and volume evidence behind each signal, and can say "no confirmed signal". | The owner wants to see and understand signals, and check later what happened, before considering execution. | The delivery can have its own closure. No later delivery is committed. When V2 as a whole closes stays open (finding P-01). D1's universe and daily exclusions decide which assets may signal; treatment of open positions moves to execution planning. |
+| 2026-12-26 | D3, for the first delivery: the system issues and records signals only. The choice between spot and derivatives for execution is deferred and tracked as D3-E. | A bearish signal is informative without a short position, so the instrument need not be chosen to deliver signals. | Paper trading, agent execution and capital allocation are outside this delivery. The real-capital boundary is unchanged: V2 commits no capital. No Memo change. No block authorized. Options: [V2_D3_INSTRUMENT_MANDATE_OPTIONS.md](V2_D3_INSTRUMENT_MANDATE_OPTIONS.md). |
 
 ## Open decisions
 
@@ -23,10 +25,11 @@ These block the build. See `MASTER_STATUS.md` §3 for the full statement of each
 | --- | --- | --- |
 | D1 | Historical universe: reconstruct the top-20 ranking month by month, or accept and document survivorship bias | DECIDED 2026-12-26 |
 | D2 | Multiple testing correction: implement before or after the empirical research | OPEN |
-| D3 | Spot only, or futures/perpetuals to allow short positions | OPEN |
+| D3 | First-delivery scope: signals only, no execution | DECIDED 2026-12-26 |
+| D3-E | Execution instrument, spot or derivatives. Deferred; needed only before execution work | OPEN |
 
-D3 would require amending the Investment Memo, which is a frozen authoritative
-document. That amendment needs separate owner authorization.
+Choosing derivatives under D3-E would require amending the Investment Memo, which
+is a frozen authoritative document. That amendment needs separate owner authorization.
 
 ## Open questions that do not block the build
 

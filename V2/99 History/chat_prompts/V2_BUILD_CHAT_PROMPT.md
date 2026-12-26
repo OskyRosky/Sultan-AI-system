@@ -66,24 +66,32 @@ V1 index: MASTER_STATUS §10.
 
 ## 6. What is blocked and what is not
 
-Each decision blocks its own dependent work. They do not block as a set, and
-work waiting on one of them is not waiting on the other two.
+No implementation block is authorized. A block may start only when D1, D2 and D3
+are recorded as decided in `V2_DECISION_LOG.md`, the block belongs to the first
+delivery, and its record shows the owner's dated authorization. Read the current
+state in `MASTER_STATUS.md` §§1, 3 and 9; where §5 above differs in scope, that
+file is right.
 
-| Decision | Blocks | Does not block |
-| --- | --- | --- |
-| D1 — historical universe, survivorship bias | The universe definition, the data pipeline for the new pairs, any backtest spanning history | Work on the two current pairs; contract work |
-| D2 — multiple testing correction | The empirical research and any use of its results to select strategies | Implementing strategy logic itself; inventorying hypotheses |
-| D3 — spot or futures | Strategy semantics for bearish signals, simulation, risk limits and execution, since all four depend on the market chosen | Data, features, research methodology |
+The first delivery issues and records signals only. Paper trading, agent
+execution, capital allocation and Motor C are outside it.
 
-No block may start on work in its own Blocks column before V2 General records
-the owner's decision in `V2_DECISION_LOG.md`.
+Technical dependencies, which are not authorizations:
 
-Can start now:
+| Decision | What depends on it |
+| --- | --- |
+| D1 — historical universe | The universe, the data pipeline for new pairs, which assets may signal |
+| D2 — signal evidence | The research, the signal rules and any use of results to select them |
+| D3 — signals only | What a bullish or bearish signal means in this delivery |
+| D3-E — execution instrument, deferred | Simulation of positions, risk limits and execution |
 
-- Verifying health and freshness of the two current pairs.
+Permitted now, at the owner's request, as diagnosis or documents only:
+
+- Verifying health and freshness of the two current pairs, read-only.
 - Inventorying hypotheses, features and tests.
-- Writing the Motor C event-classification contract.
-- Addressing the carry-forward items in §7 that do not depend on the universe.
+- Drafting the Motor C event-classification contract as a document.
+
+The carry-forward items in §7 and any strategy or signal code are implementation
+and wait for an authorized block.
 
 ## 7. Carry-forward from V1
 

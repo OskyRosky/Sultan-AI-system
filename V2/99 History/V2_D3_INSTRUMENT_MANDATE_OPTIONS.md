@@ -40,3 +40,11 @@ Text above is unchanged. Decision state: OPEN.
    position would be opened". Under A that becomes entry, exit and stay-flat rules.
 7. **Optional addition to A:** log bearish signals without position or PnL, so V3 can
    decide on shorts with recorded data. If ever evaluated, they count in the D2 family.
+
+---
+
+## Outcome — 2026-12-26
+
+DECIDED by the owner for the first delivery: signals only, no positions of any
+kind. The choice between options A and B is deferred as D3-E and must be made
+before any execution work. `V2_DECISION_LOG.md` holds the authoritative text.

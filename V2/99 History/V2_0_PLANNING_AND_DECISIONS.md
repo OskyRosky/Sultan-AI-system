@@ -31,7 +31,7 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | 1 | Options papers for D1, D2 and D3 checked against the repository | [D1 paper](V2_D1_HISTORICAL_UNIVERSE_OPTIONS.md), [D2 paper](V2_D2_MULTIPLE_TESTING_OPTIONS.md), [D3 paper](V2_D3_INSTRUMENT_MANDATE_OPTIONS.md); addenda of 2026-12-26 | Done | Verified |
 | 2 | D1 decided by the owner and recorded | [Decision log](V2_DECISION_LOG.md), 2026-12-26 | Done | Verified |
 | 3 | D2 decided by the owner and recorded | — | Open | Pending |
-| 4 | D3 decided by the owner and recorded | — | Open | Pending |
+| 4 | D3 decided by the owner and recorded | [Decision log](V2_DECISION_LOG.md), 2026-12-26: first delivery is signals only; execution instrument deferred as D3-E | Done | Verified |
 | 5 | V2 end condition made unambiguous (finding P-01) | — | Open | Pending |
 | 6 | Duplicate OI-06 identifier resolved (finding P-02) | — | Open | Pending |
 | 7 | V2.1 scope and acceptance criteria written | — | Open | Pending |
@@ -40,7 +40,7 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 
 | ID | Severity | Finding | State |
 | --- | --- | --- | --- |
-| P-01 | High | MASTER_STATUS §2 and the decision log say V2 ends when all five gate conditions hold. The milestones and OI-06 expect a working MVP with a failed campaign to be reportable. As written, V2 could not close if the strategy loses. | Open |
+| P-01 | High | MASTER_STATUS §2 and the decision log say V2 ends when all five gate conditions hold. The milestones and OI-06 expect a working MVP with a failed campaign to be reportable. As written, V2 could not close if the strategy loses. Since 2026-12-26 the first delivery may close on its own; the closure of V2 as a whole is still undecided. | Open |
 | P-02 | Medium | OI-06 already exists in the Stage 11 register as "Scaling gate definition" and is open. The V2 question on failed campaigns reuses the same ID. | Open |
 | P-03 | Medium | D2 is worded as "before or after" in MASTER_STATUS and the log. The decision also needs method, hypothesis family and acceptance rule. | Open |
 | P-04 | Low | The feature snapshot ends 2026-06-07 (1d) and 2026-06-08 (4h). Curated BTC and ETH candles were current on 2026-12-26, but the Prefect event error persists. PostgreSQL was not tested. | Open, V2.1 |
@@ -48,12 +48,18 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | A-01 | High | Review by the owner and ChatGPT: planning opening, technical dependency and authorization were not distinguished. | Corrected in rev 0.6; cycle approved by the owner 2026-12-26 |
 | A-02 | High | Same review: the generator accepted `Delivered` with open criteria, and `Accepted` without audit record or owner acceptance. | Corrected; cycle approved by the owner 2026-12-26 |
 | A-03 | Medium | Same review: no links to evidence, and `--check` missed edits to the visible board. | Corrected; cycle approved by the owner 2026-12-26 |
-| A-04 | High | ChatGPT audit of D1: the effect of a daily exclusion on an open position, and when the asset may return, are not defined. | Open, owner decision |
-| A-05 | High | Same audit: cut-off time, time zone and effective execution time are not fixed, for the monthly list and for exclusions. Risk of using future information. | Open, owner decision |
+| A-04 | High | ChatGPT audit of D1: the effect of a daily exclusion on an open position, and when the asset may return, are not defined. | Open positions carried to execution planning by the owner 2026-12-26. Return rule open |
+| A-05 | High | Same audit: cut-off time, time zone and effective execution time are not fixed, for the monthly list and for exclusions. Risk of using future information in signals. | Open, owner decision |
 | A-06 | Medium | Same audit: V2.1 said "22 pairs" where D1 sets a maximum; D1 does not say whether a place freed after the cut-off stays empty; tokenised assets appear in the options paper and not in the decision. | Wording corrected in rev 0.9; the other two points open, owner decision |
 | A-07 | Medium | Same audit: delisted price history, instrument identity when a ticker is reused, and data retention terms are unverified. The USD 95 cost is an estimate. | Open, V2.1 scope |
-| A-08 | Medium | Same audit: Build prompt §6 lists carry-forward work and strategy logic as able to start; MASTER_STATUS §§1 and 3 require D1–D3 and a dated authorization. | Open, owner approval to align |
+| A-08 | Medium | Same audit: Build prompt §6 lists carry-forward work and strategy logic as able to start; MASTER_STATUS §§1 and 3 require D1–D3 and a dated authorization. | Corrected 2026-12-26 at the owner's request |
 | A-09 | Low | Same audit: LUNA shows hidden exposure to a fall, not a portfolio loss. Results should be labelled as evaluations of the V2 universe approved by the owner, which differs from the Memo text in selection and source. | Open, to record with the D1 precision |
+| A-10 | High | ChatGPT review of D2: adjacent equal lows or highs can count as two reactions, and the text said "within 0.5 ATR" while the script groups within 0.25 ATR of a reference. Confirmed. | Correction proposed in the D2 paper, pending D2 |
+| A-11 | High | Same review: every mixed structure is labelled ranging, expanding ones included. Confirmed. | Correction proposed, pending D2 |
+| A-12 | High | Same review: no minimum improvement and no rule for favorable, unfavorable or inconclusive. | Criterion proposed, pending D2 |
+| A-13 | Medium | Same review: publication after the close, cases still under observation, and development windows crossing into 2026 must be explicit. | Rules proposed, pending D2 |
+| P-06 | High | Claude: high-volume cases close farther from the zone (median 0.94 and 1.05 ATR against 0.76 and 0.73), so their target is farther too. A plain comparison would mix volume with distance. | Adjustment proposed, pending D2 |
+| P-07 | Medium | Claude: in the diagnostic, an ordinary-volume case silences a confirmed signal on the same side for five days. | Correction proposed, pending D2 |
 
 ## Audit record
 
@@ -63,3 +69,4 @@ Verified or Rejected. The latest row for a criterion applies.
 | Date | Auditor | Criteria | Verdict | Notes |
 | --- | --- | --- | --- | --- |
 | 2026-12-26 | ChatGPT | 1, 2 | Verified | Relayed by the owner. Read-only audit; the board matched its sources. Findings A-04 to A-09. |
+| 2026-12-26 | ChatGPT | 4 | Verified | Relayed by the owner. Covers D3 for the first delivery: timestamped signals only, execution instrument deferred as D3-E. Findings A-10 to A-13 concern D2. |

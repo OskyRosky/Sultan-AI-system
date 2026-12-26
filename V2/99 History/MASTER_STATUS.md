@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.9
+- Document revision: 0.10
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION NOT STARTED.
@@ -35,9 +35,26 @@ overstates what exists, which is the failure mode this document exists to
 prevent. This file is authoritative on V2 state: where a chat prompt or a
 report disagrees with it, this file is right and the other is stale.
 
+### First delivery
+
+Confirmed by the owner on 2026-12-26. Real market data, visual market analysis,
+and explained, timestamped bullish and bearish signals. The system identifies
+rising, falling or ranging conditions, marks support and resistance zones, shows
+the price action and volume evidence behind each signal, and can say "no
+confirmed signal".
+
+It issues and records signals only. Paper trading, agent execution and capital
+allocation are outside it, and no later delivery is committed. V2 still commits
+no real capital.
+
 ---
 
 ## 2. Where V2 ends
+
+Open question (finding P-01): the first delivery can close on its own terms, to
+be written as its acceptance criteria. Whether the conditions below remain the
+closure of V2 as a whole is undecided. They are kept as written until the owner
+decides.
 
 V2 is complete when the Investment Memo promotion gate is satisfied. Five
 conditions, all simultaneously:
@@ -83,7 +100,9 @@ enough. Milestones 4 and 5 are the gate to V3.
 
 ## 3. Decisions that block the build
 
-D1 was decided on 2026-12-26. D2 and D3 are open.
+D1 and D3 were decided on 2026-12-26, D3 for the first delivery only. D2 is
+open. D3-E, the execution instrument, is deferred and does not block the first
+delivery.
 
 Each changes the scope of everything downstream. Record their resolution in
 `V2_DECISION_LOG.md`. V2 General prepares each one — question, options,
@@ -108,7 +127,7 @@ Four conditions are recorded separately and none implies another:
 | Planning open | V2.0 prepares decisions, scopes and criteria. It builds nothing and carries no implementation authorization. | Open since 2026-12-26 (§1) |
 | Diagnostic work permitted | Verify health and freshness of the two current pairs, read-only; inventory hypotheses, features and tests; draft the Motor C event-classification contract as a document. Done at the owner's request and logged in the V2.0 record. It moves no block out of `Not started`. | Permitted |
 | Technical dependency met | The inputs a block needs exist (§9). V2.1 depends technically on D1 only, met 2026-12-26; V2.7 can use fixtures and depends on none of the three. | Per block, §9 |
-| Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided. | None given |
+| Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided, and only for blocks inside the first delivery. | None given |
 
 D2 is the next decision. D1 meets V2.1's technical dependency and does not
 authorize V2.1. "Parallelizable" in §4 and §9 describes technical
@@ -128,9 +147,10 @@ without a Binance USDT pair, plus BTC and ETH: 22 at most. CoinMarketCap
 supplies historical rankings. Months without sufficient evidence are marked
 unverified. Full text and rationale in `V2_DECISION_LOG.md`.
 
-Still to define before V2.1 is scoped: treatment of open positions, return after
-an exclusion, cut-off and effective times, and vacated places (findings A-04 to
-A-06 in the V2.0 record).
+The universe and the daily exclusions decide which assets may signal. Treatment
+of open positions is carried to execution planning. Still to define before V2.1
+is scoped: return after an exclusion, cut-off and effective times, vacated
+places and tokenised assets (findings A-04 to A-06 in the V2.0 record).
 
 Still to verify in V2.1: that price history for delisted assets can be
 obtained. If not, the historical period claimed must be shortened.
@@ -147,15 +167,15 @@ whole system is built not to overstate evidence; this is where it would fail.
 Decision: implement before the empirical research runs, or after. Recommended
 before.
 
-### D3 — Spot or futures
+### D3 — Execution scope: DECIDED 2026-12-26 for the first delivery
 
-The Investment Memo defines the universe as spot. Short positions are not
-possible in spot.
+The first delivery issues and records signals only. A bearish signal is
+information; it opens no position.
 
-If V2 is to open short positions, the mandate needs futures or perpetuals,
-which brings liquidation risk, funding rates, a different execution adapter and
-different risk limits. This is a mandate decision, not a technical one, and it
-would require amending the Investment Memo.
+D3-E, spot or derivatives for execution, is deferred. The Investment Memo still
+defines the universe as spot; derivatives would bring liquidation risk, funding
+rates, another execution adapter and other risk limits, and would require
+amending it. D3-E must be decided before any execution work.
 
 ---
 
@@ -179,6 +199,9 @@ for Motor B, and it cannot be approached directly.
 Parallelizable from the start: Motor C LLM implementation (Stage 07), and the
 web work (Stage 10).
 
+This sequence describes the full system. The first delivery uses only the blocks
+marked `First` in §9.
+
 Safety constraint inherited from V1: observability and monitoring must exist
 BEFORE the paper runtime is activated.
 
@@ -189,6 +212,7 @@ BEFORE the paper runtime is activated.
 The owner's requirement, recorded 2026-12-26: the site must carry the
 methodology, not only the numbers. Whoever opens it should see what is being
 analyzed, why, and under what rules a long or short position would be opened.
+For the first delivery this means the rules for bullish and bearish signals.
 
 Design constraint: the site must read methodology from the same contracts and
 documents that govern the system, not restate them. Duplicated methodology
@@ -306,20 +330,21 @@ was altered. Never edit the board by hand; the documents are right.
 
 ## 9. Block tracker
 
-| Block | Work | Chat | Type | Technical dependency | Phase | Waiting on | Record |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | None | In progress | Owner: D1 details (A-04 to A-06), then D2 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
-| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | D1 | Not started | D2, D3 and owner authorization | — |
-| V2.2 | Stage 04: empirical research | Build | Implementation | V2.1, D2 | Not started | V2.1 | — |
-| V2.3 | Stage 05: real strategies | Build | Implementation | V2.2, D3 | Not started | V2.2 | — |
-| V2.4 | Stage 06: real backtesting, OOS, walk-forward | Build | Implementation | V2.3 | Not started | V2.3 | — |
-| V2.5 | Stage 07: Motor C LLM | Build | Implementation | None to start; real fusion needs V2.4 | Not started | D2, D3 and owner authorization | — |
-| V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | V2.4, V2.5 | Not started | V2.4 | — |
-| V2.7 | Stage 10: web with methodology | Web | Implementation | None on fixtures; real views need Build | Not started | D2, D3 and owner authorization | — |
+| Block | Work | Chat | Type | Delivery | Technical dependency | Phase | Waiting on | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: decide D2 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
+| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | Not started | D2 and owner authorization | — |
+| V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Not started | V2.1 | — |
+| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Not started | V2.2 | — |
+| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
+| V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
+| V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
+| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | None on fixtures; real views need Build | Not started | D2 and owner authorization | — |
 
-The technical dependency column is not authorization. Every implementation
-block also needs D1, D2 and D3 decided and its own dated owner authorization
-(§3). None has been authorized.
+`Outside` means outside the first delivery and not committed: such a block
+cannot be authorized. The technical dependency column is not authorization.
+Every implementation block also needs D1, D2 and D3 decided and its own dated
+owner authorization (§3). None has been authorized.
 
 ---
 
@@ -352,6 +377,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.10 | 2026-12-26 | First delivery confirmed by the owner: signals only (§1). D3 decided for that scope; execution instrument deferred as D3-E. §9 marks which blocks belong to the first delivery. V2 closure left open (§2). Build brief §6 aligned. No block authorized. |
 | 0.9 | 2026-12-26 | ChatGPT verified V2.0 criteria 1 and 2; findings A-04 to A-09 recorded. V2.1 wording corrected to "up to 22 pairs". D1 stands; its operating details await the owner. |
 | 0.8 | 2026-12-26 | D1 decided by the owner and recorded. D2 is next. No block authorized; no block changed phase. |
 | 0.7 | 2026-12-26 | Owner approved the block cycle (§8) and the rule that web implementation on fixtures waits for D1–D3 and explicit authorization (§3). Both recorded in the decision log. No block changed phase; D1, D2 and D3 remain open. |
