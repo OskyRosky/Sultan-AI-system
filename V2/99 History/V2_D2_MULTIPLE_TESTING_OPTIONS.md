@@ -56,8 +56,8 @@ Text above is unchanged. Decision state: OPEN.
 
 ## First-delivery signal proposal — 2026-12-26 (V2 General)
 
-OPEN, for owner decision. Narrows option A to the confirmed first delivery. The
-owner first reviews an example signal on screen, then decides D2.
+SUPERSEDED by "Rule 1.0-draft" below; kept as the record of the first proposal and
+of the published counts. Do not implement from this section.
 
 | Element | Bullish, at support | Bearish, at resistance |
 | --- | --- | --- |
@@ -97,81 +97,186 @@ starting proposal, not values shown to work.
 
 ---
 
-## Proposed revision after review — 2026-12-26 (V2 General)
+## Rule 1.0-draft — 2026-12-26 (V2 General)
 
-OPEN, for owner decision. Where this section differs from the proposal above, this
-one is the current proposal. Visual: [V2_D2_SIGNAL_VISUAL.html](V2_D2_SIGNAL_VISUAL.html),
-synthetic candles.
+OPEN, for owner decision. This section stands alone and replaces every signal rule
+above. Visual: [V2_D2_SIGNAL_VISUAL.html](V2_D2_SIGNAL_VISUAL.html), synthetic
+candles. Implementation: [diagnostic_d2_signal_rules.py](diagnostic_d2_signal_rules.py).
 
-### Signal rule
+Thresholds may be revised. Any change made after signal outcomes are inspected is
+recorded as a new rule version, with its own number and its own evaluation.
 
-| Point | Current diagnostic | Proposed change |
-| --- | --- | --- |
-| Two reactions | Any two confirmed pivots, adjacent equal ones included | Between them, a 4h candle must close at least 1 ATR away from the zone |
-| Zone | Pivots within 0.25 ATR of a reference pivot; 0.5 ATR tall, centred between the lowest and highest of the group | Unchanged; the earlier text "within 0.5 ATR" was wrong |
-| Which zone | The first one, from the most recent pivot, that the signal candle touches | The one nearest the previous close, fixed before the signal candle opens |
-| Condition | Rising, falling, and everything else ranging | Mixed structures split: ranging if the last two highs differ by at most 1 ATR and so do the last two lows; otherwise indeterminate |
-| Indeterminate | Did not exist | Never issues a confirmed signal |
-| Five-day silence | Any case on the same side starts it | Only a confirmed signal silences the screen; the comparison still counts the first case only |
+### 1. Signal rule
 
-The last row is not implemented in the diagnostic. A signal is published after its
-4h candle closes, never before.
+Written for support; resistance is the mirror image (highs for lows, above for
+below). Candle `t` is the one being judged. Everything except its own prices and
+volume is known before it opens. Lengths are counted in available candles; missing
+candles are not filled. At least 150 earlier candles are required.
 
-Worked example, ATR 1,000. The radius is 250 and the zone is 500 tall. Lows at
-48,000 and 48,200 give the midpoint 48,100 and the zone 47,850 to 48,350. Lows at
-48,000 and 48,400 give no zone, because they are 400 apart. With a third low at
-48,200, all three group around it and the zone is 47,950 to 48,450.
+| Element | Definition |
+| --- | --- |
+| ATR | Simple mean of the true range of the 14 candles before `t` |
+| Pivot low | A low not above the lows of the three candles before and the three after it. Usable once those three later candles have closed |
+| Condition | Compare the last two pivot highs and the last two pivot lows. Both higher: rising. Both lower: falling. Otherwise ranging if each pair differs by at most 1 ATR; if not, indeterminate |
+| Allowed | Bullish in rising or ranging; bearish in falling or ranging; none in indeterminate |
+| Group | For each pivot low of the last 120 candles, the pivot lows within 0.25 ATR of it, itself included. At least two |
+| Zone | From the lowest to the highest low of the group; if shorter than 0.5 ATR, 0.5 ATR tall around their midpoint |
+| Two touches | Between two consecutive pivots of the group, at least one candle strictly between them closes at or above the zone's upper edge plus 1 ATR. The touch candles never supply that close |
+| Zone used | The qualifying zone nearest the previous close (distance 0 if inside); ties go to the group built from the most recent pivot |
+| Reaction | The previous close is not below the zone, the low of `t` reaches the upper edge or lower, and `t` closes above the upper edge |
+| High volume | Volume of `t` at least 1.5 times the mean of the 20 candles before it. Anything less is ordinary |
+| Invalidation, target | Invalidation is the zone's lower edge. The target is as far above the close of `t` as the invalidation is below it |
 
-### Eligible cases, BTC and ETH 4h, 2017-08 to 2025-12, no outcomes computed
+A reaction with high volume is a confirmed signal, published when `t` closes. With
+ordinary volume the screen says "no confirmed signal".
 
-| Rule | Bullish, high / ordinary | Bearish, high / ordinary |
-| --- | --- | --- |
-| Current diagnostic (published) | 172 / 344 | 157 / 355 |
-| Proposed rule | 97 / 232 | 101 / 234 |
+Zone example, ATR 1,000: lows at 48,000 and 48,200 give 47,850 to 48,350. Lows at
+48,000 and 48,400 give no zone. Adding 48,200 between them gives 47,950 to 48,450.
 
-Four cases under the current rule and three under the proposed one have a five-day
-window that crosses into 2026; they are excluded from development. The proposed thresholds were set once and not tuned.
+### 2. Two purposes, two spacing rules
 
-### Evaluation
+Both apply per asset and side, by clock time between candles.
 
-- Five days (30 candles) is the window for judging a signal after it is issued.
-- States: under observation while the window is open and no boundary is reached;
-  Hit; Miss; Unresolved when the window ends with neither. A case enters the
-  comparison only when its whole window has ended, even if it resolved earlier.
-- Development: cases whose window ends by 2025-12-31. The rest of 2025's late cases
-  are dropped, not moved to 2026.
-- Primary measure, bullish and bearish separately: share of all cases that reach the
-  target first, high volume minus ordinary volume, compared within three bands of
-  distance to the invalidation level (in ATR). The bands are fixed before outcomes
-  are seen. This keeps volume apart from distance (finding P-06).
-- Minimum improvement worth pursuing: 10 percentage points. With target and
-  invalidation at equal distance, about 1.5% of price here, 10 points of misses
-  turned into hits are worth about 0.3% per case; 5 points, about 0.15%. Round-trip
-  costs are assumed near 0.2% and were not measured.
-- Uncertainty: one 97.5% interval per direction, so both hold together at 95%,
-  obtained by resampling whole calendar months with all assets together. This
-  replaces the Holm step above with an equivalent safeguard that is easier to read.
+| Purpose | Rule |
+| --- | --- |
+| Screen | An alert silences further alerts for five days (120 hours). Ordinary-volume reactions never silence anything |
+| Comparison | The first reaction, of either volume, is a case. Later reactions within 120 hours are left out and do not restart the count |
+
+Checked on a synthetic sequence, and on its mirror image at resistance:
+
+| Published (UTC) | Volume | Screen | Comparison |
+| --- | --- | --- | --- |
+| 10 Mar 16:00 | 1.1 times, ordinary | No confirmed signal | Included |
+| 12 Mar 08:00 | 1.8 times, high | Alert | Left out |
+
+### 3. Outcome of a case
+
+The window is the 30 candles after `t`, five days. Only closes count.
+
+- Hit: a close reaches the target or beyond, before any close beyond the invalidation.
+- Miss: a close goes beyond the invalidation first. A close exactly on it is not a miss.
+- Unresolved: all 30 candles closed and neither happened.
+- Under observation: the window is still open and neither happened yet.
+
+A case enters the comparison only when its whole window has closed, even if it
+resolved earlier. It is excluded if any candle of the window is missing.
+
+Development uses cases whose window ends by 2026-01-01 00:00 UTC. Cases published in
+2025 whose window ends later belong to neither period.
+
+### 4. Volume comparison
+
+One comparison for bullish cases and one for bearish, all assets pooled.
+
+1. Distance is the gap between the close of `t` and the invalidation, in ATR. Bands:
+   near, below 0.70; middle, from 0.70 to below 1.00; far, 1.00 or more. A value on
+   a boundary goes to the farther band.
+2. Count cases per band and volume group. If either group has fewer than 10 in a
+   band, merge that band with the adjacent one that has fewer cases in total, ties
+   going to the nearer band. Repeat from the nearest band until none is short. If one
+   band is left and it is short, the result is inconclusive.
+3. In each band, take hits divided by all cases, unresolved included, for high minus
+   ordinary volume.
+4. Average the bands, weighting each by its share of the high-volume cases. That is
+   the estimated improvement, in percentage points.
+5. Interval: list every calendar month (UTC, month in which `t` opens) from the first
+   case to the last, empty months included. Draw that many months with replacement,
+   10,000 times, taking all cases of each drawn month together. Recompute steps 3 and
+   4 with the bands and weights of the original sample. The interval runs from the
+   1.25% to the 98.75% quantile. Generator: NumPy `default_rng(20261226)`,
+   `integers(0, months, size=(10000, months))`, linear quantiles, restarted for each
+   direction.
+6. A draw with an empty group in any band is discarded. If more than 5% are
+   discarded, the result is inconclusive.
+
+Each interval covers 97.5%, so the two directions hold together at about 95%.
+
+Worked example with invented numbers:
+
+| Band | High: hits of cases | Ordinary: hits of cases | Difference | Weight |
+| --- | --- | --- | --- | --- |
+| Near | 10 of 20 | 40 of 100 | 10 points | 0.20 |
+| Middle | 18 of 30 | 36 of 80 | 15 points | 0.30 |
+| Far | 25 of 50 | 24 of 60 | 10 points | 0.50 |
+
+Estimate: 2.0 + 4.5 + 5.0 = 11.5 points.
+
+How the boundaries were chosen: the terciles of the distance over the 649 development
+cases of both directions and both volumes are 0.68 and 1.00 ATR, rounded to 0.70 and
+1.00. Distance is known when the signal is issued; no outcome was used. They stay
+fixed when assets are added.
+
+### 5. Reading the result
 
 | Result, per direction | Rule |
 | --- | --- |
-| Favorable | The whole interval is above 0 and the estimate is at least 10 points |
+| Favorable | The estimate is at least 10 points and the whole interval is above 0 |
 | Unfavorable | The whole interval is below 10 points |
 | Inconclusive | Anything else |
 
-A favorable result is then checked once on 2026. It is reported as consistent only
-if the estimate there is also above 0; 2026 alone is too short to prove it. Volume
-helping does not show that the signals are profitable. Until then the screen says
-"probability not yet estimated".
+- Favorable supports that high volume improves the share of hits. How much remains
+  uncertain: the true improvement may be below 10 points.
+- The 10 points are a research decision about which improvement is worth pursuing.
+  They do not come from evidence.
+- Nothing here establishes profitability. The 0.2% round-trip cost mentioned earlier
+  is an assumption and plays no part in the result.
+- Until a result exists, the screen says "probability not yet estimated".
 
-With the proposed counts, and assuming independent cases, BTC and ETH alone could
-reliably detect only differences near 19 points. More assets help, less than their
-number suggests, because they move together.
+2026 is reserved for the first evaluation of this signal's outcomes on data outside
+development. It is opened once, with the rule frozen, using cases published from
+2026-01-01. A favorable development result is called consistent only if the 2026
+estimate is also above 0. Disclosure: on 2026-12-26 Claude computed the BTC and ETH
+daily return correlation (0.80) on data running to 2026-06-07. It is not a signal
+outcome, but the period is not entirely unseen.
 
-### Recommended wording
+### 6. Eligible cases, BTC and ETH 4h, 2017-08 to 2025-12
 
-> D2: the first delivery tests one price, zone and volume rule on 4h candles, as
-> revised on 2026-12-26. All rules, distance bands and thresholds are frozen before
-> any outcome is seen. Bullish and bearish signals are judged separately over five
-> days by the difference in hits between high and ordinary volume, with a 10-point
-> minimum and 97.5% intervals. 2026 stays reserved and is opened once. Every variant
-> tried is recorded. An inconclusive or unfavorable result is a valid result.
+No hit, miss or return was computed.
+
+| Research cases | Bullish high | Bullish ordinary | Bearish high | Bearish ordinary |
+| --- | --- | --- | --- | --- |
+| All | 98 | 228 | 101 | 233 |
+| Window ends by the end of 2025 | 98 | 227 | 99 | 233 |
+| And no candle missing in the window | 98 | 222 | 96 | 233 |
+
+| Screen alerts | Bullish | Bearish |
+| --- | --- | --- |
+| All | 148 | 158 |
+| Window ends by the end of 2025 | 147 | 156 |
+| And no candle missing in the window | 146 | 153 |
+
+Of the 306 alerts, 198 are also research cases. The other 108 followed another
+reaction within five days, so they appear on screen but not in the comparison. One
+high-volume research case is silenced on screen by an earlier alert.
+
+What moves the research count from the published diagnostic to this rule:
+
+| Rule added, cumulative | Bullish high / ordinary | Bearish high / ordinary |
+| --- | --- | --- |
+| Published diagnostic | 172 / 344 | 157 / 355 |
+| Two separate touches, touch candles excluded | 154 / 321 | 139 / 327 |
+| Indeterminate never signals | 117 / 233 | 108 / 247 |
+| One zone, fixed before the candle opens | 98 / 228 | 101 / 233 |
+
+The first draft gave 97 / 232 and 101 / 234. The difference comes only from excluding
+the touch candles' own closes. That can add as well as remove cases, because when a
+zone stops qualifying another one becomes the nearest, and the five-day spacing shifts.
+
+Cases per band after all exclusions, near, middle and far, high / ordinary: bullish
+18/85, 31/74, 49/63; bearish 19/107, 23/76, 54/50. No band needs merging. If cases
+were independent, BTC and ETH alone could reliably detect differences of about 19
+points (bullish) and 21 points (bearish). An inconclusive result is the likeliest one
+until more assets are added, and assets that move together add less than their number.
+
+### 7. Recommended wording
+
+> D2 is decided as rule 1.0, defined in sections 1 to 5 of "Rule 1.0-draft" in the D2
+> paper: price reactions at support and resistance on 4h candles, confirmed by volume
+> of at least 1.5 times the previous 20-candle mean, and judged over the following
+> five days. Bullish and bearish cases are compared separately, high against ordinary
+> volume, within fixed distance bands. The result is favorable when the estimated
+> improvement is at least 10 percentage points and its 97.5% interval lies above zero.
+> This is evidence of improvement, not of its exact size or of profitability. 2026 is
+> reserved for the first evaluation of this signal's outcomes outside development. The
+> parameters may be revised; any change after outcomes are inspected is a new rule
+> version. This decision authorizes no block.

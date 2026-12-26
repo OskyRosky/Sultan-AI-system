@@ -42,7 +42,7 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | --- | --- | --- | --- |
 | P-01 | High | MASTER_STATUS §2 and the decision log say V2 ends when all five gate conditions hold. The milestones and OI-06 expect a working MVP with a failed campaign to be reportable. As written, V2 could not close if the strategy loses. Since 2026-12-26 the first delivery may close on its own; the closure of V2 as a whole is still undecided. | Open |
 | P-02 | Medium | OI-06 already exists in the Stage 11 register as "Scaling gate definition" and is open. The V2 question on failed campaigns reuses the same ID. | Open |
-| P-03 | Medium | D2 is worded as "before or after" in MASTER_STATUS and the log. The decision also needs method, hypothesis family and acceptance rule. | Open |
+| P-03 | Medium | D2 is worded as "before or after" in MASTER_STATUS and the log. The decision also needs method, hypothesis family and acceptance rule. | Corrected in rev 0.11; D2 itself open |
 | P-04 | Low | The feature snapshot ends 2026-06-07 (1d) and 2026-06-08 (4h). Curated BTC and ETH candles were current on 2026-12-26, but the Prefect event error persists. PostgreSQL was not tested. | Open, V2.1 |
 | P-05 | Medium | MASTER_STATUS §1 barred any block before D1–D3 while §3 let web work on fixtures start. Rev 0.6 applied §1. | Resolved: owner approved the rule 2026-12-26; Web brief aligned |
 | A-01 | High | Review by the owner and ChatGPT: planning opening, technical dependency and authorization were not distinguished. | Corrected in rev 0.6; cycle approved by the owner 2026-12-26 |
@@ -59,7 +59,10 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | A-12 | High | Same review: no minimum improvement and no rule for favorable, unfavorable or inconclusive. | Criterion proposed, pending D2 |
 | A-13 | Medium | Same review: publication after the close, cases still under observation, and development windows crossing into 2026 must be explicit. | Rules proposed, pending D2 |
 | P-06 | High | Claude: high-volume cases close farther from the zone (median 0.94 and 1.05 ATR against 0.76 and 0.73), so their target is farther too. A plain comparison would mix volume with distance. | Adjustment proposed, pending D2 |
-| P-07 | Medium | Claude: in the diagnostic, an ordinary-volume case silences a confirmed signal on the same side for five days. | Correction proposed, pending D2 |
+| P-07 | Medium | Claude: in the diagnostic, an ordinary-volume case silences a confirmed signal on the same side for five days. | Corrected: separate spacing for screen and comparison, pending re-review |
+| A-14 | High | Owner and ChatGPT review: the two-touch check accepted the touch candles' own closes, so adjacent touches could pass. Confirmed. | Corrected in the diagnostic with regression checks, pending re-review |
+| A-15 | High | Same review: distance bands, weights and sparse groups were not specified. | Specified in rule 1.0-draft §4, pending D2 |
+| P-08 | Medium | Claude: 108 of 306 historical screen alerts are not research cases, because they follow another reaction within five days. The comparison does not measure them directly. | Disclosed, pending D2 |
 
 ## Audit record
 

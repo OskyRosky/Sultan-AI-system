@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.10
+- Document revision: 0.11
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION NOT STARTED.
@@ -43,8 +43,8 @@ rising, falling or ranging conditions, marks support and resistance zones, shows
 the price action and volume evidence behind each signal, and can say "no
 confirmed signal".
 
-It issues and records signals only. Paper trading, agent execution and capital
-allocation are outside it, and no later delivery is committed. V2 still commits
+It issues and records signals only. Paper trading, agent execution, capital
+allocation and Motor C are outside it, and no later delivery is committed. V2 still commits
 no real capital.
 
 ---
@@ -155,17 +155,16 @@ places and tokenised assets (findings A-04 to A-06 in the V2.0 record).
 Still to verify in V2.1: that price history for delisted assets can be
 obtained. If not, the historical period claimed must be shortened.
 
-### D2 — Multiple testing correction
+### D2 — Signal evidence: OPEN
 
-`V1/04 Research Layer/docs/11_research_closure.md` records multiple testing
-correction as required but not implemented. At 2 pairs that already meant 432+
-simultaneous tests. At 22 pairs the count multiplies.
+V1 recorded multiple testing correction as required and never implemented it
+(`V1/04 Research Layer/docs/11_research_closure.md`). For the first delivery the
+question is narrower: which price, zone and volume rule issues a signal, how high
+and ordinary volume are compared, and what counts as favorable. Two comparisons,
+bullish and bearish, are planned, with intervals that account for both.
 
-Without correction, the research layer will find edges that are noise. The
-whole system is built not to overstate evidence; this is where it would fail.
-
-Decision: implement before the empirical research runs, or after. Recommended
-before.
+The current proposal is "Rule 1.0-draft" in `V2_D2_MULTIPLE_TESTING_OPTIONS.md`.
+It is fixed before any signal outcome is inspected.
 
 ### D3 — Execution scope: DECIDED 2026-12-26 for the first delivery
 
@@ -377,6 +376,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.11 | 2026-12-26 | D2 restated in §3 for the first delivery, still open. Motor C outside the first delivery by explicit owner preference. Provisional visual approval recorded in the decision log. No block authorized. |
 | 0.10 | 2026-12-26 | First delivery confirmed by the owner: signals only (§1). D3 decided for that scope; execution instrument deferred as D3-E. §9 marks which blocks belong to the first delivery. V2 closure left open (§2). Build brief §6 aligned. No block authorized. |
 | 0.9 | 2026-12-26 | ChatGPT verified V2.0 criteria 1 and 2; findings A-04 to A-09 recorded. V2.1 wording corrected to "up to 22 pairs". D1 stands; its operating details await the owner. |
 | 0.8 | 2026-12-26 | D1 decided by the owner and recorded. D2 is next. No block authorized; no block changed phase. |
