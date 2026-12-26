@@ -15,3 +15,39 @@ Stage 04 closed as a framework. Multiple-testing correction remains unimplemente
 Before opening outcomes, register each null, unit of analysis, primary metric, direction, minimum meaningful effect, common time splits, and inference procedure valid for serial dependence and overlapping returns. Keep market dates aligned across pairs in resampling. Validate type-I error on suitable null data. Freeze the family and splits, including the untouched chronological holdout. Proposed Stage 04 screen: Holm-adjusted p ≤ 0.05, expected direction and prespecified material effect. For multiple surviving claims assessed on the holdout, define a separate confirmatory family and apply Holm there too. Require the prespecified direction and effect there, and record failures. A pass earns human review for Stage 05. Stage 06 still owes governed cost-aware OOS, walk-forward and robustness evidence. Reserve distinct data for any later test labelled untouched. A zero-candidate intake is valid.
 
 Project references: V2 MASTER_STATUS §§3–4; V1/04 Research Layer/docs/11_research_closure.md, “Remaining Risks” and “Readiness Criteria For 05 Strategy Engine”. Statistical reference: [R stats documentation for p.adjust](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html).
+
+---
+
+## Verification addendum — 2026-12-26 (V2 General)
+
+Added after checking the paper against the repository and public provider pages.
+Text above is unchanged. Decision state: OPEN.
+
+1. **The 432 is reproducible:** 27 features x 4 horizons x 2 timeframes x 2 pairs.
+   At 22 pairs it is 4,752 before regimes, directions or parameter variants. At an
+   uncorrected 5% level, about 238 would pass by chance if no effect existed.
+2. **Holm on the full grid would detect almost nothing.** Approximate rank
+   correlation (IC) needed for 80% power, two-sided, using the strictest Holm step,
+   3,217 daily bars and non-overlapping windows:
+
+   | Family | h=3 days | h=5 days | h=10 days |
+   | --- | --- | --- | --- |
+   | 4,752 tests | 0.16 | 0.20 | 0.29 |
+   | 12 tests | 0.11 | 0.15 | 0.20 |
+
+   Stage 04 calls an IC below 0.03 "weak". Independence is assumed; altcoins have
+   shorter histories, so real power is lower. Overlapping windows recover a little.
+3. **More pairs add little independent evidence.** BTC/ETH daily log-return
+   correlation is 0.80 (3,216 days). If that held across 20 assets, a pooled
+   directional test would carry about 1.2 assets' worth of information.
+   Cross-sectional tests (relative momentum) are less affected.
+4. **Half the default grid is shorter than the mandate.** Horizons are 1, 3, 5 and 10
+   bars. On 4h that is 4 to 40 hours; Memo §4.1 sets 2 to 10 days.
+5. **The current gate does not enforce correction.** `research_quality.py` only checks
+   that `multiple_testing_control` is non-empty; its test passes with "documented".
+   V2 acceptance should require the computed adjusted p-value and family size.
+6. **Refined recommendation: option A with a small family.** Register a short list of
+   hypotheses (proposed ceiling 12) tied to the Memo §4.2 edges and mandate horizons.
+   Holm applies to that list. The full grid may run as description only and cannot
+   feed Stage 05 on the same data. Variants tried in Stage 06 must be counted too.
+7. No feature-to-forward-return statistic was computed for this addendum.
