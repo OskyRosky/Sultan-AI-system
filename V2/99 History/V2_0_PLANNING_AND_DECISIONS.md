@@ -28,8 +28,8 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
-| 1 | Options papers for D1, D2 and D3 checked against the repository | [D1 paper](V2_D1_HISTORICAL_UNIVERSE_OPTIONS.md), [D2 paper](V2_D2_MULTIPLE_TESTING_OPTIONS.md), [D3 paper](V2_D3_INSTRUMENT_MANDATE_OPTIONS.md); addenda of 2026-12-26 | Done | Pending |
-| 2 | D1 decided by the owner and recorded | — | Open | Pending |
+| 1 | Options papers for D1, D2 and D3 checked against the repository | [D1 paper](V2_D1_HISTORICAL_UNIVERSE_OPTIONS.md), [D2 paper](V2_D2_MULTIPLE_TESTING_OPTIONS.md), [D3 paper](V2_D3_INSTRUMENT_MANDATE_OPTIONS.md); addenda of 2026-12-26 | Done | Verified |
+| 2 | D1 decided by the owner and recorded | [Decision log](V2_DECISION_LOG.md), 2026-12-26 | Done | Verified |
 | 3 | D2 decided by the owner and recorded | — | Open | Pending |
 | 4 | D3 decided by the owner and recorded | — | Open | Pending |
 | 5 | V2 end condition made unambiguous (finding P-01) | — | Open | Pending |
@@ -48,6 +48,12 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | A-01 | High | Review by the owner and ChatGPT: planning opening, technical dependency and authorization were not distinguished. | Corrected in rev 0.6; cycle approved by the owner 2026-12-26 |
 | A-02 | High | Same review: the generator accepted `Delivered` with open criteria, and `Accepted` without audit record or owner acceptance. | Corrected; cycle approved by the owner 2026-12-26 |
 | A-03 | Medium | Same review: no links to evidence, and `--check` missed edits to the visible board. | Corrected; cycle approved by the owner 2026-12-26 |
+| A-04 | High | ChatGPT audit of D1: the effect of a daily exclusion on an open position, and when the asset may return, are not defined. | Open, owner decision |
+| A-05 | High | Same audit: cut-off time, time zone and effective execution time are not fixed, for the monthly list and for exclusions. Risk of using future information. | Open, owner decision |
+| A-06 | Medium | Same audit: V2.1 said "22 pairs" where D1 sets a maximum; D1 does not say whether a place freed after the cut-off stays empty; tokenised assets appear in the options paper and not in the decision. | Wording corrected in rev 0.9; the other two points open, owner decision |
+| A-07 | Medium | Same audit: delisted price history, instrument identity when a ticker is reused, and data retention terms are unverified. The USD 95 cost is an estimate. | Open, V2.1 scope |
+| A-08 | Medium | Same audit: Build prompt §6 lists carry-forward work and strategy logic as able to start; MASTER_STATUS §§1 and 3 require D1–D3 and a dated authorization. | Open, owner approval to align |
+| A-09 | Low | Same audit: LUNA shows hidden exposure to a fall, not a portfolio loss. Results should be labelled as evaluations of the V2 universe approved by the owner, which differs from the Memo text in selection and source. | Open, to record with the D1 precision |
 
 ## Audit record
 
@@ -56,3 +62,4 @@ Verified or Rejected. The latest row for a criterion applies.
 
 | Date | Auditor | Criteria | Verdict | Notes |
 | --- | --- | --- | --- | --- |
+| 2026-12-26 | ChatGPT | 1, 2 | Verified | Relayed by the owner. Read-only audit; the board matched its sources. Findings A-04 to A-09. |

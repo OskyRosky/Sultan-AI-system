@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.7
+- Document revision: 0.9
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION NOT STARTED.
@@ -81,7 +81,9 @@ enough. Milestones 4 and 5 are the gate to V3.
 
 ---
 
-## 3. Open decisions that block the build
+## 3. Decisions that block the build
+
+D1 was decided on 2026-12-26. D2 and D3 are open.
 
 Each changes the scope of everything downstream. Record their resolution in
 `V2_DECISION_LOG.md`. V2 General prepares each one — question, options,
@@ -105,11 +107,11 @@ Four conditions are recorded separately and none implies another:
 | --- | --- | --- |
 | Planning open | V2.0 prepares decisions, scopes and criteria. It builds nothing and carries no implementation authorization. | Open since 2026-12-26 (§1) |
 | Diagnostic work permitted | Verify health and freshness of the two current pairs, read-only; inventory hypotheses, features and tests; draft the Motor C event-classification contract as a document. Done at the owner's request and logged in the V2.0 record. It moves no block out of `Not started`. | Permitted |
-| Technical dependency met | The inputs a block needs exist (§9). V2.1 depends technically on D1 only; V2.7 can use fixtures and depends on none of the three. | Per block, §9 |
+| Technical dependency met | The inputs a block needs exist (§9). V2.1 depends technically on D1 only, met 2026-12-26; V2.7 can use fixtures and depends on none of the three. | Per block, §9 |
 | Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided. | None given |
 
-D1 is the next decision. Deciding D1 alone meets V2.1's technical dependency
-and does not authorize V2.1. "Parallelizable" in §4 and §9 describes technical
+D2 is the next decision. D1 meets V2.1's technical dependency and does not
+authorize V2.1. "Parallelizable" in §4 and §9 describes technical
 dependency, not authorization. The web work on fixtures is
 implementation and waits, although nothing technical blocks it (owner decision,
 2026-12-26).
@@ -117,21 +119,21 @@ implementation and waits, although nothing technical blocks it (owner decision,
 A decision counts as recorded when its row in `V2_DECISION_LOG.md` reads
 `DECIDED YYYY-MM-DD`. Keep the row; a missing row counts as undecided.
 
-### D1 — Historical universe and survivorship bias
+### D1 — Historical universe and survivorship bias: DECIDED 2026-12-26
 
-The universe grows from 2 pairs (BTCUSDT, ETHUSDT) to roughly 22 USDT pairs.
-The Investment Memo defines the universe as BTC/ETH plus top-20 altcoins with
-monthly review by CoinGecko ranking.
+The universe is reconstructed point in time. The list is reviewed on the first
+Monday of each month and governs new entries; Memo §3.2 exclusions are checked
+daily. Top 20 altcoins after removing stablecoins, wrapped tokens and assets
+without a Binance USDT pair, plus BTC and ETH: 22 at most. CoinMarketCap
+supplies historical rankings. Months without sufficient evidence are marked
+unverified. Full text and rationale in `V2_DECISION_LOG.md`.
 
-Problem: today's top 20 is not 2018's top 20. Backtesting the current top 20
-over history uses information that did not exist at the time, and inflates
-results.
+Still to define before V2.1 is scoped: treatment of open positions, return after
+an exclusion, cut-off and effective times, and vacated places (findings A-04 to
+A-06 in the V2.0 record).
 
-Options: reconstruct the historical ranking month by month; or accept the bias
-and document it explicitly as a known limitation of every backtest.
-
-Related: altcoins have shorter histories than BTC (2017-08-17). Backtests will
-not be comparable across pairs without an explicit policy.
+Still to verify in V2.1: that price history for delisted assets can be
+obtained. If not, the historical period claimed must be shortened.
 
 ### D2 — Multiple testing correction
 
@@ -306,14 +308,14 @@ was altered. Never edit the board by hand; the documents are right.
 
 | Block | Work | Chat | Type | Technical dependency | Phase | Waiting on | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | None | In progress | Owner: decide D1 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
-| V2.1 | Stages 02 + 03: data and features, 22 pairs | Build | Implementation | D1 | Not started | D1, D2, D3 and owner authorization | — |
+| V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | None | In progress | Owner: D1 details (A-04 to A-06), then D2 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
+| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | D1 | Not started | D2, D3 and owner authorization | — |
 | V2.2 | Stage 04: empirical research | Build | Implementation | V2.1, D2 | Not started | V2.1 | — |
 | V2.3 | Stage 05: real strategies | Build | Implementation | V2.2, D3 | Not started | V2.2 | — |
 | V2.4 | Stage 06: real backtesting, OOS, walk-forward | Build | Implementation | V2.3 | Not started | V2.3 | — |
-| V2.5 | Stage 07: Motor C LLM | Build | Implementation | None to start; real fusion needs V2.4 | Not started | D1, D2, D3 and owner authorization | — |
+| V2.5 | Stage 07: Motor C LLM | Build | Implementation | None to start; real fusion needs V2.4 | Not started | D2, D3 and owner authorization | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | V2.4, V2.5 | Not started | V2.4 | — |
-| V2.7 | Stage 10: web with methodology | Web | Implementation | None on fixtures; real views need Build | Not started | D1, D2, D3 and owner authorization | — |
+| V2.7 | Stage 10: web with methodology | Web | Implementation | None on fixtures; real views need Build | Not started | D2, D3 and owner authorization | — |
 
 The technical dependency column is not authorization. Every implementation
 block also needs D1, D2 and D3 decided and its own dated owner authorization
@@ -350,6 +352,8 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.9 | 2026-12-26 | ChatGPT verified V2.0 criteria 1 and 2; findings A-04 to A-09 recorded. V2.1 wording corrected to "up to 22 pairs". D1 stands; its operating details await the owner. |
+| 0.8 | 2026-12-26 | D1 decided by the owner and recorded. D2 is next. No block authorized; no block changed phase. |
 | 0.7 | 2026-12-26 | Owner approved the block cycle (§8) and the rule that web implementation on fixtures waits for D1–D3 and explicit authorization (§3). Both recorded in the decision log. No block changed phase; D1, D2 and D3 remain open. |
 | 0.6 | 2026-12-26 | Corrections from the owner and ChatGPT review of the block cycle. §3 separates planning, permitted diagnostics, technical dependency and implementation authorization. §8 states what each phase must record and how a rejection returns. §9 gains block type and labels dependencies as technical. Cycle still pending owner approval; no block changed phase. |
 | 0.5 | 2026-12-26 | Block cycle proposed in §8, pending owner approval. §9 gains chat, dependencies, phase, who is awaited and block record; no block changed state. First block record created for V2.0. Visual board added, generated from these documents. |

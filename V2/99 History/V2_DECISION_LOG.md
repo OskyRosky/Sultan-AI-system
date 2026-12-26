@@ -13,6 +13,7 @@ written down; if a row is retrospective, say so in the row.
 | 2026-12-26 | `V2/99 History/MASTER_STATUS.md` is authoritative on V2 state; chat prompts are starting material and go stale. | The first version of the General prompt declared V2 `IN PROGRESS` while the tracker said `NOT STARTED`. Two sources of truth is how the V1 December drift started. | Every chat reads MASTER_STATUS before reporting state, and corrects the prompt where they disagree rather than repeating it. |
 | 2026-12-26 | The six-phase block cycle documented in `MASTER_STATUS.md` rev 0.6 §8 is approved: Scoped, Authorized, In progress, Delivered, Audited, Accepted, with Returned for rejected criteria. | Work advances in blocks that the owner and ChatGPT can audit, with evidence, verdicts and acceptance recorded separately and visible on the board. | Applies to every V2 block. Approving the cycle authorizes no block and gives no audit verdict or acceptance. |
 | 2026-12-26 | Web implementation with fixtures waits until D1, D2 and D3 are recorded and the owner explicitly authorizes the Web block. | MASTER_STATUS §1 and §3 disagreed. One authorization rule for all implementation avoids exceptions, at the cost of V2.7 not advancing in the meantime. | V2.7 stays `Not started`. The Web brief is aligned. Permitted diagnostic work (MASTER_STATUS §3) is unchanged. |
+| 2026-12-26 | D1: historical universe reconstructed point in time (option A). (1) The list is reviewed on the first Monday of each month and governs new entries only. (2) Memo §3.2 exclusions are checked daily and block an asset at once. (3) The top 20 altcoins are counted after removing stablecoins, wrapped tokens and assets without a Binance USDT pair; with BTC and ETH the ceiling is 22, and empty places are not filled with assets that fail the filters. (4) CoinMarketCap is the source for historical rankings. (5) Months or exclusions without sufficient evidence are marked unverified and support no mandate-level claim. | Using today's list over history keeps only assets known to have survived. LUNA ranked 8 on 2022-05-02 and was delisted on 2022-05-13; today's list would hide that loss. Monthly admission is stable, auditable and already in the Memo; weekly review would not have removed LUNA, still ranked 14 on 2022-05-09. Fast protection comes from exclusions and risk rules. | Points 2 to 4 are owner clarifications of Memo §§3.1 and 3.2; the frozen document is not edited. Meets V2.1's technical dependency and does not authorize V2.1. Any data subscription needs separate owner approval. Options: [V2_D1_HISTORICAL_UNIVERSE_OPTIONS.md](V2_D1_HISTORICAL_UNIVERSE_OPTIONS.md). |
 
 ## Open decisions
 
@@ -20,7 +21,7 @@ These block the build. See `MASTER_STATUS.md` §3 for the full statement of each
 
 | ID | Decision | State |
 | --- | --- | --- |
-| D1 | Historical universe: reconstruct the top-20 ranking month by month, or accept and document survivorship bias | OPEN |
+| D1 | Historical universe: reconstruct the top-20 ranking month by month, or accept and document survivorship bias | DECIDED 2026-12-26 |
 | D2 | Multiple testing correction: implement before or after the empirical research | OPEN |
 | D3 | Spot only, or futures/perpetuals to allow short positions | OPEN |
 

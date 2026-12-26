@@ -55,3 +55,11 @@ Text above is unchanged. Decision state: OPEN.
    change, not only a disclosure.
 6. Historical spread, supply concentration and regulatory notices may not be
    recoverable. Record them as unverified for past months.
+
+---
+
+## Outcome — 2026-12-26
+
+DECIDED by the owner: option A, with the filtered reading, monthly review and
+daily exclusions. `V2_DECISION_LOG.md` holds the authoritative text. The OPEN
+labels above record the state when this paper was written.
