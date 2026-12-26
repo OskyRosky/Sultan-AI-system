@@ -88,16 +88,21 @@ documentation.
 | Data health | Freshness, coverage, gaps, reconciliation health per pair and timeframe |
 | Traceability | A fused signal back to the diagnostics, the strategy, the research finding and the data that produced it |
 
-## 7. What can start now
+## 7. When work can start
 
-Everything in §6 can be designed and built against the existing fixtures and
-the V1 prototype. The work is not blocked by D1, D2 or D3.
+Nothing in §6 may be implemented yet, including views on fixtures. Web
+implementation waits until D1, D2 and D3 are recorded as decided and the owner
+explicitly authorizes the Web block, with a date in its record (owner decision,
+2026-12-26; `MASTER_STATUS.md` §3 and §8).
 
-What waits for V2 Build: the views that need real data. A research results
+Technically, everything in §6 can be built against the existing fixtures and
+the V1 prototype. That is a technical dependency, not an authorization.
+
+What also waits for V2 Build, once authorized: the views that need real data. A research results
 page has nothing to show until Stage 04 runs; a backtest page waits for Stage
 06; paper trading and portfolio wait for Stage 09.
 
-Build those views now with fixtures and the empty states already defined, so
+Once the block is authorized, build those views with fixtures and the empty states already defined, so
 that when real data arrives the view is ready to receive it.
 
 The rule that governs this, and that §12 restates, is a distinction between

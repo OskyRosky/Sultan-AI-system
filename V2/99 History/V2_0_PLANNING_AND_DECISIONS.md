@@ -1,0 +1,58 @@
+# V2.0 — Planning and Decisions
+
+- Chat: General
+- Type: Planning
+- Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
+
+## Scope
+
+Decide what V2 builds and under which rules, before any implementation starts.
+Out of scope: product code, governance flag changes, edits to the Blueprint or
+Investment Memo.
+
+## Gates
+
+Dated entries only. `By` names who gave the gate, not who typed it.
+
+| Gate | Date | By | Statement |
+| --- | --- | --- | --- |
+| Opened | 2026-12-26 | Documented in MASTER_STATUS §1 | Planning opened. Not an implementation authorization. |
+| Scoped | 2026-12-26 | Claude (General) | Scope and criteria drafted; pending owner and ChatGPT review. |
+| Delivered | — | — | Not given |
+| Accepted | — | — | Not given |
+
+## Acceptance criteria
+
+`Delivery` is Open or Done; Done needs a link to an existing evidence file.
+`Audit` is Pending, Verified or Rejected and must match the audit record.
+
+| # | Criterion | Evidence | Delivery | Audit |
+| --- | --- | --- | --- | --- |
+| 1 | Options papers for D1, D2 and D3 checked against the repository | [D1 paper](V2_D1_HISTORICAL_UNIVERSE_OPTIONS.md), [D2 paper](V2_D2_MULTIPLE_TESTING_OPTIONS.md), [D3 paper](V2_D3_INSTRUMENT_MANDATE_OPTIONS.md); addenda of 2026-12-26 | Done | Pending |
+| 2 | D1 decided by the owner and recorded | — | Open | Pending |
+| 3 | D2 decided by the owner and recorded | — | Open | Pending |
+| 4 | D3 decided by the owner and recorded | — | Open | Pending |
+| 5 | V2 end condition made unambiguous (finding P-01) | — | Open | Pending |
+| 6 | Duplicate OI-06 identifier resolved (finding P-02) | — | Open | Pending |
+| 7 | V2.1 scope and acceptance criteria written | — | Open | Pending |
+
+## Findings
+
+| ID | Severity | Finding | State |
+| --- | --- | --- | --- |
+| P-01 | High | MASTER_STATUS §2 and the decision log say V2 ends when all five gate conditions hold. The milestones and OI-06 expect a working MVP with a failed campaign to be reportable. As written, V2 could not close if the strategy loses. | Open |
+| P-02 | Medium | OI-06 already exists in the Stage 11 register as "Scaling gate definition" and is open. The V2 question on failed campaigns reuses the same ID. | Open |
+| P-03 | Medium | D2 is worded as "before or after" in MASTER_STATUS and the log. The decision also needs method, hypothesis family and acceptance rule. | Open |
+| P-04 | Low | The feature snapshot ends 2026-06-07 (1d) and 2026-06-08 (4h). Curated BTC and ETH candles were current on 2026-12-26, but the Prefect event error persists. PostgreSQL was not tested. | Open, V2.1 |
+| P-05 | Medium | MASTER_STATUS §1 barred any block before D1–D3 while §3 let web work on fixtures start. Rev 0.6 applied §1. | Resolved: owner approved the rule 2026-12-26; Web brief aligned |
+| A-01 | High | Review by the owner and ChatGPT: planning opening, technical dependency and authorization were not distinguished. | Corrected in rev 0.6; cycle approved by the owner 2026-12-26 |
+| A-02 | High | Same review: the generator accepted `Delivered` with open criteria, and `Accepted` without audit record or owner acceptance. | Corrected; cycle approved by the owner 2026-12-26 |
+| A-03 | Medium | Same review: no links to evidence, and `--check` missed edits to the visible board. | Corrected; cycle approved by the owner 2026-12-26 |
+
+## Audit record
+
+One row per verdict. `Criteria` is a number, a list (1, 3) or All. `Verdict` is
+Verified or Rejected. The latest row for a criterion applies.
+
+| Date | Auditor | Criteria | Verdict | Notes |
+| --- | --- | --- | --- | --- |

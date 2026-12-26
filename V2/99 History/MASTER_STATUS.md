@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.4
+- Document revision: 0.7
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION NOT STARTED.
@@ -29,7 +29,8 @@ V2 does not rebuild V1. It matures what exists.
 V2 has two start dates and they are not interchangeable. Planning started
 2026-12-26, when the three V2 chats were opened. Implementation starts when
 the first Build or Web block is authorized, which cannot happen before D1, D2
-and D3 are decided. Reporting "V2 in progress" without that distinction
+and D3 are decided. Deciding all three makes authorization possible; it does
+not grant it. §3 separates the four conditions involved. Reporting "V2 in progress" without that distinction
 overstates what exists, which is the failure mode this document exists to
 prevent. This file is authoritative on V2 state: where a chat prompt or a
 report disagrees with it, this file is right and the other is stale.
@@ -98,10 +99,23 @@ What they block, precisely: the data pipeline (D1), the empirical research and
 any use of its results to select strategies (D2), and strategy semantics,
 simulation, risk limits and execution (D3).
 
-What can start without them: the web work against existing fixtures and the
-V1 prototype; the Motor C event-classification contract; verifying the health
-and freshness of the two current pairs; inventorying hypotheses, features and
-tests. §4 marks those as parallelizable and this is the boundary.
+Four conditions are recorded separately and none implies another:
+
+| Condition | Meaning | State |
+| --- | --- | --- |
+| Planning open | V2.0 prepares decisions, scopes and criteria. It builds nothing and carries no implementation authorization. | Open since 2026-12-26 (§1) |
+| Diagnostic work permitted | Verify health and freshness of the two current pairs, read-only; inventory hypotheses, features and tests; draft the Motor C event-classification contract as a document. Done at the owner's request and logged in the V2.0 record. It moves no block out of `Not started`. | Permitted |
+| Technical dependency met | The inputs a block needs exist (§9). V2.1 depends technically on D1 only; V2.7 can use fixtures and depends on none of the three. | Per block, §9 |
+| Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided. | None given |
+
+D1 is the next decision. Deciding D1 alone meets V2.1's technical dependency
+and does not authorize V2.1. "Parallelizable" in §4 and §9 describes technical
+dependency, not authorization. The web work on fixtures is
+implementation and waits, although nothing technical blocks it (owner decision,
+2026-12-26).
+
+A decision counts as recorded when its row in `V2_DECISION_LOG.md` reads
+`DECIDED YYYY-MM-DD`. Keep the row; a missing row counts as undecided.
 
 ### D1 — Historical universe and survivorship bias
 
@@ -252,20 +266,58 @@ documents. Nothing of value lives only in a conversation.
 Roles unchanged from V1: the owner and ChatGPT orchestrate and audit; Claude
 executes; the owner performs every commit and push manually.
 
+### Block cycle
+
+Approved by the owner on 2026-12-26, as documented in rev 0.6. Every block moves through six phases:
+
+| Phase | Who | What must be recorded |
+| --- | --- | --- |
+| Scoped | Claude (General) drafts; owner and ChatGPT review | Block record with scope and acceptance criteria |
+| Authorized | Owner | Dated authorization in the block record, with D1, D2 and D3 decided |
+| In progress | Claude (Build or Web) | Record updated while working |
+| Delivered | Claude (Build or Web) | Every criterion `Done`, each linked to an existing evidence file |
+| Audited | Owner and ChatGPT | A dated verdict covering every criterion, all `Verified` |
+| Accepted | Owner | The owner's explicit, dated acceptance; then the manual commit |
+
+V2.0 is a planning block. Its second step is `Opened`, not `Authorized`: §1
+documents the opening and no authorization is claimed for it.
+
+A rejected criterion puts the block in `Returned`. Claude corrects it, delivers
+again and sets that criterion to `Pending` for a new verdict; the earlier
+rejection stays in the audit record.
+
+Claude drafts scope and criteria, executes authorized work and records the
+actual verdicts. It never originates an authorization, a verdict or an
+acceptance.
+
+Each block has one record, flat in this folder, named `V2_<n>_<NAME>.md`, with
+three tables: gates, acceptance criteria and audit record. It is created when
+the block is scoped, not before.
+
+`V2/STATUS_BOARD.html` is the visual view, generated from this file, the
+decision log and the block records by `build_status_board.py`, which refuses to
+generate a board that breaks the rules above. It checks what is written, not
+who wrote it. `--check` fails if the sources changed or any byte of the board
+was altered. Never edit the board by hand; the documents are right.
+
 ---
 
 ## 9. Block tracker
 
-| Block | Work | State |
-| --- | --- | --- |
-| V2.0 | Architecture, roadmap, decisions D1–D3 | In progress, opened 2026-12-26 |
-| V2.1 | Stages 02 + 03: data and features, 22 pairs | Not started |
-| V2.2 | Stage 04: empirical research | Not started |
-| V2.3 | Stage 05: real strategies | Not started |
-| V2.4 | Stage 06: real backtesting, OOS, walk-forward | Not started |
-| V2.5 | Stage 07: Motor C LLM | Not started, parallelizable |
-| V2.6 | Stages 08 + 09: risk and paper runtime | Not started |
-| V2.7 | Stage 10: web with methodology | Not started, parallelizable |
+| Block | Work | Chat | Type | Technical dependency | Phase | Waiting on | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | None | In progress | Owner: decide D1 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
+| V2.1 | Stages 02 + 03: data and features, 22 pairs | Build | Implementation | D1 | Not started | D1, D2, D3 and owner authorization | — |
+| V2.2 | Stage 04: empirical research | Build | Implementation | V2.1, D2 | Not started | V2.1 | — |
+| V2.3 | Stage 05: real strategies | Build | Implementation | V2.2, D3 | Not started | V2.2 | — |
+| V2.4 | Stage 06: real backtesting, OOS, walk-forward | Build | Implementation | V2.3 | Not started | V2.3 | — |
+| V2.5 | Stage 07: Motor C LLM | Build | Implementation | None to start; real fusion needs V2.4 | Not started | D1, D2, D3 and owner authorization | — |
+| V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | V2.4, V2.5 | Not started | V2.4 | — |
+| V2.7 | Stage 10: web with methodology | Web | Implementation | None on fixtures; real views need Build | Not started | D1, D2, D3 and owner authorization | — |
+
+The technical dependency column is not authorization. Every implementation
+block also needs D1, D2 and D3 decided and its own dated owner authorization
+(§3). None has been authorized.
 
 ---
 
@@ -298,6 +350,9 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.7 | 2026-12-26 | Owner approved the block cycle (§8) and the rule that web implementation on fixtures waits for D1–D3 and explicit authorization (§3). Both recorded in the decision log. No block changed phase; D1, D2 and D3 remain open. |
+| 0.6 | 2026-12-26 | Corrections from the owner and ChatGPT review of the block cycle. §3 separates planning, permitted diagnostics, technical dependency and implementation authorization. §8 states what each phase must record and how a rejection returns. §9 gains block type and labels dependencies as technical. Cycle still pending owner approval; no block changed phase. |
+| 0.5 | 2026-12-26 | Block cycle proposed in §8, pending owner approval. §9 gains chat, dependencies, phase, who is awaited and block record; no block changed state. First block record created for V2.0. Visual board added, generated from these documents. |
 | 0.4 | 2026-12-26 | Second audit round, findings raised by ChatGPT and verified against the repository. State contradiction resolved: planning start (V2.0, 2026-12-26) separated from implementation start, and this file declared authoritative over the chat prompts. V2.0 marked in progress. §3 reframed: V2 General prepares decisions, the owner decides. OI-06 opened: the status to record if the MVP works and the paper campaign fails, to be answered before Stage 09. Corrections also applied to the three chat prompts: Stage 05 test count 95 to 108 (the 95 are 2026-12-01, pre-remediation); Motor A restated as not wired to Stage 04 at all, boundary 04 to 07 deferred with a `MotorAContextMock` input, in place of the misleading "diagnostics, not a rolling engine"; per-decision blocking tabulated in Build §6; the Web fixtures rule split into demonstration and operational views; the role model stated identically in all three. |
 | 0.3 | 2026-12-26 | Audit corrections. Promotion gate sourced to the .docx, not the .md summary; five milestones separated so technical completion is not conflated with campaign results; the four unmeasurable criteria named. §3 boundary between blocked and parallelizable work made explicit. Index paths corrected for stages 06-08, the second integration test added, the two audit reports distinguished. Precedence over the V1 roadmap on live capital recorded. Sections reordered. |
 | 0.2 | 2026-12-26 | Index of V1 material added, in place of a separate handoff document. |
