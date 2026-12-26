@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.2
+- Document revision: 0.3
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. NOT STARTED.
 - Predecessor: V1 closed as Proof of Concept, owner acceptance 2026-12-12,
@@ -40,19 +40,50 @@ conditions, all simultaneously:
 | 4 | Backtest/paper gap | below 20% |
 | 5 | Kill-switch | tested and working |
 
-This gate already exists in `01 Blueprint + Memo/01_investment_memo.md` §7.2.
-It is adopted unchanged as the V2 acceptance criterion.
+Source: `V1/01 Blueprint + Memo/Investment_Memo_Trading.docx` §7.2. The
+Markdown summary `01_investment_memo.md` does not carry these criteria; cite
+the .docx. `Blueprint_Maestro_Trading.docx` §7 adds further conditions
+(validated Risk Engine, working audit log) recorded as OI-16.
 
-Note on schedule: criteria 1 and 2 run in calendar time, not working time. The
-paper campaign cannot be compressed. Plan the build so the paper runtime is
-ready early enough for those four weeks to run before V3.
+Four of the five criteria are not yet measurable: OI-02 (paper PnL window),
+OI-03 (backtest/paper gap metric), OI-04 (paper MDD basis) and OI-05
+(kill-switch test definition) must be defined before the campaign runs, or
+there is nothing to measure against.
+
+### Five distinct milestones
+
+The gate above mixes two different things: whether the software works, and
+whether a strategy makes money. A strategy can lose money while the system
+behaves perfectly. Keep them separate so the team can report "MVP verified,
+strategy rejected" accurately.
+
+| # | Milestone | Means |
+| --- | --- | --- |
+| 1 | MVP technically complete | Ingestion, research, evaluation, controls, web and traceability all work reproducibly |
+| 2 | Strategy empirically evaluated | Each candidate has a reproducible result, falsification included |
+| 3 | Paper campaign completed | The campaign ran and is documented; it may pass or fail the thresholds |
+| 4 | Eligible to consider V3 | Memo and Blueprint criteria, risk evidence and open requirements assessed together |
+| 5 | Real capital authorized | Explicit owner decision; prerequisites satisfied |
+
+Milestones 1 and 2 are V2's own work. Milestone 3 runs in calendar time and
+cannot be compressed: plan the build so the paper runtime is ready early
+enough. Milestones 4 and 5 are the gate to V3.
 
 ---
 
 ## 3. Open decisions that block the build
 
-These three must be settled before writing code. Each changes the scope of
-everything downstream. Record their resolution in `V2_DECISION_LOG.md`.
+Each changes the scope of everything downstream. Record their resolution in
+`V2_DECISION_LOG.md`.
+
+What they block, precisely: the data pipeline (D1), the empirical research and
+any use of its results to select strategies (D2), and strategy semantics,
+simulation, risk limits and execution (D3).
+
+What can start without them: the web work against existing fixtures and the
+V1 prototype; the Motor C event-classification contract; verifying the health
+and freshness of the two current pairs; inventorying hypotheses, features and
+tests. §4 marks those as parallelizable and this is the boundary.
 
 ### D1 — Historical universe and survivorship bias
 
@@ -72,7 +103,7 @@ not be comparable across pairs without an explicit policy.
 
 ### D2 — Multiple testing correction
 
-`04 Research Layer/docs/11_research_closure.md` records multiple testing
+`V1/04 Research Layer/docs/11_research_closure.md` records multiple testing
 correction as required but not implemented. At 2 pairs that already meant 432+
 simultaneous tests. At 22 pairs the count multiplies.
 
@@ -179,6 +210,11 @@ strategy_promotion_status   = not_promoted
 V2 closure does not unlock V3. The Risk Engine keeps absolute veto authority.
 No LLM gains execution authority.
 
+Precedence: the V1 roadmap
+(`V1/00 Inicio/06_v1_completion_strategy_and_v2_operational_roadmap.md`)
+contemplated eventual live-small activation inside V2. The 2026-12-26 decision
+supersedes it: all real capital belongs to V3.
+
 ---
 
 ## 8. Working model
@@ -215,17 +251,17 @@ executes; the owner performs every commit and push manually.
 
 ---
 
-## 11. Where V1 material lives
+## 10. Where V1 material lives
 
 Nothing from V1 is restated here. This is the index.
 
 | Looking for | Read |
 | --- | --- |
-| Original vision, mandate, risk policy, promotion rules | `V1/01 Blueprint + Memo/` (Blueprint v1.1, Investment Memo v1.1, both frozen) |
+| Original vision, mandate, risk policy, promotion rules | `V1/01 Blueprint + Memo/Blueprint_Maestro_Trading.docx` and `Investment_Memo_Trading.docx` (frozen v1.1). The `.md` files in that folder are summaries and omit sections. |
 | What each of the twelve stages built, with evidence | `V1/99 History/00 Inicio.md` through `11 Live Small + Escalamiento.md` |
 | Overall V1 state, test counts, governance flags, integration matrix | `V1/99 History/MASTER_STATUS.md` rev 3.10 |
-| Stage 05 external audit, its findings and remediation | `V1/99 History/V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` and `..._AUDIT_REPORT.md` |
-| Permanent 06 → 07 → 08 integration test and handoff coverage | `V1/99 History/V1_CLOSURE_B_INTEGRATION.md`; test at `tests/integration/test_v1_handoff_06_07_08.py` |
+| Stage 05 external audit, its findings and remediation | `V1/99 History/V1_CLOSURE_A_STAGE05_AUDIT_REPORT.md` (original verdict) and `V1_CLOSURE_A_STAGE05_AUDIT_EVIDENCE.md` (remediation and acceptance) |
+| Permanent integration tests and handoff coverage | `V1/99 History/V1_CLOSURE_B_INTEGRATION.md`; tests at `tests/integration/test_v1_handoff_06_07_08.py` (14) and `test_v1_handoff_04_05_status_vocabulary.py` (19) |
 | Final regression results and environment | `V1/99 History/V1_CLOSURE_C_FINAL_REGRESSION.md` |
 | Full V1 Closure Package, carry-forward, findings register | `V1/99 History/V1_CLOSURE_D_DOCUMENTATION_AND_CLOSURE_PACKAGE.md` |
 | Final architectural audit | `V1/99 History/V1_CLOSURE_E_FINAL_ARCHITECTURAL_AUDIT.md` |
@@ -233,16 +269,20 @@ Nothing from V1 is restated here. This is the index.
 | Every architectural decision through 2026-12-12 | `V1/00 Inicio/03_decision_log.md` |
 | The eighteen open activation requirements | `V1/11 Live Small + Escalamiento/docs/open_issues_register.md` §1.2 |
 | Reusable code: Stage 10 web prototype | `V1/10 Dashboard + Monitoreo/prototype/` |
-| Reusable code: contracts, adapters, dry-runs | `V1/06`, `V1/07/src/`, `V1/08/src/` |
+| Reusable code: contracts, adapters, dry-runs | `V1/06 Backtesting Engine/`, `V1/07 Signal Fusion + LLM Motors/src/`, `V1/08 Risk Engine/src/` |
 
 V1 is closed and its documents are historical. Correct them only to fix a
 factual error, and record the correction in their revision history.
 
 ---
 
-## 10. Revision history
+## 11. Revision history
 
 | Rev | Date | Change |
 | --- | --- | --- |
-| 0.2 | 2026-12-26 | Index of V1 material added as §11, in place of a separate handoff document. |
+| 0.3 | 2026-12-26 | Audit corrections. Promotion gate sourced to the .docx, not the .md summary; five milestones separated so technical completion is not conflated with campaign results; the four unmeasurable criteria named. §3 boundary between blocked and parallelizable work made explicit. Index paths corrected for stages 06-08, the second integration test added, the two audit reports distinguished. Precedence over the V1 roadmap on live capital recorded. Sections reordered. |
+| 0.2 | 2026-12-26 | Index of V1 material added, in place of a separate handoff document. |
 | 0.1 | 2026-12-26 | Created at the V1 → V2 transition. V1 carry-forward, dependency sequence, three blocking decisions, promotion gate adopted as the V2 acceptance criterion, working model. No V2 work started. |
+
+---
+
