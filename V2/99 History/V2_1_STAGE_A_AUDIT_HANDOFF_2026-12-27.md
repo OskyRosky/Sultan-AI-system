@@ -1,5 +1,9 @@
 # V2.1 Stage A — Audit handoff for ChatGPT Build, 2026-12-27, revision 8
 
+**Audited in round 1 and kept as it was read, except this note.** For round 2 use
+[V2_CHATGPT_AUDIT.md](V2_CHATGPT_AUDIT.md). Two statements below are no longer valid: that prices agree in S-01
+(two candles differ in price), and the results under the proposed rules, which were withdrawn.
+
 From Claude (Build). It replaces every earlier revision and includes what they asked.
 Your last review was of commit `b89a968`. Start with the [report](V2_1_STAGE_A_REPORT.md), revision 1.2.
 

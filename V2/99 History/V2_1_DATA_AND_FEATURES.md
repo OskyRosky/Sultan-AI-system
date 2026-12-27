@@ -2,8 +2,8 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: scope verified by ChatGPT 2026-12-26. **Only Stage A is authorized, at zero
-  cost.** Spending and Stage B are not. Execution started 2026-12-27; see the execution log.
+- Status: Stage A audited by ChatGPT on 2026-12-27: A1, A2, A4 and A5 Verified, A3 open. Stage B is under
+  way, authorized by the owner on 2026-12-27 for his 29 assets; see "Authorization by stage". No spending
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Stage A result: [report](V2_1_STAGE_A_REPORT.md)
 - Work order for Build: [Stage A handoff](V2_1_STAGE_A_BUILD_HANDOFF.md)
@@ -20,7 +20,7 @@ signals and measures no outcomes.
 | Stage | What it does | How it ends |
 | --- | --- | --- |
 | A. Feasibility | Checks, without paying, whether the data can be obtained and kept | A report and a full stop |
-| B. Delivery | Builds membership, exclusions, candles, the inspection report and scheduled ingestion | Criteria B1 to B14 |
+| B. Delivery | Builds the list, candles, indicators, the inspection report and scheduled ingestion | Criteria B1 to B14, without B3 |
 
 **Stop after A.** The report must support one of three owner decisions:
 
@@ -35,8 +35,12 @@ New code lives in `V2/02 Data Platform/` and `V2/03 Feature Engineering/`. V1 is
 modified.
 
 **Out of scope:** signals, zones, market condition, hits, misses, returns, the web,
-Motor C, paper trading, orders, trading credentials, other exchanges, and V1's 27
-technical features, which rule 1.0 does not use.
+Motor C, paper trading, orders, trading credentials and other exchanges.
+
+**Changed by the owner on 2026-12-27.** His list of 29 assets takes the place of D1's monthly universe, which
+is paused and not deleted. V1's 27 indicators, left out of the first scope, are calculated for the 29 assets
+at his request; rule 1.0 still does not use them. Where the text below speaks of membership, exclusions or 22
+assets, it describes the first scope.
 
 ## Authorization by stage
 
@@ -44,16 +48,21 @@ Only the owner fills these rows. The `Authorized` gate below repeats the Stage A
 means nothing more. The board refuses a Stage B criterion marked Done, or a Stage B
 authorization, while the rows before it do not allow it.
 
+**Stage B is authorized** by the owner since 2026-12-27, with his words in the
+[decision log](V2_DECISION_LOG.md). Its row stays empty for one reason: the board accepts it only when every
+criterion of Stage A is Verified, and A3 is not. The rule of the board was not changed. Until then no Stage B
+criterion reads Done, whatever is built.
+
 | Part | Date | By | Statement |
 | --- | --- | --- | --- |
 | Stage A | 2026-12-26 | Owner | "I authorize only Stage A of V2.1, criteria A1 through A5, at zero cost." |
 | Spending | — | — | Not given |
-| Stage B | — | — | Not given |
+| Stage B | — | — | Given in the decision log on 2026-12-27; this row waits for A3 |
 
 **How Stage A alone is recorded:** the owner's date goes in the Stage A row and in the
 `Authorized` gate, and the phase becomes Authorized. Spending and Stage B stay "Not
 given". A1 to A5 are then delivered and audited one by one while the block stays In
-progress; the block itself is Delivered only when B1 to B14 are done too.
+progress; the block itself is Delivered only when the B criteria are done too.
 
 ## Gates
 
@@ -229,14 +238,13 @@ mandatory. A test that was not run leaves its criterion Open.
 
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
-| A1 | The five pilot withdrawals are reported per listing interval on 4h and 1D: identity, pair, dates and sources, candles expected and obtained, and every missing stretch. Old LUNA is kept apart from new LUNA, and the FTT hole is visible | [A1 evidence](../02%20Data%20Platform/stage_a/evidence/A1.md) | Done | Pending |
+| A1 | The five pilot withdrawals are reported per listing interval on 4h and 1D: identity, pair, dates and sources, candles expected and obtained, and every missing stretch. Old LUNA is kept apart from new LUNA, and the FTT hole is visible | [A1 evidence](../02%20Data%20Platform/stage_a/evidence/A1.md); wording corrected after the verdict | Done | Verified |
 | A2 | The seven CoinMarketCap questions each have a dated answer with its source, or are marked unanswered. Permissions confirmed in writing are kept apart from our reading of the terms | [A2 evidence](../02%20Data%20Platform/stage_a/evidence/A2.md) | Done | Verified |
 | A3 | One monthly review is shown from ranking to final list, with pass, fail or unverified for every filter; or the exact limitation of the free source is documented | — | Open | Pending |
-| A4 | One seven-day volume example for BTCUSDT: the raw `Quote asset volume` of each day, its sum and mean, base volume matched to V1, and the approximation next to it. The effect of USDT at 0.95 and 1.05 is shown | [A4 evidence](../02%20Data%20Platform/stage_a/evidence/A4.md) | Done | Pending |
-| A5 | The Stage A report recommends one of the three owner decisions, states what stays unverified, and stops. Nothing was paid, no service was changed and no outcome was computed | [Stage A report](V2_1_STAGE_A_REPORT.md) | Done | Pending |
-| B1 | Monthly membership for every review date in the approved period, at most 22 assets, with each candidate's rank, class, result and reason. A month without ranking reads unverified | — | Open | Pending |
-| B2 | Every exclusion of Memo §3.2 shows, per asset and day, its value, source, publication time and pass, fail or unverified. None is assumed to pass | — | Open | Pending |
-| B3 | On at least 20 past dates, membership and exclusions are identical when recomputed with all later information removed. The dates include a Monday, a Tuesday and one of each notice case in O-2 | — | Open | Pending |
+| A4 | One seven-day volume example for BTCUSDT: the raw `Quote asset volume` of each day, its sum and mean, base volume matched to V1, and the approximation next to it. The effect of USDT at 0.95 and 1.05 is shown | [A4 evidence](../02%20Data%20Platform/stage_a/evidence/A4.md) | Done | Verified |
+| A5 | The Stage A report recommends one of the three owner decisions, states what stays unverified, and stops. Nothing was paid, no service was changed and no outcome was computed | [Stage A report](V2_1_STAGE_A_REPORT.md), revised after the verdict | Done | Verified |
+| B1 | The list of assets is fixed and recorded: 29 assets, with the date, who chose them, why, the market of each one, and what happens when Binance stops a pair | — | Open | Pending |
+| B2 | Every summary or result on past data says that the list was chosen in 2026, that it keeps only assets known to have survived, and that no mandate-level claim is made | — | Open | Pending |
 | B4 | Every stored candle has a state: early, read after close, final or disputed. For BTC and ETH on both timeframes, all V1 versions are listed, the canonical one is chosen by the definition above, and the ten candles known to be read wrongly are resolved or marked unverified | — | Open | Pending |
 | B5 | One report shows, per asset, listing interval and timeframe: first and last candle, expected and present, every missing stretch, zero-volume and unverified candles, and age of the last final candle. Totals match an independent count | — | Open | Pending |
 | B6 | 4-hour candles on time: at least 95% of the daytime closes over the seven-day window and every night close recovered, measured as defined below | — | Open | Pending |
@@ -249,6 +257,10 @@ mandatory. A test that was not run leaves its criterion Open.
 | B13 | V1's two jobs ran throughout the evaluation, and V2 wrote nothing to V1's folders or tables. Running a V2 job twice, and two at once, leaves one canonical version of each candle | — | Open | Pending |
 | B14 | Only public market data and the ranking key are used. No key or password is in Git or logs. No signal outcome is computed, 2026 included, and governance flags are unchanged | — | Open | Pending |
 
+**B1, B2 and B3, changed by the owner on 2026-12-27.** They asked for monthly membership by ranking, daily
+exclusions and their test in time. With a fixed list they cannot be met. New B1 and B2 take their place and B3
+is withdrawn. ChatGPT has not reviewed the new text.
+
 ### How B6 and B7 are measured
 
 - **Changed by the owner on 2026-12-27, after the scope was verified; pending ChatGPT's review.**
@@ -257,6 +269,9 @@ mandatory. A test that was not run leaves its criterion Open.
 - **Day, closes at 10:00, 14:00 and 18:00:** 95% within 30 minutes, for 4h (B6) and for 1D (B7).
 - **Night, closes at 22:00, 2:00 and 6:00:** all of them within 30 minutes of switching the Mac on,
   or of the first run if it was only asleep. Part of B6.
+- **Frozen:** 29 assets, 638 daytime and 609 night 4-hour candles and 232 daily ones, 1,479 in all. The
+  test passes only if all of them are judged. A pair that Binance stops leaves the count only with its notice
+  and the owner's entry in `UNAVAILABLE`. An arrival before the candle closed is invalid.
 - **Window:** closes from 2026-12-27 18:00 to 2027-01-03 18:00 Costa Rica, both included. Each day is
   also reported, without its own threshold.
 - **Expected closes:** every scheduled UTC close of every asset on the list in force whose
@@ -275,10 +290,10 @@ daily close gives 87.5%, so B7 would fail. Tool: `market/punctuality.py`, rule i
 
 | Need | Criteria |
 | --- | --- |
-| Internet access | A1, A3, A4, B1, B2, B4, B6, B7, B10 |
-| CoinMarketCap key | A3; B1 if CoinMarketCap is approved |
+| Internet access | A1, A3, A4, B4, B6, B7, B10 |
+| CoinMarketCap key | A3 |
 | Owner available | A2 (account and questions), B6, B7 and B12 (his Mac) |
-| Local files only | B3, B5, B8, B9, B11, B13, B14 |
+| Local files only | B5, B8, B9, B11, B13, B14 |
 
 **Optional, never blocking:** comparing a sample with a second price source; repeating the
 seven-day test for a second week; measuring the time to rebuild everything.
@@ -318,6 +333,9 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | Stage B, step 2 | `market/update_market.py` and `market/install_job.py` written: one launchd job at 9:30 and 18:10, which recovers missed candles and fails if an asset is not up to date. 8 tests OK with a simulated Binance and a disposable PostgreSQL: missed runs, no network, one asset down, frozen source, database down. Oscar installed it at 10:23: first run OK, 29 assets up to date, 0 new candles. The first scheduled run is still to be seen |
 | 2026-12-27 | Stage B, step 3 | `market/indicators.py`: V1's 27 indicators plus four inputs of rule 1.0, for the 29 assets on both timeframes. A pivot is stored on the candle where it becomes known, never earlier. On the real candles: 12 formulas repeated without pandas agree within 1e-11; ATR, volume mean and pivots equal the reference diagnostic for BTC and ETH; V1's values of June agree on 44,666 of 45,012 rows, and the other 346 follow two 4h candles that V1 lacks (2026-05-10 20:00 and 2026-05-11 00:00). 6 tests OK. Oscar then ran it on `sultan_ai`: 524,618 of 524,618 candles calculated. No criterion is claimed |
 | 2026-12-27 | Stage B, step 4 | `market/confirm.py`: a candle is final after a second equal read at least 60 seconds later; one that differs is downloaded again and its old values kept. `market/punctuality.py`: result of the seven-day test. Runs at 7:10, 9:30, 10:10, 14:10, 18:10 and at login. 19 tests OK; rehearsal from the present state of the owner's database with his 524,618 candles and a simulated Binance: all final. Oscar installed it at 13:08: 524,618 candles confirmed, 29 assets up to date. The test starts with the 18:00 close. No criterion is claimed |
+| 2026-12-27 | Stage B, step 2 | First scheduled download, 14:10: 29 new candles, 29 confirmed, 29 assets up to date in 62 seconds. Seen in the log of the owner's Mac |
+| 2026-12-27 | Audit, round 1 | Corrections authorized by Oscar on commit `d3addd4`. `punctuality.py`: frozen list and counts, five states, and the two false approvals of the auditor as tests; 11 tests OK. `analyze.py`: P-A reads every known interval, P-B needs a stated start on or before the ranking day, P-C removed; 63 tests OK. With them the January ranking settles 0 of 20 places, as the strict result does |
+| 2026-12-27 | S-01 | Both Binance sources are kept: 40 candles differ in volume, on six dates, and two in price. The archive is the provisional reproducible reference; which one is historically right is not established. The candles of the 29 assets come from the live endpoint and have not been compared with the archive |
 
 ## Risks
 
@@ -335,6 +353,12 @@ document belong to criterion 7 of V2.0.
 | Date | Auditor | Criteria | Verdict | Notes |
 | --- | --- | --- | --- | --- |
 | 2026-12-27 | ChatGPT | A2 | Verified | Relayed by Oscar. Documentary criterion only: the seven questions are documented. Written permission for permanent retention remains unconfirmed. |
+| 2026-12-27 | ChatGPT | A1, A4, A5 | Verified | Round 1, commit `d3addd4`, relayed by Oscar. A1: 33,690 4h candles expected, 10 missing, none daily; the holes must not be called exchange-wide. A4: seven days, two reads 61.4 seconds apart, mean 1,776,317,962.47 USDT. A5: the results support the partial conclusion; asks to separate published from demonstrated access |
+
+Not in the table, because it has only two verdicts. **A3: Not verified.** It is accepted as partial evidence, not
+as a validated reconstruction of D1. **B6 and B7: Objection** to the evaluator, not to the schedule or to the
+collection: it could pass without data. It is corrected and waits for the second audit. S-01 and S-02 were
+confirmed. P-A and P-B must be corrected; P-C was rejected.
 
 ## Owner acceptance
 

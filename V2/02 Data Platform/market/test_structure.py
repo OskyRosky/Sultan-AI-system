@@ -103,8 +103,9 @@ class Rule(unittest.TestCase):
 
         real = S.indicators.calculate
         self.addCleanup(setattr, S.indicators, "calculate", real)
-        for column in ("pivot_low_known", "volume_prev_ratio_20"):           # a pivot before its confirmation, tomorrow's volume
-            S.indicators.calculate = lambda q, tf: real(q, tf).assign(**{column: real(q, tf)[column].shift(-1)})
+        # A pivot confirmed by the next candle (known at the close, it is used one later: hence 2), and tomorrow's volume
+        for column, ahead in (("pivot_low_known", 2), ("volume_prev_ratio_20", 1)):
+            S.indicators.calculate = lambda q, tf: real(q, tf).assign(**{column: real(q, tf)[column].shift(-ahead)})
             self.assertGreater(sum(K.moved(right, dated(walk(420, seed=k)), 150) for k in (2, 3)), 0, column)
 
     def test_seven_days_in_a_row(self):

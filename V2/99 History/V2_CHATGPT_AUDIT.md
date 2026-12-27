@@ -1,26 +1,23 @@
-# V2 — Audit instructions for ChatGPT
+# V2 — Audit instructions for ChatGPT, round 2
 
-- Kept by Claude (Build). Round 1, 2026-12-27. This is the only file you need to open first; it points to
-  the others.
-- You are the independent auditor. Claude built the work and also ran its checks, so none of his results
-  counts as a verdict. Oscar is the owner: he alone accepts, authorizes, commits and pushes.
+- Kept by Claude (Build). Round 2, 2026-12-27. This is the only file you need to open first.
+- Round 1 was on commit `d3addd4`. This round is a re-audit of its corrections. **Corrected means delivered, not
+  verified**: Claude made the changes and ran the tests himself.
+- You are the independent auditor. Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 
 ## Rules for you
 
-1. Audit only. Do not edit, create or delete files, and do not commit or push. Give your verdicts in the
-   chat; Oscar relays them and Claude records them.
+1. Audit only. Do not edit, create or delete files, and do not commit or push. Give your verdicts in the chat.
 2. Never open a `.env` file and never ask for a key or a password.
-3. Do not run these: `collect.py`, `collect_candles.py`, `load_market.py`, `indicators.py`, `structure.py`,
-   `update_market.py`, `install_job.py`. They download data, write to Oscar's database or change his
-   schedule. Read them instead.
-4. Do not compute or look at what price did after a reaction or signal. That belongs to V2.4, and 2026 is
-   reserved.
-5. Do not take a number from a document as proof. Recompute it, or say that you could not.
-6. If you cannot check something, answer "Not verified" and say what is missing. Do not guess.
+3. Do not run `collect.py`, `collect_candles.py`, `load_market.py`, `indicators.py`, `structure.py`,
+   `update_market.py`, `install_job.py` or `independent.py`. They download data, write files or the database, or
+   change the schedule. Read them instead. Never point a test at `sultan_ai`.
+4. Do not compute or look at what price did after a reaction or signal. That belongs to V2.4.
+5. Recompute numbers instead of taking them from a document. If you cannot check something, answer "Not
+   verified" and say what is missing.
+6. Do not repeat what you verified in round 1, unless a correction touched it: V2.2 criterion 4 and A1 were.
 
 ## How to start
-
-From the repository root, on Oscar's Mac:
 
 ```
 git log --oneline -1
@@ -28,118 +25,85 @@ git status --short
 python3 -B "V2/99 History/build_status_board.py" --check
 ```
 
-Write the commit you audited at the top of your answer. For context, read only section 9 of
-`MASTER_STATUS.md` and the rows of 2026-12-27 in `V2_DECISION_LOG.md`.
+Write the commit at the top of your answer. Paths below start at `V2/99 History/`, or at
+`V2/02 Data Platform/` for code.
 
-## Audits of this round
+## What changed, by finding
 
-Paths start at `V2/99 History/` unless they say otherwise. Recommended order: 4, 5, 6, 1, 2, 3. The
-seven-day test starts today at 18:00 Costa Rica, so an objection to number 4 is most useful before then.
+| Finding of round 1 | Correction | Where | Test that shows it |
+| --- | --- | --- | --- |
+| F-01. The seven-day test could pass without data | Assets, window and 638, 609 and 232 candles are frozen; PASSED needs all of them judged. Five states: on time, late, missing, invalid, pending. An arrival before the close is invalid. A stopped pair leaves the count only by an entry of the owner with its notice; none exists | `market/punctuality.py` | `test_auditor_no_assets`, `test_auditor_day_right_and_no_night_judged`, `test_any_missing_denominator_fails`, `test_states` |
+| F-02. Conditions before 150 candles | Those rows say `enough_history = false` and give nothing else. The trend is still followed from the first candle | `market/structure.py`, `market/schema.sql` | `test_nothing_is_given_before_150_candles_but_the_trend_is_remembered` |
+| F-03. P-A ignored a withdrawal | Every dated interval counts: withdrawal, period without pair, change of pair, relisting | `stage_a/analyze.py`, `still_listed()` | `test_every_known_interval_counts`, 9 cases |
+| F-03. P-B applied a later class | The source must say since when, on or before the ranking day | Same, `designed()` | `test_class_by_design` |
+| P-C rejected | Removed | Same | `test_a_silent_ticker_proves_no_absence` |
+| F-04. A leak inside a quarter could hide | Each of 250 candles of every series is once the last one known: 14,500 recomputations | `market/check_structure.py`, `moved()` | `test_the_test_of_later_candles_catches_deliberate_leaks` |
+| F-05. Shares without all candles; no counts by volume | Shares over all the candles, those without history apart; totals with and without little volume, Monero apart | Same, `V2_2_EVIDENCE.md` | An assertion inside `main()` |
+| Seven-day volume | Seven complete days in a row, final in the view; otherwise unverified. Monero gets no spot label | `market/schema.sql`, view `market.reading`; `week()` in `check_structure.py` | `test_label_of_volume`, `test_perpetual_volume_gets_no_spot_label`, `test_seven_days_in_a_row` |
+| Criterion 3, persistence | `volume_ratio` is stored with each reaction. A read-only comparison of the table with a new calculation | `market/verify_structure.py` | `test_structure_is_stored_and_kept_up_to_date` |
+| F-06. Records | Stage B authorization explained where its row is; status, scope and the plan of B1 to B3 brought up to date | `V2_1_DATA_AND_FEATURES.md`, `MASTER_STATUS.md` | — |
+| A1, A5, S-01, S-02 | A1 no longer says exchange-wide. The report separates demonstrated, published and not confirmed. S-01: 40 candles differ in volume and 2 in price, both sources kept. S-02 unchanged | `stage_a/evidence/A1.md`, `V2_1_STAGE_A_REPORT.md` revision 1.3 | — |
 
-### 1. V2.1 Stage A: criteria A1, A3, A4 and A5
+Consequence to notice: with the corrected P-A and P-B the January ranking settles **0 of 20** places, not 20. The
+earlier figure is withdrawn.
 
-- **Read:** `V2_1_STAGE_A_AUDIT_HANDOFF_2026-12-27.md` (revision 8), sections 1, 2 and 4;
-  `V2_1_STAGE_A_REPORT.md`; the criteria in `V2_1_DATA_AND_FEATURES.md`;
-  `V2/02 Data Platform/stage_a/evidence/A1.md`, `A3.md` and `A4.md`.
-- **Run:** the first is offline; the second reads stored files and rewrites the evidence, which must not change.
+## Commands
+
+All are offline. The last two rewrite evidence files that must not change; the last takes two to three minutes.
 
 ```
+poetry run python -B "V2/02 Data Platform/market/test_punctuality.py"
+poetry run python -B "V2/02 Data Platform/market/test_structure.py"
 poetry run python -B "V2/02 Data Platform/stage_a/test_stage_a.py"
 poetry run python -B "V2/02 Data Platform/stage_a/analyze.py"
-git status --short
-```
-
-- **Decide:**
-  - A1: are the five withdrawn pairs reported with identity, dates, sources and every missing stretch?
-  - A3: delivered as Open. Is it acceptable now, and as what: the strict review, the one with the
-    proposed rules, or neither?
-  - A4: is the seven-day example of BTCUSDT right, and was your finding on the two reads corrected?
-  - A5: do the results support the answer of the report?
-
-### 2. Findings S-01 and S-02
-
-- **Read:** the same handoff, sections 3 and 4.
-- **Decide:**
-  - S-01: Binance's archive and its live endpoint give different volume on six dates. Is the finding
-    right, and which source should rule? Stage B uses the live endpoint today.
-  - S-02: CoinMarketCap's tags are of the request day, not of January. Is it right that they decide nothing?
-
-### 3. Proposed rules P-A, P-B and P-C
-
-- **Read:** the same handoff, section 4; the comment above `REMOVED` in
-  `V2/02 Data Platform/stage_a/analyze.py`.
-- **Decide:** accept, reject or correct each one. They now matter only if D1's monthly universe is resumed.
-
-### 4. Owner decisions of 2026-12-27
-
-- **Read:** the same handoff, section 5; "How B6 and B7 are measured" in `V2_1_DATA_AND_FEATURES.md`; the
-  header of `V2/02 Data Platform/market/punctuality.py`.
-- **Run:** `poetry run python -B "V2/02 Data Platform/market/test_punctuality.py"`
-- **Decide:** these are the owner's to take. Say whether you object, and why, to:
-  - the fixed list of 29 assets, with survivorship bias stated in every result on past data;
-  - building Stage B and V2.2 before your verdict;
-  - measuring B6 and B7 with the hours in which the owner's Mac is on.
-
-### 5. V2.2: scope and its nine criteria
-
-- **Read:** `V2_2_STRUCTURE_ZONES_VOLUME.md`; rule 1.0, sections 1 to 3, in `V2_D2_RULE_1_0.md`.
-- **Decide:** do the criteria cover what this block must deliver? Is one missing, impossible to check or
-  too weak? Does anything in the scope change the frozen rule?
-
-### 6. V2.2: criteria 1 to 4, 7 and 8, and criterion 5
-
-- **Read:** `V2_2_EVIDENCE.md`; the execution log of `V2_2_STRUCTURE_ZONES_VOLUME.md`;
-  `V2/02 Data Platform/market/structure.py` against section 1 of rule 1.0;
-  `V2/02 Data Platform/market/check_structure.py`. Open `V2_2_VISUAL_REVIEW.html` in a browser.
-- **Run:** the second takes about two minutes and rewrites `V2_2_EVIDENCE.md`, which must not change.
-
-```
-poetry run python -B "V2/02 Data Platform/market/test_structure.py"
 poetry run python -B "V2/02 Data Platform/market/check_structure.py"
 git status --short
 ```
 
-  Seven tests are skipped: they need a disposable PostgreSQL. Never point them at `sultan_ai`.
-- **Decide:**
-  - 1, 2 and 3: does the code do what the text of the rule says? Agreeing with the reference is not
-    enough if both share a mistake. Work out at least one zone and one broken trend by hand.
-  - 4: is the test able to see a use of later candles? Try to find a path that it would miss.
-  - 5: the criterion asks for an implementation written from the text of the rule. The author of
-    `structure.py` had read the reference code before. Does it count, or is a separate one needed?
-  - 7: is the report complete, with first usable date, shares, reactions and labels?
-  - 8: the owner approved the 24 charts as a whole, without answering one by one and without saying that
-    he compared them with TradingView. Is that enough?
+Expected: 11 OK; 16 with 9 skipped, which need a disposable PostgreSQL; 63 OK; three evidence files;
+`RESULT: OK`.
+
+If you have a disposable PostgreSQL, set `SULTAN_TEST_DSN` to a database whose name contains `test`: the tests
+drop its schema `market`. Claude ran them on PostgreSQL 16.
+
+## What to decide
+
+1. **B6 and B7, the evaluator.** Can it still pass without the evidence? Do not judge the week itself: it ends
+   on 2027-01-03 at 18:00 Costa Rica.
+2. **V2.2 scope.** Are warm-up, independence and the test in time precise enough now?
+3. **V2.2 criteria 1, 3 and 7.** For criterion 3, the table was compared on a disposable database with the
+   owner's candles. `verify_structure.py` is read-only; if Oscar has pasted its result for `sultan_ai`, use it.
+4. **V2.2 criterion 4.** Does your verdict hold with the extended test?
+5. **V2.2 criterion 5.** Only the specification exists: `V2_2_INDEPENDENT_IMPLEMENTATION.md`. Is it enough for
+   another author to work without seeing the forbidden files? The criterion stays open. You have read the
+   reference code, so you cannot be that author.
+6. **V2.2 criterion 8.** Only the checklist exists: `V2_2_TRADINGVIEW_CHECKLIST.md`. It is Oscar's to fill in. Judge
+   it only if his answers are there.
+7. **A1 and A5.** Do the new wording and the report say no more than the evidence?
+8. **A3.** Can it be closed as partial evidence while D1's universe is paused, or must it stay open? The board does
+   not accept the row of Stage B while A3 is not Verified.
+9. **P-A and P-B.** Are they right now? They do not affect the 29 assets.
+10. **New B1 and B2 of V2.1**, which replace B1 to B3. Are they enough for a fixed list?
+11. **V2.0 criterion 5.** Does the owner's decision answer P-01, and does section 2 of `MASTER_STATUS.md` say it?
 
 ## Format of your answer
 
-One table, one row per point. Do not group several criteria in one verdict.
-
 | Point | Verdict | What you checked yourself | Correction needed |
 | --- | --- | --- | --- |
-| A1 | Verified, Rejected or Not verified | | |
-| A3 | | | |
-| A4 | | | |
-| A5 | | | |
-| S-01 | Confirmed or Not confirmed, and the source that rules | | |
-| S-02 | Confirmed or Not confirmed | | |
-| P-A, P-B, P-C, one row each | Accept, Reject or Correct | | |
-| Decisions: list, building first, B6 and B7, one row each | No objection or Objection | | |
-| V2.2 scope | Verified or Rejected | | |
-| V2.2 criteria 1, 2, 3, 4, 5, 7 and 8, one row each | Verified, Rejected or Not verified | | |
 
-After the table: new findings, most serious first, each with file, line and how to reproduce it; then the
-points that you could not verify. Leave out praise and summaries.
+One row for each of these: B6 evaluator, B7 evaluator, V2.2 scope, V2.2 criteria 1, 3, 4, 5, 7 and 8, A1, A3, A5,
+P-A, P-B, B1 and B2, V2.0 criterion 5. Use Verified, Rejected or Not verified. After the table: new findings, most
+serious first, with file, line and how to reproduce it; then what you could not verify. Leave out praise.
 
-## Not in this round
+## Still open, by who has to act
 
-Do not audit these yet. Claude moves them up when their evidence exists.
-
-| What | Ready when |
+| What | Who |
 | --- | --- |
-| V2.2 criteria 6 and 9 | After the automatic downloads of 2026-12-27 |
-| V2.1 Stage B, B1 to B14 except B6 and B7: database, download, final candles, indicators | Claude maps the work to the criteria and writes the handoff |
-| V2.1 Stage B, B6 and B7: seven-day test | After 2027-01-03 18:00 Costa Rica |
-| V2.0 criteria 5 and 6: when V2 closes, and the repeated identifier | The owner decides P-01 and P-02 |
-| V2.3, signal rules: scope, then result | The owner approves the plan |
-| V2.4, measurement of signals: scope, then result | V2.3 is accepted |
-| V2.7, web: scope, then result | The owner sets its scope |
+| V2.2 criterion 8: comparison of twelve charts with TradingView | Oscar |
+| V2.2 criterion 5: independent implementation | An author who has seen neither code |
+| V2.2 criterion 3 on `sultan_ai`: run `verify_structure.py` once | Oscar |
+| V2.2 criterion 6: the 14:10 download of 2026-12-27 worked by itself; more runs and its evidence file | Claude, not in this round |
+| V2.2 criterion 9: at the end of the block | Claude |
+| V2.1 Stage B, the other B criteria: handoff | Claude, not in this round |
+| Finding P-02, a repeated identifier | Oscar |
+| V2.3, V2.4 and V2.7 | Not opened |

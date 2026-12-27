@@ -51,6 +51,7 @@ textarea{width:100%;min-height:58px;margin-top:8px;font:inherit;color:var(--ink)
   <div class="answer">
     <button data-a="agree">I agree</button><button data-a="condition wrong">Condition looks wrong</button><button data-a="zone wrong">Zone looks wrong</button>
     <a class="link" id="tv" target="_blank" rel="noopener">Open in TradingView</a>
+    <button id="tvdone">Compared with TradingView</button>
     <button id="next" style="margin-left:auto">Next chart</button>
   </div>
   <label for="note" style="position:absolute;left:-9999px">Remark on this chart</label>
@@ -126,15 +127,17 @@ function show(i){
 function marks(){
   document.querySelectorAll("[data-a]").forEach(b=>b.setAttribute("aria-pressed",saved[C[at].id]?.answer==b.dataset.a));
   document.querySelectorAll("nav button").forEach((b,i)=>{b.setAttribute("aria-pressed",i==at);const a=saved[C[i].id]?.answer;b.textContent=`${short(C[i])} ${C[i].tf}${a?a=="agree"?" ✓":" ✗":""}`});
-  const k=C.filter(c=>saved[c.id]?.answer).length;$("done").textContent=`${k} of ${C.length} answered`;
+  $("tvdone").setAttribute("aria-pressed",!!saved[C[at].id]?.tv);
+  const k=C.filter(c=>saved[c.id]?.answer).length,v=C.filter(c=>saved[c.id]?.tv).length;$("done").textContent=`${k} of ${C.length} answered, ${v} compared with TradingView`;
 }
 let kind="";C.forEach((c,i)=>{if(c.kind!=kind||i%6==0){const s=document.createElement("span");s.textContent=c.kind==kind?"":c.kind=="now"?"Latest candle":"Past reaction";$("nav").appendChild(s);kind=c.kind}
   const b=document.createElement("button");b.onclick=()=>show(i);$("nav").appendChild(b)});
 document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const id=C[at].id;saved[id]={...saved[id],answer:b.dataset.a};keep();marks()});
+$("tvdone").onclick=()=>{const id=C[at].id;saved[id]={...saved[id],tv:!saved[id]?.tv};keep();marks()};
 $("note").oninput=()=>{const id=C[at].id;saved[id]={...saved[id],note:$("note").value};keep()};
 $("next").onclick=()=>show(at+1);
 $("copy").onclick=async()=>{
-  const t=C.map(c=>{const s=saved[c.id]||{};return s.answer||s.note?`${short(c)} ${c.tf} ${c.kind} (${c.utc} UTC): ${s.answer||"no answer"}${s.note?". "+s.note:""}`:null}).filter(Boolean).join("\n")||"No answers yet";
+  const t=C.map(c=>{const s=saved[c.id]||{};return s.answer||s.note||s.tv?`${short(c)} ${c.tf} ${c.kind} (${c.utc} UTC): ${s.answer||"no answer"}, ${s.tv?"compared with TradingView":"not compared"}${s.note?". "+s.note:""}`:null}).filter(Boolean).join("\n")||"No answers yet";
   $("text").style.display="block";$("text").value=t;$("text").select();
   try{await navigator.clipboard.writeText(t);$("done").textContent="Copied. Paste it in the chat."}catch(e){$("done").textContent="Select the text below and copy it."}};
 $("legend").innerHTML=[["rising","rising"],["falling","falling"],["ranging","ranging"],["indeterminate","indeterminate"]].map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v}</span>`).join("")+"<span>small triangles: confirmed highs and lows</span><span>line on volume: 1.5 times the mean, above it is high volume</span>";

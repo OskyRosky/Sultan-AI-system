@@ -32,7 +32,7 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | 2 | D1 decided by the owner and recorded | [Decision log](V2_DECISION_LOG.md), 2026-12-26 | Done | Verified |
 | 3 | D2 decided by the owner and recorded | [Decision log](V2_DECISION_LOG.md), 2026-12-26; [rule 1.0](V2_D2_RULE_1_0.md) | Done | Verified |
 | 4 | D3 decided by the owner and recorded | [Decision log](V2_DECISION_LOG.md), 2026-12-26: first delivery is signals only; execution instrument deferred as D3-E | Done | Verified |
-| 5 | V2 end condition made unambiguous (finding P-01) | — | Open | Pending |
+| 5 | V2 end condition made unambiguous (finding P-01) | [Decision log](V2_DECISION_LOG.md), 2026-12-27; `MASTER_STATUS.md` §2 | Done | Pending |
 | 6 | Duplicate OI-06 identifier resolved (finding P-02) | — | Open | Pending |
 | 7 | V2.1 scope and acceptance criteria written | [V2.1 record](V2_1_DATA_AND_FEATURES.md), corrected 2026-12-26 | Done | Verified |
 
@@ -43,7 +43,7 @@ verdicts stay in the audit record. Criteria 5 and 6 are still open.
 
 | ID | Severity | Finding | State |
 | --- | --- | --- | --- |
-| P-01 | High | MASTER_STATUS §2 and the decision log say V2 ends when all five gate conditions hold. The milestones and OI-06 expect a working MVP with a failed campaign to be reportable. As written, V2 could not close if the strategy loses. Since 2026-12-26 the first delivery may close on its own; the closure of V2 as a whole is still undecided. | Open |
+| P-01 | High | MASTER_STATUS §2 and the decision log say V2 ends when all five gate conditions hold. The milestones and OI-06 expect a working MVP with a failed campaign to be reportable. As written, V2 could not close if the strategy loses. Since 2026-12-26 the first delivery may close on its own; the closure of V2 as a whole was undecided until 2026-12-27, when the owner answered it. | Answered by the owner, 2026-12-27; audit pending |
 | P-02 | Medium | OI-06 already exists in the Stage 11 register as "Scaling gate definition" and is open. The V2 question on failed campaigns reuses the same ID. | Open |
 | P-03 | Medium | D2 is worded as "before or after" in MASTER_STATUS and the log. The decision also needs method, hypothesis family and acceptance rule. | Corrected in rev 0.11; D2 decided 2026-12-26 |
 | P-04 | Low | The feature snapshot ends 2026-06-07 (1d) and 2026-06-08 (4h). Curated BTC and ETH candles were current on 2026-12-26, but the Prefect event error persists. PostgreSQL was not tested. | Open, V2.1 |
