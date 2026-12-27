@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.12
+- Document revision: 0.13
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION NOT STARTED.
@@ -43,10 +43,12 @@ rising, falling or ranging conditions, marks support and resistance zones, shows
 the price action and volume evidence behind each signal, and can say "no
 confirmed signal".
 
-It covers two timeframes for every asset, 4 hours and 1 day.
+It covers two timeframes for every eligible asset, 4 hours and 1 day, each with its own
+bullish, bearish and "no confirmed signal" states.
 
-It issues and records signals only. Order execution, with its buy and sell rules,
-belongs to V3. Paper trading, agent execution, capital
+It issues and records signals only. A sell signal is a bearish or exit condition, not a
+short or an order. Order execution belongs to V3 and needs separate owner
+authorization. Paper trading, agent execution, capital
 allocation and Motor C are outside it, and no later delivery is committed. V2 still commits
 no real capital.
 
@@ -216,9 +218,18 @@ methodology, not only the numbers. Whoever opens it should see what is being
 analyzed, why, and under what rules a long or short position would be opened.
 For the first delivery this means the rules for bullish and bearish signals.
 
-Also required by the owner, 2026-12-26: beyond a clean chart, the site shows volume,
-support and resistance zones, and the price action behind each signal, on 4-hour and
-daily candles.
+Required by the owner for the first delivery, 2026-12-26. Planning only; the block is
+not authorized:
+
+- A 4h/1D selector on every asset view.
+- Visible volume, with the reference each signal was compared with.
+- Support and resistance zones, as they stood when the signal was issued.
+- Signal markers with side, confirmation time and time zone, the rule and version that
+  fired, and the invalidation level.
+- The state of both timeframes side by side, and whether they agree: "1D: rising, no new
+  signal. 4h: bullish support bounce confirmed by volume." The daily state comes from
+  the last closed daily candle.
+- "No confirmed signal" shown as a state, not as an empty space.
 
 Design constraint: the site must read methodology from the same contracts and
 documents that govern the system, not restate them. Duplicated methodology
@@ -352,6 +363,11 @@ cannot be authorized. The technical dependency column is not authorization.
 Every implementation block also needs D1, D2 and D3 decided and its own dated
 owner authorization (§3). None has been authorized.
 
+Requirement carried into the V2.1 scope, not yet written (criterion 7 of V2.0): for
+every eligible asset, on 4-hour and daily candles, price and volume must be inspectable
+for coverage (first and last candle, expected and present), freshness (age of the last
+closed candle) and gaps (each missing interval, and candles with zero volume).
+
 ---
 
 ## 10. Where V1 material lives
@@ -383,6 +399,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.13 | 2026-12-26 | Owner clarification: both timeframes carry their own signals (§1). Web requirements for the first delivery detailed (§5) and data inspection carried into V2.1 (§9). Rev 0.12 had placed the buy and sell rules in V3; only order execution belongs there. D2 still open. No block authorized. |
 | 0.12 | 2026-12-26 | Owner set two timeframes, 4 hours and 1 day, and placed order execution with its buy and sell rules in V3. Web requirement extended in §5. D2 still open. No block authorized. |
 | 0.11 | 2026-12-26 | D2 restated in §3 for the first delivery, still open. Motor C outside the first delivery by explicit owner preference. Provisional visual approval recorded in the decision log. No block authorized. |
 | 0.10 | 2026-12-26 | First delivery confirmed by the owner: signals only (§1). D3 decided for that scope; execution instrument deferred as D3-E. §9 marks which blocks belong to the first delivery. V2 closure left open (§2). Build brief §6 aligned. No block authorized. |

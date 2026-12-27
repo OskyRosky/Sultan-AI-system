@@ -106,12 +106,21 @@ candles. Implementation: [diagnostic_d2_signal_rules.py](diagnostic_d2_signal_ru
 Thresholds may be revised. Any change made after signal outcomes are inspected is
 recorded as a new rule version, with its own number and its own evaluation.
 
+| Already decided by the owner, in `V2_DECISION_LOG.md` | Proposed here, waiting for D2 |
+| --- | --- |
+| Universe and daily exclusions (D1) | Everything in sections 1 to 5 and 7, with its numbers |
+| 4-hour and daily candles for every eligible asset | Five-day evaluation, bands, intervals and the 10-point threshold |
+| Signals only; orders belong to V3 (D3) | How agreement between the two timeframes is labelled |
+
+The rule is the same on 4-hour and daily candles. Each asset and timeframe is
+processed on its own, with its own candles, zones, volumes and signals.
+
 ### 1. Signal rule
 
 Written for support; resistance is the mirror image (highs for lows, above for
 below). Candle `t` is the one being judged. Everything except its own prices and
-volume is known before it opens. Lengths are counted in available candles; missing
-candles are not filled. At least 150 earlier candles are required.
+volume is known before it opens. Lengths are counted in available candles of the same
+timeframe; missing candles are not filled. At least 150 earlier candles are required.
 
 | Element | Definition |
 | --- | --- |
@@ -124,18 +133,24 @@ candles are not filled. At least 150 earlier candles are required.
 | Two touches | Between two consecutive pivots of the group, at least one candle strictly between them closes at or above the zone's upper edge plus 1 ATR. The touch candles never supply that close |
 | Zone used | The qualifying zone nearest the previous close (distance 0 if inside); ties go to the group built from the most recent pivot |
 | Reaction | The previous close is not below the zone, the low of `t` reaches the upper edge or lower, and `t` closes above the upper edge |
-| High volume | Volume of `t` at least 1.5 times the mean of the 20 candles before it. Anything less is ordinary |
+| High volume | Volume of `t` at least 1.5 times the mean of the 20 candles before it, same asset and timeframe. Anything less is ordinary |
 | Invalidation, target | Invalidation is the zone's lower edge. The target is as far above the close of `t` as the invalidation is below it |
 
 A reaction with high volume is a confirmed signal, published when `t` closes. With
-ordinary volume the screen says "no confirmed signal".
+ordinary volume the screen says "no confirmed signal". A bullish signal reads as a buy
+condition and a bearish one as a sell condition, bearish or exit. Neither opens a
+position, opens a short or places an order.
+
+Candle boundaries are UTC. Four-hour candles open at 00, 04, 08, 12, 16 and 20 hours;
+daily candles open at 00:00 and close at the next 00:00.
 
 Zone example, ATR 1,000: lows at 48,000 and 48,200 give 47,850 to 48,350. Lows at
 48,000 and 48,400 give no zone. Adding 48,200 between them gives 47,950 to 48,450.
 
 ### 2. Two purposes, two spacing rules
 
-Both apply per asset and side, by clock time between candles.
+Both apply per asset, timeframe and side, by clock time between candles. A 4-hour
+signal never silences a daily one, nor the reverse.
 
 | Purpose | Rule |
 | --- | --- |
@@ -151,22 +166,25 @@ Checked on a synthetic sequence, and on its mirror image at resistance:
 
 ### 3. Outcome of a case
 
-The window is the 30 candles after `t`, five days. Only closes count.
+The window is the five calendar days after publication: the 30 candles after `t` on 4
+hours, the 5 after it on daily. Only closes count.
 
 - Hit: a close reaches the target or beyond, before any close beyond the invalidation.
 - Miss: a close goes beyond the invalidation first. A close exactly on it is not a miss.
-- Unresolved: all 30 candles closed and neither happened.
+- Unresolved: every candle of the window closed and neither happened.
 - Under observation: the window is still open and neither happened yet.
 
 A case enters the comparison only when its whole window has closed, even if it
-resolved earlier. It is excluded if any candle of the window is missing.
+resolved earlier. It is excluded if any candle of the window is missing; the number
+excluded is reported.
 
 Development uses cases whose window ends by 2026-01-01 00:00 UTC. Cases published in
 2025 whose window ends later belong to neither period.
 
 ### 4. Volume comparison
 
-One comparison for bullish cases and one for bearish, all assets pooled.
+Four comparisons: 4-hour bullish, 4-hour bearish, daily bullish and daily bearish. All
+assets are pooled within each; the two timeframes are never pooled together.
 
 1. Distance is the gap between the close of `t` and the invalidation, in ATR. Bands:
    near, below 0.70; middle, from 0.70 to below 1.00; far, 1.00 or more. A value on
@@ -174,7 +192,8 @@ One comparison for bullish cases and one for bearish, all assets pooled.
 2. Count cases per band and volume group. If either group has fewer than 10 in a
    band, merge that band with the adjacent one that has fewer cases in total, ties
    going to the nearer band. Repeat from the nearest band until none is short. If one
-   band is left and it is short, the result is inconclusive.
+   band is left, the result is inconclusive: volume can no longer be told apart from
+   distance.
 3. In each band, take hits divided by all cases, unresolved included, for high minus
    ordinary volume.
 4. Average the bands, weighting each by its share of the high-volume cases. That is
@@ -183,13 +202,17 @@ One comparison for bullish cases and one for bearish, all assets pooled.
    case to the last, empty months included. Draw that many months with replacement,
    10,000 times, taking all cases of each drawn month together. Recompute steps 3 and
    4 with the bands and weights of the original sample. The interval runs from the
-   1.25% to the 98.75% quantile. Generator: NumPy `default_rng(20261226)`,
+   0.625% to the 99.375% quantile. Generator: NumPy `default_rng(20261226)`,
    `integers(0, months, size=(10000, months))`, linear quantiles, restarted for each
-   direction.
+   comparison.
 6. A draw with an empty group in any band is discarded. If more than 5% are
    discarded, the result is inconclusive.
 
-Each interval covers 97.5%, so the two directions hold together at about 95%.
+Each interval covers 98.75%: the 5% allowed in total is split among the four
+comparisons, so all four hold together at about 95% whatever their dependence. The four
+are always counted, even when daily evidence is too sparse to give a result. This
+replaces the 97.5% intervals written for two comparisons; the price is that the 4-hour
+intervals become somewhat wider.
 
 Worked example with invented numbers:
 
@@ -201,14 +224,15 @@ Worked example with invented numbers:
 
 Estimate: 2.0 + 4.5 + 5.0 = 11.5 points.
 
-How the boundaries were chosen: the terciles of the distance over the 649 development
-cases of both directions and both volumes are 0.68 and 1.00 ATR, rounded to 0.70 and
-1.00. Distance is known when the signal is issued; no outcome was used. They stay
+How the boundaries were chosen: the terciles of the distance over the 649 four-hour
+development cases of both directions and both volumes are 0.68 and 1.00 ATR, rounded to
+0.70 and 1.00. The 144 daily cases give 0.66 and 0.88; the same boundaries are kept for
+both, because distance is already measured in each timeframe's own ATR. Distance is known when the signal is issued; no outcome was used. They stay
 fixed when assets are added.
 
 ### 5. Reading the result
 
-| Result, per direction | Rule |
+| Result, per comparison | Rule |
 | --- | --- |
 | Favorable | The estimate is at least 10 points and the whole interval is above 0 |
 | Unfavorable | The whole interval is below 10 points |
@@ -229,17 +253,19 @@ estimate is also above 0. Disclosure: on 2026-12-26 Claude computed the BTC and 
 daily return correlation (0.80) on data running to 2026-06-07. It is not a signal
 outcome, but the period is not entirely unseen.
 
-### 6. Eligible cases, BTC and ETH 4h, 2017-08 to 2025-12
+### 6. Eligible cases, BTC and ETH, 2017-08 to 2025-12
 
 No hit, miss or return was computed.
 
-| Research cases | Bullish high | Bullish ordinary | Bearish high | Bearish ordinary |
+#### 4-hour candles
+
+| Research cases, 4h | Bullish high | Bullish ordinary | Bearish high | Bearish ordinary |
 | --- | --- | --- | --- | --- |
 | All | 98 | 228 | 101 | 233 |
 | Window ends by the end of 2025 | 98 | 227 | 99 | 233 |
 | And no candle missing in the window | 98 | 222 | 96 | 233 |
 
-| Screen alerts | Bullish | Bearish |
+| Screen alerts, 4h | Bullish | Bearish |
 | --- | --- | --- |
 | All | 148 | 158 |
 | Window ends by the end of 2025 | 147 | 156 |
@@ -249,7 +275,7 @@ Of the 306 alerts, 198 are also research cases. The other 108 followed another
 reaction within five days, so they appear on screen but not in the comparison. One
 high-volume research case is silenced on screen by an earlier alert.
 
-What moves the research count from the published diagnostic to this rule:
+What moves the 4-hour research count from the published diagnostic to this rule:
 
 | Rule added, cumulative | Bullish high / ordinary | Bearish high / ordinary |
 | --- | --- | --- |
@@ -264,46 +290,80 @@ zone stops qualifying another one becomes the nearest, and the five-day spacing 
 
 Cases per band after all exclusions, near, middle and far, high / ordinary: bullish
 18/85, 31/74, 49/63; bearish 19/107, 23/76, 54/50. No band needs merging. If cases
-were independent, BTC and ETH alone could reliably detect differences of about 19
-points (bullish) and 21 points (bearish). An inconclusive result is the likeliest one
+were independent, BTC and ETH alone could reliably detect differences of about 21
+points (bullish) and 22 points (bearish). An inconclusive result is the likeliest one
 until more assets are added, and assets that move together add less than their number.
 
-### 7. Daily candles
+#### Daily candles
 
-The owner set two timeframes for every asset on 2026-12-26: 4 hours and 1 day.
-Sections 1 to 6 describe 4 hours. Proposed for daily candles:
+| Daily, 1D | Bullish high | Bullish ordinary | Bearish high | Bearish ordinary |
+| --- | --- | --- | --- | --- |
+| Research cases | 14 | 71 | 14 | 45 |
+| Screen alerts | 20 | — | 15 | — |
 
-| Point | Daily candles |
-| --- | --- |
-| Signal rule | Section 1 unchanged, with every length counted in daily candles and ATR taken from daily candles |
-| Publication | When the daily candle closes, 00:00 UTC |
-| Window | 10 daily candles, ten days, the upper end of the Memo §4.1 swing horizon. Outcomes as in section 3 |
-| Spacing | As in section 2, with ten days in place of five |
-| Relation to 4 hours | Separate signals, never pooled, and neither silences the other. If they point in opposite directions the screen shows both and says so |
-| Evaluation | Descriptive only: cases and outcomes are recorded and shown with their number, without a favorable or unfavorable result |
+No daily window crosses into 2026 and no daily candle is missing, so the exclusions
+remove nothing. Of the 35 alerts, 28 are research cases and 7 followed another reaction
+within five days.
 
-The reason for the last row is the number of cases. No outcome was computed.
+Cases per band, near, middle and far, high / ordinary: bullish 1/31, 7/27, 6/13; bearish
+2/24, 6/13, 6/8. Every band is short of high-volume cases, so all merge into one and
+**both daily comparisons are inconclusive by rule with BTC and ETH alone**. That is a
+lack of evidence, not evidence against daily signals.
 
-| BTC and ETH, 2017-08 to 2025-12 | High volume | Ordinary volume | Screen alerts |
+### 7. Two timeframes
+
+What is counted in candles describes the shape of the chart and scales with the
+timeframe. What is counted in elapsed time describes the question asked of a signal and
+is the same for both.
+
+| Parameter | Counted in | 4 hours | 1 day |
 | --- | --- | --- | --- |
-| Bullish | 12 | 59 | 20 |
-| Bearish | 11 | 40 | 14 |
+| Pivot confirmation, 3 | Candles | 12 hours | 3 days |
+| ATR, 14 | Candles | 2.3 days | 14 days |
+| Volume mean, 20 | Candles | 3.3 days | 20 days |
+| Zone history, 120 | Candles | 20 days | 120 days |
+| Earlier history required, 150 | Candles | 25 days | 150 days |
+| Evaluation window, 5 days | Elapsed time | 30 candles | 5 candles |
+| Spacing between signals, 5 days | Elapsed time | 30 candles | 5 candles |
 
-A formal daily comparison needs more assets and its own rule version, fixed before
-its outcomes are inspected. Keeping it descriptive also leaves the 97.5% intervals of
-the 4-hour comparison unchanged.
+Recommended default: the same candle counts and the same five days on both. It is the
+simplest choice, needs no separate tuning for daily candles and was made before any
+outcome was seen. Its weak point is that five daily closes leave little room to reach a
+target, so more daily cases may end unresolved. They count as cases, not as hits.
+
+Daily context beside a 4-hour signal uses the last daily candle closed at or before the
+moment the 4-hour signal is published. The day still open is never used.
+
+| Label on screen | When |
+| --- | --- |
+| Agree | The daily direction is the same as the 4-hour signal |
+| Disagree | It is the opposite |
+| No daily direction | The daily condition is ranging or indeterminate and there is no new daily signal |
+
+The daily direction is that of a signal issued by that last daily candle; otherwise
+rising counts as bullish and falling as bearish. The label informs the reader. It never
+creates, confirms or blocks a signal, and it is not part of the evaluation. Example:
+"1D: rising, no new signal. 4h: bullish support bounce confirmed by volume. They agree."
+
+Known weakness, not corrected here (finding P-09): the condition can still read rising
+after price has closed below its last confirmed low, or falling after closing above its
+last confirmed high. It happens on 16% of the 4-hour candles with a trend, and 42 of the
+193 four-hour alerts issued with the trend came in that state; on daily, 15% and 4 of
+22. A possible fix is to call that state indeterminate. It would change the verified
+counts, so it is left for review before D2 is decided.
 
 ### 8. Recommended wording
 
 > D2 is decided as rule 1.0, defined in sections 1 to 5 and 7 of "Rule 1.0-draft" in
-> the D2 paper: price reactions at support and resistance, confirmed by volume of at
-> least 1.5 times the previous 20-candle mean, on 4-hour and daily candles. The formal
-> evaluation uses 4-hour candles and the five days after each signal. Bullish and
-> bearish cases are compared separately, high against ordinary volume, within fixed
-> distance bands. The result is favorable when the estimated improvement is at least 10
-> percentage points and its 97.5% interval lies above zero. This is evidence of
-> improvement, not of its exact size or of profitability. Daily signals are shown and
-> recorded over ten days, without a formal result until there are enough cases. 2026 is
-> reserved for the first evaluation of this signal's outcomes outside development. The
-> parameters may be revised; any change after outcomes are inspected is a new rule
-> version. This decision authorizes no block.
+> the D2 paper. On 4-hour and daily candles, a signal is a price reaction at support or
+> resistance confirmed at the close by volume of at least 1.5 times the mean of the
+> previous 20 candles. Each signal is judged over the five days after publication. Four
+> comparisons, 4-hour and daily, bullish and bearish, are reported separately, high
+> against ordinary volume, within fixed distance bands. A result is favorable when the
+> estimated improvement is at least 10 percentage points and its 98.75% interval lies
+> above zero. This is evidence of improvement, not of its exact size or of
+> profitability. Where cases are too few the result is inconclusive, and the signal is
+> shown with its probability not yet estimated. 2026 is reserved for the first
+> evaluation of this signal's outcomes outside development. The parameters may be
+> revised; any change after outcomes are inspected is a new rule version. Signals place
+> no orders. This decision authorizes no block.

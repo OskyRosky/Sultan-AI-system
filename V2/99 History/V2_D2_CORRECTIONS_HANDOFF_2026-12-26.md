@@ -72,16 +72,6 @@ unauthorized.
 Confirm findings A-14 and A-15 as corrected or not, try to reproduce §§1 to 4 from the
 paper alone, and say whether any step can still be read in two ways. D2 is Oscar's.
 
-## Addendum: decisions by Oscar after this handoff, 2026-12-26
-
-- Two timeframes for every asset: 4 hours and 1 day.
-- Order execution, with its buy and sell rules, belongs to V3.
-- The web must show volume, zones and the price action behind each signal.
-
-D2 paper §7 now proposes how daily candles work, and §8 has the new recommended
-wording; it replaces the wording audited above. `python3
-diagnostic_d2_signal_rules.py --daily` gives 12/59 bullish and 11/40 bearish daily
-cases (high/ordinary) for BTC and ETH. No outcome was computed.
-
-Please also check: the ten-day window, keeping daily results descriptive, and whether
-"buy and sell rules belong to V3" matches what Oscar told you.
+Later the same day Oscar extended D2 to 4-hour and daily candles. Continue in
+[V2_D2_TIMEFRAMES_HANDOFF_2026-12-26.md](V2_D2_TIMEFRAMES_HANDOFF_2026-12-26.md), which has
+the current wording and intervals.

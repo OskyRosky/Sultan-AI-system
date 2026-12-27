@@ -63,6 +63,8 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | A-14 | High | Owner and ChatGPT review: the two-touch check accepted the touch candles' own closes, so adjacent touches could pass. Confirmed. | Corrected in the diagnostic with regression checks, pending re-review |
 | A-15 | High | Same review: distance bands, weights and sparse groups were not specified. | Specified in rule 1.0-draft §4, pending D2 |
 | P-08 | Medium | Claude: 108 of 306 historical screen alerts are not research cases, because they follow another reaction within five days. The comparison does not measure them directly. | Disclosed, pending D2 |
+| P-09 | High | Claude: the condition can still read rising or falling after price has closed beyond the last confirmed low or high. It affects 42 of 193 four-hour alerts issued with the trend. | Open; decide before D2 |
+| P-10 | Medium | Claude: with BTC and ETH alone, both daily comparisons are inconclusive by rule (14 high-volume cases each). | Disclosed, pending D2 |
 
 ## Audit record
 
