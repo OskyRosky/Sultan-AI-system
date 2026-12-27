@@ -99,7 +99,7 @@ def save(db, run_id, batches):
         q.execute(f"INSERT INTO market.candle_changes ({columns}, run_id, saved_at, replaced_by) "
                   f"SELECT {', '.join('c.' + k for k in KEY + VALUES)}, c.run_id, c.saved_at, %s "
                   f"FROM market.candles c JOIN incoming i ON {same} WHERE {differ}", (run_id,))
-        q.execute(f"UPDATE market.candles c SET {', '.join(f'{v} = i.{v}' for v in VALUES)}, run_id = %s, saved_at = now() "
+        q.execute(f"UPDATE market.candles c SET {', '.join(f'{v} = i.{v}' for v in VALUES)}, run_id = %s, saved_at = now(), confirmed_at = NULL "
                   f"FROM incoming i WHERE {same} AND {differ}", (run_id,))
         changed = q.rowcount
         q.execute(f"INSERT INTO market.candles ({columns}, run_id) SELECT {columns}, %s FROM incoming "

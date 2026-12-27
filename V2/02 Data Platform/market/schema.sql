@@ -43,6 +43,12 @@ CREATE TABLE IF NOT EXISTS market.candles (
     CHECK (low <= LEAST(open, close) AND GREATEST(open, close) <= high)
 );
 
+-- A candle is final once a second read, at least 60 seconds later, gives the same values. A correction
+-- clears confirmed_at; first_confirmed_at never changes, so the original delay is not lost.
+ALTER TABLE market.candles ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;
+ALTER TABLE market.candles ADD COLUMN IF NOT EXISTS first_confirmed_at TIMESTAMPTZ;
+ALTER TABLE market.runs ADD COLUMN IF NOT EXISTS boot_at TIMESTAMPTZ;      -- when the Mac was switched on
+
 -- The values a candle had before Binance corrected it.
 CREATE TABLE IF NOT EXISTS market.candle_changes (
     pair         TEXT NOT NULL,
@@ -101,7 +107,9 @@ SELECT a.pair, a.market, t.timeframe, s.candles, s.first_candle, s.last_candle,
        GREATEST(0, floor(extract(epoch FROM now() - s.last_candle) / t.seconds)::int - 1) AS candles_behind,
        COALESCE(floor(extract(epoch FROM now() - s.last_candle) / t.seconds)::int <= 1, FALSE) AS up_to_date,
        (SELECT count(*) FROM market.indicators i
-         WHERE i.pair = a.pair AND i.market = a.market AND i.timeframe = t.timeframe) AS with_indicators
+         WHERE i.pair = a.pair AND i.market = a.market AND i.timeframe = t.timeframe) AS with_indicators,
+       (SELECT count(*) FROM market.candles f
+         WHERE f.pair = a.pair AND f.market = a.market AND f.timeframe = t.timeframe AND f.confirmed_at IS NOT NULL) AS final
 FROM market.assets a
 CROSS JOIN (VALUES ('4h', 14400), ('1d', 86400)) AS t(timeframe, seconds)
 LEFT JOIN LATERAL (

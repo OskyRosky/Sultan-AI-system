@@ -239,7 +239,7 @@ mandatory. A test that was not run leaves its criterion Open.
 | B3 | On at least 20 past dates, membership and exclusions are identical when recomputed with all later information removed. The dates include a Monday, a Tuesday and one of each notice case in O-2 | — | Open | Pending |
 | B4 | Every stored candle has a state: early, read after close, final or disputed. For BTC and ETH on both timeframes, all V1 versions are listed, the canonical one is chosen by the definition above, and the ten candles known to be read wrongly are resolved or marked unverified | — | Open | Pending |
 | B5 | One report shows, per asset, listing interval and timeframe: first and last candle, expected and present, every missing stretch, zero-volume and unverified candles, and age of the last final candle. Totals match an independent count | — | Open | Pending |
-| B6 | 4-hour candles on time: at least 95% over the full seven-day window, measured as defined below | — | Open | Pending |
+| B6 | 4-hour candles on time: at least 95% of the daytime closes over the seven-day window and every night close recovered, measured as defined below | — | Open | Pending |
 | B7 | Daily candles on time: at least 95% over the same window, measured separately | — | Open | Pending |
 | B8 | ATR, 20-candle volume mean and pivots of rule 1.0 match the reference diagnostic exactly for BTC and ETH, and exist for every asset and timeframe with their first usable date | — | Open | Pending |
 | B9 | On the original V1 inputs, whose four fingerprints are in the local evidence, the unchanged D2 diagnostic gives 71/192 and 82/188 research cases on 4h and 11/57 and 10/32 on daily | — | Open | Pending |
@@ -251,8 +251,14 @@ mandatory. A test that was not run leaves its criterion Open.
 
 ### How B6 and B7 are measured
 
-- **Target, proposed:** 95% within 30 minutes, over seven consecutive days, for the whole
-  window. Each day is also reported, without its own threshold.
+- **Changed by the owner on 2026-12-27, after the scope was verified; pending ChatGPT's review.**
+  His Mac is off from 21:00 to 7:00 Costa Rica time. The earlier version asked for 95% of all six
+  daily closes, which that schedule cannot reach.
+- **Day, closes at 10:00, 14:00 and 18:00:** 95% within 30 minutes, for 4h (B6) and for 1D (B7).
+- **Night, closes at 22:00, 2:00 and 6:00:** all of them within 30 minutes of switching the Mac on,
+  or of the first run if it was only asleep. Part of B6.
+- **Window:** closes from 2026-12-27 18:00 to 2027-01-03 18:00 Costa Rica, both included. Each day is
+  also reported, without its own threshold.
 - **Expected closes:** every scheduled UTC close of every asset on the list in force whose
   pair was trading. A daily exclusion does not remove an asset from the count.
 - **On time:** from the scheduled close to the moment the first **final** candle is saved
@@ -261,9 +267,9 @@ mandatory. A test that was not run leaves its criterion Open.
 - **Evidence:** a log that is only added to, with close, both request times, save time and
   version; a table of delays per asset; and an independent recount from that log.
 
-With 22 assets there are 924 expected 4-hour closes and 154 daily ones. Missing one whole
-daily close for all of them gives 85.7%, so B7 would fail. On 4 hours, two whole missed
-closes still pass and three do not.
+With the owner's 29 assets there are 638 daytime and 609 night 4-hour closes, and 232 daily ones.
+Missing one whole daytime 4-hour close gives 95.5% and still passes; two do not. Missing one whole
+daily close gives 87.5%, so B7 would fail. Tool: `market/punctuality.py`, rule in its header.
 
 ### What each test needs
 
@@ -311,6 +317,7 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | Stage B, step 1 | `market/schema.sql` and `market/load_market.py` written. 9 tests OK on a disposable PostgreSQL 16; rehearsal there with the 524,618 real candles: all equal to the files, and a second load adds nothing. Oscar then ran it on `sultan_ai`: 29 assets, 524,618 candles, 100 MB, all equal to the files. No criterion is claimed |
 | 2026-12-27 | Stage B, step 2 | `market/update_market.py` and `market/install_job.py` written: one launchd job at 9:30 and 18:10, which recovers missed candles and fails if an asset is not up to date. 8 tests OK with a simulated Binance and a disposable PostgreSQL: missed runs, no network, one asset down, frozen source, database down. Oscar installed it at 10:23: first run OK, 29 assets up to date, 0 new candles. The first scheduled run is still to be seen |
 | 2026-12-27 | Stage B, step 3 | `market/indicators.py`: V1's 27 indicators plus four inputs of rule 1.0, for the 29 assets on both timeframes. A pivot is stored on the candle where it becomes known, never earlier. On the real candles: 12 formulas repeated without pandas agree within 1e-11; ATR, volume mean and pivots equal the reference diagnostic for BTC and ETH; V1's values of June agree on 44,666 of 45,012 rows, and the other 346 follow two 4h candles that V1 lacks (2026-05-10 20:00 and 2026-05-11 00:00). 6 tests OK. Oscar then ran it on `sultan_ai`: 524,618 of 524,618 candles calculated. No criterion is claimed |
+| 2026-12-27 | Stage B, step 4 | `market/confirm.py`: a candle is final after a second equal read at least 60 seconds later; one that differs is downloaded again and its old values kept. `market/punctuality.py`: result of the seven-day test. Runs at 7:10, 9:30, 10:10, 14:10, 18:10 and at login. 19 tests OK; rehearsal from the present state of the owner's database with his 524,618 candles and a simulated Binance: all final. Not installed yet. No criterion is claimed |
 
 ## Risks
 

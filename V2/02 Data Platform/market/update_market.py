@@ -1,19 +1,22 @@
-"""Shared market data: the automatic download. launchd runs it at 9:30 and 18:10, Costa Rica time.
+"""Shared market data: the automatic download. launchd runs it; the times are in install_job.py.
 
   poetry run python "V2/02 Data Platform/market/update_market.py"
 
 1. Asks Binance for every closed candle that is missing, however many runs were missed.
 2. Saves them in PostgreSQL and compares the database with the files.
 3. Calculates the indicators of the new candles.
-4. Checks that all assets are up to date. If one is not, the run is `failed` in market.runs,
+4. Reads the new candles again, at least 60 seconds later. Equal: the candle is final.
+5. Checks that all assets are up to date. If one is not, the run is `failed` in market.runs,
    the Mac shows a notice and the next run tries again.
 """
 import fcntl
+import re
 import subprocess
 import sys
 import time
 from datetime import datetime
 
+import confirm
 import indicators
 import load_market as market
 
@@ -52,16 +55,31 @@ def behind(db):
         return [r[0] for r in q.fetchall()]
 
 
+def boot_time():
+    """When the Mac was switched on, in seconds, or None if the system does not say."""
+    try:
+        out = subprocess.run(["sysctl", "-n", "kern.boottime"], capture_output=True, text=True, timeout=5).stdout
+        return int(re.search(r"\bsec = (\d+)", out)[1])
+    except (OSError, TypeError, subprocess.SubprocessError):
+        return None
+
+
 def update(db):
     """Returns the list of problems; empty means that everything is up to date and equal to the files."""
+    started = time.time()
     problems = download()
     run_id, read, new, changed = market.load(db, job="update", with_id=True)
     say(f"{new} new candles, {changed} corrected")
+    with db, db.cursor() as q:                              # still working: only the end decides the status
+        q.execute("UPDATE market.runs SET status = 'running', started_at = to_timestamp(%s), boot_at = to_timestamp(%s) WHERE run_id = %s",
+                  (started, boot_time(), run_id))
     say(f"{indicators.update(db)} rows of indicators written")
-    problems += market.verify(db)[1] + behind(db) + indicators.missing(db)
-    if problems:
-        with db, db.cursor() as q:
-            q.execute("UPDATE market.runs SET status = 'failed', message = %s WHERE run_id = %s", ("; ".join(problems)[:500], run_id))
+    confirmed, different = confirm.confirm(db)
+    say(f"{confirmed} candles confirmed by a second read")
+    problems += different + market.verify(db)[1] + behind(db) + indicators.missing(db)
+    with db, db.cursor() as q:
+        q.execute("UPDATE market.runs SET status = %s, finished_at = now(), message = %s WHERE run_id = %s",
+                  ("failed" if problems else "ok", "; ".join(problems)[:500] or None, run_id))
     return problems
 
 

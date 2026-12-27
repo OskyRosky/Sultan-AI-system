@@ -9,6 +9,7 @@ from pathlib import Path
 
 import psycopg2
 
+import confirm
 import install_job
 import load_market as m
 import update_market as u
@@ -28,7 +29,7 @@ class Update(unittest.TestCase):
         root = Path(tmp.name)
         for obj, name, value in ((c, "RAW", root / "raw"), (k, "RAW", root / "raw"), (k, "CURATED", root / "csv"), (m, "CSV", root / "csv"),
                                  (k, "ASSETS", [("AAAUSDT", "spot"), ("BBBUSDT", "perpetual")]), (net, "fetch", None), (t, "START", 0), (t, "NOW", 0),
-                                 (t, "HOLE", 0), (u, "PAUSE", 0), (u, "notify", None), (m, "connect", None), (time, "time", None)):
+                                 (t, "HOLE", 0), (u, "PAUSE", 0), (confirm, "WAIT", 0), (u, "notify", None), (m, "connect", None), (time, "time", None)):
             self.addCleanup(setattr, obj, name, getattr(obj, name))
             if value is not None:
                 setattr(obj, name, value)
@@ -111,9 +112,47 @@ class Update(unittest.TestCase):
         self.assertEqual(u.main(), 1)
         self.assertEqual(len(self.notices), 1)
 
+    def test_every_candle_becomes_final(self):
+        u.main()
+        self.assertEqual(self.sql("SELECT bool_and(final = candles) FROM market.coverage"), [(True,)])
+        self.assertEqual(list(c.RAW.rglob("confirm-*")), [])
+        first = self.sql("SELECT min(confirmed_at), max(confirmed_at) FROM market.candles")
+        u.main()
+        self.assertEqual(self.sql("SELECT min(confirmed_at), max(confirmed_at) FROM market.candles"), first)
+
+    def test_second_read_waits(self):
+        confirm.WAIT, slept, sleep = 60, [], time.sleep
+        time.sleep = slept.append
+        try:
+            u.main()
+        finally:
+            time.sleep = sleep
+        self.assertTrue(50 < max(slept) <= 60, slept)     # the short ones belong to subprocess
+
+    def test_a_correction_is_seen_recorded_and_confirmed_later(self):
+        self.shift = -2 * 86400
+        u.main()
+        self.shift = 0
+        plain, new = t.candle, {"on": False}
+        self.addCleanup(setattr, t, "candle", plain)
+        t.candle = lambda at, step, price="10": plain(at, step, "9.5" if new["on"] and at == self.last else price)
+        real = net.fetch
+        self.last = c.ms(c.utc((int(self.real() * 1000)) // t.D * t.D - t.D)[:10])   # the newest daily candle
+
+        def fetch(url, path, key=None):
+            new["on"] = new["on"] or "confirm-" in str(path)                 # Binance corrects it after the first read
+            return real(url, path, key)
+        net.fetch = fetch
+        self.assertEqual(u.main(), 1)
+        self.assertIn("changed between two reads", self.sql("SELECT message FROM market.runs ORDER BY run_id DESC LIMIT 1")[0][0])
+        self.assertGreater(self.sql("SELECT count(*) FROM market.candles WHERE confirmed_at IS NULL")[0][0], 0)
+        self.assertEqual(u.main(), 0)
+        self.assertGreater(self.sql("SELECT count(*) FROM market.candle_changes WHERE open::text = '10'")[0][0], 0)
+        self.assertEqual(self.sql("SELECT count(*) FROM market.candles WHERE confirmed_at IS NULL"), [(0,)])
+
     def test_schedule(self):
         p = plistlib.loads(plistlib.dumps(install_job.plist()))
-        self.assertEqual([(x["Hour"], x["Minute"]) for x in p["StartCalendarInterval"]], [(9, 30), (18, 10)])
+        self.assertEqual([(x["Hour"], x["Minute"]) for x in p["StartCalendarInterval"]], [(7, 10), (9, 30), (10, 10), (14, 10), (18, 10)])
         self.assertTrue(p["RunAtLoad"])
         self.assertTrue(Path(p["ProgramArguments"][-1]).is_file())
 

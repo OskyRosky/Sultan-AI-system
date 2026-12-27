@@ -17,7 +17,7 @@ REPO = HERE.parents[2]
 NAME = "com.sultan.market.update"
 PLIST = Path.home() / "Library" / "LaunchAgents" / f"{NAME}.plist"
 LOG = REPO / "logs" / "market_update.log"
-TIMES = ((9, 30), (18, 10))                             # the Mac's own clock
+TIMES = ((7, 10), (9, 30), (10, 10), (14, 10), (18, 10))                             # the Mac's own clock
 
 
 def plist():
@@ -52,11 +52,11 @@ def main():
     else:
         print(f"NOT INSTALLED: {done.stderr.strip()}")
         return 1
-    print(f"Installed: every day at {' and '.join(f'{h}:{m:02d}' for h, m in TIMES)}. First run in progress, please wait...")
+    print(f"Installed: every day at {', '.join(f'{h}:{m:02d}' for h, m in TIMES)}. First run in progress, please wait...")
     for _ in range(300):
         time.sleep(2)
         text = LOG.read_bytes()[start:].decode(errors="replace") if LOG.is_file() else ""
-        last = [line for line in text.splitlines() if "new candles" in line or "PROBLEM" in line or "RESULT" in line]
+        last = [line for line in text.splitlines() if "new candles" in line or "confirmed" in line or "PROBLEM" in line or "RESULT" in line]
         if any("RESULT" in line for line in last):
             print("\n".join(last))
             return 0 if "RESULT: OK" in last[-1] else 1
