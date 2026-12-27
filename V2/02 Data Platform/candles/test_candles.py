@@ -90,6 +90,30 @@ class Candles(unittest.TestCase):
         self.assertEqual(self.net.urls, [])
         self.assertEqual(r["GOODUSDT", "4h"]["conflicts"], 0)
 
+    def test_next_run_keeps_one_last_page_and_never_loses_candles(self):
+        k.ASSETS = [("GOODUSDT", "spot")]
+        self.go(NOW - 5 * D)
+        folder = c.RAW / "rest/spot/GOODUSDT/4h"
+        before = len(list(folder.glob("*-*.json")))
+        self.go()
+        self.assertEqual(len(list(folder.glob("*-*.json"))), before)            # the older last page was repeated, so it goes
+        size = len((k.CURATED / "GOODUSDT_4h.csv").read_text())
+        works, net.fetch = net.fetch, lambda url, path, key=None: (0, 7)
+        r = self.go(NOW + 2 * D)                                                # the network fails on the new page
+        self.assertIn("curl 7", r["GOODUSDT", "4h"]["problem"])
+        self.assertEqual(len((k.CURATED / "GOODUSDT_4h.csv").read_text()), size)
+        net.fetch = works
+
+    def test_a_different_older_page_is_kept(self):
+        k.ASSETS = [("GOODUSDT", "spot")]
+        self.go(NOW - 5 * D)
+        net.fetch = lambda url, path, key=None: (Path(path).write_text(json.dumps([candle(START, D, "9.5")])), (200, 0))[1]
+        net.load_done()
+        folder = c.RAW / "rest/spot/GOODUSDT/1d"
+        before = len(list(folder.glob("*-*.json")))
+        self.go()
+        self.assertEqual(len(list(folder.glob("*-*.json"))), before + 1)
+
     def test_csv(self):
         self.go()
         rows = list(csv.DictReader(open(k.CURATED / "GOODUSDT_1d.csv")))

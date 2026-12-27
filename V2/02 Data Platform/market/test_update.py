@@ -1,0 +1,122 @@
+"""Tests of the automatic download: simulated Binance, disposable PostgreSQL (see test_market.py)."""
+import plistlib
+import re
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+import psycopg2
+
+import install_job
+import load_market as m
+import update_market as u
+from test_market import DSN
+
+sys.path.insert(0, str(Path(m.source.__file__).parent))
+import test_candles as t  # noqa: E402
+
+k, c, net = m.source, m.source.c, m.source.net
+
+
+@unittest.skipUnless(DSN, "SULTAN_TEST_DSN is not set")
+class Update(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        for obj, name, value in ((c, "RAW", root / "raw"), (k, "RAW", root / "raw"), (k, "CURATED", root / "csv"), (m, "CSV", root / "csv"),
+                                 (k, "ASSETS", [("AAAUSDT", "spot"), ("BBBUSDT", "perpetual")]), (net, "fetch", None), (t, "START", 0), (t, "NOW", 0),
+                                 (t, "HOLE", 0), (u, "PAUSE", 0), (u, "notify", None), (m, "connect", None), (time, "time", None)):
+            self.addCleanup(setattr, obj, name, getattr(obj, name))
+            if value is not None:
+                setattr(obj, name, value)
+        self.real, self.shift = time.time, 0.0
+        time.time = lambda: self.real() + self.shift
+        t.START = (int(self.real() * 1000) // t.D - 40) * t.D
+        self.notices = []
+        u.notify = self.notices.append
+        self.binance = t.Fake()
+        net.fetch = self.fetch
+        self.down = lambda url: False
+        m.connect = lambda: psycopg2.connect(DSN)
+        self.sql("DROP SCHEMA IF EXISTS market CASCADE")
+
+    def fetch(self, url, path, key=None):
+        t.NOW = int(time.time() * 1000)
+        return (0, 7) if self.down(url) else self.binance(url, path)
+
+    def sql(self, text):
+        db = psycopg2.connect(DSN)
+        try:
+            with db, db.cursor() as q:
+                self.assertIn("test", db.info.dbname)
+                q.execute(text)
+                return q.fetchall() if q.description else None
+        finally:
+            db.close()
+
+    def runs(self):
+        return self.sql("SELECT status, candles_new FROM market.runs ORDER BY run_id")
+
+    def test_first_run_then_nothing_new(self):
+        self.assertEqual((u.main(), u.main()), (0, 0))
+        self.assertEqual([s for s, _ in self.runs()], ["ok", "ok"])
+        self.assertGreater(self.runs()[0][1], 500)
+        self.assertEqual(self.runs()[1][1], 0)
+        self.assertEqual(self.notices, [])
+
+    def test_missed_runs_are_recovered(self):
+        self.shift = -10 * 86400                                            # the last good run was ten days ago
+        u.main()
+        self.shift = 0
+        self.assertEqual(self.sql("SELECT bool_or(up_to_date) FROM market.coverage"), [(False,)])
+        self.assertEqual(u.main(), 0)
+        self.assertEqual(self.runs()[1], ("ok", 2 * (10 * 6 + 10)))
+        self.assertEqual(self.sql("SELECT bool_and(up_to_date) FROM market.coverage"), [(True,)])
+
+    def test_no_network_is_a_failure_and_the_next_run_repairs_it(self):
+        self.shift = -2 * 86400
+        u.main()
+        self.shift, self.down = 0, lambda url: True
+        self.notices.clear()                                                # the simulated old run was late by today's clock
+        self.assertEqual(u.main(), 1)
+        self.assertEqual(self.runs()[1], ("failed", 0))
+        self.assertEqual(len(self.notices), 1)
+        self.down = lambda url: False
+        self.assertEqual(u.main(), 0)
+        self.assertEqual(self.runs()[2], ("ok", 2 * (2 * 6 + 2)))
+
+    def test_one_asset_down_does_not_stop_the_other(self):
+        self.shift = -2 * 86400
+        u.main()
+        self.shift, self.down = 0, lambda url: "BBB" in url
+        self.assertEqual(u.main(), 1)
+        self.assertEqual(self.sql("SELECT pair, bool_and(up_to_date) FROM market.coverage GROUP BY pair ORDER BY pair"), [("AAAUSDT", True), ("BBBUSDT", False)])
+        self.assertIn("BBBUSDT", self.sql("SELECT message FROM market.runs ORDER BY run_id DESC LIMIT 1")[0][0])
+
+    def test_short_network_failure_is_retried(self):
+        calls = []
+        self.down = lambda url: calls.append(url) or len(calls) <= 2
+        self.assertEqual(u.main(), 0)
+
+    def test_frozen_source_is_noticed(self):
+        self.binance = lambda url, path, key=None, real=t.Fake(): (setattr(t, "NOW", t.NOW - 3 * t.D), real(url, path))[1]
+        self.assertEqual(u.main(), 1)                                       # Binance answers, but with old data
+        self.assertTrue(re.search("behind", self.sql("SELECT message FROM market.runs")[0][0]))
+
+    def test_database_down_is_noticed(self):
+        m.connect = lambda: psycopg2.connect(DSN + " port=1")
+        self.assertEqual(u.main(), 1)
+        self.assertEqual(len(self.notices), 1)
+
+    def test_schedule(self):
+        p = plistlib.loads(plistlib.dumps(install_job.plist()))
+        self.assertEqual([(x["Hour"], x["Minute"]) for x in p["StartCalendarInterval"]], [(9, 30), (18, 10)])
+        self.assertTrue(p["RunAtLoad"])
+        self.assertTrue(Path(p["ProgramArguments"][-1]).is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()

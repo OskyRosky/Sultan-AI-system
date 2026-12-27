@@ -44,6 +44,17 @@ def klines(pair, market, tf, name, **params):
     return c.candle_state(path, net.LOG)
 
 
+def drop_older_reads(market, pair, tf, start, stop, rows):
+    """The last page grows with every run. An older copy goes only if the new one repeats it exactly."""
+    new = dict(rows)
+    for old in (c.RAW / "rest" / market / pair / tf).glob(f"{start}-*.json"):
+        if int(old.stem.split("-")[1]) < stop:
+            state, before = c.candle_state(old, net.LOG)
+            if state == "ok" and all(new.get(t) == r for t, r in before):
+                old.unlink()
+                Path(f"{old}.headers").unlink(missing_ok=True)
+
+
 def series(pair, market, tf, now_ms):
     """(rows by opening time, times where two answers disagree, problem or None)."""
     step = c.STEP[tf]
@@ -58,6 +69,8 @@ def series(pair, market, tf, now_ms):
         if state not in ("ok", "empty"):
             problem = f"{c.utc(start)[:10]}: {state}"
         batches.append([r for r in rows if start <= r[0] <= stop])
+        if state == "ok":
+            drop_older_reads(market, pair, tf, start, stop, rows)
     rows, conflicts = c.merge(batches)
     return rows, conflicts, problem
 
@@ -104,7 +117,8 @@ def run(pool, now_ms):
             r = dict(pair=pair, market=market, tf=tf, problem=problem, conflicts=len(conflicts), differ=len(differ))
             if rows:
                 r.update(check(rows, tf, now_ms))
-                save(pair, tf, rows)
+                if not problem or not (CURATED / f"{pair}_{tf}.csv").is_file():   # never replace a file with less
+                    save(pair, tf, rows)
             out.append(r)
             net.say(f"{pair} {market} {tf}: " + (f"{r['present']} of {r['expected']} candles, {r['first']} to {r['last']}" if rows else "no candles")
                     + (f". PROBLEM: {problem}" if problem else ""))
@@ -130,7 +144,8 @@ def report(results, now_ms):
     REPORT.write_text("\n".join(lines) + "\n")
 
 
-def main():
+def collect():
+    """Bring the files up to date. Returns (one result per asset and timeframe, clock used)."""
     c.RAW = RAW                                           # Stage A's helpers write where this points
     RAW.mkdir(parents=True, exist_ok=True)
     CURATED.mkdir(parents=True, exist_ok=True)
@@ -139,10 +154,14 @@ def main():
     net.say(f"start, {len(ASSETS)} assets, 4h and 1d")
     with ThreadPoolExecutor(6) as pool:
         results = run(pool, now_ms)
-    report(results, now_ms)
     ready = sum(all("first" in r and not r["problem"] for r in results if r["pair"] == p) for p, _ in ASSETS)
     net.say(f"finished: {ready} of {len(ASSETS)} assets complete, {sum(r.get('present', 0) for r in results)} candles, "
             f"{sum(len(r.get('missing', [])) for r in results)} missing at the source")
+    return results, now_ms
+
+
+def main():
+    report(*collect())
 
 
 if __name__ == "__main__":
