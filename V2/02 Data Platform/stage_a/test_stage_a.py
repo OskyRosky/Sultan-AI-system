@@ -604,6 +604,11 @@ class Transport(unittest.TestCase):
 
 
 class Counting(unittest.TestCase):
+    def test_disagreements_between_the_two_sources(self):
+        row = dict(zip(c.FIELDS, [Decimal(x) for x in (10, 12, 8, 11, 100, 1000)] + [5]))
+        live = {1: row, 2: dict(row, base=Decimal(110), quote=Decimal(1100), trades=6), 3: row}
+        self.assertEqual(analyze.disagreements({1: row, 2: row}, live), [["1970-01-01 00:00", "base, quote, trades", 5, 6, "+10.00%", "+10.00%"]])
+
     def test_grid_counts_partial_first_and_last_candle(self):
         g = c.grid(c.ms("2020-08-21 10:00"), c.ms("2020-08-22 00:40"), c.STEP["4h"])
         self.assertEqual([c.utc(t)[11:] for t in g], ["08:00", "12:00", "16:00", "20:00", "00:00"])

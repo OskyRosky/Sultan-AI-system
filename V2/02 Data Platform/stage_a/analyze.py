@@ -116,11 +116,23 @@ def a4():
     return text + "\n\nProblems: " + ("; ".join(problems) or "none") + ".\n", problems
 
 
+def disagreements(have, live):
+    """Candles present in both Binance sources that differ: time, fields, and live over archive in percent."""
+    out = []
+    for t in sorted(set(have) & set(live)):
+        a, b = have[t], live[t]
+        fields = [f for f in c.FIELDS if a[f] != b[f]]
+        if fields:
+            change = lambda f: f"{(Decimal(b[f]) / Decimal(a[f]) - 1) * 100:+.2f}%" if a[f] else "archive has none"
+            out.append([c.utc(t), ", ".join(fields), a["trades"], b["trades"], change("base"), change("quote")])
+    return out
+
+
 def a1():
     if not (c.RAW / "archive").is_dir():
         return None
     log = c.read_log()
-    summary, holes, notes, unusable = [], [], [], []
+    summary, holes, notes, unusable, differ_rows = [], [], [], [], []
     btc = {tf: v1_rows("BTCUSDT", tf) for tf in c.STEP}
     for i in c.INTERVALS:
         for tf, step in c.STEP.items():
@@ -139,7 +151,8 @@ def a1():
             need = {c.utc(t)[:7]: state(t) for t in expected}
             unusable += [[i["id"], tf, m, x] for m, x in need.items() if x != "verified"]
             both = set(have) & set(live)
-            differ = sum(have[t] != live[t] for t in both)
+            found = disagreements(have, live)
+            differ, differ_rows = len(found), differ_rows + [[i["id"], tf] + x for x in found]
             summary.append([i["id"], tf, i["listed"], i["end"] or f"still trading at {c.utc(hi)}",
                             c.utc(min(traded)) if traded else "none", c.utc(max(traded)) if traded else "none",
                             f"{sum(x == 'verified' for x in need.values())} of {len(need)}", len(expected), len(expected) - len(missing), len(missing), len(c.stretches(missing, step)),
@@ -177,6 +190,9 @@ def a1():
              "Verified candles come only from monthly archive files that match Binance's published checksum. The last column compares them with the live endpoint.\n\n"
              "## Every missing stretch\n\n") + (table(
         ["Interval", "Candle", "Missing from", "Until", "Candles", "Monthly file", "In verified daily archive", "In live endpoint", "Same time in BTCUSDT (V1)"], holes) if holes else "None.")
+    text += "\n\n## Candles where the archive and the live endpoint differ\n\n" + (table(
+        ["Interval", "Candle", "Opens", "Fields that differ", "Trades, archive", "Trades, live", "Base volume, live over archive", "Quote volume, live over archive"],
+        differ_rows) if differ_rows else "None.")
     text += "\n\n## Monthly files that are not evidence\n\n" + (table(["Interval", "Candle", "Month", "State"], unusable) if unusable else "None.")
     text += "\n\n## Time between two listings, never joined\n\n" + table(
         ["Between", "Candle", "From", "To", "Whole candles without a listing", "Of those, with trades"], gaps)
