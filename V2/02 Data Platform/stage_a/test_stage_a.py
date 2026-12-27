@@ -494,6 +494,63 @@ class Membership(unittest.TestCase):
         self.assertEqual((r["BTC"]["counting"], r["ETH"]["counting"], r["A3"]["position"]), ("core", "uncertain", (1, 2)))
 
 
+class ProposedRules(Membership):
+    """P-A, P-B and P-C change only the second result. Everything in Membership must also hold with them off."""
+
+    OLD_NOTICE = dict(pair="A5USDT", valid_from="2020-01-01", source="https://example.org/listing", dated="2020-01-01")
+
+    def decide(self, note, unbroken=True, silent=True, tags=("layer-1",), rule=True, added="2019-01-01", state=("ok", None)):
+        a = dict(asset(5, "A5", tags), date_added=added)
+        source = lambda p: (state[0], week() if state[0] == "ok" else {}, c.ms("2020-01-01"))
+        proposed = dict(unbroken=lambda *x: unbroken, silent=lambda t: silent) if rule else None
+        rows, _ = analyze.review([a], {"5": note}, source, proposed)
+        return next(r for r in rows if r["symbol"] == "A5")
+
+    def test_unbroken_series_extends_a_listing_notice(self):
+        self.assertEqual(self.decide({"pair": self.OLD_NOTICE})["pair_state"], "present")
+        self.assertEqual(self.decide({"pair": self.OLD_NOTICE}, unbroken=False)["pair_state"], "unverified")
+        self.assertEqual(self.decide({"pair": self.OLD_NOTICE}, rule=False)["pair_state"], "unverified")
+        early = dict(self.OLD_NOTICE, dated="2019-12-30")                            # published before the opening
+        self.assertEqual(self.decide({"pair": early})["pair_state"], "present")
+        ended = dict(self.OLD_NOTICE, valid_to="2022-05-13", dated="2022-05-14")
+        self.assertEqual(self.decide({"pair": ended})["pair_state"], "unverified")   # a known end is never bridged
+
+    def test_absence_needs_the_source_and_both_silent_sources(self):
+        note = {"pair": dict(pair=None, ticker="A5USDT", source="https://example.org/not-listed", dated="2026-02-06")}
+        gone = ("ticker unknown", None)
+        self.assertEqual(self.decide(note, state=gone)["pair_state"], "absent")
+        self.assertEqual(self.decide(note, silent=False, state=gone)["pair_state"], "unverified")
+        self.assertEqual(self.decide(note, rule=False, state=gone)["pair_state"], "unverified")
+        self.assertEqual(self.decide({}, state=gone)["pair_state"], "unverified")
+
+    def test_class_by_design(self):
+        note = {"class": dict(value="crypto asset", design=True, source="https://example.org/design", dated="2026-03-17")}
+        self.assertEqual(self.decide(note, tags=())["class"], "crypto asset")
+        self.assertEqual(self.decide(note, tags=(), added="2026-02-01")["class"], "unverified")   # did not exist yet
+        self.assertEqual(self.decide(note, tags=(), added="")["class"], "unverified")
+        self.assertEqual(self.decide(note, tags=(), rule=False)["class"], "unverified")
+        plain = {"class": {k: v for k, v in note["class"].items() if k != "design"}}
+        self.assertEqual(self.decide(plain, tags=())["class"], "unverified")
+
+
+class PairHistory(Offline):
+    def test_series_with_a_hole_and_silent_ticker(self):
+        (c.RAW / "derived").mkdir()
+        notes = {"2": {"pair": dict(pair="FTTUSDT", valid_from="2023-09-22 08:00", source="s", dated="2023-09-21")}}
+        (c.RAW / "derived" / "a3_evidence.json").write_text(json.dumps(notes))
+        with ThreadPoolExecutor(2) as pool:
+            collect.a3(pool)
+        self.assertEqual(collect.FAILED, [])
+        h = analyze.pair_history(c.read_log())
+        self.assertTrue(h["unbroken"]("FTTUSDT", c.ms("2023-09-22 08:00"), CUT))
+        self.assertFalse(h["unbroken"]("FTTUSDT", c.ms("2022-11-01"), CUT))          # the hole between its two listings
+        self.assertFalse(h["unbroken"]("NEVERUSDT", c.ms("2023-09-22"), CUT))        # nothing downloaded
+        self.assertEqual((h["silent"]("NEVERUSDT"), h["silent"]("GONEUSDT"), h["silent"]("FTTUSDT")), (True, False, False))
+        page = c.RAW / "rest/a3/FTTUSDT_days_000.json"
+        page.write_text(page.read_text() + " ")                                     # changed on disk
+        self.assertFalse(analyze.pair_history(c.read_log())["unbroken"]("FTTUSDT", c.ms("2023-09-22 08:00"), CUT))
+
+
 OUTCOMES = [  # name, answer, outcome
     ("proxy refuses the connection", None, "network or proxy failure"),
     ("generic 403 page", (403, b"<html>Forbidden</html>"), "access blocked, source unknown"),

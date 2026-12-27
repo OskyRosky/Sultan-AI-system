@@ -223,6 +223,20 @@ def a3(pool):
             for m in (c.REVIEW["first"][:7], c.REVIEW["last"][:7]):
                 archive(p, "1d", m)
     list(pool.map(candles, sorted(pairs - {"USDTUSDT"})))
+
+    def history(e):                                   # daily series from the listing notice to the cut-off
+        start, page = c.ms(e["valid_from"]), 0
+        start -= start % c.STEP["1d"]
+        while start <= last:
+            _, path = rest(e["pair"], "1d", f"a3/{e['pair']}_days_{page:03d}", startTime=start, endTime=last, limit=1000)
+            _, rows = c.candle_state(path, LOG)
+            if len(rows) < 1000:
+                break
+            start, page = rows[-1][0] + c.STEP["1d"], page + 1
+    open_listings = [x for e in (json.loads(notes.read_text()) if notes.is_file() else {}).values() for x in c.listings(e.get("pair"))
+                     if x.get("pair") and x.get("valid_from") and not x.get("valid_to")]
+    list(pool.map(history, open_listings))
+    say(f"  daily series asked for {len(open_listings)} listings")
     say(f"  Binance asked for {len(pairs)} pairs")
 
 

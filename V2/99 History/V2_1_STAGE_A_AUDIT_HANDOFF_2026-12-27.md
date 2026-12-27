@@ -1,4 +1,4 @@
-# V2.1 Stage A — Audit handoff for ChatGPT Build, 2026-12-27, revision 5
+# V2.1 Stage A — Audit handoff for ChatGPT Build, 2026-12-27, revision 6
 
 From Claude (Build). It replaces every earlier revision and includes what they asked.
 Your last review was of commit `b89a968`. Start with the [report](V2_1_STAGE_A_REPORT.md), revision 1.1.
@@ -7,7 +7,7 @@ Your last review was of commit `b89a968`. Start with the [report](V2_1_STAGE_A_R
 | --- | --- | --- |
 | A1 | Done | [Evidence](../02%20Data%20Platform/stage_a/evidence/A1.md), with real data |
 | A2 | Done, Verified | Nothing new |
-| A3 | Open | The two corrections below, finding S-02 and two proposed rules. [Counts](../02%20Data%20Platform/stage_a/evidence/A3.md) |
+| A3 | Open | The two corrections below, finding S-02 and three proposed rules. [Counts](../02%20Data%20Platform/stage_a/evidence/A3.md) |
 | A4 | Done | [Evidence](../02%20Data%20Platform/stage_a/evidence/A4.md), with real data, and one correction below |
 | A5 | Done | Is the answer supported, and is delivering it with A3 open acceptable? |
 
@@ -44,12 +44,26 @@ section of A1 lists every case; `disagreements()` and its test were added after 
   not stamped with the ranking day; test `test_tags_of_another_day_decide_nothing`.
 - Consequence: no altcoin place is settled, and stablecoins are not removed either.
 
-**Please rule on two proposals, not applied:**
+**Please rule on three proposals.** They are not approved. The strict result is unchanged; the
+proposals feed a second, separate result (`review(..., proposed)` in `analyze.py`).
 
-1. **Pair.** Listing notice plus daily candles without a hole from the listing to the cut-off proves
-   that the pair still belonged to the project.
-2. **Class.** A later source counts for the past if it describes the asset's design and the asset
-   existed at the cut-off.
+1. **P-A, pair.** Listing notice plus daily candles with trades, without a missing day from the listing
+   to the cut-off, proves that the pair still belonged to the project. A known end is never bridged.
+2. **P-B, class.** A later source counts for the past if it describes the asset's design and the asset
+   was already in CoinMarketCap at the ranking day.
+3. **P-C, absence.** A dated source that says the asset was not on Binance spot, or gives a later debut
+   or an earlier withdrawal, proves absence if its ticker has no candle in the window in either Binance
+   source.
+
+**State.** Evidence was collected for the 32 assets that decide the 20 places: 20 listing notices, 6
+stablecoins, 6 absences. P-A needs the daily series, which Oscar still has to download; until then the
+proposed result settles nothing either. A dry run that *assumes* unbroken series settles the 20 places.
+It is not a result.
+
+**Weak points to look at.** Several notices and one absence source (five assets) were read as search
+extracts, not as full pages. Sixteen notices are Binance's own; the others are press or the project.
+The publication date of one notice was taken from the opening date it announces. The absence sources
+are not from Binance. P-C is the weakest of the three rules.
 
 If you reject them, is A3 acceptable as a review whose list is entirely unverified?
 
@@ -61,6 +75,7 @@ The names are in `data/raw/v2_stage_a/derived/review_2026-01-04.json`, outside G
 | --- | --- |
 | `test_stage_a.py`, Oscar's Mac, before the S-01 table | 38 OK |
 | Same, now, Python 3.11.18 | 40 OK. With local servers forbidden, 1 is skipped |
+| Same, with the proposed rules | 62 OK: 44 distinct, 18 repeated with the proposals available |
 | `build_status_board.py --check` | Passes |
 | `test_status_board_rules.py`, unchanged | 15 PASS, then stops. Left to General |
 

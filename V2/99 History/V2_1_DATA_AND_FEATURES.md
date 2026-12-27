@@ -304,6 +304,7 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | A3 | Not requested: no key present. Open |
 | 2026-12-27 | A3 | Oscar stored a free Basic key and ran `collect.py`: ranking of 2026-01-04 obtained, 100 assets, one credit. Finding S-02: its tags are of the request day, so they no longer decide a class. No altcoin place settled. Two rules proposed; A3 stays Open |
 | 2026-12-27 | A5 | Report revision 1.0 delivered; 1.1 after the ranking arrived |
+| 2026-12-27 | A3 | Three rules (P-A, P-B, P-C) written as proposals, in a second result apart from the strict one. Evidence collected for the 32 assets that decide the 20 places, outside Git. `collect.py` now asks for the daily series since listing; its download is pending on Oscar's Mac. Open |
 
 ## Risks
 

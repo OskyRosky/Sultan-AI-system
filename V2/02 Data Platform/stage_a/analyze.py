@@ -214,6 +214,15 @@ def a1():
 # `pair` has one entry per known listing; a null pair states that the project had none in that period.
 # `dated` is the publication date; `valid_from` and `valid_to` are the period the source speaks about.
 # Without `valid_to`, the source proves the fact only up to its publication. Days start at 00:00 UTC.
+#
+# Three rules are PROPOSED and applied only to a second, separate result (`proposed`), never to the strict one:
+#   P-A  a listing notice and daily candles with trades, without one missing day, from the listing to the
+#        cut-off, prove that the pair still belonged to the project.
+#   P-B  a source of any date that describes the asset's design ("design": true) gives its class, if
+#        CoinMarketCap had already added the asset at the cut-off.
+#   P-C  a dated source that says the asset was not on Binance spot, or gives a later debut or an earlier
+#        withdrawal, proves absence if its known ticker ("ticker") has no candle in the window in the live
+#        endpoint nor in the archive.
 REMOVED = ("stablecoin", "wrapped", "tokenised asset (O-5)")
 CLASSES = REMOVED + ("crypto asset",)
 # An unknown tag proves nothing. The real answer of 2026-12-27 carries tags of the day of the request,
@@ -249,6 +258,14 @@ def period(e):
         return None
 
 
+def opening(e):
+    """Start in milliseconds of a listing with a dated notice and no known end, else None."""
+    try:
+        return c.ms(e["valid_from"]) if is_dated(e) and not e.get("valid_to") else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def covers(e, cut):
     p = period(e)
     return p is not None and p[0] < cut <= p[1]
@@ -259,7 +276,7 @@ def cite(e):
             f"{e.get('valid_to') or 'publication'}")
 
 
-def classify(asset, note, day, cut):
+def classify(asset, note, day, cut, proposed=None):
     """(class or 'unverified', evidence). Missing, unknown or contradictory evidence is unverified,
     and so is a source, earlier or later, whose stated period does not reach the cut-off."""
     tags = [t if isinstance(t, str) else (t or {}).get("slug", "") for t in asset.get("tags") or []]
@@ -268,10 +285,11 @@ def classify(asset, note, day, cut):
     removed = known & set(REMOVED)
     found = removed or known
     usable = is_dated(note) and note.get("value") in CLASSES
-    if usable and covers(note, cut):
+    by_design = proposed and usable and note.get("design") and "" < str(asset.get("date_added") or "")[:10] <= day
+    if usable and (covers(note, cut) or by_design):
         if found and note["value"] not in found:
             return "unverified", f"tags say {', '.join(sorted(found))}, but {note['value']}: {cite(note)}"
-        return note["value"], cite(note)
+        return note["value"], cite(note) + ("" if covers(note, cut) else ", by P-B")
     if len(found) == 1 and (removed or not any(d in t for t in tags for d in DOUBT)):
         return found.pop(), f"tags of the ranking of {day}: {', '.join(t for t in tags if t in TAGS)}"
     if usable:
@@ -281,14 +299,21 @@ def classify(asset, note, day, cut):
     return "unverified", "no tags in the ranking" if not tags else "tags do not settle the class"
 
 
-def locate(asset, note, candles, cut):
+def locate(asset, note, candles, cut, proposed=None):
     """Binance pair of this project at the cut-off: ('present'|'absent'|'unverified', reason, candle state).
 
     The project behind a pair needs a dated source for the cut-off. A ticker or a price that matches
     never gives it. A listing that ended proves its end, not what came later: 'absent' needs a source
     that states the absence at the cut-off."""
     known = [e for e in c.listings(note) if "pair" in e and period(e)]
-    now = [e for e in known if covers(e, cut)]
+    now, by = [e for e in known if covers(e, cut)], ""
+    if proposed and not now:
+        for e in c.listings(note):                   # a notice may be published before the pair opens
+            if e.get("pair") and opening(e) and opening(e) < cut and proposed["unbroken"](e["pair"], opening(e), cut):
+                now, by = [e], ", by P-A"
+        if not now and any(is_dated(e) and e.get("pair", "") is None and e.get("ticker") and proposed["silent"](e["ticker"]) for e in c.listings(note)):
+            e = next(e for e in c.listings(note) if e.get("pair", "") is None and e.get("ticker"))
+            return "absent", f"{e['ticker']} without candles in both Binance sources, and {e['source']}, published {e['dated']}, by P-C", None
     if not now:
         guess = asset["symbol"] + "USDT"
         state, rows, _ = candles(guess)
@@ -308,7 +333,7 @@ def locate(asset, note, candles, cut):
         return "unverified", f"{e['pair']}: no trades on the cut-off day", None
     if not close_to(asset, rows, cut):
         return "unverified", f"{e['pair']}: price differs by more than 5% from the ranking, identity in doubt", None
-    return "present", f"{e['pair']}: {cite(e)}", (rows, None if first is None else max(first, period(e)[0]))
+    return "present", f"{e['pair']}: {cite(e)}{by}", (rows, None if first is None else max(first, opening(e) or period(e)[0]))
 
 
 def close_to(asset, rows, cut):
@@ -337,7 +362,7 @@ def filters(found, kind, note, cut):
     return checks, mean, "excluded" if "fail" in v else "unverified" if "unverified" in v else "fully eligible"
 
 
-def review(assets, evidence, candles):
+def review(assets, evidence, candles, proposed=None):
     """One row per ranked asset. O-1 to O-5 are proposals. candles(pair) gives (state, rows, first).
 
     With `sure` places taken for certain and `maybe` in doubt before it, an asset takes a place
@@ -358,8 +383,8 @@ def review(assets, evidence, candles):
             if core:
                 note["class"] = dict(CORE_SOURCE, value="crypto asset")
                 note["pair"] = dict(CORE_SOURCE, pair=a["symbol"] + "USDT")
-            kind, why = classify(a, note.get("class"), c.REVIEW["ranking"], cut)
-            where, reason, found = ("not checked", "class already removes it", None) if kind in REMOVED else locate(a, note.get("pair"), candles, cut)
+            kind, why = classify(a, note.get("class"), c.REVIEW["ranking"], cut, proposed)
+            where, reason, found = ("not checked", "class already removes it", None) if kind in REMOVED else locate(a, note.get("pair"), candles, cut, proposed)
             counting = ("core" if core else "not counted" if kind in REMOVED or where == "absent"
                         else "counted" if kind == "crypto asset" and where == "present" else "uncertain")
             r.update(pair_state=where, why=[why, reason])
@@ -397,6 +422,23 @@ def pair_candles(log):
     return candles
 
 
+def pair_history(log):
+    """What P-A and P-C need: is the daily series unbroken, and is a ticker silent in both sources."""
+    def unbroken(pair, start, cut):
+        files = sorted((c.RAW / "rest" / "a3").glob(f"{pair}_days_*.json"))
+        states = [c.candle_state(p, log) for p in files]
+        rows = {t: r for _, page in states for t, r in page}
+        return bool(files) and all(s == "ok" for s, _ in states) and all(
+            t in rows and rows[t]["trades"] > 0 for t in c.grid(start, cut, c.STEP["1d"]))
+
+    def silent(ticker):
+        live = c.candle_state(c.RAW / "rest" / "a3" / f"{ticker}_week.json", log)[0]
+        return live in ("empty", "ticker unknown") and all(
+            c.archive_state(c.RAW / "archive" / "monthly" / ticker / "1d" / f"{ticker}-1d-{m}.zip", log) == "not published"
+            for m in (c.REVIEW["first"][:7], c.REVIEW["last"][:7]))
+    return dict(unbroken=unbroken, silent=silent)
+
+
 def a3():
     log, path = c.read_log(), c.RAW / "coinmarketcap" / f"listings_{c.REVIEW['ranking']}.json"
     if path.relative_to(c.RAW).as_posix() not in log:
@@ -413,9 +455,10 @@ def a3():
     notes = c.RAW / "derived" / "a3_evidence.json"
     evidence = json.loads(notes.read_text()) if notes.is_file() else {}
     rows, total = review(data, evidence, pair_candles(log))
+    rows2, total2 = review(data, evidence, pair_candles(log), pair_history(log))
     private = c.RAW / "derived" / f"review_{c.REVIEW['ranking']}.json"
     private.parent.mkdir(exist_ok=True)
-    private.write_text(json.dumps(dict(summary=total, rows=rows), default=str, indent=1))
+    private.write_text(json.dumps(dict(summary=total, rows=rows, proposed=dict(summary=total2, rows=rows2)), default=str, indent=1))
     kept = [r for r in rows if "checks" in r]
     count = lambda f, group=rows: sum(1 for r in group if f(r))
     same_day = count(lambda a: str(a.get("last_updated") or "").startswith(c.REVIEW["ranking"]), data)
@@ -439,6 +482,16 @@ def a3():
                 ["Volume result changes with USDT at 0.95 or 1.05", count(lambda r: r["changes_at_95_105"], kept)],
                 ["Assets inactive today that the snapshot keeps", "unanswered; the single ranking request does not show it"],
                 ["SHA-256 of the raw snapshot", f"`{entry['sha256']}`"], ["SHA-256 of the private table", f"`{c.sha256(private)}`"]]) +
+            "\n\n## With the three proposed rules, not approved\n\nThe table above is strict. This one applies P-A, P-B and P-C, described in `analyze.py`.\n\n" +
+            table(["Quantity", "Strict", "Proposed"], [
+                ["Altcoins certainly in the 20", total["members"], total2["members"]],
+                ["Altcoins whose place is uncertain", total["uncertain_members"], total2["uncertain_members"]],
+                ["Positions settled exactly", len(total["fixed_positions"]), len(total2["fixed_positions"])],
+                ["Not counted, with evidence", *(count(lambda r: r["counting"] == "not counted", x) for x in (rows, rows2))],
+                *[[f"{n}: pass / fail / unverified, altcoins in the 20", *(" / ".join(str(count(lambda r: r["membership"] == "in" and r["checks"][n] == s, x))
+                   for s in ("pass", "fail", "unverified")) for x in (rows, rows2))] for n in ("volume", "12 months")],
+                ["Altcoins in the 20 excluded by a failed filter", *(count(lambda r: r["membership"] == "in" and r["eligibility"] == "excluded", x) for x in (rows, rows2))],
+                ["Altcoins in the 20 whose volume result changes with USDT at 0.95 or 1.05", *(count(lambda r: r["membership"] == "in" and r["changes_at_95_105"], x) for x in (rows, rows2))]]) +
             "\n\nCounting and eligibility are separate: a failed filter never frees a place.\n\n" + table(["Filter", "Pass", "Fail", "Unverified"],
                 [[n] + [count(lambda r: r["checks"][n] == s, kept) for s in ("pass", "fail", "unverified")] for n in kept[0]["checks"]] if kept else []) + "\n")
     return text, rows
