@@ -26,7 +26,8 @@ V2 does not rebuild V1. Reuse its code.
 
 Root: `/Users/sultan/Trading/Sultan-AI-system`
 
-Read first: `V2/99 History/MASTER_STATUS.md`, `V2_DECISION_LOG.md`.
+Read first: `V2/99 History/MASTER_STATUS.md`, `V2_DECISION_LOG.md`, then
+`V2_1_STAGE_A_BUILD_HANDOFF.md`.
 V1 index: MASTER_STATUS §10.
 
 | Reusable | Where |
@@ -66,7 +67,9 @@ V1 index: MASTER_STATUS §10.
 
 ## 6. What is blocked and what is not
 
-No implementation block is authorized. A block may start only when D1, D2 and D3
+Authorized on 2026-12-26: **V2.1 Stage A only, criteria A1 to A5, at zero cost.** Follow
+`V2_1_STAGE_A_BUILD_HANDOFF.md` and stop after A5. Stage B, spending and every other block
+are not authorized. A block may start only when D1, D2 and D3
 are recorded as decided in `V2_DECISION_LOG.md`, the block belongs to the first
 delivery, and its record shows the owner's dated authorization. Read the current
 state in `MASTER_STATUS.md` §§1, 3 and 9; where §5 above differs in scope, that

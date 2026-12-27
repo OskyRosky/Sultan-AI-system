@@ -34,12 +34,10 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | 4 | D3 decided by the owner and recorded | [Decision log](V2_DECISION_LOG.md), 2026-12-26: first delivery is signals only; execution instrument deferred as D3-E | Done | Verified |
 | 5 | V2 end condition made unambiguous (finding P-01) | — | Open | Pending |
 | 6 | Duplicate OI-06 identifier resolved (finding P-02) | — | Open | Pending |
-| 7 | V2.1 scope and acceptance criteria written | [V2.1 record](V2_1_DATA_AND_FEATURES.md), corrected 2026-12-26 and resubmitted for re-audit | Done | Rejected |
+| 7 | V2.1 scope and acceptance criteria written | [V2.1 record](V2_1_DATA_AND_FEATURES.md), corrected 2026-12-26 | Done | Verified |
 
-Criterion 7 shows the last verdict given, on the first draft. The correction is ready for
-re-audit. The cycle turns a rejection back to Pending when the whole block is delivered
-again, and V2.0 cannot be while criteria 5 and 6 are open. Until a new verdict, the block
-reads Returned.
+Criterion 7 was rejected on the first V2.1 draft and verified on the corrected scope. Both
+verdicts stay in the audit record. Criteria 5 and 6 are still open.
 
 ## Findings
 
@@ -70,10 +68,10 @@ reads Returned.
 | P-08 | Medium | Claude: 74 of 226 historical four-hour screen alerts (108 of 306 before the P-09 correction) are not research cases, because they follow another reaction within five days. The comparison does not measure them directly. | Disclosed, accepted with rule 1.0, 2026-12-26 |
 | P-09 | High | Claude: the condition could still read rising or falling after price had closed beyond the last confirmed low or high. First reported as 42 of 193 four-hour alerts issued with the trend and 4 of 22 daily; that count left out the close of the signal candle itself. Counting it, 61 of 193 and 5 of 22. | Corrected at the owner's request, 2026-12-26: broken-trend and recovery rule in the D2 paper §1, included in the approved rule 1.0 |
 | P-10 | Medium | Claude: with BTC and ETH alone, both daily comparisons are inconclusive by rule (11 bullish and 10 bearish high-volume cases after the P-09 correction; 14 each before). | Disclosed, accepted with rule 1.0, 2026-12-26 |
-| A-16 | High | ChatGPT audit of the V2.1 draft: O-3 did not say which volume the floor uses. V1's `volume` is base volume; the traded quote amount is not stored. | Corrected in the V2.1 record: definitions, A4; pending re-audit |
-| A-17 | High | Same audit: criterion 6 did not say how an early reading differs from a final candle, and criterion 10 mixed reproducing V1 with checking corrected data. | Corrected: definitions, B4, B9, B10; pending re-audit |
-| A-18 | High | Same audit: Stage A had no concrete pilot, no monthly review, no list of what to verify and no explicit stop. | Corrected: A1 to A5; pending re-audit |
-| A-19 | Medium | Same audit: O-1, O-2 and O-4 to O-7 lacked effect, timetable and deadline, and the freshness test lacked a denominator. | Corrected: owner decisions, B6, B7; pending re-audit |
+| A-16 | High | ChatGPT audit of the V2.1 draft: O-3 did not say which volume the floor uses. V1's `volume` is base volume; the traded quote amount is not stored. | Corrected in the V2.1 record: definitions, A4; scope verified in the re-audit of 2026-12-26 |
+| A-17 | High | Same audit: criterion 6 did not say how an early reading differs from a final candle, and criterion 10 mixed reproducing V1 with checking corrected data. | Corrected: definitions, B4, B9, B10; scope verified in the re-audit of 2026-12-26 |
+| A-18 | High | Same audit: Stage A had no concrete pilot, no monthly review, no list of what to verify and no explicit stop. | Corrected: A1 to A5; scope verified in the re-audit of 2026-12-26 |
+| A-19 | Medium | Same audit: O-1, O-2 and O-4 to O-7 lacked effect, timetable and deadline, and the freshness test lacked a denominator. | Corrected: owner decisions, B6, B7; scope verified in the re-audit of 2026-12-26 |
 | P-11 | High | Claude: two 4-hour candles per asset (2026-05-10 20:00 and 2026-05-11 00:00) were never read after closing, and the D2 diagnostic picks repeated versions by file name, so it reads five wrong candles per asset in May 2026. The D2 counts end in 2025 and are not affected. | Open: V2.1, B4 |
 | P-12 | High | Claude: CoinMarketCap's published terms require destroying all content when a plan ends. The D1 paper assumed one paid month could be enough. | Open: V2.1, A2; affects the cost of D1 |
 | P-13 | High | Claude: if past spread, supply concentration and regulatory notices cannot be recovered, no past date would be fully eligible, BTC and ETH included. | Open: measured in V2.1, A3 |
@@ -89,3 +87,4 @@ Verified or Rejected. The latest row for a criterion applies.
 | 2026-12-26 | ChatGPT | 4 | Verified | Relayed by the owner. Covers D3 for the first delivery: timestamped signals only, execution instrument deferred as D3-E. Findings A-10 to A-13 concern D2. |
 | 2026-12-26 | ChatGPT | 3 | Verified | Relayed by the owner. The frozen D2 section matches commit `7dd0a7f` byte for byte, the diagnostic fingerprint matches, and the decision log contains the exact approved wording. |
 | 2026-12-26 | ChatGPT | 7 | Rejected | Relayed by the owner. On the submitted V2.1 draft, in commit `53bf7f6`. Findings A-16 to A-19. |
+| 2026-12-26 | ChatGPT | 7 | Verified | Relayed by the owner. Re-audit of the corrected V2.1 scope, in commit `f82b887`. The earlier rejection stays above. |

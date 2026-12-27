@@ -2,9 +2,10 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: corrected 2026-12-26 after ChatGPT rejected the first draft. Not authorized.
-  Nothing here has been built or run.
+- Status: scope verified by ChatGPT 2026-12-26. **Only Stage A is authorized, at zero
+  cost.** Spending and Stage B are not. Nothing here has been built or run yet.
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
+- Work order for Build: [Stage A handoff](V2_1_STAGE_A_BUILD_HANDOFF.md)
 - Evidence behind the figures: [local evidence](V2_1_LOCAL_EVIDENCE.md)
 
 ## Purpose
@@ -44,7 +45,7 @@ authorization, while the rows before it do not allow it.
 
 | Part | Date | By | Statement |
 | --- | --- | --- | --- |
-| Stage A | — | — | Not given |
+| Stage A | 2026-12-26 | Owner | "I authorize only Stage A of V2.1, criteria A1 through A5, at zero cost." |
 | Spending | — | — | Not given |
 | Stage B | — | — | Not given |
 
@@ -59,8 +60,8 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 
 | Gate | Date | By | Statement |
 | --- | --- | --- | --- |
-| Scoped | 2026-12-26 | Claude (General) | Corrected scope submitted for re-audit. |
-| Authorized | — | — | Not given |
+| Scoped | 2026-12-26 | Claude (General) | Corrected scope, verified by ChatGPT the same day. |
+| Authorized | 2026-12-26 | Owner | Stage A only, criteria A1 to A5, at zero cost. Spending and Stage B not given. |
 | Delivered | — | — | Not given |
 | Accepted | — | — | Not given |
 

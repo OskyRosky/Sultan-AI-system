@@ -1,9 +1,10 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.15
+- Document revision: 0.16
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
-  started 2026-12-26); IMPLEMENTATION NOT STARTED.
+  started 2026-12-26); IMPLEMENTATION: only V2.1 Stage A
+  authorized 2026-12-26, not started.
 - Predecessor: V1 closed as Proof of Concept, owner acceptance 2026-12-12,
   closure commit `0795c67`. Full record in `V1/99 History/`.
 
@@ -21,7 +22,7 @@ verified, but without committing capital. V3 is live trading with money.
 | Version | Goal | State |
 | --- | --- | --- |
 | V1 | Architecture, contracts, governance, honest blocked states | CLOSED 2026-12-12 |
-| V2 | Everything functional and corroborated; paper trading real; no capital | V2.0 PLANNING IN PROGRESS; IMPLEMENTATION NOT STARTED |
+| V2 | Everything functional and corroborated; paper trading real; no capital | V2.0 PLANNING IN PROGRESS; V2.1 STAGE A AUTHORIZED, NOT STARTED |
 | V3 | Live trading with real capital, scaling | FUTURE |
 
 V2 does not rebuild V1. It matures what exists.
@@ -132,11 +133,11 @@ Four conditions are recorded separately and none implies another:
 | Planning open | V2.0 prepares decisions, scopes and criteria. It builds nothing and carries no implementation authorization. | Open since 2026-12-26 (§1) |
 | Diagnostic work permitted | Verify health and freshness of the two current pairs, read-only; inventory hypotheses, features and tests; draft the Motor C event-classification contract as a document. Done at the owner's request and logged in the V2.0 record. It moves no block out of `Not started`. | Permitted |
 | Technical dependency met | The inputs a block needs exist (§9). V2.1 depends technically on D1 only, met 2026-12-26; V2.7 can use fixtures and depends on none of the three. | Per block, §9 |
-| Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided, and only for blocks inside the first delivery. | None given |
+| Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided, and only for blocks inside the first delivery. | V2.1, Stage A only, 2026-12-26 |
 
 The three decisions are recorded, so the owner may authorize a block of the first
-delivery. None is authorized. The next step is the re-audit of the corrected V2.1 scope, then the
-owner's decision on its Stage A alone. "Parallelizable" in §4 and §9 describes technical
+delivery. On 2026-12-26 he authorized Stage A of V2.1, at zero cost, and nothing else.
+Build stops after criterion A5 for his decision. "Parallelizable" in §4 and §9 describes technical
 dependency, not authorization. The web work on fixtures is
 implementation and waits, although nothing technical blocks it (owner decision,
 2026-12-26).
@@ -352,8 +353,8 @@ was altered. Never edit the board by hand; the documents are right.
 
 | Block | Work | Chat | Type | Delivery | Technical dependency | Phase | Waiting on | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | Returned | ChatGPT: re-audit criterion 7, the corrected V2.1 scope | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
-| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | Scoped | Owner: Stage A authorization, after that re-audit | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
+| V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: findings P-01 and P-02 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
+| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | Authorized | Build: Stage A, criteria A1 to A5, then stop for the owner's decision | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Not started | V2.1 | — |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Not started | V2.2 | — |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
@@ -364,7 +365,7 @@ was altered. Never edit the board by hand; the documents are right.
 `Outside` means outside the first delivery and not committed: such a block
 cannot be authorized. The technical dependency column is not authorization.
 Every implementation block also needs D1, D2 and D3 decided and its own dated
-owner authorization (§3). None has been authorized.
+owner authorization (§3). Only V2.1 Stage A has it.
 
 Requirement carried into the V2.1 scope (its criteria B4 to B7): for
 every eligible asset, on 4-hour and daily candles, price and volume must be inspectable
@@ -402,6 +403,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.16 | 2026-12-26 | ChatGPT verified the corrected V2.1 scope (criterion 7); V2.0 back to In progress. The owner authorized Stage A of V2.1 only, at zero cost. Spending and Stage B not given. Build brief aligned. |
 | 0.15 | 2026-12-26 | ChatGPT verified D2 (criterion 3) and rejected the first V2.1 scope (criterion 7). Scope corrected and resubmitted; V2.0 reads Returned until the re-audit. Stage A, spending and Stage B are authorized separately (§8). No block authorized. |
 | 0.14 | 2026-12-26 | D2 decided by the owner as rule 1.0 and frozen in its own file. V2.1 scope and acceptance criteria drafted for review; phase Scoped. No block authorized. |
 | 0.13 | 2026-12-26 | Owner clarification: both timeframes carry their own signals (§1). Web requirements for the first delivery detailed (§5) and data inspection carried into V2.1 (§9). Rev 0.12 had placed the buy and sell rules in V3; only order execution belongs there. D2 still open. No block authorized. |
