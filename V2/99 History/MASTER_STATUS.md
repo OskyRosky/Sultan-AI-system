@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.22
+- Document revision: 0.23
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: only V2.1 Stage A
@@ -355,7 +355,7 @@ was altered. Never edit the board by hand; the documents are right.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: findings P-01 and P-02 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
 | V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | In progress | ChatGPT: audit A1, A4, A5 and A3 so far. Owner and ChatGPT: findings S-01 and S-02 and the three rules proposed for A3 | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
-| V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Not started | V2.1 | — |
+| V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Scoped | ChatGPT: review of the scope. Owner: authorization | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Not started | V2.2 | — |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
@@ -403,6 +403,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.23 | 2026-12-27 | V2.2 scoped: plan approved by the owner, criteria waiting for ChatGPT. V2.1 Stage B under way with the owner's 29 assets; seven-day test from 2026-12-27 18:00 Costa Rica. |
 | 0.22 | 2026-12-27 | V2.1 A3: three rules proposed, not approved. With them the 20 places of the January review are settled and 7 altcoins pass the volume floor; without them, none is settled. A3 open. |
 | 0.21 | 2026-12-27 | V2.1 A3: ranking of 2026-01-04 obtained on the free plan. Its tags are not historical (S-02), so no altcoin place is settled. A3 open. |
 | 0.20 | 2026-12-27 | V2.1 Stage A: A1, A4 and A5 delivered with real Binance data, audit pending. A3 open. Interim working arrangement recorded in the decision log. |

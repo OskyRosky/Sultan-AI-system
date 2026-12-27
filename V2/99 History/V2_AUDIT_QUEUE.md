@@ -11,20 +11,20 @@ go in the audit record of each block. Started 2026-12-27.
 | 2 | Findings S-01 (volume differs between Binance sources) and S-02 (tags are not of January) | Same, sections 3 and 4 |
 | 3 | Proposed rules P-A, P-B and P-C | Same, section 4 |
 | 4 | Change of B6 and B7, and the owner's decisions on the asset list and Stage B | Same, section 5 |
+| 5 | V2.2 scope and its nine criteria | [V2.2 record](V2_2_STRUCTURE_ZONES_VOLUME.md) |
 
 ## Built, waiting for its evidence
 
 | # | What | Ready when |
 | --- | --- | --- |
-| 5 | V2.1 Stage B, steps 1 to 3: database, automatic download, final candles, indicators | Claude maps the work to B1 to B14 and writes the handoff |
-| 6 | V2.1 Stage B, step 4: seven-day test, B6 and B7 | After 2027-01-03 18:00 Costa Rica |
+| 6 | V2.1 Stage B, steps 1 to 3: database, automatic download, final candles, indicators | Claude maps the work to B1 to B14 and writes the handoff |
+| 7 | V2.1 Stage B, step 4: seven-day test, B6 and B7 | After 2027-01-03 18:00 Costa Rica |
 
 ## Later
 
 | # | What | Ready when |
 | --- | --- | --- |
-| 7 | V2.0 criteria 5 and 6: when V2 closes, and the repeated identifier | The owner decides P-01 and P-02 |
-| 8 | V2.2 scope and criteria | The owner approves the plan |
+| 8 | V2.0 criteria 5 and 6: when V2 closes, and the repeated identifier | The owner decides P-01 and P-02 |
 | 9 | V2.2 result: structure, zones, volume | Built |
 | 10 | V2.3 scope, then result: signal rules | V2.2 accepted |
 | 11 | V2.4 scope, then result: measurement of signals | V2.3 accepted |
