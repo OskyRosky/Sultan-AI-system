@@ -422,3 +422,11 @@ creates, confirms or blocks a signal, and it is not part of the evaluation. Exam
 > reserved for the first evaluation of this signal's outcomes outside development. The
 > parameters may be revised; any change after outcomes are inspected is a new rule
 > version. Signals place no orders. This decision authorizes no block.
+
+---
+
+## Outcome — 2026-12-26
+
+DECIDED by the owner as rule 1.0, with the wording above. The frozen reference is
+[V2_D2_RULE_1_0.md](V2_D2_RULE_1_0.md). The words draft and OPEN above record the state
+when this paper was reviewed.

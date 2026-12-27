@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.13
+- Document revision: 0.14
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION NOT STARTED.
@@ -105,8 +105,8 @@ enough. Milestones 4 and 5 are the gate to V3.
 
 ## 3. Decisions that block the build
 
-D1 and D3 were decided on 2026-12-26, D3 for the first delivery only. D2 is
-open. D3-E, the execution instrument, is deferred and does not block the first
+D1, D2 and D3 were decided on 2026-12-26, D3 for the first delivery only. That
+authorizes no block. D3-E, the execution instrument, is deferred and does not block the first
 delivery.
 
 Each changes the scope of everything downstream. Record their resolution in
@@ -134,8 +134,8 @@ Four conditions are recorded separately and none implies another:
 | Technical dependency met | The inputs a block needs exist (§9). V2.1 depends technically on D1 only, met 2026-12-26; V2.7 can use fixtures and depends on none of the three. | Per block, §9 |
 | Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided, and only for blocks inside the first delivery. | None given |
 
-D2 is the next decision. D1 meets V2.1's technical dependency and does not
-authorize V2.1. "Parallelizable" in §4 and §9 describes technical
+The three decisions are recorded, so the owner may authorize a block of the first
+delivery. None is authorized. The next step is the review of the V2.1 scope. "Parallelizable" in §4 and §9 describes technical
 dependency, not authorization. The web work on fixtures is
 implementation and waits, although nothing technical blocks it (owner decision,
 2026-12-26).
@@ -160,16 +160,13 @@ places and tokenised assets (findings A-04 to A-06 in the V2.0 record).
 Still to verify in V2.1: that price history for delisted assets can be
 obtained. If not, the historical period claimed must be shortened.
 
-### D2 — Signal evidence: OPEN
+### D2 — Signal evidence: DECIDED 2026-12-26
 
-V1 recorded multiple testing correction as required and never implemented it
-(`V1/04 Research Layer/docs/11_research_closure.md`). For the first delivery the
-question is narrower: which price, zone and volume rule issues a signal, how high
-and ordinary volume are compared, and what counts as favorable. Two comparisons,
-bullish and bearish, are planned, with intervals that account for both.
-
-The current proposal is "Rule 1.0-draft" in `V2_D2_MULTIPLE_TESTING_OPTIONS.md`.
-It is fixed before any signal outcome is inspected.
+Rule 1.0, frozen in `V2_D2_RULE_1_0.md`: what confirms and invalidates a signal on
+4-hour and daily candles, when a broken trend stops signalling and how it recovers, and
+how four comparisons between high and ordinary volume are judged over five days. It was
+fixed before any signal outcome was inspected. A change is a new version. Exact wording
+and rationale in `V2_DECISION_LOG.md`.
 
 ### D3 — Execution scope: DECIDED 2026-12-26 for the first delivery
 
@@ -349,21 +346,21 @@ was altered. Never edit the board by hand; the documents are right.
 
 | Block | Work | Chat | Type | Delivery | Technical dependency | Phase | Waiting on | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: decide D2 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
-| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | Not started | D2 and owner authorization | — |
+| V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner and ChatGPT: review the V2.1 scope | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
+| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | Scoped | Owner: decisions O-1 to O-7, then authorization | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Not started | V2.1 | — |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Not started | V2.2 | — |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
-| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | None on fixtures; real views need Build | Not started | D2 and owner authorization | — |
+| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | None on fixtures; real views need Build | Not started | Scope and owner authorization | — |
 
 `Outside` means outside the first delivery and not committed: such a block
 cannot be authorized. The technical dependency column is not authorization.
 Every implementation block also needs D1, D2 and D3 decided and its own dated
 owner authorization (§3). None has been authorized.
 
-Requirement carried into the V2.1 scope, not yet written (criterion 7 of V2.0): for
+Requirement carried into the V2.1 scope (its criteria 6 to 8): for
 every eligible asset, on 4-hour and daily candles, price and volume must be inspectable
 for coverage (first and last candle, expected and present), freshness (age of the last
 closed candle) and gaps (each missing interval, and candles with zero volume).
@@ -399,6 +396,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.14 | 2026-12-26 | D2 decided by the owner as rule 1.0 and frozen in its own file. V2.1 scope and acceptance criteria drafted for review; phase Scoped. No block authorized. |
 | 0.13 | 2026-12-26 | Owner clarification: both timeframes carry their own signals (§1). Web requirements for the first delivery detailed (§5) and data inspection carried into V2.1 (§9). Rev 0.12 had placed the buy and sell rules in V3; only order execution belongs there. D2 still open. No block authorized. |
 | 0.12 | 2026-12-26 | Owner set two timeframes, 4 hours and 1 day, and placed order execution with its buy and sell rules in V3. Web requirement extended in §5. D2 still open. No block authorized. |
 | 0.11 | 2026-12-26 | D2 restated in §3 for the first delivery, still open. Motor C outside the first delivery by explicit owner preference. Provisional visual approval recorded in the decision log. No block authorized. |
