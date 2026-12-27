@@ -212,8 +212,8 @@ def a3(pool):
         return
     pairs = {a["symbol"] + "USDT" for a in data if re.fullmatch(r"[A-Z0-9]+", a["symbol"])}
     notes = c.RAW / "derived" / "a3_evidence.json"
-    pairs |= {e["pair"]["pair"] for e in (json.loads(notes.read_text()) if notes.is_file() else {}).values()
-              if re.fullmatch(r"[A-Z0-9]+", str(e.get("pair", {}).get("pair") or ""))}
+    pairs |= {x["pair"] for e in (json.loads(notes.read_text()) if notes.is_file() else {}).values()
+              for x in c.listings(e.get("pair")) if re.fullmatch(r"[A-Z0-9]+", str(x.get("pair") or ""))}
     first, last = c.ms(c.REVIEW["first"]), c.ms(c.REVIEW["last"])
 
     def candles(p):

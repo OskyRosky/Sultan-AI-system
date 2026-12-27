@@ -14,6 +14,7 @@ import threading
 import unittest
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -271,11 +272,59 @@ class Tables(Offline):
         bad = c.RAW / "archive/monthly/BTCUSDT/1d/BTCUSDT-1d-2025-05.zip.CHECKSUM"
         bad.write_text(f"{'0' * 64}  BTCUSDT-1d-2025-05.zip")
         problems = analyze.a4()[1]
-        self.assertEqual(sum("not final" in x for x in problems), 6)         # 26 to 31 May lose the archive's support
+        self.assertEqual(sum("less than 60 seconds" in x for x in problems), 6)   # 26 to 31 May lose the archive's support
+
+    def spaced(self, seconds, archive=True, second=None):
+        """A4 evidence with the recorded request times set `seconds` apart."""
+        self.v1(dict(open=10.0, high=12.0, low=8.0, close=11.0, volume=100.0), "2025-05-01", "2025-07-01")
+        self.answers = {} if archive else {"/data/spot/": (404, b"<Error><Code>NoSuchKey</Code></Error>")}
+        self.restart()
+        collect.a4(pause=0)
+        if second is not None:
+            (c.RAW / "rest/a4_read2.json").write_text(json.dumps(second))
+        start = datetime(2026, 12, 27, 15, 0, 0, tzinfo=timezone.utc)
+        lines = [json.loads(x) for x in (c.RAW / "manifest.jsonl").read_text().splitlines()]
+        for e in lines:
+            if e["file"].startswith("rest/a4_read"):
+                late = e["file"].endswith("read2.json")
+                e["started"] = (start + timedelta(seconds=seconds * late)).isoformat(timespec="milliseconds")
+                e["sha256"] = c.sha256(c.RAW / e["file"])
+        (c.RAW / "manifest.jsonl").write_text("".join(json.dumps(e) + "\n" for e in lines))
+        text, problems = analyze.a4()
+        basis = [x.split(" | ")[-1].rstrip(" |") for x in text.splitlines() if x.startswith("| 2025-")]
+        self.assertEqual(len(basis), 7)
+        return set(basis), text, problems
+
+    def test_reads_alone_need_60_recorded_seconds(self):
+        for seconds, want, confirmed in ((0, "unverified: requests less than 60 seconds apart", 0),
+                                         (59, "unverified: requests less than 60 seconds apart", 0), (60, "two reads", 7)):
+            with self.subTest(seconds=seconds):
+                basis, text, problems = self.spaced(seconds, archive=False)
+                self.assertEqual((basis, sum("2025-0" in x and "zip" not in x for x in problems)), ({want}, 7 - confirmed))
+                self.assertEqual(sum("not published, not used" in x for x in problems), 2)
+                self.assertIn(f"**Confirmed: {confirmed} of 7.** The two requests started {seconds}.0 seconds apart", text)
+
+    def test_archive_only_and_both(self):
+        for seconds, want in ((0, "archive"), (59, "archive"), (60, "both")):
+            with self.subTest(seconds=seconds):
+                basis, text, problems = self.spaced(seconds)
+                self.assertEqual((basis, problems), ({want}, []))
+                self.assertIn(f"started {seconds}.0 seconds apart", text)
+
+    def test_reads_that_differ(self):
+        other = [candle(t, DAY) for t in c.grid(c.ms("2025-05-26"), c.ms("2025-06-02"), DAY)]
+        for row in other:
+            row[7] = "1001"
+        self.assertEqual(self.spaced(60, archive=False, second=other)[0], {"unverified: the two reads differ"})
+        first = {1: "a"}
+        self.assertEqual(analyze.confirmation(1, first, {1: "a"}, {1: "b"}, 60, True), "unverified: differs from the archive")
+        self.assertEqual(analyze.confirmation(1, first, {1: "b"}, {1: "a"}, 60, True), "archive")   # the archive settles it
+        self.assertEqual(analyze.confirmation(1, first, {1: "a"}, {}, 60, False), "unverified: a request started before the close")
+        self.assertEqual(analyze.confirmation(1, first, {}, {}, None, False), "unverified: no second read")
 
 
 def dated(**k):
-    return dict(k, source="https://example.org/notice", dated="2025-12-01")
+    return {"source": "https://example.org/notice", "dated": "2026-02-01", **k}
 
 
 def pair(name, start="2020-01-01", end=None):
@@ -320,12 +369,48 @@ class Membership(unittest.TestCase):
         r, _ = self.run_review(notes={"5": {"pair": None}}, candles={"A5USDT": ("ticker unknown", {}, None)})
         self.assertEqual(r["A5"]["counting"], "uncertain")                   # it may trade under another ticker, as BCHSV did
 
-    def test_confirmed_absence_and_retired_pair_free_the_place(self):
-        for note in (pair(None), pair("A5USDT", end="2025-12-31")):
+    OLD = pair("A5USDT", start="2019-12-20", end="2023-06-01")               # a listing that ended in 2023
+
+    def test_old_interval_alone_leaves_the_later_status_open(self):
+        for state in (("ok", week(), c.ms("2019-12-20")), ("ticker unknown", {}, None), ("empty", {}, None)):
+            with self.subTest(state=state[0]):
+                r, total = self.run_review(notes={"5": {"pair": self.OLD}}, candles={"A5USDT": state})
+                self.assertEqual((r["A5"]["pair_state"], r["A5"]["counting"]), ("unverified", "uncertain"))
+                self.assertIn("later status not established", r["A5"]["why"][1])
+                self.assertEqual((r["A20"]["membership"], r["A21"]["membership"]), ("in", "uncertain"))
+                self.assertEqual((total["members"], total["fixed_positions"]), (19, [1, 2, 3, 4]))
+
+    def test_confirmed_relisting(self):
+        r, total = self.run_review(notes={"5": {"pair": [self.OLD, pair("A5USDT", start="2023-09-22")]}})
+        self.assertEqual((r["A5"]["pair_state"], r["A5"]["counting"], r["A5"]["position"]), ("present", "counted", (5, 5)))
+        self.assertEqual((total["members"], "A21" in r), (20, False))
+        self.assertEqual(r["A5"]["checks"]["12 months"], "pass")             # counted from 2023-09-22, not from 2019
+
+    def test_confirmed_absence(self):
+        for note in (pair(None), [self.OLD, pair(None, start="2023-06-01")]):
             with self.subTest(note=note):
                 r, total = self.run_review(notes={"5": {"pair": note}})
-                self.assertEqual(r["A5"]["counting"], "not counted")
+                self.assertEqual((r["A5"]["pair_state"], r["A5"]["counting"]), ("absent", "not counted"))
                 self.assertEqual((r["A21"]["membership"], total["fixed_positions"]), ("in", list(range(1, 21))))
+        early = dict(pair(None), dated="2023-06-02")                         # said in 2023 that there was no pair
+        r, _ = self.run_review(notes={"5": {"pair": [self.OLD, early]}})
+        self.assertEqual(r["A5"]["counting"], "uncertain")
+
+    def test_listing_status_at_the_20th_place(self):
+        old = pair("A20USDT", start="2019-12-20", end="2023-06-01")
+        cases = ((old, ("uncertain", (20, 20)), ("uncertain", (20, 21)), 19),
+                 ([old, pair("A20USDT", start="2023-09-22")], ("in", (20, 20)), None, 20),
+                 ([old, pair(None, start="2023-06-01")], ("out", None), ("in", (20, 20)), 20))
+        for note, a20, a21, members in cases:
+            with self.subTest(note=note):
+                r, total = self.run_review(notes={"20": {"pair": note}})
+                self.assertEqual((r["A20"]["membership"], r["A20"]["position"]), a20)
+                self.assertEqual((r["A21"]["membership"], r["A21"]["position"]) if "A21" in r else None, a21)
+                self.assertEqual((total["members"], total["fixed_positions"][:19]), (members, list(range(1, 20))))
+
+    def test_sources_that_disagree_at_the_cut_off(self):
+        r, _ = self.run_review(notes={"5": {"pair": [pair("A5USDT"), pair(None)]}})
+        self.assertEqual(r["A5"]["counting"], "uncertain")
 
     def test_relisted_pair_restarts_its_history(self):
         r, _ = self.run_review(notes={"5": {"pair": pair("A5USDT", start="2025-09-22")}})
@@ -339,20 +424,35 @@ class Membership(unittest.TestCase):
         self.assertIn("similar price, not proof", r["A5"]["why"][1])
         self.assertEqual(r["A5"]["checks"]["volume"], "unverified")          # another project's volume is not used
         r, _ = self.run_review(notes={"5": {"pair": old}})
-        self.assertEqual(r["A5"]["counting"], "not counted")
+        self.assertEqual(r["A5"]["counting"], "uncertain")
+        self.assertIn("similar price, not proof", r["A5"]["why"][1])
         r, _ = self.run_review(candles={"A5USDT": ("ok", week(close=500), c.ms("2020-01-01"))})
         self.assertEqual(r["A5"]["counting"], "uncertain")                   # a different price contradicts the evidence
 
     def test_missing_unknown_and_contradictory_classes(self):
         base = [asset(n, f"A{n}") for n in range(1, 25)]
         for tags, note, want in (((), None, "unverified"), (("new-label",), None, "unverified"), (("layer-1", "staked-thing"), None, "unverified"),
-                                 ((), dated(value="crypto asset"), "crypto asset"), ((), dict(value="crypto asset"), "unverified"),
-                                 (("stablecoin",), None, "stablecoin"), (("stablecoin",), dated(value="crypto asset"), "unverified")):
+                                 ((), dated(value="crypto asset", valid_from="2020-01-01"), "crypto asset"), ((), dict(value="crypto asset"), "unverified"),
+                                 (("stablecoin",), None, "stablecoin"), (("stablecoin",), dated(value="crypto asset", valid_from="2020-01-01"), "unverified")):
             with self.subTest(tags=tags, note=note):
                 base[4] = asset(5, "A5", tags)
                 r, _ = self.run_review(base, {"5": {"class": note}})
                 self.assertEqual(r["A5"]["class"], want)
                 self.assertEqual(r["A5"]["counting"], {"unverified": "uncertain", "stablecoin": "not counted"}.get(want, "counted"))
+
+    def test_class_source_must_cover_the_cut_off(self):
+        note = lambda **k: dict(value="crypto asset", source="https://example.org/class", **k)
+        for n, want in ((note(dated="2026-12-01"), "unverified"),                                   # the audited case: later, no period
+                        (note(dated="2026-12-01", valid_from="2026-03-01"), "unverified"),          # describes only what came later
+                        (note(dated="2026-12-01", valid_from="2020-01-01"), "crypto asset"),        # later, states the period
+                        (note(dated="2026-12-01", valid_from="2020-01-01", valid_to="2025-06-01"), "unverified"),
+                        (note(dated="2025-06-01", valid_from="2020-01-01"), "unverified"),          # earlier, silent about January 2026
+                        (note(dated="2025-06-01", valid_from="2020-01-01", valid_to="2026-06-01"), "crypto asset"),
+                        (note(dated="2026-12-01", valid_from="someday"), "unverified")):
+            with self.subTest(note=n):
+                kind, why = analyze.classify(asset(5, "A5", ()), n, c.REVIEW["ranking"], CUT)
+                self.assertEqual(kind, want)
+                self.assertIn(f"published {n['dated']}, effective {n.get('valid_from', 'not stated')}", why)
 
     def test_doubt_at_the_20th_place(self):
         base = [asset(n, f"A{n}", () if n == 20 else ("layer-1",)) for n in range(1, 25)]
@@ -370,7 +470,7 @@ class Membership(unittest.TestCase):
         self.assertEqual(self.run_review([asset(n, f"A{n}") for n in range(1, 11)])[1]["open_places"], 10)
 
     def test_filters_and_independent_failure(self):
-        notice = lambda day: {"checks": {"delisting notice": dict(dated(result="fail"), dated=day)}}
+        notice = lambda day: {"checks": {"delisting notice": dated(result="fail", dated=day)}}
         r, total = self.run_review(notes={"5": dict(notice("2025-12-20"), pair=None), "6": notice("2026-01-09")},
                                    candles={"A7USDT": ("ok", week(1e7), c.ms("2020-01-01")), "A8USDT": ("ok", {k: v for k, v in list(week().items())[1:]}, c.ms("2020-01-01")),
                                             "A9USDT": ("ok", week(51_000_000), c.ms("2020-01-01"))})

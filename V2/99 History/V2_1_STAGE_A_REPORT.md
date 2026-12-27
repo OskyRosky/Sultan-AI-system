@@ -1,9 +1,9 @@
 # V2.1 Stage A — Report
 
-- Date: 2026-12-27. Author: Claude (Build). Revision 0.2, **preliminary**
+- Date: 2026-12-27. Author: Claude (Build). Revision 0.3, **preliminary**
 - Scope: criteria A1 to A5 of the [V2.1 record](V2_1_DATA_AND_FEATURES.md), at zero cost
 - A2 delivered, and verified by ChatGPT Build on 2026-12-27. A1, A3, A4 and A5 open
-- Revision 0.2 follows three audit findings on the tools. No market or ranking data exists yet
+- Revisions 0.2 and 0.3 follow audit findings on the tools. No market or ranking data exists yet
 
 ## Answer
 
@@ -36,7 +36,8 @@ development month, so even with access it could not support altcoin research und
 | V1 base volume mean 16,585.68843 BTC and close x base 1,767,429,948.57 USDT | Yes, from the Parquet files | | |
 | Board matches its documents, at commit `7c6f149` | Yes | After these corrections | |
 | USD 95 for one month; the FAQ's wording; the other listing dates | | Yes | |
-| Behavior of the corrected tools | | 30 synthetic tests | Behavior with real hosts |
+| Archive integrity and the single ranking request, revision 0.2 | Yes, in code and offline tests | | Behavior with real hosts |
+| Period of A3 sources, relistings, and A4 confirmation, revision 0.3 | Pending re-audit | 38 synthetic tests | Behavior with real hosts |
 | Assets inactive today inside old rankings | | | Unanswered |
 | Retention permission in writing | | | Not received |
 
@@ -67,7 +68,7 @@ questions to CoinMarketCap first.
 
 Why three are open: `api.binance.com`, `data.binance.vision` and `pro-api.coinmarketcap.com`
 answered 403 at Claude's session proxy in the first pass. That says nothing about the providers.
-As the handoff orders, no way around was tried. Revision 0.2 requested nothing.
+As the handoff orders, no way around was tried. Revisions 0.2 and 0.3 requested nothing.
 
 ## Before any download
 
@@ -90,9 +91,16 @@ What the corrected tools do:
 - **Monthly list.** Counting the 20 places and passing the filters are separate. A failed or
   empty download, missing tags, a matching ticker or a similar price prove nothing. The project
   behind each pair needs a dated source.
+- **Period of a source.** Each source keeps its publication date and the period it speaks about.
+  It counts only if that period reaches the cut-off. Without an end date it proves the fact up to
+  its publication. A listing that ended leaves the later status unverified; absence needs a source
+  that states it at the cut-off.
+- **Confirmation of a candle in A4.** The table says what confirms each one: two equal reads
+  requested at least 60 seconds apart by the download record, a verified archive file, both, or
+  unverified. A disagreement with the archive is unverified.
 
-**Consequence for A3:** those dated sources do not exist yet and must be collected by hand, one
-per ranked asset, after the ranking arrives. Until then every altcoin place will read uncertain.
+**Consequence for A3:** those dated sources do not exist yet. One common source may serve many
+assets if it names each project, its pair and the period. What it leaves out stays uncertain.
 
 ## A4 so far
 
@@ -153,27 +161,28 @@ P-13, how many checks have evidence, cannot be counted until A3 runs.
 - That Binance's archive answers `NoSuchKey` for a file it never published. If it does not, those
   months read as failed, never as absent.
 
-## Commands and results, revision 0.2
+## Commands and results, revision 0.3
 
 | Command | Result |
 | --- | --- |
-| `python3 -B test_stage_a.py`, Python 3.10.12 and 3.11.18 | 30 tests, OK. Synthetic data only |
-| Same, with local servers forbidden | 29 OK, 1 skipped: `test_download_with_curl` |
-| 13 deliberate breaks of the new rules, in temporary copies | All 13 caught by at least one test |
-| Code of commit `7c6f149` on synthetic cases | Reproduces the three findings: 31 candles counted despite a wrong checksum; an empty download read as no pair; an invalid key read as a free-plan failure |
+| `python3 -B test_stage_a.py`, Python 3.10.12 and 3.11.18 | 38 tests, OK. Synthetic data only |
+| Same, with local servers forbidden | 37 OK, 1 skipped: `test_download_with_curl` |
+| 9 deliberate breaks of the revision 0.3 rules, in temporary copies | All 9 caught by at least one test |
+| Code of commit `b89a968` on the two A3 cases | Reproduces them: `crypto asset` and `absent` |
 | `python -B analyze.py` | A4, A1 and A3: `raw data missing or incomplete, nothing written` |
 | `python3 -B build_status_board.py --check` | Board matches its source documents exactly |
 | `python3 -B test_status_board_rules.py`, unchanged | **15 PASS, then it stops with `AssertionError`** in "V2.2 authorized with only D1 decided"; 23 of 38 cases not executed. Same cause as before: it looks for the phase Authorized. Left to General |
 
-Versions: pandas 3.0.2, pyarrow 24.0.0, curl 7.81.0. Results of revision 0.1 are in commit `7c6f149`.
+Versions: pandas 3.0.2, pyarrow 24.0.0, curl 7.81.0. Earlier results are in commits
+`7c6f149` (revision 0.1) and `b89a968` (revision 0.2).
 
 ## Limits respected
 
 Nothing paid, no subscription, no support message sent, no key read or requested. V1, its
 jobs, PostgreSQL, D2's files, the Memo, the Blueprint and the governance flags were not
 changed. No signal, hit, miss, return or profitability was computed. No commit or push.
-No provider was contacted in revision 0.2. Its baseline is commit `7c6f149`, with only
-`.claude/` untracked.
+No provider was contacted in revisions 0.2 and 0.3. The baseline of 0.3 is commit
+`b89a968`, with only `.claude/` untracked.
 
 ## Next
 

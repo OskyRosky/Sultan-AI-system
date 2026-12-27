@@ -86,6 +86,11 @@ def read_zip(path):
     return [parse_row(r) for r in csv.reader(io.StringIO(text)) if r and r[0].isdigit()]
 
 
+def listings(note):
+    """Known listings of a project as a list; one entry may be written without the list."""
+    return [e for e in (note if isinstance(note, list) else [note]) if isinstance(e, dict)]
+
+
 def merge(batches):
     """Rows by opening time, and the times at which two copies disagree."""
     out, conflicts = {}, set()

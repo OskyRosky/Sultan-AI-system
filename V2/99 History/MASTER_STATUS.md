@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.18
+- Document revision: 0.19
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: only V2.1 Stage A
@@ -403,6 +403,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.19 | 2026-12-27 | Re-audit of the V2.1 tools: two findings in A3 and one in A4 corrected, waiting for re-audit. A2 Verified; A1, A3, A4 and A5 open. |
 | 0.18 | 2026-12-27 | ChatGPT verified A2 of V2.1. Three audit findings on the Stage A tools corrected, waiting for re-audit. A1, A3, A4 and A5 open; no provider contacted. |
 | 0.17 | 2026-12-27 | Build started V2.1 Stage A; phase In progress. A2 delivered; A1, A3, A4 and A5 open. Spending and Stage B not given. |
 | 0.16 | 2026-12-26 | ChatGPT verified the corrected V2.1 scope (criterion 7); V2.0 back to In progress. The owner authorized Stage A of V2.1 only, at zero cost. Spending and Stage B not given. Build brief aligned. |

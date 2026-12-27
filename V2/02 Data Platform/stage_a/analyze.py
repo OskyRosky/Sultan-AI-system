@@ -10,6 +10,7 @@ Computes coverage, volume and identity only: no signal, hit, miss or return.
 """
 import json
 import sys
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -53,6 +54,29 @@ def money(x):
     return f"{x:,.2f}"
 
 
+def request_time(name, log):
+    """When the request of a stored file started, in seconds, from the download record."""
+    try:
+        return datetime.fromisoformat(log[name]["started"]).timestamp()
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def confirmation(t, first, second, arch, apart, closed):
+    """What confirms the candle of the first read: 'both', 'two reads', 'archive' or 'unverified: ...'.
+    `apart` is the time between the two requests in seconds; `closed` says both started after the close."""
+    r, other, stored = first[t], second.get(t), arch.get(t)
+    if stored is not None and stored != r:
+        return "unverified: differs from the archive"
+    reads = closed and apart is not None and apart >= 60 and other == r
+    if stored is not None:
+        return "both" if reads else "archive"
+    if reads:
+        return "two reads"
+    return "unverified: " + ("no second read" if other is None or apart is None else "the two reads differ" if other != r
+                             else "a request started before the close" if not closed else "requests less than 60 seconds apart")
+
+
 def a4():
     first, last = (c.ms(d) for d in c.A4_DAYS)
     days, log = c.grid(first, last + 1, c.STEP["1d"]), c.read_log()
@@ -61,17 +85,20 @@ def a4():
     arch, _, states = archive_rows("BTCUSDT", "1d", log)
     if sorted(one) != days:
         return None
-    v1, rows = v1_rows("BTCUSDT", "1d"), []
+    v1, rows, basis = v1_rows("BTCUSDT", "1d"), [], []
+    started = [request_time(f"rest/a4_read{n}.json", log) for n in (1, 2)]
+    apart = abs(started[1] - started[0]) if None not in started else None
     problems = [f"{n}: {x}, not used" for n, x in states.items() if x != "verified"]
     for t in days:
         r, day = one[t], c.utc(t)[:10]
         match = all(float(r[a]) == v1[t][b] for a, b in (("open",) * 2, ("high",) * 2, ("low",) * 2, ("close",) * 2, ("base", "volume")))
         inside = r["low"] * r["base"] <= r["quote"] <= r["high"] * r["base"]
-        final = two.get(t) == r and arch.get(t) == r
-        problems += [f"{day}: {n}" for n, ok in (("V1 differs", match), ("quote outside low/high bounds", inside), ("not final", final)) if not ok]
+        closed = None not in started and min(started) * 1000 >= t + c.STEP["1d"]
+        basis.append(confirmation(t, one, two, arch, apart, closed))
+        problems += [f"{day}: {n}" for n, ok in (("V1 differs", match), ("quote outside low/high bounds", inside), (basis[-1], not basis[-1].startswith("unverified"))) if not ok]
         rows.append([day, r["base"], repr(v1[t]["volume"]), "yes" if match else "NO", money(r["quote"]),
                      money(r["low"] * r["base"]), money(r["high"] * r["base"]), "yes" if inside else "NO",
-                     money(r["close"] * r["base"]), f"{(r['close'] * r['base'] / r['quote'] - 1) * 100:+.3f}%", "yes" if final else "NO"])
+                     money(r["close"] * r["base"]), f"{(r['close'] * r['base'] / r['quote'] - 1) * 100:+.3f}%", basis[-1]])
     q = sum(one[t]["quote"] for t in days)
     b = sum(one[t]["base"] for t in days)
     approx = sum(one[t]["close"] * one[t]["base"] for t in days)
@@ -79,8 +106,11 @@ def a4():
              ["Mean of 7", f"{b / 7:.5f}", "", "", money(q / 7), "", "", "", money(approx / 7), "", ""]]
     text = "# A4 evidence: BTCUSDT, seven complete UTC days\n\n" + table(
         ["UTC day", "Base volume, BTC (position 5)", "V1 `volume`", "V1 equal (OHLC and volume)", "Quote volume, USDT (position 7)",
-         "low x base", "high x base", "Inside bounds", "close x base (approximation)", "Approximation error", "Final"], rows)
-    text += "\n\nFinal: two live reads at least 60 seconds apart and a Binance archive file that matches its published checksum agree on every field.\n\n" + table(
+         "low x base", "high x base", "Inside bounds", "close x base (approximation)", "Approximation error", "Confirmed by"], rows)
+    text += ("\n\n**Confirmed: " + str(sum(not x.startswith("unverified") for x in basis)) + " of 7.** "
+             + (f"The two requests started {apart:.1f} seconds apart, by the download record. " if apart is not None else "The time between two requests is not known. ")
+             + "`two reads`: equal in every field and requested at least 60 seconds apart. `archive`: equal to a Binance archive file "
+             "that matches its published checksum. `both`: the two together.\n\n") + table(
         ["1 USDT in USD", "Seven-day mean, USD", "At least USD 50M"],
         [[k, money(q / 7 * Decimal(k)), "pass" if q / 7 * Decimal(k) >= c.FLOOR else "fail"] for k in ("0.95", "1.00", "1.05")])
     return text + "\n\nProblems: " + ("; ".join(problems) or "none") + ".\n", problems
@@ -162,9 +192,12 @@ def a1():
 #
 # Dated evidence that the ranking does not contain is written by hand, per CoinMarketCap id, in
 # data/raw/v2_stage_a/derived/a3_evidence.json (outside Git, because it names ranked assets):
-#   {"<id>": {"pair":  {"pair": "XYZUSDT" or null, "valid_from": day, "valid_to": day or null, "source": url, "dated": day},
-#             "class": {"value": one of CLASSES, "source": url, "dated": day},
+#   {"<id>": {"pair":  [{"pair": "XYZUSDT" or null, "valid_from": day, "valid_to": day or null, "source": url, "dated": day}, ...],
+#             "class": {"value": one of CLASSES, "valid_from": day, "valid_to": day or null, "source": url, "dated": day},
 #             "checks": {"delisting notice": {"result": "pass" or "fail", "source": url, "dated": day}}}}
+# `pair` has one entry per known listing; a null pair states that the project had none in that period.
+# `dated` is the publication date; `valid_from` and `valid_to` are the period the source speaks about.
+# Without `valid_to`, the source proves the fact only up to its publication. Days start at 00:00 UTC.
 REMOVED = ("stablecoin", "wrapped", "tokenised asset (O-5)")
 CLASSES = REMOVED + ("crypto asset",)
 # Tag names are not confirmed against a real answer. An unknown tag proves nothing.
@@ -187,46 +220,74 @@ def is_dated(e):
         return False
 
 
-def classify(asset, note, day):
-    """(class or 'unverified', evidence). Missing, unknown or contradictory evidence is unverified."""
+def period(e):
+    """(start, end) in milliseconds that a dated source proves, or None if it does not say since when."""
+    try:
+        if not is_dated(e):
+            return None
+        start, end = c.ms(e["valid_from"]), c.ms(e.get("valid_to") or e["dated"])
+        return (start, end) if start <= end else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def covers(e, cut):
+    p = period(e)
+    return p is not None and p[0] < cut <= p[1]
+
+
+def cite(e):
+    return (f"{e['source']}, published {e['dated']}, effective {e.get('valid_from') or 'not stated'} to "
+            f"{e.get('valid_to') or 'publication'}")
+
+
+def classify(asset, note, day, cut):
+    """(class or 'unverified', evidence). Missing, unknown or contradictory evidence is unverified,
+    and so is a source, earlier or later, whose stated period does not reach the cut-off."""
     tags = [t if isinstance(t, str) else (t or {}).get("slug", "") for t in asset.get("tags") or []]
     known = {TAGS[t] for t in tags if t in TAGS}
     removed = known & set(REMOVED)
     found = removed or known
-    if is_dated(note) and note.get("value") in CLASSES:
+    usable = is_dated(note) and note.get("value") in CLASSES
+    if usable and covers(note, cut):
         if found and note["value"] not in found:
-            return "unverified", f"tags say {', '.join(sorted(found))}, {note['source']} says {note['value']}"
-        return note["value"], f"{note['source']}, dated {note['dated']}"
+            return "unverified", f"tags say {', '.join(sorted(found))}, but {note['value']}: {cite(note)}"
+        return note["value"], cite(note)
     if len(found) == 1 and (removed or not any(d in t for t in tags for d in DOUBT)):
         return found.pop(), f"tags of the ranking of {day}: {', '.join(t for t in tags if t in TAGS)}"
+    if usable:
+        return "unverified", f"does not cover the cut-off: {cite(note)}"
     return "unverified", "no tags in the ranking" if not tags else "tags do not settle the class"
 
 
 def locate(asset, note, candles, cut):
     """Binance pair of this project at the cut-off: ('present'|'absent'|'unverified', reason, candle state).
 
-    The project behind a pair needs dated evidence. A ticker or a price that matches never gives it."""
-    day = c.STEP["1d"]
-    guess = asset["symbol"] + "USDT"
-    if not is_dated(note) or "pair" not in note or not note.get("valid_from"):
+    The project behind a pair needs a dated source for the cut-off. A ticker or a price that matches
+    never gives it. A listing that ended proves its end, not what came later: 'absent' needs a source
+    that states the absence at the cut-off."""
+    known = [e for e in c.listings(note) if "pair" in e and period(e)]
+    now = [e for e in known if covers(e, cut)]
+    if not now:
+        guess = asset["symbol"] + "USDT"
         state, rows, _ = candles(guess)
-        near = close_to(asset, rows, cut)
-        return "unverified", f"no dated evidence of the project's pair; {guess}: {state}" + (", similar price, not proof" if near else ""), None
-    origin = f"{note['source']}, dated {note['dated']}"
-    starts, ends = c.ms(note["valid_from"]), c.ms(note["valid_to"]) if note.get("valid_to") else None
-    covers = starts < cut and (ends is None or ends >= cut)
-    if note["pair"] is None:
-        return ("absent", f"no USDT pair: {origin}", None) if covers else ("unverified", "the evidence of absence does not cover the cut-off", None)
-    if not covers:
-        return "absent", f"{note['pair']} did not trade at the cut-off: {origin}", None
-    state, rows, first = candles(note["pair"])
+        why = ("known periods do not reach the cut-off, later status not established: " + "; ".join(f"{e['pair'] or 'no pair'}, {cite(e)}" for e in known)
+               if known else "no dated evidence of the project's pair")
+        return "unverified", f"{why}; {guess}: {state}" + (", similar price, not proof" if close_to(asset, rows, cut) else ""), None
+    if len({e["pair"] for e in now}) > 1:
+        return "unverified", "sources disagree at the cut-off: " + "; ".join(f"{e['pair'] or 'no pair'}, {cite(e)}" for e in now), None
+    e = now[0]
+    if e["pair"] is None:
+        return "absent", f"no USDT pair: {cite(e)}", None
+    state, rows, first = candles(e["pair"])
+    last = cut - c.STEP["1d"]
     if state != "ok":
-        return "unverified", f"{note['pair']} identified by {origin}, but its candles are {state}", None
-    if cut - day not in rows or not rows[cut - day]["trades"]:
-        return "unverified", f"{note['pair']}: no trades on the cut-off day", None
+        return "unverified", f"{e['pair']} identified by {cite(e)}, but its candles are {state}", None
+    if last not in rows or not rows[last]["trades"]:
+        return "unverified", f"{e['pair']}: no trades on the cut-off day", None
     if not close_to(asset, rows, cut):
-        return "unverified", f"{note['pair']}: price differs by more than 5% from the ranking, identity in doubt", None
-    return "present", f"{note['pair']}: {origin}", (rows, None if first is None else max(first, starts))
+        return "unverified", f"{e['pair']}: price differs by more than 5% from the ranking, identity in doubt", None
+    return "present", f"{e['pair']}: {cite(e)}", (rows, None if first is None else max(first, period(e)[0]))
 
 
 def close_to(asset, rows, cut):
@@ -276,7 +337,7 @@ def review(assets, evidence, candles):
             if core:
                 note["class"] = dict(CORE_SOURCE, value="crypto asset")
                 note["pair"] = dict(CORE_SOURCE, pair=a["symbol"] + "USDT")
-            kind, why = classify(a, note.get("class"), c.REVIEW["ranking"])
+            kind, why = classify(a, note.get("class"), c.REVIEW["ranking"], cut)
             where, reason, found = ("not checked", "class already removes it", None) if kind in REMOVED else locate(a, note.get("pair"), candles, cut)
             counting = ("core" if core else "not counted" if kind in REMOVED or where == "absent"
                         else "counted" if kind == "crypto asset" and where == "present" else "uncertain")

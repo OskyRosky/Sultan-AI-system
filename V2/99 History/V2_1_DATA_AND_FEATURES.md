@@ -298,6 +298,7 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | Board | `test_status_board_rules.py` stops after 15 of 38 cases because it expects the phase Authorized. File not edited; reported |
 | 2026-12-27 | A2 | Oscar relayed ChatGPT Build's audit: A2 Verified; A1, A3, A4 and A5 stay Open. Three findings on the tools were returned |
 | 2026-12-27 | A1, A3, A4 | Corrections started at commit `7c6f149`, with only `.claude/` untracked. The three findings were reproduced on that code with synthetic data, then corrected in `common.py`, `collect.py` and `analyze.py`. 30 synthetic tests pass. No provider was contacted. Waiting for re-audit |
+| 2026-12-27 | A1, A3, A4 | Oscar relayed the re-audit: archive integrity and the single ranking request verified; two cases in A3 and one in A4 returned. Corrected in `analyze.py` from commit `b89a968`: period of a source, relistings, basis of each A4 confirmation. 38 synthetic tests pass. No provider was contacted. Waiting for re-audit |
 
 ## Risks
 
