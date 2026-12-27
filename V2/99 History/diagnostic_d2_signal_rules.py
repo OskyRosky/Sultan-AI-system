@@ -6,7 +6,7 @@ It never computes a hit, a miss or a return on real data; `compare` runs here on
 on invented results. Not product code. Needs pandas, pyarrow and numpy.
 
   python3 diagnostic_d2_signal_rules.py            synthetic checks
-  python3 diagnostic_d2_signal_rules.py --counts   also count BTC and ETH cases
+  python3 diagnostic_d2_signal_rules.py --counts   also count BTC and ETH cases, 4h and 1D
   python3 diagnostic_d2_signal_rules.py --visual   also write the HTML visual
 """
 import sys
@@ -17,11 +17,16 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-CONFIRM, LOOKBACK, WINDOW, VOLUME = 3, 120, 30, 1.5   # candles, candles, candles, times
-CANDLE, FIVE_DAYS = pd.Timedelta(hours=4), pd.Timedelta(hours=120)
+CONFIRM, LOOKBACK, VOLUME = 3, 120, 1.5              # candles, candles, times
+CANDLE, DAY = pd.Timedelta(hours=4), pd.Timedelta(days=1)
+FIVE_DAYS = pd.Timedelta(days=5)                      # elapsed time, the same for both timeframes
+TIMEFRAMES = {"4h": CANDLE, "1d": DAY}
+WINDOW = int(FIVE_DAYS / CANDLE)                      # 30 candles on 4h; 5 on daily
 CUTOFF = pd.Timestamp("2026-01-01", tz="UTC")
 BANDS = (0.70, 1.00)                                  # ATR; near < 0.70 <= middle < 1.00 <= far
 MIN_CELL, RESAMPLES, SEED, MAX_LOST = 10, 10_000, 20261226, 0.05
+COMPARISONS = 4                                       # 4h and 1D, bullish and bearish
+TAIL = 0.05 / COMPARISONS / 2                         # 0.625% on each side, 98.75% intervals
 
 # Each rule set lists the corrections it applies to the published diagnostic.
 PUBLISHED = frozenset()
@@ -123,7 +128,10 @@ def reactions(s, rule):
 
 
 def spaced(events):
-    """Keep an event only if the last kept one on its side is at least five days older."""
+    """Keep an event only if the last kept one on its side is at least five days older.
+
+    Called with the events of one asset and one timeframe, so 4h and 1D never silence each other.
+    """
     kept, last = [], {}
     for e in events:
         if e["side"] not in last or e["time"] - last[e["side"]] >= FIVE_DAYS:
@@ -140,6 +148,25 @@ def screen_alerts(events):
 def research_cases(events):
     """The first reaction of either volume starts the five days; later ones are left out."""
     return spaced(events)
+
+
+# --------------------------------------------------------- reading 4h with daily
+def daily_context(daily, published):
+    """Daily condition and signal known when a 4h signal is published.
+
+    Only daily candles already closed count; one closing at that very moment does.
+    """
+    closed = int((daily.d.timestamp + DAY <= published).sum()) - 1
+    known = Series(daily.d.iloc[:closed + 1])
+    state = condition(known, known.highs, known.lows, known.atr[closed], CORRECTED)
+    new = [e["side"] for e in screen_alerts(reactions(known, CORRECTED)) if e["t"] == closed]
+    return {"last": closed, "state": state, "signal": new[0] if new else None}
+
+
+def agreement(side, context):
+    """Label for the screen only. It never creates, confirms or blocks a signal."""
+    daily = context["signal"] or {"alza": "alcista", "baja": "bajista"}.get(context["state"])
+    return "sin dirección diaria" if daily is None else "coinciden" if daily == side else "se contradicen"
 
 
 # ------------------------------------------------------------- volume comparison
@@ -160,11 +187,11 @@ def merge_bands(count):
         a, b = sorted((i, j))
         groups[a:b + 1] = [(groups[a][0] + groups[b][0],
                             [x + y for x, y in zip(groups[a][1], groups[b][1])])]
-    return groups if min(groups[0][1]) >= MIN_CELL or len(groups) > 1 else None
+    return groups if len(groups) > 1 else None         # one band cannot separate volume from distance
 
 
 def compare(cases, months):
-    """Volume comparison for one direction.
+    """Volume comparison for one timeframe and one direction.
 
     cases: (month index, high volume?, distance, hit?) per completed case.
     months: number of calendar months from the first to the last case, empty ones included.
@@ -173,7 +200,7 @@ def compare(cases, months):
              for b in range(len(BANDS) + 1)]
     groups = merge_bands(count)
     if groups is None:
-        return {"result": "inconclusive", "reason": "too few cases"}
+        return {"result": "inconclusive", "reason": "too few cases to compare at similar distance"}
     where = {b: g for g, (bands, _) in enumerate(groups) for b in bands}
     n, hits = np.zeros((2, months, len(groups), 2))
     for m, h, d, y in cases:
@@ -194,7 +221,7 @@ def compare(cases, months):
     lost = np.isnan(sample).mean()
     if lost > MAX_LOST:
         return {"result": "inconclusive", "reason": "too many empty resamples", "estimate": estimate}
-    low, high = np.nanquantile(sample, [0.0125, 0.9875])
+    low, high = np.nanquantile(sample, [TAIL, 1 - TAIL])
     return {"estimate": estimate, "low": float(low), "high": float(high),
             "bands": [g[0] for g in groups], "weights": weight.tolist(), "result": verdict(estimate, low, high)}
 
@@ -217,8 +244,8 @@ def synthetic(ratio, mirror=False, twin=None, after="hit", second=None):
     second: volume ratio of another reaction at the same support, ten candles later.
     """
     rng = np.random.default_rng(7)
-    knots = [(0, 57200), (20, 56100), (45, 58300), (70, 56600), (95, 58800), (120, 56900),
-             (140, 55200), (150, 50900), (156, 48620), (165, 51600), (175, 48480), (185, 51750),
+    knots = [(0, 43800), (8, 43000), (24, 46900), (36, 45200), (112, 52900), (150, 50900),
+             (156, 48620), (165, 51600), (175, 48480), (185, 51750),
              (194, 48800)]
     x, y = zip(*knots)
     c = np.interp(np.arange(SIGNAL), x, y) + rng.normal(0, 110, SIGNAL)
@@ -253,6 +280,21 @@ def synthetic(ratio, mirror=False, twin=None, after="hit", second=None):
     d = pd.DataFrame(dict(open=o, high=h, low=l, close=c, volume=v)).round(2)
     d["timestamp"] = pd.date_range("2024-02-07 00:00", periods=n, freq="4h", tz="UTC")
     return Series(d)
+
+
+def synthetic_daily(four):
+    """Daily candles that contain the days of a synthetic 4h series, after an earlier rise."""
+    d = four.d.set_index("timestamp").resample("1D").agg(
+        {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+    days = d[four.d.set_index("timestamp").resample("1D").size() == 6]
+    n = 170
+    rng = np.random.default_rng(11)
+    c = np.linspace(26000, 43800, n) + 1500 * np.sin(np.arange(n) / 4.5) + rng.normal(0, 150, n)
+    o = np.r_[c[0], c[:-1]]
+    past = pd.DataFrame(dict(open=o, high=np.maximum(o, c) + 300, low=np.minimum(o, c) - 300, close=c,
+                             volume=6000 + rng.uniform(-600, 600, n)),
+                        index=pd.date_range(end=days.index[0] - DAY, periods=n, freq="1D"))
+    return Series(pd.concat([past, days]).rename_axis("timestamp").reset_index())
 
 
 def check(name, ok):
@@ -358,6 +400,40 @@ def spacing_checks():
     return all(good)
 
 
+def timeframe_checks(four):
+    """The illustrated 4h bullish signal read together with daily candles."""
+    published = four.d.timestamp[SIGNAL] + CANDLE
+    daily = synthetic_daily(four)
+    now = daily_context(daily, published)
+    last = daily.d.timestamp[now["last"]]
+    good = [check("daily context uses the last closed day, not the open one", last + DAY <= published < last + 2 * DAY),
+            check("daily reads rising with no new signal, and agrees with the 4h bullish signal",
+                  (now["state"], now["signal"], agreement("alcista", now)) == ("alza", None, "coinciden"))]
+    known = Series(daily.d.iloc[:now["last"] + 1])
+    good.append(check("the example is a clean rise: no daily close below its last confirmed low",
+                      min(known.c[known.lows[-1]:]) > known.l[known.lows[-1]]))
+    changed = daily.d.copy()
+    changed.loc[changed.index > now["last"], ["open", "high", "low", "close"]] *= 0.5
+    good.append(check("changing the open and later days does not change the context", daily_context(Series(changed), published) == now))
+    edge = last + 2 * DAY
+    good += [check("a day closing at the moment of publication counts", daily_context(daily, edge)["last"] == now["last"] + 1),
+             check("one minute earlier it does not", daily_context(daily, edge - pd.Timedelta(minutes=1))["last"] == now["last"]),
+             check("a falling day contradicts a bullish 4h signal, a ranging day gives no direction",
+                   [agreement("alcista", {"signal": None, "state": x}) for x in ("baja", "lateral", "indeterminada")]
+                   == ["se contradicen", "sin dirección diaria", "sin dirección diaria"]),
+             check("a daily signal outranks the daily condition in the label", agreement("alcista", {"signal": "bajista", "state": "alza"}) == "se contradicen"),
+             check("five days are 30 candles of 4h and 5 daily candles", [int(FIVE_DAYS / x) for x in TIMEFRAMES.values()] == [30, 5])]
+    for mirror, side in ((False, "alcista"), (True, "bajista")):
+        for ratio, shown in ((1.8, True), (1.1, False)):       # the same shape, read as daily candles
+            s = synthetic(ratio, mirror=mirror)
+            d = s.d.copy()
+            d["timestamp"] = pd.date_range("2023-06-01", periods=len(d), freq="1D", tz="UTC")
+            got = on_side(reactions(Series(d), CORRECTED), side)
+            good.append(check(f"daily candles, {side}, volume {ratio}x: {'signal' if shown else 'no confirmed signal'}",
+                              [e["t"] for e in got] == [SIGNAL] and got[0]["high"] == shown))
+    return all(good)
+
+
 def invented(table, months=24):
     """Cases with invented results. table[band] = (high n, high hits, ordinary n, ordinary hits)."""
     cases, k = [], 0
@@ -384,6 +460,8 @@ def comparison_checks():
              check("short middle band merges with the smaller neighbour", [g[0] for g in merge_bands([[30, 90], [9, 50], [30, 50]])] == [[0], [1, 2]]),
              check("an empty band merges too", [g[0] for g in merge_bands([[30, 50], [30, 50], [0, 0]])] == [[0], [1, 2]]),
              check("fewer than 10 cases in total is inconclusive", compare(*invented([(3, 1, 50, 20)] * 3))["result"] == "inconclusive"),
+             check("only one band left is inconclusive, even with a large difference", compare(*invented([(4, 4, 50, 5), (5, 5, 50, 5), (6, 6, 50, 5)]))["result"] == "inconclusive"),
+             check("four comparisons at 5% together give 98.75% intervals", abs(1 - 2 * TAIL - 0.9875) < 1e-12),
              check("verdict: 10 points with a low bound above 0 is favorable", verdict(10, 0.1, 25) == "favorable"),
              check("verdict: 10 points with a low bound at 0 is inconclusive", verdict(10, 0, 25) == "inconclusive"),
              check("verdict: 9.9 points with an interval above 0 is inconclusive", verdict(9.9, 1, 20) == "inconclusive"),
@@ -392,8 +470,8 @@ def comparison_checks():
 
 
 # --------------------------------------------------------- real data, no outcomes
-def candles(symbol):
-    root = HERE.parents[1] / "data/curated/ohlcv" / symbol / "4h"
+def candles(symbol, timeframe="4h"):
+    root = HERE.parents[1] / "data/curated/ohlcv" / symbol / timeframe
     d = pd.concat([pd.read_parquet(f, columns=["timestamp", "open", "high", "low", "close", "volume"])
                    for f in sorted(root.glob("*.parquet"))])
     d = d.drop_duplicates("timestamp", keep="last").sort_values("timestamp")
@@ -401,54 +479,65 @@ def candles(symbol):
 
 
 def counts():
-    series = {x: candles(x) for x in ("BTCUSDT", "ETHUSDT")}
     cells = [("alcista", True), ("alcista", False), ("bajista", True), ("bajista", False)]
-    ended = lambda e: e["time"] + CANDLE + FIVE_DAYS <= CUTOFF
-
-    def complete(s, e):
-        t = e["t"]
-        return t + WINDOW < len(s.c) and s.d.timestamp[t + WINDOW] - e["time"] == FIVE_DAYS
 
     def show(name, events, only_high=False):
         row = [sum((e["side"], e["high"]) == c for e in events) for c in cells]
         print(f"{name:58}" + "".join(f"{'-' if only_high and not c[1] else n:>9}" for c, n in zip(cells, row)))
 
-    print(f"\n{'BTC and ETH, 4h, 2017-08 to 2025-12':58}{'bull high':>9}{'bull ord':>9}{'bear high':>9}{'bear ord':>9}")
-    steps = [("published diagnostic", PUBLISHED), ("+ separate touches", frozenset({"separate"})),
-             ("+ indeterminate never signals", frozenset({"separate", "indeterminate"})),
-             ("+ nearest zone fixed in advance = corrected rule", CORRECTED), ("first draft, touch candles counted (superseded)", DRAFT)]
-    print("Research cases, before any exclusion")
-    for name, rule in steps:
-        show("  " + name, [e for s in series.values() for e in research_cases(reactions(s, rule))])
-    print("Corrected rule")
-    final, rows = [], {}
-    for label, pick in (("research cases", research_cases), ("screen alerts", screen_alerts)):
-        got = [(s, e) for s in series.values() for e in pick(reactions(s, CORRECTED))]
-        rows[label] = {(id(s), e["t"], e["side"]) for s, e in got}
-        high = label == "screen alerts"
-        show(f"  {label}, all", [e for _, e in got], high)
-        kept = [(s, e) for s, e in got if ended(e)]
-        show(f"  {label}, five days end by 2025-12-31", [e for _, e in kept], high)
-        kept = [(s, e) for s, e in kept if complete(s, e)]
-        show(f"  {label}, and no candle missing in the five days", [e for _, e in kept], high)
-        final = final or kept
-    high = {(id(s), e["t"], e["side"]) for s in series.values() for e in research_cases(reactions(s, CORRECTED)) if e["high"]}
-    print(f"High-volume cases in both lists {len(high & rows['screen alerts'])}, alerts not in the comparison "
-          f"{len(rows['screen alerts'] - high)}, in the comparison but silenced on screen {len(high - rows['screen alerts'])}")
-    d = [e["distance"] for _, e in final]
-    print(f"Distance terciles of the {len(d)} development cases: {np.quantile(d, 1 / 3):.3f} and {np.quantile(d, 2 / 3):.3f} ATR; bands fixed at {BANDS}")
-    for side in ("alcista", "bajista"):
-        table = np.array([[sum(e["side"] == side and e["high"] == h and band_of(e["distance"]) == b for _, e in final)
-                           for h in (True, False)] for b in range(3)])
-        w = table[:, 0] / table[:, 0].sum()
-        se = np.sqrt((w ** 2 * 0.25 * (1 / table).sum(1)).sum())
-        print(f"{side}: near, middle, far (high/ordinary) " + ", ".join(f"{a}/{b}" for a, b in table)
-              + f"; detectable difference if cases were independent about {(2.2414 + 0.8416) * se * 100:.0f} points")
+    for frame, candle in TIMEFRAMES.items():
+        window = int(FIVE_DAYS / candle)
+        series = {x: candles(x, frame) for x in ("BTCUSDT", "ETHUSDT")}
+        ended = lambda e: e["time"] + candle + FIVE_DAYS <= CUTOFF
+        complete = lambda s, e: (e["t"] + window < len(s.c)
+                                 and s.d.timestamp[e["t"] + window] - e["time"] == FIVE_DAYS)
+        print(f"\n{'BTC and ETH, ' + frame + ' candles, 2017-08 to 2025-12':58}{'bull high':>9}{'bull ord':>9}{'bear high':>9}{'bear ord':>9}")
+        if frame == "4h":
+            steps = [("published diagnostic", PUBLISHED), ("+ separate touches", frozenset({"separate"})),
+                     ("+ indeterminate never signals", frozenset({"separate", "indeterminate"})),
+                     ("+ nearest zone fixed in advance = corrected rule", CORRECTED),
+                     ("first draft, touch candles counted (superseded)", DRAFT)]
+            print("Research cases, before any exclusion")
+            for name, rule in steps:
+                show("  " + name, [e for s in series.values() for e in research_cases(reactions(s, rule))])
+        print("Corrected rule")
+        final, rows = None, {}
+        for label, pick in (("research cases", research_cases), ("screen alerts", screen_alerts)):
+            got = [(s, e) for s in series.values() for e in pick(reactions(s, CORRECTED))]
+            rows[label] = {(id(s), e["t"], e["side"], e["high"]) for s, e in got}
+            high = label == "screen alerts"
+            show(f"  {label}, all", [e for _, e in got], high)
+            kept = [(s, e) for s, e in got if ended(e)]
+            show(f"  {label}, five days end by 2025-12-31", [e for _, e in kept], high)
+            kept = [(s, e) for s, e in kept if complete(s, e)]
+            show(f"  {label}, and no candle missing in the five days", [e for _, e in kept], high)
+            final = kept if final is None else final
+        high = {x for x in rows["research cases"] if x[3]}
+        alerts = rows["screen alerts"]
+        print(f"High-volume cases in both lists {len(high & alerts)}, alerts not in the comparison "
+              f"{len(alerts - high)}, in the comparison but silenced on screen {len(high - alerts)}")
+        gaps = sum(int((s.d.timestamp.diff().dropna() != candle).sum()) for s in series.values())
+        d = [e["distance"] for _, e in final]
+        print(f"Breaks in the candle sequence, both assets: {gaps}. Distance terciles of the {len(d)} development "
+              f"cases: {np.quantile(d, 1 / 3):.3f} and {np.quantile(d, 2 / 3):.3f} ATR; bands fixed at {BANDS}")
+        for side in ("alcista", "bajista"):
+            table = [[sum(e["side"] == side and e["high"] == h and band_of(e["distance"]) == b for _, e in final)
+                      for h in (True, False)] for b in range(3)]
+            text = ", ".join(f"{a}/{b}" for a, b in table)
+            groups = merge_bands(table)
+            if groups is None:
+                print(f"{side}: near, middle, far (high/ordinary) {text}; one band left, inconclusive by rule")
+                continue
+            n = np.array([g[1] for g in groups])
+            w = n[:, 0] / n[:, 0].sum()
+            se = np.sqrt((w ** 2 * 0.25 * (1 / n).sum(1)).sum())
+            print(f"{side}: near, middle, far (high/ordinary) {text}; {len(groups)} bands used; detectable difference "
+                  f"if cases were independent about {(2.4977 + 0.8416) * se * 100:.0f} points")
 
 
 if __name__ == "__main__":
     ok, data, found = illustrated()
-    ok = all([ok, touch_checks(), spacing_checks(), comparison_checks()])
+    ok = all([ok, touch_checks(), spacing_checks(), timeframe_checks(data["bull"]), comparison_checks()])
     print("all checks passed" if ok else "SOME CHECKS FAILED")
     if "--counts" in sys.argv:
         counts()

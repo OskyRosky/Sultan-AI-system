@@ -6,7 +6,8 @@ the rule's own output; nothing on the chart is placed by hand.
 from datetime import timedelta
 from pathlib import Path
 
-from diagnostic_d2_signal_rules import CONFIRM, FIRST, SIGNAL, WINDOW
+from diagnostic_d2_signal_rules import (CANDLE, CONFIRM, DAY, FIRST, SIGNAL, WINDOW, Series, agreement,
+                                         daily_context, synthetic_daily)
 
 OUT = Path(__file__).resolve().parent / "V2_D2_SIGNAL_VISUAL.html"
 MONTHS = "ene feb mar abr may jun jul ago sep oct nov dic".split()
@@ -109,6 +110,53 @@ def chart(s, z, first, later=True, compact=False):
     return (f'<svg viewBox="0 0 {w} {tall}" role="img" style="max-width:{w}px{";min-width:0" if compact else ""}"><title>{name}, velas sintéticas de 4 horas</title>{"".join(e)}</svg>')
 
 
+STATE = {"alza": "en alza", "baja": "a la baja", "lateral": "lateral", "indeterminada": "indeterminada"}
+
+
+def daily_chart(daily, last):
+    """Closed daily candles only; the day still open is not drawn."""
+    known = Series(daily.d.iloc[:last + 1])
+    first = min(known.lows[-2], known.highs[-2]) - 5
+    step, left, top, bottom = 17, 16, 24, 210
+    seen = range(first, last + 1)
+    high, low = max(daily.h[i] for i in seen), min(daily.l[i] for i in seen)
+    y = lambda p: top + (high - p) / (high - low) * (bottom - top)
+    x = lambda i: left + (i - first) * step + step / 2
+    e = []
+    for i in seen:
+        k = "up" if daily.c[i] >= daily.o[i] else "down"
+        a, b = max(daily.o[i], daily.c[i]), min(daily.o[i], daily.c[i])
+        e.append(f'<line x1="{x(i):.1f}" y1="{y(daily.h[i]):.1f}" x2="{x(i):.1f}" y2="{y(a):.1f}" class="wick {k}"/>'
+                 f'<line x1="{x(i):.1f}" y1="{y(b):.1f}" x2="{x(i):.1f}" y2="{y(daily.l[i]):.1f}" class="wick {k}"/>'
+                 f'<rect x="{x(i) - 5:.1f}" y="{y(a):.1f}" width="10" height="{max(1.5, y(b) - y(a)):.1f}" class="body {k}"/>')
+    for points, price, word, dy in ((known.lows, known.l, "mínimo", 18), (known.highs, known.h, "máximo", -9)):
+        for i in points[-2:]:
+            e.append(f'<text x="{x(i):.1f}" y="{y(price[i]) + dy:.1f}" text-anchor="middle" class="strong">{word} {num(price[i])}</text>')
+    end = x(last) + step / 2 + 10
+    e.append(f'<text x="{end:.1f}" y="{y(daily.c[last]) + 5:.1f}" class="strong">Última vela diaria cerrada</text>')
+    w = int(end + 200)
+    return (f'<svg viewBox="0 0 {w} 236" role="img" style="max-width:{w}px;min-width:640px">'
+            f'<title>Velas diarias sintéticas ya cerradas</title>{"".join(e)}</svg>')
+
+
+def together(s, z):
+    published = s.d.timestamp[SIGNAL] + CANDLE
+    daily = synthetic_daily(s)
+    now = daily_context(daily, published)
+    closed = daily.d.timestamp[now["last"]] + DAY
+    signal = f"señal {now['signal']}" if now["signal"] else "sin señal nueva"
+    verdict = {"coinciden": "Coinciden", "se contradicen": "Se contradicen",
+               "sin dirección diaria": "La diaria no da dirección"}[agreement(z["side"], now)]
+    return f"""<section><h2>Cómo leer 4 horas y 1 día juntos</h2>
+<dl><dt>1 día</dt><dd>{STATE[now['state']].capitalize()}, {signal}</dd>
+<dt>4 horas</dt><dd>Señal {z['side']}: rebote en soporte confirmado por volumen</dd>
+<dt>Lectura</dt><dd class="status">{verdict}</dd></dl>
+<p>Son los mismos precios del ejemplo alcista, vistos en velas diarias. Los dos últimos máximos y mínimos suben.
+La señal de 4 horas salió el {when(published)}; la última vela diaria cerrada terminó el {when(closed)}. La del día en curso no se usa.
+La diaria no confirma ni bloquea la señal: solo muestra si van en la misma dirección.</p>
+<div class="scroll">{daily_chart(daily, now['last'])}</div></section>"""
+
+
 def panel(s, z, title):
     time = s.d.timestamp
     highs = [i for i in s.highs if i + CONFIRM < SIGNAL][-2:]
@@ -135,22 +183,23 @@ def write(data, found):
 main{{max-width:1240px;margin:auto;padding:32px 24px 64px}}h1{{font-size:28px;line-height:1.2;margin:0 0 8px}}h2{{font-size:21px;margin:0}}p{{margin:4px 0;max-width:80ch}}
 section{{margin-top:44px}}.status{{font-weight:600;color:var(--key)}}.none{{color:var(--mut)}}.ask{{font-size:18px;margin-top:12px}}
 button{{font:inherit;font-weight:600;padding:8px 16px;margin-top:12px;border:1px solid var(--fg);border-radius:6px;background:transparent;color:var(--fg);cursor:pointer}}button:focus-visible{{outline:3px solid var(--key);outline-offset:2px}}
-.scroll{{overflow-x:auto}}svg{{display:block;width:100%;min-width:860px}}text{{font-size:13px;fill:var(--mut)}}text.strong{{fill:var(--fg);font-weight:600}}text.zonetext{{fill:var(--fg)}}
+.scroll{{overflow-x:auto}}dl{{display:grid;grid-template-columns:max-content 1fr;gap:4px 20px;margin:12px 0;font-size:18px}}dt{{color:var(--mut)}}dd{{margin:0;font-weight:600}}svg{{display:block;width:100%;min-width:860px}}text{{font-size:13px;fill:var(--mut)}}text.strong{{fill:var(--fg);font-weight:600}}text.zonetext{{fill:var(--fg)}}
 .zone{{fill:var(--zone);opacity:.3}}.wick{{stroke-width:1.3}}.wick.up,.body.up{{stroke:var(--up)}}.wick.down,.body.down{{stroke:var(--down)}}.body.up{{fill:var(--bg)}}.body.down{{fill:var(--down)}}.body{{stroke-width:1.3}}
 .vol{{fill:var(--mut);opacity:.45}}.vol.key{{fill:var(--key);opacity:1}}.ring{{fill:none;stroke:var(--key);stroke-width:2.5;rx:4}}.mark{{fill:none;stroke:var(--fg);stroke-width:2}}
 .target{{stroke:var(--up);stroke-width:2;stroke-dasharray:8 4}}.stop{{stroke:var(--down);stroke-width:2;stroke-dasharray:3 3}}.close{{stroke:var(--key);stroke-width:1.2}}.lead{{stroke:var(--mut);stroke-dasharray:2 3}}.cut{{stroke:var(--fg);stroke-width:1.2;stroke-dasharray:6 4}}.mean{{stroke:var(--fg);stroke-width:1.5}}.need{{stroke:var(--bg);stroke-width:2.5}}.need.missed{{stroke:var(--down)}}
 body:not(.show) .later{{visibility:hidden}}
 </style></head><body><main>
 <h1>¿Habrías reconocido esta zona y entendido la señal en ese momento?</h1>
-<p>Velas de 4 horas <b>sintéticas</b>, no son datos de mercado. Horas en UTC. Vela vacía: sube. Vela llena: baja. El recuadro marca la vela de señal. En cada ejemplo solo una zona calificaba; sus límites se calculan al cierre de la vela anterior.</p>
+<p>Todas las velas son <b>sintéticas</b>, no son datos de mercado. Los tres primeros gráficos son de 4 horas; el último, de 1 día. Horas en UTC. Vela vacía: sube. Vela llena: baja. El recuadro marca la vela de señal. En cada ejemplo solo una zona calificaba; sus límites se calculan al cierre de la vela anterior.</p>
 <p class="ask">El lado derecho está oculto. Respondé primero y después mostralo.</p>
 <button type="button" aria-pressed="false" onclick="const on=document.body.classList.toggle('show');this.setAttribute('aria-pressed',on);this.textContent=on?'Ocultar lo que pasó después':'Mostrar lo que pasó después'">Mostrar lo que pasó después</button>
-{panel(data['bull'], bull, 'Alcista: rebote en soporte')}
-{panel(data['bear'], bear, 'Bajista: rechazo en resistencia')}
-<section><h2>Contraejemplo: el mismo rebote, con volumen normal</h2>
+{panel(data['bull'], bull, '4 horas, alcista: rebote en soporte')}
+{panel(data['bear'], bear, '4 horas, bajista: rechazo en resistencia')}
+<section><h2>4 horas, contraejemplo: el mismo rebote, con volumen normal</h2>
 <p class="status none">Sin señal confirmada</p>
 <p>Los precios son idénticos a los del ejemplo alcista. Solo cambia el volumen de la última vela: {plain['ratio']:.1f}× la media, y se exige 1.5×. El caso se guarda para comparar.</p>
 <div class="scroll">{chart(data['plain'], plain, SIGNAL - 22, later=False, compact=True)}</div></section>
+{together(data['bull'], bull)}
 </main></body></html>
 """
     OUT.write_text(page, encoding="utf-8")

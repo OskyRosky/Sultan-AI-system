@@ -268,15 +268,42 @@ were independent, BTC and ETH alone could reliably detect differences of about 1
 points (bullish) and 21 points (bearish). An inconclusive result is the likeliest one
 until more assets are added, and assets that move together add less than their number.
 
-### 7. Recommended wording
+### 7. Daily candles
 
-> D2 is decided as rule 1.0, defined in sections 1 to 5 of "Rule 1.0-draft" in the D2
-> paper: price reactions at support and resistance on 4h candles, confirmed by volume
-> of at least 1.5 times the previous 20-candle mean, and judged over the following
-> five days. Bullish and bearish cases are compared separately, high against ordinary
-> volume, within fixed distance bands. The result is favorable when the estimated
-> improvement is at least 10 percentage points and its 97.5% interval lies above zero.
-> This is evidence of improvement, not of its exact size or of profitability. 2026 is
+The owner set two timeframes for every asset on 2026-12-26: 4 hours and 1 day.
+Sections 1 to 6 describe 4 hours. Proposed for daily candles:
+
+| Point | Daily candles |
+| --- | --- |
+| Signal rule | Section 1 unchanged, with every length counted in daily candles and ATR taken from daily candles |
+| Publication | When the daily candle closes, 00:00 UTC |
+| Window | 10 daily candles, ten days, the upper end of the Memo §4.1 swing horizon. Outcomes as in section 3 |
+| Spacing | As in section 2, with ten days in place of five |
+| Relation to 4 hours | Separate signals, never pooled, and neither silences the other. If they point in opposite directions the screen shows both and says so |
+| Evaluation | Descriptive only: cases and outcomes are recorded and shown with their number, without a favorable or unfavorable result |
+
+The reason for the last row is the number of cases. No outcome was computed.
+
+| BTC and ETH, 2017-08 to 2025-12 | High volume | Ordinary volume | Screen alerts |
+| --- | --- | --- | --- |
+| Bullish | 12 | 59 | 20 |
+| Bearish | 11 | 40 | 14 |
+
+A formal daily comparison needs more assets and its own rule version, fixed before
+its outcomes are inspected. Keeping it descriptive also leaves the 97.5% intervals of
+the 4-hour comparison unchanged.
+
+### 8. Recommended wording
+
+> D2 is decided as rule 1.0, defined in sections 1 to 5 and 7 of "Rule 1.0-draft" in
+> the D2 paper: price reactions at support and resistance, confirmed by volume of at
+> least 1.5 times the previous 20-candle mean, on 4-hour and daily candles. The formal
+> evaluation uses 4-hour candles and the five days after each signal. Bullish and
+> bearish cases are compared separately, high against ordinary volume, within fixed
+> distance bands. The result is favorable when the estimated improvement is at least 10
+> percentage points and its 97.5% interval lies above zero. This is evidence of
+> improvement, not of its exact size or of profitability. Daily signals are shown and
+> recorded over ten days, without a formal result until there are enough cases. 2026 is
 > reserved for the first evaluation of this signal's outcomes outside development. The
 > parameters may be revised; any change after outcomes are inspected is a new rule
 > version. This decision authorizes no block.

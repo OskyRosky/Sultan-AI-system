@@ -18,6 +18,8 @@ written down; if a row is retrospective, say so in the row.
 | 2026-12-26 | D3, for the first delivery: the system issues and records signals only. The choice between spot and derivatives for execution is deferred and tracked as D3-E. | A bearish signal is informative without a short position, so the instrument need not be chosen to deliver signals. | Paper trading, agent execution and capital allocation are outside this delivery. The real-capital boundary is unchanged: V2 commits no capital. No Memo change. No block authorized. Options: [V2_D3_INSTRUMENT_MANDATE_OPTIONS.md](V2_D3_INSTRUMENT_MANDATE_OPTIONS.md). |
 | 2026-12-26 | Provisional: the owner accepts `V2_D2_SIGNAL_VISUAL.html` as a working illustration for this planning round. | It shows the signal clearly enough to finish the rule. The final Web experience will need more detail. | Not an approval of D2, of the Web design or of any block. |
 | 2026-12-26 | Motor C stays outside the first delivery, by explicit owner preference. | The first delivery concentrates on price, zones and volume. | Confirms the scope already marked in `MASTER_STATUS.md` §9. V2.5 stays not committed. |
+| 2026-12-26 | Two timeframes for every asset in the universe: 4 hours and 1 day. | These are the timeframes the owner will use to read the market. They match Memo §4.1. | Data, signals and web cover both. How daily signals are evaluated is part of D2, still open. |
+| 2026-12-26 | Order execution, with its buy and sell rules, belongs to V3, the stage that operates with real money. | V2 concentrates on reading the market and issuing explained signals. | D3-E is decided before V3 execution work. V2 signals still show their target and invalidation as information, not as orders. Paper trading and the closure of V2 as a whole stay undecided (P-01). |
 
 ## Open decisions
 
@@ -28,7 +30,7 @@ These block the build. See `MASTER_STATUS.md` §3 for the full statement of each
 | D1 | Historical universe: reconstruct the top-20 ranking month by month, or accept and document survivorship bias | DECIDED 2026-12-26 |
 | D2 | Signal evidence: the price, zone and volume rule, how high and ordinary volume are compared, and what counts as favorable | OPEN |
 | D3 | First-delivery scope: signals only, no execution | DECIDED 2026-12-26 |
-| D3-E | Execution instrument, spot or derivatives. Deferred; needed only before execution work | OPEN |
+| D3-E | Execution instrument, spot or derivatives. Deferred to V3; needed only before execution work | OPEN |
 
 Choosing derivatives under D3-E would require amending the Investment Memo, which
 is a frozen authoritative document. That amendment needs separate owner authorization.

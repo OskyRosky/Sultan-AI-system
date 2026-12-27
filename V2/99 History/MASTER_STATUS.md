@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.11
+- Document revision: 0.12
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION NOT STARTED.
@@ -43,7 +43,10 @@ rising, falling or ranging conditions, marks support and resistance zones, shows
 the price action and volume evidence behind each signal, and can say "no
 confirmed signal".
 
-It issues and records signals only. Paper trading, agent execution, capital
+It covers two timeframes for every asset, 4 hours and 1 day.
+
+It issues and records signals only. Order execution, with its buy and sell rules,
+belongs to V3. Paper trading, agent execution, capital
 allocation and Motor C are outside it, and no later delivery is committed. V2 still commits
 no real capital.
 
@@ -171,7 +174,7 @@ It is fixed before any signal outcome is inspected.
 The first delivery issues and records signals only. A bearish signal is
 information; it opens no position.
 
-D3-E, spot or derivatives for execution, is deferred. The Investment Memo still
+D3-E, spot or derivatives for execution, is deferred to V3. The Investment Memo still
 defines the universe as spot; derivatives would bring liquidation risk, funding
 rates, another execution adapter and other risk limits, and would require
 amending it. D3-E must be decided before any execution work.
@@ -212,6 +215,10 @@ The owner's requirement, recorded 2026-12-26: the site must carry the
 methodology, not only the numbers. Whoever opens it should see what is being
 analyzed, why, and under what rules a long or short position would be opened.
 For the first delivery this means the rules for bullish and bearish signals.
+
+Also required by the owner, 2026-12-26: beyond a clean chart, the site shows volume,
+support and resistance zones, and the price action behind each signal, on 4-hour and
+daily candles.
 
 Design constraint: the site must read methodology from the same contracts and
 documents that govern the system, not restate them. Duplicated methodology
@@ -376,6 +383,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.12 | 2026-12-26 | Owner set two timeframes, 4 hours and 1 day, and placed order execution with its buy and sell rules in V3. Web requirement extended in §5. D2 still open. No block authorized. |
 | 0.11 | 2026-12-26 | D2 restated in §3 for the first delivery, still open. Motor C outside the first delivery by explicit owner preference. Provisional visual approval recorded in the decision log. No block authorized. |
 | 0.10 | 2026-12-26 | First delivery confirmed by the owner: signals only (§1). D3 decided for that scope; execution instrument deferred as D3-E. §9 marks which blocks belong to the first delivery. V2 closure left open (§2). Build brief §6 aligned. No block authorized. |
 | 0.9 | 2026-12-26 | ChatGPT verified V2.0 criteria 1 and 2; findings A-04 to A-09 recorded. V2.1 wording corrected to "up to 22 pairs". D1 stands; its operating details await the owner. |
