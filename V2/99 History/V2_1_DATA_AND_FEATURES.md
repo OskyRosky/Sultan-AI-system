@@ -3,8 +3,9 @@
 - Chat: Build
 - Type: Implementation
 - Status: scope verified by ChatGPT 2026-12-26. **Only Stage A is authorized, at zero
-  cost.** Spending and Stage B are not. Nothing here has been built or run yet.
+  cost.** Spending and Stage B are not. Execution started 2026-12-27; see the execution log.
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
+- Stage A result: [preliminary report](V2_1_STAGE_A_REPORT.md)
 - Work order for Build: [Stage A handoff](V2_1_STAGE_A_BUILD_HANDOFF.md)
 - Evidence behind the figures: [local evidence](V2_1_LOCAL_EVIDENCE.md)
 
@@ -229,7 +230,7 @@ mandatory. A test that was not run leaves its criterion Open.
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
 | A1 | The five pilot withdrawals are reported per listing interval on 4h and 1D: identity, pair, dates and sources, candles expected and obtained, and every missing stretch. Old LUNA is kept apart from new LUNA, and the FTT hole is visible | — | Open | Pending |
-| A2 | The seven CoinMarketCap questions each have a dated answer with its source, or are marked unanswered. Permissions confirmed in writing are kept apart from our reading of the terms | — | Open | Pending |
+| A2 | The seven CoinMarketCap questions each have a dated answer with its source, or are marked unanswered. Permissions confirmed in writing are kept apart from our reading of the terms | [A2 evidence](../02%20Data%20Platform/stage_a/evidence/A2.md) | Done | Pending |
 | A3 | One monthly review is shown from ranking to final list, with pass, fail or unverified for every filter; or the exact limitation of the free source is documented | — | Open | Pending |
 | A4 | One seven-day volume example for BTCUSDT: the raw `Quote asset volume` of each day, its sum and mean, base volume matched to V1, and the approximation next to it. The effect of USDT at 0.95 and 1.05 is shown | — | Open | Pending |
 | A5 | The Stage A report recommends one of the three owner decisions, states what stays unverified, and stops. Nothing was paid, no service was changed and no outcome was computed | — | Open | Pending |
@@ -282,6 +283,19 @@ V1 keeps running at 10:05 and 18:05 Costa Rica until the owner accepts the repla
 V2 reads V1's files and never writes to them. It has its own folder and its own database
 schema. One lock allows a single V2 writer. The key of a candle is asset, listing
 interval, timeframe, opening time and version.
+
+## Execution log, Stage A
+
+Kept by Claude (Build). Facts only; it records no verdict.
+
+| Date | Criterion | Entry |
+| --- | --- | --- |
+| 2026-12-27 | All | Started at commit `fa63da8`, branch `main`. `git status --short` showed only `?? .claude/`. Board check and the 38 board test cases passed before any change |
+| 2026-12-27 | A4, A1, A3 | `api.binance.com`, `data.binance.vision` and `pro-api.coinmarketcap.com` answer 403 at the session proxy, from both Claude environments. No way around was tried. The download runs on the owner's Mac |
+| 2026-12-27 | A4, A1, A3 | `collect.py`, `analyze.py` and their synthetic tests written in `V2/02 Data Platform/stage_a/`; 10 tests pass. Never run against the real hosts. The three criteria stay Open |
+| 2026-12-27 | A2 | Delivered. No written confirmation exists. New: the terms restrict storage while a plan is active, not only after it ends |
+| 2026-12-27 | A5 | [Preliminary report](V2_1_STAGE_A_REPORT.md) written. Open until A1 and A4 have results |
+| 2026-12-27 | Board | `test_status_board_rules.py` stops after 15 of 38 cases because it expects the phase Authorized. File not edited; reported |
 
 ## Risks
 
