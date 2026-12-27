@@ -1,19 +1,20 @@
 # V2.1 Stage A — Report
 
-- Date: 2026-12-27. Author: Claude (Build). Revision 1.0, delivered for audit
+- Date: 2026-12-27. Author: Claude (Build). Revision 1.1, delivered for audit
 - Scope: criteria A1 to A5 of the [V2.1 record](V2_1_DATA_AND_FEATURES.md), at zero cost
-- A2 verified by ChatGPT. A1, A4 and A5 delivered, audit pending. **A3 open**
+- A2 verified by ChatGPT. A1, A4 and A5 delivered, audit pending. **A3 open**, with the
+  ranking obtained on 2026-12-27
 
 ## Answer
 
-**Prices and volume: yes, free, including withdrawn pairs. Ranking history: not for free, and
-nothing authorizes keeping it.**
+**Prices and volume: yes, free, including withdrawn pairs. Rankings: free for the last year only,
+without the class of each asset at that date, and nothing authorizes keeping them.**
 
 | Need | Obtain for free | Keep |
 | --- | --- | --- |
 | Candles of withdrawn pairs | **Yes.** All five pilots, 4h and 1D, from Binance's public archive | Binance's terms were not reviewed |
 | Traded USDT volume | **Yes.** Seven of seven days, equal in two live reads and the archive | Same |
-| Rankings of 2026 | **Unknown.** Published as available on Basic; the FAQ disagrees; never requested | No permission confirmed |
+| Rankings of 2026 | **Yes for 2026-01-04**, on Oscar's Basic key: 100 assets, one credit. The other months were not requested | No permission confirmed |
 | Rankings before 2026 | Outside the published free window of one year | Same |
 
 The free window holds 12 monthly reviews, all in 2026, the year D2 reserves. It covers no
@@ -81,7 +82,7 @@ for a small asset. Daily table: [A4 evidence](../02%20Data%20Platform/stage_a/ev
 | --- | --- | --- | --- |
 | A1 | Done | Pending | [A1](../02%20Data%20Platform/stage_a/evidence/A1.md) |
 | A2 | Done | Verified | [A2](../02%20Data%20Platform/stage_a/evidence/A2.md) |
-| A3 | **Open** | Pending | No key was present, so nothing was requested. That shows no limit of the free plan |
+| A3 | **Open** | Pending | [A3](../02%20Data%20Platform/stage_a/evidence/A3.md), counts only. Ranking obtained; no altcoin place can be settled yet |
 | A4 | Done | Pending | [A4](../02%20Data%20Platform/stage_a/evidence/A4.md) |
 | A5 | Done | Pending | This report. If A3 changes the answer, it is delivered again |
 
@@ -93,31 +94,53 @@ for a small asset. Daily table: [A4 evidence](../02%20Data%20Platform/stage_a/ev
 | Archive integrity and the single ranking request, in code and offline tests | Yes | | |
 | V1 base volume of the seven days | Yes | | |
 | Coverage in A1, quote volume in A4, finding S-01 | | Yes. A1 counts were repeated with a separate script | Which Binance source is right in S-01 |
-| Period of A3 sources, relistings, A4 confirmation | | 39 synthetic tests | |
-| Access to the ranking of 2026-01-04; inactive assets in it; written permission to keep it | | | Yes |
+| Period of A3 sources, relistings, A4 confirmation, date of the tags | | 40 synthetic tests | |
+| Basic gives the ranking of 2026-01-04 | | Yes: raw answer stored, and 70 of 70 prices agree with Binance's close of that day | |
+| Inactive assets in old rankings; written permission to keep them | | | Yes |
 
-## What is left for A3
+## A3: the monthly review
 
-1. ChatGPT audits the last A3 corrections.
-2. Oscar writes the free key in `V2/02 Data Platform/.env` and runs `collect.py` again. It makes one
-   ranking request, documented at one credit, and downloads nothing that is already stored.
-3. Dated sources are needed for each project's pair and class. One common source may serve many.
-   What it leaves out stays uncertain.
+The ranking of 2026-01-04 arrived with 100 consecutive ranks. This settles question 2 of A2: Basic
+does give it, and the FAQ is not right about this endpoint. Oscar's screenshots of 2026-12-27 show the
+Basic plan.
+
+**Result: none of the 20 altcoin places can be settled with the evidence at hand.** Six of the ten
+filters have no dated evidence for any asset, BTC and ETH included.
+
+### Finding S-02: the ranking is historical, its tags are not
+
+Ranks and prices belong to 2026-01-04. The tags belong to the day of the request: they are stamped
+2026-12-27 and name an [SEC-CFTC taxonomy published on 2026-03-17](https://www.sec.gov/newsroom/press-releases/2026-30-sec-clarifies-application-federal-securities-laws-crypto-assets).
+Using them to remove stablecoins or wrapped tokens would bring later information into January. The
+code did so until today; tags of another day now decide nothing. As a hint, they would remove 13 of
+the 100 assets.
+
+### What closes A3
+
+Two rules need the auditor and Oscar. Neither is applied.
+
+| Need | Proposal |
+| --- | --- |
+| Pair of each project | Its listing notice, plus daily candles without a hole from the listing to the cut-off. A reused ticker leaves a hole, as LUNA did |
+| Class of each asset | A later source counts for the past if it describes how the asset was designed and the asset already existed at the cut-off |
+
+With them, about 30 ranked assets need a listing notice, and one more free download from Binance.
+Without them, A3 can still be delivered as it is: a review whose list is entirely unverified.
 
 ## For O-3, O-4 and O-5, without deciding them
 
 | ID | What is known now |
 | --- | --- |
 | O-3 | The field exists and is free. Its effect on smaller assets needs A3. S-01 affects it slightly: up to 2% on a daily candle in the pilots |
-| O-4 | Binance's public spot archive is described as [candles, trades and aggregate trades](https://gitee.com/maxsys_admin/binance-public-data), with no order book. No free dated source for past spread or supply concentration was found, and the search was limited. BTC and ETH would then stay unverified on those checks |
-| O-5 | The ranking returns [tags and platform](https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency/) per asset. Whether the tags separate gold or stock tokens reliably needs A3 |
+| O-4 | Binance's public spot archive is described as [candles, trades and aggregate trades](https://gitee.com/maxsys_admin/binance-public-data), with no order book. No free dated source for past spread or supply concentration was found, and the search was limited. A3 confirms the effect: BTC and ETH pass class, pair, volume and 12 months, and stay unverified on the other six |
+| O-5 | Today's tags do separate gold tokens in this ranking, but they are not of the ranking day (S-02) |
 
-P-13, how many checks have evidence, cannot be counted until A3 runs.
+P-13: of 1,000 checks, 100 assets by 10 filters, **8 have evidence**, four each for BTC and ETH.
 
 ## Not verified
 
-- Every CoinMarketCap response. The meaning of its error codes and tag names is also unconfirmed.
-- Whether old rankings keep assets that are inactive today, and whether tags are those of the day.
+- The meaning of CoinMarketCap's error codes, and any ranking other than 2026-01-04.
+- Whether old rankings keep assets that are inactive today.
 - Binance's terms of use for keeping its public data.
 - Whether S-01 also affects BTCUSDT and ETHUSDT, whose archive files for those dates were not downloaded.
 - LUNA, BCHSV and MATIC listing times come from the project or press; the first candles agree with them.
@@ -128,16 +151,17 @@ P-13, how many checks have evidence, cannot be counted until A3 runs.
 | --- | --- |
 | `test_stage_a.py`, Oscar's Mac, commit `863aa5e` | 38 tests, OK, none skipped |
 | `collect.py`, Oscar's Mac, Python 3.14.4, 15:22 to 15:25 UTC | `finished: 1587 files, 0 not obtained. Nothing pending.` 21 MB in `data/raw/v2_stage_a/` |
-| `analyze.py`, Python 3.11.18 | A4 and A1 written; A3 written as an attempt without credentials |
+| `collect.py` again with the key, 15:41 UTC | `A3: ranking 2026-01-04: ok. HTTP 200, error_code 0`; 98 pairs asked at Binance; 1,599 files, 0 not obtained |
+| `analyze.py`, Python 3.11.18 | A1, A3 and A4 written. A1 and A4 identical before and after the A3 change |
 | Separate script that does not use `analyze.py` or `common.py` | Same expected, obtained and missing candles in all 14 rows; no bad checksum or duplicate; daily quote volume equals its 4h candles |
-| `test_stage_a.py` after adding the S-01 table, Python 3.10.12 | 39 tests, OK |
+| `test_stage_a.py` after S-01 and S-02 | 40 tests, OK |
 | `build_status_board.py --check` | Board matches its source documents exactly |
 | `test_status_board_rules.py`, unchanged | 15 PASS, then it stops; 23 of 38 cases not executed. It expects the phase Authorized. Left to General |
 
 ## Limits respected
 
-Nothing paid, no subscription, no key present, no support message sent. Only public Binance data was
-requested. V1, its jobs, PostgreSQL, D2's files, the Memo, the Blueprint and the governance flags were
+Nothing paid, no paid plan, no support message sent. One CoinMarketCap request on the free plan and
+public Binance data. Oscar stored the key himself in the ignored `.env`; Claude did not read that file. V1, its jobs, PostgreSQL, D2's files, the Memo, the Blueprint and the governance flags were
 not changed. No signal, hit, miss, return or profitability was computed. No commit or push by Claude.
 
 Stopped here. Stage B is not prepared.

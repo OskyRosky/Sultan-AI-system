@@ -302,7 +302,8 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | A1, A4 | Oscar ran the tests (38 OK) and `collect.py` on his Mac: 1,587 files, none pending. Both delivered. Counts repeated with a separate script |
 | 2026-12-27 | A1 | Finding S-01: on six dates Binance's archive shows less volume than its live endpoint, up to 11.1% on a 4h candle. Owner decision needed before Stage B |
 | 2026-12-27 | A3 | Not requested: no key present. Open |
-| 2026-12-27 | A5 | Report revision 1.0 delivered |
+| 2026-12-27 | A3 | Oscar stored a free Basic key and ran `collect.py`: ranking of 2026-01-04 obtained, 100 assets, one credit. Finding S-02: its tags are of the request day, so they no longer decide a class. No altcoin place settled. Two rules proposed; A3 stays Open |
+| 2026-12-27 | A5 | Report revision 1.0 delivered; 1.1 after the ranking arrived |
 
 ## Risks
 

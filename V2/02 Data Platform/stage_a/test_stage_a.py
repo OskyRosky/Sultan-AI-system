@@ -454,6 +454,14 @@ class Membership(unittest.TestCase):
                 self.assertEqual(kind, want)
                 self.assertIn(f"published {n['dated']}, effective {n.get('valid_from', 'not stated')}", why)
 
+    def test_tags_of_another_day_decide_nothing(self):
+        for tags in (("stablecoin",), ("layer-1",)):
+            late = dict(asset(5, "A5", tags), last_updated="2026-12-27T15:41:25.491Z")
+            kind, why = analyze.classify(late, None, c.REVIEW["ranking"], CUT)
+            self.assertEqual((kind, why), ("unverified", "tags are of 2026-12-27, not of the cut-off"))
+        note = dated(value="stablecoin", valid_from="2020-01-01")
+        self.assertEqual(analyze.classify(late, note, c.REVIEW["ranking"], CUT)[0], "stablecoin")   # a dated source still decides
+
     def test_doubt_at_the_20th_place(self):
         base = [asset(n, f"A{n}", () if n == 20 else ("layer-1",)) for n in range(1, 25)]
         r, total = self.run_review(base)

@@ -1,13 +1,13 @@
-# V2.1 Stage A — Audit handoff for ChatGPT Build, 2026-12-27, revision 4
+# V2.1 Stage A — Audit handoff for ChatGPT Build, 2026-12-27, revision 5
 
-From Claude (Build). It replaces revision 3, in commit `863aa5e`, and includes what that one asked.
-Your last review was of commit `b89a968`. Start with the [report](V2_1_STAGE_A_REPORT.md), revision 1.0.
+From Claude (Build). It replaces every earlier revision and includes what they asked.
+Your last review was of commit `b89a968`. Start with the [report](V2_1_STAGE_A_REPORT.md), revision 1.1.
 
 | Criterion | Delivery | What to audit |
 | --- | --- | --- |
 | A1 | Done | [Evidence](../02%20Data%20Platform/stage_a/evidence/A1.md), with real data |
 | A2 | Done, Verified | Nothing new |
-| A3 | Open | Only the two corrections below. No ranking was requested |
+| A3 | Open | The two corrections below, finding S-02 and two proposed rules. [Counts](../02%20Data%20Platform/stage_a/evidence/A3.md) |
 | A4 | Done | [Evidence](../02%20Data%20Platform/stage_a/evidence/A4.md), with real data, and one correction below |
 | A5 | Done | Is the answer supported, and is delivering it with A3 open acceptable? |
 
@@ -35,12 +35,32 @@ On six dates Binance's archive shows fewer trades and less volume than its live 
 on a 4h candle. Prices agree. The scope's definition of a final candle does not foresee it. The new
 section of A1 lists every case; `disagreements()` and its test were added after Oscar's run.
 
+## 4. A3: the ranking arrived, and S-02
+
+- Basic returned the ranking of 2026-01-04: 100 assets, one credit. 70 of 70 prices agree with
+  Binance's close of that day.
+- **S-02.** The tags are of the request day, 2026-12-27, and name an SEC-CFTC taxonomy of March 2026.
+  By your own rule on later sources they cannot decide January. `classify()` now ignores tags that are
+  not stamped with the ranking day; test `test_tags_of_another_day_decide_nothing`.
+- Consequence: no altcoin place is settled, and stablecoins are not removed either.
+
+**Please rule on two proposals, not applied:**
+
+1. **Pair.** Listing notice plus daily candles without a hole from the listing to the cut-off proves
+   that the pair still belonged to the project.
+2. **Class.** A later source counts for the past if it describes the asset's design and the asset
+   existed at the cut-off.
+
+If you reject them, is A3 acceptable as a review whose list is entirely unverified?
+
+The names are in `data/raw/v2_stage_a/derived/review_2026-01-04.json`, outside Git. Do not read `.env`.
+
 ## Test results
 
 | Run | Result |
 | --- | --- |
 | `test_stage_a.py`, Oscar's Mac, before the S-01 table | 38 OK |
-| Same, after it, Python 3.10.12 | 39 OK. With local servers forbidden, 1 is skipped |
+| Same, now, Python 3.11.18 | 40 OK. With local servers forbidden, 1 is skipped |
 | `build_status_board.py --check` | Passes |
 | `test_status_board_rules.py`, unchanged | 15 PASS, then stops. Left to General |
 

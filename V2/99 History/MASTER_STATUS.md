@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.20
+- Document revision: 0.21
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: only V2.1 Stage A
@@ -354,7 +354,7 @@ was altered. Never edit the board by hand; the documents are right.
 | Block | Work | Chat | Type | Delivery | Technical dependency | Phase | Waiting on | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: findings P-01 and P-02 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
-| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | In progress | ChatGPT: audit A1, A4, A5 and the A3 corrections. Owner: free ranking key for A3; finding S-01 | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
+| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | In progress | ChatGPT: audit A1, A4, A5 and A3 so far. Owner and ChatGPT: findings S-01 and S-02 and the two rules proposed for A3 | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Not started | V2.1 | — |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Not started | V2.2 | — |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
@@ -403,6 +403,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.21 | 2026-12-27 | V2.1 A3: ranking of 2026-01-04 obtained on the free plan. Its tags are not historical (S-02), so no altcoin place is settled. A3 open. |
 | 0.20 | 2026-12-27 | V2.1 Stage A: A1, A4 and A5 delivered with real Binance data, audit pending. A3 open. Interim working arrangement recorded in the decision log. |
 | 0.19 | 2026-12-27 | Re-audit of the V2.1 tools: two findings in A3 and one in A4 corrected, waiting for re-audit. A2 Verified; A1, A3, A4 and A5 open. |
 | 0.18 | 2026-12-27 | ChatGPT verified A2 of V2.1. Three audit findings on the Stage A tools corrected, waiting for re-audit. A1, A3, A4 and A5 open; no provider contacted. |

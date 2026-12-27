@@ -216,7 +216,9 @@ def a1():
 # Without `valid_to`, the source proves the fact only up to its publication. Days start at 00:00 UTC.
 REMOVED = ("stablecoin", "wrapped", "tokenised asset (O-5)")
 CLASSES = REMOVED + ("crypto asset",)
-# Tag names are not confirmed against a real answer. An unknown tag proves nothing.
+# An unknown tag proves nothing. The real answer of 2026-12-27 carries tags of the day of the request,
+# not of the ranking: they name an SEC-CFTC taxonomy of March 2026. So tags count only if the asset is
+# stamped with the ranking day; otherwise they are a hint and decide nothing.
 TAGS = {"stablecoin": "stablecoin", "wrapped-tokens": "wrapped", "tokenized-gold": "tokenised asset (O-5)",
         "tokenized-stock": "tokenised asset (O-5)", "tokenized-commodities": "tokenised asset (O-5)",
         "mineable": "crypto asset", "layer-1": "crypto asset", "layer-2": "crypto asset",
@@ -261,7 +263,8 @@ def classify(asset, note, day, cut):
     """(class or 'unverified', evidence). Missing, unknown or contradictory evidence is unverified,
     and so is a source, earlier or later, whose stated period does not reach the cut-off."""
     tags = [t if isinstance(t, str) else (t or {}).get("slug", "") for t in asset.get("tags") or []]
-    known = {TAGS[t] for t in tags if t in TAGS}
+    stamp = str(asset.get("last_updated") or "")[:10]
+    known = {TAGS[t] for t in tags if t in TAGS} if stamp == day else set()
     removed = known & set(REMOVED)
     found = removed or known
     usable = is_dated(note) and note.get("value") in CLASSES
@@ -273,6 +276,8 @@ def classify(asset, note, day, cut):
         return found.pop(), f"tags of the ranking of {day}: {', '.join(t for t in tags if t in TAGS)}"
     if usable:
         return "unverified", f"does not cover the cut-off: {cite(note)}"
+    if tags and stamp != day:
+        return "unverified", f"tags are of {stamp or 'an unknown day'}, not of the cut-off"
     return "unverified", "no tags in the ranking" if not tags else "tags do not settle the class"
 
 
@@ -413,11 +418,17 @@ def a3():
     private.write_text(json.dumps(dict(summary=total, rows=rows), default=str, indent=1))
     kept = [r for r in rows if "checks" in r]
     count = lambda f, group=rows: sum(1 for r in group if f(r))
-    same_day = count(lambda a: str(a.get("last_updated") or a["quote"]["USD"].get("last_updated") or "").startswith(c.REVIEW["ranking"]), data)
+    same_day = count(lambda a: str(a.get("last_updated") or "").startswith(c.REVIEW["ranking"]), data)
+    source, cut = pair_candles(log), c.ms(c.REVIEW["last"]) + c.STEP["1d"]
+    closes = [(a, source(a["symbol"] + "USDT")[1]) for a in data]
+    closes = [(a, week) for a, week in closes if cut - c.STEP["1d"] in week]
+    today = count(lambda a: classify(dict(a, last_updated=c.REVIEW["ranking"]), None, c.REVIEW["ranking"], cut)[0] in REMOVED, data)
     plain = lambda x: ", ".join(map(str, x)) or "none"
     text = ("# A3 evidence: counts only\n\nReview of 2026-01-05, ranking of 2026-01-04. O-1 to O-5 are applied as proposals; none is decided. "
             "The asset table stays outside Git until CoinMarketCap answers on retention.\n\n" + table(["Quantity", "Value"], [
-                ["Assets in the snapshot", len(data)], ["Of those, stamped with the ranking day", same_day], ["Received", entry["received"]],
+                ["Assets in the snapshot", len(data)], ["Of those, with tags stamped on the ranking day", same_day],
+                ["Prices within 5% of Binance's close of the ranking day, same ticker", f"{count(lambda x: close_to(x[0], x[1], cut), closes)} of {len(closes)}"],
+                ["Assets that today's tags would remove, a hint only", today], ["Received", entry["received"]],
                 ["Altcoins certainly in the 20", total["members"]], ["Altcoins whose place is uncertain", total["uncertain_members"]],
                 ["Places not settled, of 20", total["open_places"]],
                 ["Positions settled exactly", plain(total["fixed_positions"])], ["Positions not settled exactly", plain(total["uncertain_positions"])],
