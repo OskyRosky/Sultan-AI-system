@@ -123,6 +123,10 @@ CREATE TABLE IF NOT EXISTS market.structure (
     FOREIGN KEY (pair, market, timeframe, open_time) REFERENCES market.candles
 );
 
+-- Added on 2026-12-27 after ChatGPT's audit. Rule 1.0 needs 150 earlier candles; before that nothing is given.
+ALTER TABLE market.structure ADD COLUMN IF NOT EXISTS enough_history BOOLEAN;
+ALTER TABLE market.structure ADD COLUMN IF NOT EXISTS volume_ratio DOUBLE PRECISION;   -- of the reaction: times the mean of the 20 candles before
+
 -- Open this one first: what there is of each asset, and whether it is up to date.
 CREATE OR REPLACE VIEW market.coverage AS
 SELECT a.pair, a.market, t.timeframe, s.candles, s.first_candle, s.last_candle,
@@ -158,16 +162,24 @@ CREATE OR REPLACE VIEW market.reading AS
 SELECT DISTINCT ON (c.pair, c.market, c.timeframe)
        c.pair, c.timeframe, s.condition, c.close, s.support_low, s.support_high, s.resistance_low, s.resistance_high,
        s.support_reaction, s.resistance_reaction, s.broken_level, c.open_time, c.market,
-       w.mean_7d < 50000000 AS little_volume, round(w.mean_7d / 1000000, 1) AS million_usdt_per_day,
+       CASE WHEN c.market = 'spot' AND w.whole THEN w.mean_7d < 50000000 END AS little_volume,   -- NULL: cannot be said, see volume_note
+       round(w.mean_7d / 1000000, 1) AS million_usdt_per_day,
        c.close < s.support_low AS support_lost,            -- the rule names the nearest zone even if price
-       c.close > s.resistance_high AS resistance_passed    -- has already gone through it; it cannot react then
+       c.close > s.resistance_high AS resistance_passed,   -- has already gone through it; it cannot react then
+       s.enough_history, s.volume_ratio,
+       CASE WHEN w.whole IS NOT TRUE THEN 'unverified: not seven final days in a row up to yesterday'
+            WHEN c.market = 'spot' THEN 'spot'
+            ELSE 'perpetual contract: not comparable with the spot floor' END AS volume_note
 FROM market.candles c
 JOIN market.assets a USING (pair, market)
 LEFT JOIN market.structure s USING (pair, market, timeframe, open_time)
-LEFT JOIN LATERAL (
-    SELECT avg(volume_usdt) AS mean_7d FROM (
-        SELECT volume_usdt FROM market.candles d
-        WHERE d.pair = c.pair AND d.market = c.market AND d.timeframe = '1d' ORDER BY open_time DESC LIMIT 7) last_week
+LEFT JOIN LATERAL (                                        -- seven complete UTC days, the last one being yesterday
+    SELECT avg(volume_usdt) AS mean_7d,
+           count(*) = 7 AND bool_and(confirmed_at IS NOT NULL) AS whole
+    FROM market.candles d
+    WHERE d.pair = c.pair AND d.market = c.market AND d.timeframe = '1d'
+      AND d.open_time >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' - interval '7 days'
+      AND d.open_time < date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
 ) w ON TRUE
 WHERE a.active
 ORDER BY c.pair, c.market, c.timeframe, c.open_time DESC;

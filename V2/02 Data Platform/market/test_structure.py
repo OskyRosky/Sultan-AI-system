@@ -8,7 +8,9 @@ import unittest
 import numpy as np
 import pandas as pd
 
+import check_structure as K
 import structure as S
+import verify_structure
 from test_indicators import D2, Stored as Base, walk
 from test_market import DSN
 
@@ -25,7 +27,7 @@ def dated(d):
 
 class Rule(unittest.TestCase):
     def against_reference(self, d):
-        x, s = S.calculate(d, "4h"), R.Series(d.assign(timestamp=d.t))
+        x, s = S.calculate(d, "4h", warm_up=True), R.Series(d.assign(timestamp=d.t))
         state = R.structure(s, R.CORRECTED)[:-1]
         self.assertEqual(list(x.condition), [WORDS[r["state"]] for r in state])
         self.assertEqual(list(x.broken_level), [r["pending"]["level"] if r["pending"] else None for r in state])
@@ -40,6 +42,7 @@ class Rule(unittest.TestCase):
         mine = {(t, side): (x[f"{name}_reaction"][t] == "high volume", x[f"{name}_distance"][t])
                 for side, name in (("alcista", "support"), ("bajista", "resistance")) for t in range(len(d)) if x[f"{name}_reaction"][t]}
         self.assertEqual(mine, reactions)
+        self.assertEqual(K.differences(d, x)[0].total() if hasattr(K.Counter, "total") else sum(K.differences(d, x)[0].values()), 0)
         return x, len(mine)
 
     def test_random_charts(self):
@@ -65,7 +68,49 @@ class Rule(unittest.TestCase):
 
     def test_flat_chart_says_nothing(self):
         d = dated(pd.DataFrame(1.0, index=range(300), columns=["open", "high", "low", "close", "volume"]))
-        self.assertTrue(S.calculate(d, "4h").isna().all().all())             # no range, so no ATR to measure with
+        x = S.calculate(d, "4h")
+        self.assertTrue(x.drop(columns="enough_history").isna().all().all())  # no range, so no ATR to measure with
+        self.assertEqual(x.enough_history.sum(), 150)
+
+    def test_nothing_is_given_before_150_candles_but_the_trend_is_remembered(self):
+        remembered = 0
+        for seed in range(6):
+            d = dated(walk(400, seed=seed))
+            x, early = S.calculate(d, "4h"), S.calculate(d, "4h", warm_up=True)
+            self.assertEqual(list(x.enough_history), [False] * 150 + [True] * 250)
+            self.assertTrue(x.iloc[:150].drop(columns="enough_history").isna().all().all())
+            self.assertGreater(early.condition.iloc[:150].notna().sum(), 50)
+            pd.testing.assert_frame_equal(x.iloc[150:], early.iloc[150:])
+            since = x.broken_since[150]
+            remembered += since is not None and since < d.t[150]
+        self.assertGreater(remembered, 0)                                    # a break from before candle 150 still counts
+
+    def test_the_test_of_later_candles_catches_deliberate_leaks(self):
+        d = dated(walk(420, seed=2))
+        d["t"] = pd.date_range("2024-01-01", periods=len(d), freq="D", tz="UTC")
+        right = lambda q: S.calculate(q, "1d")  # noqa: E731
+        self.assertEqual(K.moved(right, d, 0), 0)                            # every candle, once the last one known
+        self.assertTrue(all(K.moments(d, 150)[k] for k in ("pivots", "breaks", "recoveries")))
+
+        def hidden(q):                                                       # the auditor's case: only inside each quarter
+            x, after = right(q), q.t.shift(-1)
+            x["condition"] = x.condition.where(~((after.dt.quarter == q.t.dt.quarter) & (q.close.shift(-1) > q.close)), "rising")
+            return x
+        whole = hidden(d)
+        quarters = [int((d.t < c).sum()) for c in pd.to_datetime(["2024-04-01", "2024-07-01", "2024-10-01", "2025-01-01"], utc=True)]
+        self.assertTrue(all(hidden(d.iloc[:n]).equals(whole.iloc[:n]) for n in quarters))   # the first test does not see it
+        self.assertGreater(K.moved(hidden, d, 150), 0)
+
+        real = S.indicators.calculate
+        self.addCleanup(setattr, S.indicators, "calculate", real)
+        for column in ("pivot_low_known", "volume_prev_ratio_20"):           # a pivot before its confirmation, tomorrow's volume
+            S.indicators.calculate = lambda q, tf: real(q, tf).assign(**{column: real(q, tf)[column].shift(-1)})
+            self.assertGreater(sum(K.moved(right, dated(walk(420, seed=k)), 150) for k in (2, 3)), 0, column)
+
+    def test_seven_days_in_a_row(self):
+        d = pd.DataFrame(dict(open_time_utc=[f"2026-12-{n:02d} 00:00" for n in range(15, 28)], volume_usdt=[float(n) for n in range(15, 28)]))
+        self.assertEqual(K.week(d), 23.0)                                    # 20 to 26, not the candle of the 27th
+        self.assertIsNone(K.week(d.drop(index=8)))                           # the 23rd is missing: no older day replaces it
 
 
 @unittest.skipUnless(DSN, "SULTAN_TEST_DSN is not set")
@@ -101,8 +146,34 @@ class Tables(Base):
         self.assertEqual(S.missing(self.db), [])
         same(d)
         self.assertEqual(self.sql("SELECT count(*) FROM market.reading"), [(4,)])
-        S.RULE = 2
+        candles, rows, wrong, kinds, incomplete = verify_structure.verify(self.db)
+        self.assertEqual((candles, rows, wrong, incomplete), (761, 761, {}, 0))
+        self.assertGreater(sum(kinds.values()), 0)
+        self.sql("UPDATE market.structure SET volume_ratio = volume_ratio + 1 WHERE volume_ratio IS NOT NULL")
+        self.assertEqual(verify_structure.verify(self.db)[2], {"volume_ratio": len(self.sql("SELECT 1 FROM market.structure WHERE volume_ratio IS NOT NULL"))})
+        S.RULE += 1
         self.assertEqual(S.update(self.db), 761)
+        self.assertEqual(verify_structure.verify(self.db)[2], {})
+
+    def test_label_of_volume(self):
+        def label():
+            return self.sql("SELECT DISTINCT little_volume, split_part(volume_note, ':', 1) FROM market.reading WHERE pair = 'AAAUSDT'")
+        self.assertEqual(label(), [(None, "unverified")])                    # the test candles are of 2024
+        self.sql("UPDATE market.candles c SET open_time = open_time + (SELECT date_trunc('day', now(), 'UTC') - interval '1 day' - max(open_time) "
+                 "FROM market.candles WHERE timeframe = '1d') WHERE timeframe = '1d'")
+        self.assertEqual(label(), [(None, "unverified")])                    # not final yet
+        self.sql("UPDATE market.candles SET confirmed_at = now()")
+        self.assertEqual(label(), [(True, "spot")])
+        self.sql("UPDATE market.candles SET volume_usdt = 60000000")
+        self.assertEqual(label(), [(False, "spot")])
+        self.sql("DELETE FROM market.candles WHERE timeframe = '1d' AND open_time = date_trunc('day', now(), 'UTC') - interval '3 days'")
+        self.assertEqual(label(), [(None, "unverified")])                    # six days are not seven
+
+    def test_perpetual_volume_gets_no_spot_label(self):
+        self.sql("INSERT INTO market.assets (pair, market) VALUES ('AAAUSDT', 'perpetual')")
+        self.sql("INSERT INTO market.candles SELECT pair, 'perpetual', timeframe, date_trunc('day', now(), 'UTC') - n * interval '1 day', open, high, low, close, volume_base, "
+                 "1, trades, run_id, now(), now(), now() FROM (SELECT * FROM market.candles WHERE pair = 'AAAUSDT' AND timeframe = '1d' LIMIT 1) c, generate_series(1, 7) n")
+        self.assertEqual(self.sql("SELECT little_volume, split_part(volume_note, ':', 1) FROM market.reading WHERE market = 'perpetual'"), [(None, "perpetual contract")])
 
 
 if __name__ == "__main__":

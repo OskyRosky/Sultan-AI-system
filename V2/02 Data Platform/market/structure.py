@@ -16,11 +16,11 @@ import derived
 import indicators
 import load_market as market
 
-RULE = 1                                                # version of this file; rule 1.0 itself is frozen
+RULE = 2                                                # version of this file; rule 1.0 itself is frozen
 HISTORY, MEMORY, HIGH_VOLUME = 150, 120, 1.5            # candles, candles, times the mean of 20
 CONFIRM = indicators.CONFIRM
 SIDES = ("support", "resistance")
-NAMES = ("condition", "broken_level", "broken_since",
+NAMES = ("enough_history", "condition", "broken_level", "broken_since", "volume_ratio",
          *(f"{side}_{x}" for side in SIDES for x in ("low", "high", "pivots", "touches", "reaction", "distance")))
 
 
@@ -57,7 +57,10 @@ def nearest_zone(sign, at, price, close, before, atr):
     return best
 
 
-def calculate(d, timeframe):
+def calculate(d, timeframe, warm_up=False):
+    """One row per candle. Rule 1.0 needs 150 earlier candles: before that, `enough_history` is false and
+    nothing else is given, although the trend is followed from the first candle because a break is
+    remembered. warm_up=True also returns those early states, only to compare with the reference."""
     x = indicators.calculate(d, timeframe)
     high, low, close = d.high.tolist(), d.low.tolist(), d.close.tolist()
     atr, volume = x.atr_14.tolist(), x.volume_prev_ratio_20.tolist()
@@ -67,6 +70,7 @@ def calculate(d, timeframe):
     out, broken = [], None                              # broken: (candle of the break, level)
     for t in range(len(d)):
         row = dict.fromkeys(NAMES)
+        row["enough_history"] = t >= HISTORY
         out.append(row)
         if t:
             for sign, known in ((1, trough[t - 1]), (-1, peak[t - 1])):
@@ -88,8 +92,10 @@ def calculate(d, timeframe):
             broken = None if crossed is None else (crossed, level)
         if broken:
             condition = "indeterminate"
-            row["broken_since"], row["broken_level"] = d.t[broken[0]], broken[1]
-        row["condition"] = condition
+        if t >= HISTORY or warm_up:
+            row["condition"] = condition
+            if broken:
+                row["broken_since"], row["broken_level"] = d.t[broken[0]], broken[1]
 
         if t < HISTORY:
             continue
@@ -107,6 +113,7 @@ def calculate(d, timeframe):
                 reaction = condition in ("falling", "ranging") and close[t - 1] <= top and high[t] >= bottom > close[t]
             if reaction:
                 row[f"{side}_reaction"] = "high volume" if volume[t] >= HIGH_VOLUME else "ordinary volume"
+                row["volume_ratio"] = volume[t]
                 row[f"{side}_distance"] = abs(close[t] - (bottom if sign > 0 else top)) / before
     return pd.DataFrame(out, columns=NAMES, index=d.index, dtype=object).replace({np.nan: None})
 
@@ -131,10 +138,10 @@ def main():
     print(f"{update(db)} rows of structure written.")
     left = missing(db)
     with db, db.cursor() as q:
-        q.execute("SELECT count(*), count(DISTINCT pair), count(condition), count(support_reaction) + count(resistance_reaction), "
+        q.execute("SELECT count(*), count(DISTINCT pair), count(condition), count(*) FILTER (WHERE NOT enough_history), count(support_reaction) + count(resistance_reaction), "
                   "(SELECT count(*) FROM market.candles) FROM market.structure")
-        rows, assets, known, reactions, candles = q.fetchone()
-    print(f"{assets} assets, {rows} of {candles} candles read, {known} with a condition, {reactions} reactions at a zone.")
+        rows, assets, known, early, reactions, candles = q.fetchone()
+    print(f"{assets} assets, {rows} of {candles} candles read, {known} with a condition, {early} without enough history, {reactions} reactions at a zone.")
     ok = not left and rows == candles
     print("RESULT: OK" if ok else "RESULT: FAILED\n" + "\n".join(left))
     return 0 if ok else 1

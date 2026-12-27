@@ -161,7 +161,7 @@ def a1():
                 span = range(a, b + 1, step)
                 in_btc = sum(t in btc[tf] for t in span)
                 holes.append([i["id"], tf, c.utc(a), c.utc(b + step), n, ", ".join(sorted({state(t) for t in span})), sum(t in daily for t in span), sum(t in live for t in span),
-                              "exchange-wide: BTCUSDT also missing" if in_btc == 0 else "only this pair" if in_btc == n else "partly"])
+                              "BTCUSDT also missing" if in_btc == 0 else "only this pair" if in_btc == n else "partly"])
             if i["end"]:
                 t = expected[-1]
                 notes.append(f"{i['id']} {tf}: trading stopped inside the candle that opens {c.utc(t)}, "
@@ -190,7 +190,11 @@ def a1():
              "Verified candles come only from monthly archive files that match Binance's published checksum. The last column compares them with the live endpoint.\n\n"
              "## Every missing stretch\n\n") + (table(
         ["Interval", "Candle", "Missing from", "Until", "Candles", "Monthly file", "In verified daily archive", "In live endpoint", "Same time in BTCUSDT (V1)"], holes) if holes else "None.")
-    text += "\n\n## Candles where the archive and the live endpoint differ\n\n" + (table(
+    prices, volume = {"open", "high", "low", "close"}, {"base", "quote", "trades"}
+    by = lambda names: [r for r in differ_rows if names & set(r[3].split(", "))]
+    text += (f"\n\n## Candles where the archive and the live endpoint differ\n\nVolume or trades: {len(by(volume))} candles, on "
+             f"{len({r[2][:10] for r in by(volume)})} dates. Prices: {len(by(prices))} candles. Both sources are kept; which one is "
+             "historically right is not established.\n\n") + (table(
         ["Interval", "Candle", "Opens", "Fields that differ", "Trades, archive", "Trades, live", "Base volume, live over archive", "Quote volume, live over archive"],
         differ_rows) if differ_rows else "None.")
     text += "\n\n## Monthly files that are not evidence\n\n" + (table(["Interval", "Candle", "Month", "State"], unusable) if unusable else "None.")
@@ -215,14 +219,17 @@ def a1():
 # `dated` is the publication date; `valid_from` and `valid_to` are the period the source speaks about.
 # Without `valid_to`, the source proves the fact only up to its publication. Days start at 00:00 UTC.
 #
-# Three rules are PROPOSED and applied only to a second, separate result (`proposed`), never to the strict one:
+# Two rules are PROPOSED and applied only to a second, separate result (`proposed`), never to the strict one.
+# ChatGPT asked to correct both on 2026-12-27:
 #   P-A  a listing notice and daily candles with trades, without one missing day, from the listing to the
-#        cut-off, prove that the pair still belonged to the project.
-#   P-B  a source of any date that describes the asset's design ("design": true) gives its class, if
-#        CoinMarketCap had already added the asset at the cut-off.
-#   P-C  a dated source that says the asset was not on Binance spot, or gives a later debut or an earlier
-#        withdrawal, proves absence if its known ticker ("ticker") has no candle in the window in the live
-#        endpoint nor in the archive.
+#        cut-off, prove that the pair still belonged to the project. Every known interval counts: a
+#        withdrawal after that listing, a period without pair or a change of pair stops it, and only a
+#        later, dated relisting starts it again.
+#   P-B  a source published later that describes the asset's design ("design": true) gives its class only
+#        if it states since when ("valid_from"), on or before the ranking day, and CoinMarketCap had
+#        already added the asset.
+# P-C, absence from missing candles or an unknown ticker, was rejected by ChatGPT and removed: a ticker
+# without candles says nothing about the project. Absence needs a dated source that covers the cut-off.
 REMOVED = ("stablecoin", "wrapped", "tokenised asset (O-5)")
 CLASSES = REMOVED + ("crypto asset",)
 # An unknown tag proves nothing. The real answer of 2026-12-27 carries tags of the day of the request,
@@ -266,6 +273,30 @@ def opening(e):
         return None
 
 
+def still_listed(entries, cut):
+    """P-A: the one listing that nothing dated has closed before the cut-off, as (start, entry), or None."""
+    try:
+        dated = [e for e in entries if is_dated(e)]
+        ends = [(e["pair"], c.ms(e["valid_to"])) for e in dated if e.get("pair") and e.get("valid_to")]
+        ends += [(None, c.ms(e["valid_from"])) for e in dated if "pair" in e and e["pair"] is None and e.get("valid_from")]
+        opened = [(opening(e), e) for e in dated if e.get("pair") and opening(e) is not None and opening(e) < cut]
+    except (KeyError, TypeError, ValueError):
+        return None                                  # an interval that cannot be read is not ignored
+    left = [(start, e) for start, e in opened if not any(pair in (e["pair"], None) and start < end < cut for pair, end in ends)]
+    if len({e["pair"] for _, e in left}) != 1:
+        return None                                  # none, or a change of pair without a dated end
+    return max(left, key=lambda x: x[0])
+
+
+def designed(asset, note, day):
+    """P-B: the source describes the design and says that it was so on or before the ranking day."""
+    try:
+        return bool(note.get("design") and c.ms(note["valid_from"]) <= c.ms(day) and not note.get("valid_to")
+                    and "" < str(asset.get("date_added") or "")[:10] <= day)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def covers(e, cut):
     p = period(e)
     return p is not None and p[0] < cut <= p[1]
@@ -285,7 +316,7 @@ def classify(asset, note, day, cut, proposed=None):
     removed = known & set(REMOVED)
     found = removed or known
     usable = is_dated(note) and note.get("value") in CLASSES
-    by_design = proposed and usable and note.get("design") and "" < str(asset.get("date_added") or "")[:10] <= day
+    by_design = proposed and usable and designed(asset, note, day)
     if usable and (covers(note, cut) or by_design):
         if found and note["value"] not in found:
             return "unverified", f"tags say {', '.join(sorted(found))}, but {note['value']}: {cite(note)}"
@@ -308,12 +339,9 @@ def locate(asset, note, candles, cut, proposed=None):
     known = [e for e in c.listings(note) if "pair" in e and period(e)]
     now, by = [e for e in known if covers(e, cut)], ""
     if proposed and not now:
-        for e in c.listings(note):                   # a notice may be published before the pair opens
-            if e.get("pair") and opening(e) and opening(e) < cut and proposed["unbroken"](e["pair"], opening(e), cut):
-                now, by = [e], ", by P-A"
-        if not now and any(is_dated(e) and e.get("pair", "") is None and e.get("ticker") and proposed["silent"](e["ticker"]) for e in c.listings(note)):
-            e = next(e for e in c.listings(note) if e.get("pair", "") is None and e.get("ticker"))
-            return "absent", f"{e['ticker']} without candles in both Binance sources, and {e['source']}, published {e['dated']}, by P-C", None
+        found = still_listed(c.listings(note), cut)  # a notice may be published before the pair opens
+        if found and proposed["unbroken"](found[1]["pair"], found[0], cut):
+            now, by = [found[1]], ", by P-A"
     if not now:
         guess = asset["symbol"] + "USDT"
         state, rows, _ = candles(guess)
@@ -423,20 +451,14 @@ def pair_candles(log):
 
 
 def pair_history(log):
-    """What P-A and P-C need: is the daily series unbroken, and is a ticker silent in both sources."""
+    """What P-A needs: is the daily series unbroken."""
     def unbroken(pair, start, cut):
         files = sorted((c.RAW / "rest" / "a3").glob(f"{pair}_days_*.json"))
         states = [c.candle_state(p, log) for p in files]
         rows = {t: r for _, page in states for t, r in page}
         return bool(files) and all(s == "ok" for s, _ in states) and all(
             t in rows and rows[t]["trades"] > 0 for t in c.grid(start, cut, c.STEP["1d"]))
-
-    def silent(ticker):
-        live = c.candle_state(c.RAW / "rest" / "a3" / f"{ticker}_week.json", log)[0]
-        return live in ("empty", "ticker unknown") and all(
-            c.archive_state(c.RAW / "archive" / "monthly" / ticker / "1d" / f"{ticker}-1d-{m}.zip", log) == "not published"
-            for m in (c.REVIEW["first"][:7], c.REVIEW["last"][:7]))
-    return dict(unbroken=unbroken, silent=silent)
+    return dict(unbroken=unbroken)
 
 
 def a3():
@@ -482,7 +504,7 @@ def a3():
                 ["Volume result changes with USDT at 0.95 or 1.05", count(lambda r: r["changes_at_95_105"], kept)],
                 ["Assets inactive today that the snapshot keeps", "unanswered; the single ranking request does not show it"],
                 ["SHA-256 of the raw snapshot", f"`{entry['sha256']}`"], ["SHA-256 of the private table", f"`{c.sha256(private)}`"]]) +
-            "\n\n## With the three proposed rules, not approved\n\nThe table above is strict. This one applies P-A, P-B and P-C, described in `analyze.py`.\n\n" +
+            "\n\n## With the two proposed rules, corrected and not approved\n\nThe table above is strict. This one applies P-A and P-B as corrected after the audit of 2026-12-27, described in `analyze.py`. P-C was rejected and is no longer applied.\n\n" +
             table(["Quantity", "Strict", "Proposed"], [
                 ["Altcoins certainly in the 20", total["members"], total2["members"]],
                 ["Altcoins whose place is uncertain", total["uncertain_members"], total2["uncertain_members"]],

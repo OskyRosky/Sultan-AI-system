@@ -495,14 +495,14 @@ class Membership(unittest.TestCase):
 
 
 class ProposedRules(Membership):
-    """P-A, P-B and P-C change only the second result. Everything in Membership must also hold with them off."""
+    """P-A and P-B change only the second result. Everything in Membership must also hold with them off."""
 
     OLD_NOTICE = dict(pair="A5USDT", valid_from="2020-01-01", source="https://example.org/listing", dated="2020-01-01")
 
-    def decide(self, note, unbroken=True, silent=True, tags=("layer-1",), rule=True, added="2019-01-01", state=("ok", None)):
+    def decide(self, note, unbroken=True, tags=("layer-1",), rule=True, added="2019-01-01", state=("ok", None)):
         a = dict(asset(5, "A5", tags), date_added=added)
         source = lambda p: (state[0], week() if state[0] == "ok" else {}, c.ms("2020-01-01"))
-        proposed = dict(unbroken=lambda *x: unbroken, silent=lambda t: silent) if rule else None
+        proposed = dict(unbroken=lambda *x: unbroken) if rule else None
         rows, _ = analyze.review([a], {"5": note}, source, proposed)
         return next(r for r in rows if r["symbol"] == "A5")
 
@@ -515,16 +515,38 @@ class ProposedRules(Membership):
         ended = dict(self.OLD_NOTICE, valid_to="2022-05-13", dated="2022-05-14")
         self.assertEqual(self.decide({"pair": ended})["pair_state"], "unverified")   # a known end is never bridged
 
-    def test_absence_needs_the_source_and_both_silent_sources(self):
+    def test_every_known_interval_counts(self):
+        def entry(start, end=None, dated=None, pair="A5USDT"):
+            return dict(pair=pair, valid_from=start, valid_to=end, source="https://example.org/notice", dated=dated or end or start)
+        first, withdrawn = self.OLD_NOTICE, entry("2020-01-01", "2023-05-01")
+        for name, entries, expected in (
+                ("listing and a later withdrawal, the auditor's case", [first, withdrawn], "unverified"),
+                ("the same, in the other order", [withdrawn, first], "unverified"),
+                ("withdrawn and listed again", [first, withdrawn, entry("2023-09-22")], "present"),
+                ("withdrawn twice", [first, withdrawn, entry("2023-09-22"), entry("2023-09-22", "2024-06-01")], "unverified"),
+                ("a period without pair", [first, entry("2024-01-01", pair=None)], "unverified"),
+                ("moved to another pair, no end known", [first, entry("2024-01-01", pair="A5NEWUSDT")], "unverified"),
+                ("moved, with the end of the old pair", [first, entry("2020-01-01", "2024-01-01"), entry("2024-01-01", pair="A5NEWUSDT")], "present"),
+                ("withdrawn after the cut-off", [first, entry("2020-01-01", "2026-08-01")], "present"),
+                ("an end that cannot be read", [first, dict(withdrawn, valid_to="May 2023")], "unverified")):
+            with self.subTest(name):
+                self.assertEqual(self.decide({"pair": entries})["pair_state"], expected)
+
+    def test_a_silent_ticker_proves_no_absence(self):
         note = {"pair": dict(pair=None, ticker="A5USDT", source="https://example.org/not-listed", dated="2026-02-06")}
-        gone = ("ticker unknown", None)
-        self.assertEqual(self.decide(note, state=gone)["pair_state"], "absent")
-        self.assertEqual(self.decide(note, silent=False, state=gone)["pair_state"], "unverified")
-        self.assertEqual(self.decide(note, rule=False, state=gone)["pair_state"], "unverified")
-        self.assertEqual(self.decide({}, state=gone)["pair_state"], "unverified")
+        self.assertEqual(self.decide(note, state=("ticker unknown", None))["pair_state"], "unverified")   # P-C, rejected
+        note["pair"]["valid_from"] = "2025-06-01"                                    # the source itself covers the cut-off
+        self.assertEqual(self.decide(note, state=("ticker unknown", None))["pair_state"], "absent")
 
     def test_class_by_design(self):
-        note = {"class": dict(value="crypto asset", design=True, source="https://example.org/design", dated="2026-03-17")}
+        note = {"class": dict(value="crypto asset", design=True, source="https://example.org/design", dated="2026-03-17", valid_from="2019-01-01",
+                              valid_to=None)}
+        strict = {"class": dict(note["class"], dated="2025-06-01")}                  # published too early to cover the cut-off by itself
+        self.assertEqual(self.decide(strict, tags=())["class"], "crypto asset")
+        self.assertEqual(self.decide(strict, tags=(), rule=False)["class"], "unverified")
+        for since in (None, "2026-02-01", "2026-01-05", "soon"):                     # not stated, or later than the ranking
+            self.assertEqual(self.decide({"class": dict(note["class"], valid_from=since)}, tags=())["class"], "unverified", since)
+        note = strict
         self.assertEqual(self.decide(note, tags=())["class"], "crypto asset")
         self.assertEqual(self.decide(note, tags=(), added="2026-02-01")["class"], "unverified")   # did not exist yet
         self.assertEqual(self.decide(note, tags=(), added="")["class"], "unverified")
@@ -534,7 +556,7 @@ class ProposedRules(Membership):
 
 
 class PairHistory(Offline):
-    def test_series_with_a_hole_and_silent_ticker(self):
+    def test_series_with_a_hole(self):
         (c.RAW / "derived").mkdir()
         notes = {"2": {"pair": dict(pair="FTTUSDT", valid_from="2023-09-22 08:00", source="s", dated="2023-09-21")}}
         (c.RAW / "derived" / "a3_evidence.json").write_text(json.dumps(notes))
@@ -545,7 +567,6 @@ class PairHistory(Offline):
         self.assertTrue(h["unbroken"]("FTTUSDT", c.ms("2023-09-22 08:00"), CUT))
         self.assertFalse(h["unbroken"]("FTTUSDT", c.ms("2022-11-01"), CUT))          # the hole between its two listings
         self.assertFalse(h["unbroken"]("NEVERUSDT", c.ms("2023-09-22"), CUT))        # nothing downloaded
-        self.assertEqual((h["silent"]("NEVERUSDT"), h["silent"]("GONEUSDT"), h["silent"]("FTTUSDT")), (True, False, False))
         page = c.RAW / "rest/a3/FTTUSDT_days_000.json"
         page.write_text(page.read_text() + " ")                                     # changed on disk
         self.assertFalse(analyze.pair_history(c.read_log())["unbroken"]("FTTUSDT", c.ms("2023-09-22 08:00"), CUT))
