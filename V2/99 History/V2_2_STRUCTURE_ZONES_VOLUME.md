@@ -3,7 +3,7 @@
 - Chat: Build
 - Type: Implementation
 - Status: authorized by the owner on 2026-12-27 while ChatGPT is unavailable. ChatGPT still has to review
-  this scope, and what it corrects is changed afterwards. Steps 1 to 3 are built; no criterion is claimed yet
+  this scope, and what it corrects is changed afterwards. Criteria 1 to 4, 7 and 8 are delivered; 5, 6 and 9 are open
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen. This block applies it and changes nothing in it
 
@@ -59,7 +59,9 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | Date | Step | Entry |
 | --- | --- | --- |
 | 2026-12-27 | 1 to 3 | `structure.py` written from the text of rule 1.0, by an author who had also read the reference code. On the 524,618 candles of the 29 assets: no difference from the frozen reference in condition, broken level, zones or reactions, and the same research cases as the table above. 5 tests of its own OK, among them recomputing without later candles. Rehearsed on a disposable PostgreSQL. Oscar then ran it on `sultan_ai`: 524,618 candles read, 522,963 with a condition, 19,868 reactions at a zone, the same totals as the rehearsal |
-| 2026-12-27 | 4 | [Visual review](V2_2_VISUAL_REVIEW.html) prepared by `visual_review.py`: 24 charts of BTC, ETH, SOL, ADA, LINK and PEPE. Half end at the latest candle, half at one past reaction each, drawn with a fixed seed among those before 2026. Assets, dates and seed were written before any chart was drawn. Nothing after the judged candle is in the file. Waiting for the owner's answers |
+| 2026-12-27 | 4 | [Visual review](V2_2_VISUAL_REVIEW.html) prepared by `visual_review.py`: 24 charts of BTC, ETH, SOL, ADA, LINK and PEPE. Half end at the latest candle, half at one past reaction each, drawn with a fixed seed among those before 2026. Assets, dates and seed were written before any chart was drawn. Nothing after the judged candle is in the file. The owner's answer, the same day: he saw the charts, likes them and approves them ("lo apruebo, lo valido"). It is a general approval: he gave no answer chart by chart and named no zone to change, nor did he say that he compared them with TradingView |
+| 2026-12-27 | 1 to 3 | `check_structure.py` run on the real candles: no difference from the reference, 1,126 recomputations without later candles all identical. [Evidence](V2_2_EVIDENCE.md) |
+| 2026-12-27 | — | Criterion 5 asks for an implementation written from the text of the rule. `structure.py` was, but its author had read the reference code before. The auditor decides whether it counts or a separate one is needed |
 | 2026-12-27 | 2 | Seen in the data: rule 1.0 names the nearest qualifying zone even when price has already gone through it, so a support can lie above the price. It cannot give a reaction then. The view marks it as lost; the rule is unchanged |
 
 ## Gates
@@ -80,14 +82,14 @@ or Rejected and must match the audit record. All are mandatory.
 
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
-| 1 | The condition of every candle of the 29 assets, on both timeframes, equals the frozen reference, broken trends and their recovery included. Candles without enough history say so | — | Open | Pending |
-| 2 | For every candle, the support and the resistance zone that rule 1.0 would use equal the frozen reference: edges, pivots and touches. No zone is also a stated result | — | Open | Pending |
-| 3 | Every reaction is stored with side, condition, zone, volume ratio and distance, and equals the frozen reference. For BTC and ETH before 2026 the research cases are 71/192 and 82/188 on 4h, and 11/57 and 10/32 on 1D | — | Open | Pending |
-| 4 | No later candle is used: at 20 cut-off dates per timeframe, fixed before the test, everything recomputed without the later candles is identical | — | Open | Pending |
+| 1 | The condition of every candle of the 29 assets, on both timeframes, equals the frozen reference, broken trends and their recovery included. Candles without enough history say so | [Evidence](V2_2_EVIDENCE.md) | Done | Pending |
+| 2 | For every candle, the support and the resistance zone that rule 1.0 would use equal the frozen reference: edges, pivots and touches. No zone is also a stated result | [Evidence](V2_2_EVIDENCE.md) | Done | Pending |
+| 3 | Every reaction is stored with side, condition, zone, volume ratio and distance, and equals the frozen reference. For BTC and ETH before 2026 the research cases are 71/192 and 82/188 on 4h, and 11/57 and 10/32 on 1D | [Evidence](V2_2_EVIDENCE.md) | Done | Pending |
+| 4 | No later candle is used: at 20 cut-off dates per timeframe, fixed before the test, everything recomputed without the later candles is identical | [Evidence](V2_2_EVIDENCE.md) | Done | Pending |
 | 5 | A second implementation, written from the text of rule 1.0 and not from the reference code, gives the same conditions, zones and reactions on six assets fixed in advance. Every difference is explained; an unexplained one fails | — | Open | Pending |
 | 6 | The automatic job adds the new candles by itself and recomputes what a corrected candle changes. Running it twice changes nothing | — | Open | Pending |
-| 7 | One report shows, per asset and timeframe: first usable date, share of candles in each condition, reactions with high and ordinary volume, and the labels of little volume and perpetual contract | — | Open | Pending |
-| 8 | Visual review: charts of six assets on both timeframes, with dates fixed in advance and without any candle after the one judged. The owner compares them with TradingView and his remarks are recorded. A remark never changes a parameter here: that needs a new rule version | — | Open | Pending |
+| 7 | One report shows, per asset and timeframe: first usable date, share of candles in each condition, reactions with high and ordinary volume, and the labels of little volume and perpetual contract | [Evidence](V2_2_EVIDENCE.md) | Done | Pending |
+| 8 | Visual review: charts of six assets on both timeframes, with dates fixed in advance and without any candle after the one judged. The owner compares them with TradingView and his remarks are recorded. A remark never changes a parameter here: that needs a new rule version | [Charts](V2_2_VISUAL_REVIEW.html), and his answer in the execution log | Done | Pending |
 | 9 | No hit, miss, target reached or return is computed, 2026 included. No order, no paid service, V1 and governance flags unchanged | — | Open | Pending |
 
 ## Audit record

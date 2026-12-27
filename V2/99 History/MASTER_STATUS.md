@@ -355,7 +355,7 @@ was altered. Never edit the board by hand; the documents are right.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: findings P-01 and P-02 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
 | V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | In progress | ChatGPT: audit A1, A4, A5 and A3 so far. Owner and ChatGPT: findings S-01 and S-02 and the three rules proposed for A3 | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
-| V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | In progress | ChatGPT: review of the scope | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
+| V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | In progress | ChatGPT: review of the scope and audit of criteria 1 to 4, 7 and 8 | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Not started | V2.2 | — |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
