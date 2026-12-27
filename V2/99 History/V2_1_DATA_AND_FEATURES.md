@@ -307,6 +307,7 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | A3 | Three rules (P-A, P-B, P-C) written as proposals, in a second result apart from the strict one. Evidence collected for the 32 assets that decide the 20 places, outside Git. `collect.py` now asks for the daily series since listing; its download is pending on Oscar's Mac. Open |
 | 2026-12-27 | A3 | Oscar ran `collect.py`: 20 of 20 daily series unbroken. Strict result: 0 places settled. Under the proposed rules: 20 settled, 7 altcoins above the floor. Open until the rules are ruled on. Report revision 1.2 |
 | 2026-12-27 | Owner instruction | `candles/collect_candles.py` written for the owner's 29 assets, 4h and 1D; 7 synthetic tests OK. Not run yet against Binance. No Stage B criterion is claimed |
+| 2026-12-27 | Owner instruction | Oscar ran `collect_candles.py`: 29 of 29 assets, 524,618 closed candles ([coverage](../02%20Data%20Platform/candles/COVERAGE.md)). No daily candle missing. 127 4h candles missing, all at 16 times also missing in BTCUSDT. A separate script found the CSV files equal to the raw answers. Two XMR perpetual days differ in volume from their 4h candles. One read each, so not yet Final by this record's definition |
 
 ## Risks
 
