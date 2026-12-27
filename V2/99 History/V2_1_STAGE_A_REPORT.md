@@ -1,23 +1,44 @@
 # V2.1 Stage A — Report
 
-- Date: 2026-12-27. Author: Claude (Build). Revision 0.1, **preliminary**
+- Date: 2026-12-27. Author: Claude (Build). Revision 0.2, **preliminary**
 - Scope: criteria A1 to A5 of the [V2.1 record](V2_1_DATA_AND_FEATURES.md), at zero cost
-- Delivered: A2. Open: A1, A3, A4, A5. Audit verdicts belong to Oscar and ChatGPT
+- A2 delivered, and verified by ChatGPT Build on 2026-12-27. A1, A3, A4 and A5 open
+- Revision 0.2 follows three audit findings on the tools. No market or ranking data exists yet
 
 ## Answer
 
-**Can the data D1 needs be obtained and kept for free? Not the ranking history. Prices: not
-verified yet.**
+**Can the data D1 needs be obtained and kept for free? Not shown for any part. The published
+free window is too short for the ranking history, and nothing authorizes keeping it.**
 
-| Need | Obtain for free | Keep |
-| --- | --- | --- |
-| Rankings before 2026, needed for D2's development cases | **No.** By the documentation, the free plan reaches back one year | Not applicable |
-| Rankings of 2026: 12 monthly reviews, January to December | Documented as yes; the FAQ disagrees. Not tested | Restricted, even while the plan is active |
-| Candles of withdrawn pairs | Expected from Binance's public archive. **Not verified** | No restriction was researched |
-| Traded USDT volume | Documented in the same candles. **Not verified** | Same |
+Three separate questions about rankings:
 
-The free year holds no development month: D2 reserves 2026 for the first evaluation of
-outcomes. Free rankings alone therefore cannot support altcoin research under D1.
+| Question | State |
+| --- | --- |
+| Window published for the free Basic plan | One year of daily rankings, by the API reference. The FAQ implies that free options have no historical data. Older rankings are outside the published window |
+| Access to the ranking of 2026-01-04 | **Unknown.** Never requested. The 403 seen by Claude came from its own session proxy; neither it nor the missing key shows a limit of Basic |
+| Permission to keep rankings | **None confirmed.** Published terms restrict storage while a plan is active and require destruction at the end. No written answer from CoinMarketCap |
+
+| Prices | State |
+| --- | --- |
+| Candles of withdrawn pairs | **Unknown.** Coverage has not been measured |
+| Traded USDT volume | **Unknown.** Position 7 was never read |
+
+The published window holds 12 monthly reviews, all in 2026, the year D2 reserves. It covers no
+development month, so even with access it could not support altcoin research under D1.
+
+## Who established what
+
+| Fact | Verified by ChatGPT | Reported by Claude only | Unknown |
+| --- | --- | --- | --- |
+| Both agreements restrict storage | Yes | | |
+| The API reference announces one year for Basic | Yes | | |
+| FTT/USDT was withdrawn and later relisted | Yes, on Binance's site | Exact times | |
+| V1 base volume mean 16,585.68843 BTC and close x base 1,767,429,948.57 USDT | Yes, from the Parquet files | | |
+| Board matches its documents, at commit `7c6f149` | Yes | After these corrections | |
+| USD 95 for one month; the FAQ's wording; the other listing dates | | Yes | |
+| Behavior of the corrected tools | | 30 synthetic tests | Behavior with real hosts |
+| Assets inactive today inside old rankings | | | Unanswered |
+| Retention permission in writing | | | Not received |
 
 ## Recommendation, preliminary
 
@@ -39,31 +60,39 @@ questions to CoinMarketCap first.
 | # | Delivery | Result | Evidence |
 | --- | --- | --- | --- |
 | A1 | Open | Identity, dates and expected counts are ready. No candle was downloaded | Table below |
-| A2 | Done | Seven questions documented; four remain wholly or partly unanswered by CoinMarketCap. No written confirmation | [A2 evidence](../02%20Data%20Platform/stage_a/evidence/A2.md) |
-| A3 | Open | No free key was available to the tool, and the provider is blocked from the session | — |
+| A2 | Done, Verified | Seven questions documented; four remain wholly or partly unanswered by CoinMarketCap. No written confirmation | [A2 evidence](../02%20Data%20Platform/stage_a/evidence/A2.md) |
+| A3 | Open | The ranking was never requested. No plan or terms restriction on that date has been shown | — |
 | A4 | Open | V1's half is ready. Position 7 was not downloaded | Table below |
 | A5 | Open | This report. It closes when A1 and A4 have results | — |
 
 Why three are open: `api.binance.com`, `data.binance.vision` and `pro-api.coinmarketcap.com`
-answer 403 at the session proxy. As the handoff orders, no way around was tried.
+answered 403 at Claude's session proxy in the first pass. That says nothing about the providers.
+As the handoff orders, no way around was tried. Revision 0.2 requested nothing.
 
-## What Oscar runs
+## Before any download
 
-In Terminal, on the Mac:
+**On hold until the corrections are audited.** Nobody should run `collect.py` yet, with or
+without a key. After the audit, A1 and A4 need no CoinMarketCap key.
 
-```bash
-cd /Users/sultan/Trading/Sultan-AI-system && python3 "V2/02 Data Platform/stage_a/collect.py"
-```
+What the corrected tools do:
 
-It downloads public daily and 4-hour candles for BTCUSDT (seven days) and the pilot pairs,
-from two Binance sources, with checksums, into `data/raw/v2_stage_a/`. It needs only Python 3
-and curl, waits one minute once, and can be repeated. No account, order or payment.
+- **Archive files.** A Binance ZIP counts only if it was downloaded from the archive and matches
+  the checksum file Binance publishes. Collection and analysis both check it. A bad file is moved
+  to `_rejected`, logged, and requested again on the next run.
+- **Ranking.** One request per run: 100 assets on 2026-01-04, documented at one credit, with no
+  automatic retry, and none once it is stored. The calls to `/v1/key/info` and
+  `/v1/cryptocurrency/map` were removed. Without them, whether the ranking keeps assets that are
+  inactive today stays unanswered. Asking for the inactive list would be Oscar's decision.
+- **Failures.** Missing key, invalid key, payment state, network or proxy, blocked access, rate
+  limit, transient error, malformed answer, empty answer and explicit plan restriction are told
+  apart. All leave A3 open. Only the last can support the limitation route, and it also needs
+  dated evidence that the key is on the Basic plan, which the tool cannot provide.
+- **Monthly list.** Counting the 20 places and passing the filters are separate. A failed or
+  empty download, missing tags, a matching ticker or a similar price prove nothing. The project
+  behind each pair needs a dated source.
 
-For A3, before running it: copy `V2/02 Data Platform/.env.example` to `.env` in the same
-folder and write the free key after `CMC_PRO_API_KEY=`. The tool then requests one ranking
-of 100 assets, documented at one credit. Without the key it does everything else.
-
-Claude then runs `analyze.py`, which writes the A1, A3 and A4 tables.
+**Consequence for A3:** those dated sources do not exist yet and must be collected by hand, one
+per ranked asset, after the ranking arrives. Until then every altcoin place will read uncertain.
 
 ## A4 so far
 
@@ -117,33 +146,34 @@ P-13, how many checks have evidence, cannot be counted until A3 runs.
 
 - Every live Binance and CoinMarketCap response. No market data was downloaded.
 - That withdrawn pairs are still in the archive, and that the free key reaches the endpoint.
-- Whether old rankings keep assets that are inactive today.
-- The collector against the real hosts. It was tested only against a synthetic local server.
+- Whether old rankings keep assets that are inactive today, and whether their tags are those of
+  the ranking day or today's.
+- The meaning of CoinMarketCap's error codes and tag names, written from Claude's prior
+  knowledge. An unknown one leaves the result open.
+- That Binance's archive answers `NoSuchKey` for a file it never published. If it does not, those
+  months read as failed, never as absent.
 
-## Commands and results
+## Commands and results, revision 0.2
 
 | Command | Result |
 | --- | --- |
-| `curl https://api.binance.com/api/v3/time` and the other two hosts, from the session | `Received HTTP code 403 from proxy after CONNECT` |
-| `python3 -B test_stage_a.py` | 10 tests, OK, on Python 3.10.12 and 3.11.18. Synthetic data only |
-| `python -B analyze.py` | A4, A1 and A3: `raw data not present, nothing written` |
+| `python3 -B test_stage_a.py`, Python 3.10.12 and 3.11.18 | 30 tests, OK. Synthetic data only |
+| Same, with local servers forbidden | 29 OK, 1 skipped: `test_download_with_curl` |
+| 13 deliberate breaks of the new rules, in temporary copies | All 13 caught by at least one test |
+| Code of commit `7c6f149` on synthetic cases | Reproduces the three findings: 31 candles counted despite a wrong checksum; an empty download read as no pair; an invalid key read as a free-plan failure |
+| `python -B analyze.py` | A4, A1 and A3: `raw data missing or incomplete, nothing written` |
 | `python3 -B build_status_board.py --check` | Board matches its source documents exactly |
-| `python3 -B test_status_board_rules.py`, before any change | 38 PASS, 0 FAIL |
-| Same, after V2.1 moved to In progress | **15 PASS, then it stops with `AssertionError`** in "V2.2 authorized with only D1 decided" |
-| Same, temporary copy with the phase text adapted | 35 PASS, 3 FAIL: those cases withdraw the authorization while A2 is Done, and the board correctly refuses |
-| Same, temporary copy that also reopens A2 in those cases | 38 PASS, 0 FAIL |
+| `python3 -B test_status_board_rules.py`, unchanged | **15 PASS, then it stops with `AssertionError`** in "V2.2 authorized with only D1 decided"; 23 of 38 cases not executed. Same cause as before: it looks for the phase Authorized. Left to General |
 
-The board test looks for the literal text `| D1 | Authorized |`, which the ordered phase
-change removed. Every failure comes from the state moving on, not from a broken rule. The test file belongs to General and was not edited.
-
-Versions: Python 3.10.12 and 3.11.18, pandas 3.0.2, pyarrow 24.0.0, curl 7.81.0.
+Versions: pandas 3.0.2, pyarrow 24.0.0, curl 7.81.0. Results of revision 0.1 are in commit `7c6f149`.
 
 ## Limits respected
 
 Nothing paid, no subscription, no support message sent, no key read or requested. V1, its
 jobs, PostgreSQL, D2's files, the Memo, the Blueprint and the governance flags were not
 changed. No signal, hit, miss, return or profitability was computed. No commit or push.
-Baseline: commit `fa63da8`, with only `.claude/` untracked.
+No provider was contacted in revision 0.2. Its baseline is commit `7c6f149`, with only
+`.claude/` untracked.
 
 ## Next
 

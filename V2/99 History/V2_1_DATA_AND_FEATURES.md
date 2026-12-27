@@ -230,7 +230,7 @@ mandatory. A test that was not run leaves its criterion Open.
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
 | A1 | The five pilot withdrawals are reported per listing interval on 4h and 1D: identity, pair, dates and sources, candles expected and obtained, and every missing stretch. Old LUNA is kept apart from new LUNA, and the FTT hole is visible | — | Open | Pending |
-| A2 | The seven CoinMarketCap questions each have a dated answer with its source, or are marked unanswered. Permissions confirmed in writing are kept apart from our reading of the terms | [A2 evidence](../02%20Data%20Platform/stage_a/evidence/A2.md) | Done | Pending |
+| A2 | The seven CoinMarketCap questions each have a dated answer with its source, or are marked unanswered. Permissions confirmed in writing are kept apart from our reading of the terms | [A2 evidence](../02%20Data%20Platform/stage_a/evidence/A2.md) | Done | Verified |
 | A3 | One monthly review is shown from ranking to final list, with pass, fail or unverified for every filter; or the exact limitation of the free source is documented | — | Open | Pending |
 | A4 | One seven-day volume example for BTCUSDT: the raw `Quote asset volume` of each day, its sum and mean, base volume matched to V1, and the approximation next to it. The effect of USDT at 0.95 and 1.05 is shown | — | Open | Pending |
 | A5 | The Stage A report recommends one of the three owner decisions, states what stays unverified, and stops. Nothing was paid, no service was changed and no outcome was computed | — | Open | Pending |
@@ -296,6 +296,8 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | A2 | Delivered. No written confirmation exists. New: the terms restrict storage while a plan is active, not only after it ends |
 | 2026-12-27 | A5 | [Preliminary report](V2_1_STAGE_A_REPORT.md) written. Open until A1 and A4 have results |
 | 2026-12-27 | Board | `test_status_board_rules.py` stops after 15 of 38 cases because it expects the phase Authorized. File not edited; reported |
+| 2026-12-27 | A2 | Oscar relayed ChatGPT Build's audit: A2 Verified; A1, A3, A4 and A5 stay Open. Three findings on the tools were returned |
+| 2026-12-27 | A1, A3, A4 | Corrections started at commit `7c6f149`, with only `.claude/` untracked. The three findings were reproduced on that code with synthetic data, then corrected in `common.py`, `collect.py` and `analyze.py`. 30 synthetic tests pass. No provider was contacted. Waiting for re-audit |
 
 ## Risks
 
@@ -312,6 +314,7 @@ document belong to criterion 7 of V2.0.
 
 | Date | Auditor | Criteria | Verdict | Notes |
 | --- | --- | --- | --- | --- |
+| 2026-12-27 | ChatGPT | A2 | Verified | Relayed by Oscar. Documentary criterion only: the seven questions are documented. Written permission for permanent retention remains unconfirmed. |
 
 ## Owner acceptance
 

@@ -1,8 +1,11 @@
 """V2.1 Stage A: shared definitions. Standard library only."""
 import csv
+import hashlib
 import io
+import json
+import re
 import zipfile
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -31,13 +34,10 @@ def months(first, last):
         y, m = (y, m + 1) if m < 12 else (y + 1, 1)
 
 
-def previous_month(now):
-    return (now.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
-
-
 # Pilot of the V2.1 record. Listing and end times come from dated notices, never from the
 # download. `first`/`last` bound the search window that keeps two assets or two listings apart.
-# No `end` means the pair still traded when the window closes.
+# No `end` means the pair still traded when the window closes; `last` is then a fixed cut-off,
+# so the expected count never depends on what was downloaded.
 INTERVALS = [
     dict(id="LUNA-old", pair="LUNAUSDT", asset="Terra, original chain (now LUNC)",
          listed="2020-08-21 10:00", end="2022-05-13 00:40", first="2017-08-01", last="2022-05-20",
@@ -52,7 +52,7 @@ INTERVALS = [
          listed_source="https://www.binance.com/en/support/articles/360038147271",
          end_source="https://fxnewsgroup.com/forex-news/cryptocurrency/binance-to-remove-several-ftt-pairs-from-list-of-trading-instruments/"),
     dict(id="FTT-2", pair="FTTUSDT", asset="FTX Token, second listing",
-         listed="2023-09-22 08:00", end=None, first="2023-05-01", last=None,
+         listed="2023-09-22 08:00", end=None, first="2023-05-01", last="2026-12-01",
          listed_source="https://www.binance.com/en/support/announcement/fe93095a80944d31b42fa7eb2afdb12c",
          end_source=None),
     dict(id="XMR", pair="XMRUSDT", asset="Monero",
@@ -111,3 +111,131 @@ def stretches(times, step):
         else:
             out.append((t, t, 1))
     return out
+
+
+# --- What a stored file is worth -------------------------------------------------------
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read_log(raw=None):
+    """Latest download record of each file. A file that was set aside has none."""
+    path, out = (raw or RAW) / "manifest.jsonl", {}
+    for line in path.read_text().splitlines() if path.is_file() else []:
+        e = json.loads(line)
+        if e.get("event") == "set aside":
+            out.pop(e["file"], None)
+        else:
+            out[e["file"]] = e
+    return out
+
+
+def downloaded(path, log, status=200):
+    """The file is the one the provider answered with that status, unchanged since."""
+    e = log.get(path.relative_to(RAW).as_posix())
+    return bool(e and e["status"] == status and path.is_file() and sha256(path) == e["sha256"])
+
+
+def archive_state(path, log):
+    """'verified', 'not published', or the reason why the file is not evidence.
+
+    Verified needs the provider's own checksum file, downloaded as such, to name this file and
+    match it. A fingerprint computed here never replaces it. Collection and analysis both call this.
+    """
+    check = path.with_name(path.name + ".CHECKSUM")
+    if downloaded(path, log, 404) and b"NoSuchKey" in path.read_bytes():
+        return "not published"
+    if not path.is_file():
+        return "not downloaded"
+    if not downloaded(path, log):
+        return "no valid download record"
+    if not downloaded(check, log):
+        return "published checksum missing"
+    m = re.fullmatch(r"([0-9a-fA-F]{64})\s+\*?(\S+)\s*", check.read_text(errors="replace"))
+    if not m or m.group(2) != path.name:
+        return "published checksum unreadable"
+    if m.group(1).lower() != sha256(path):
+        return "checksum mismatch"
+    try:
+        return "verified" if read_zip(path) else "archive is empty"
+    except (zipfile.BadZipFile, ValueError, IndexError, ArithmeticError):
+        return "archive unreadable"
+
+
+def candle_state(path, log):
+    """Live endpoint: 'ok', 'empty', 'ticker unknown', or 'failed: ...'. Only 'ok' has rows."""
+    if downloaded(path, log):
+        try:
+            body = json.loads(path.read_text())
+            if isinstance(body, list):
+                return ("ok" if body else "empty"), [parse_row(x) for x in body]
+        except (ValueError, IndexError, TypeError, ArithmeticError):
+            pass
+        return "failed: malformed response", []
+    if downloaded(path, log, 400):
+        try:
+            if json.loads(path.read_text()).get("code") == -1121:
+                return "ticker unknown", []
+        except (ValueError, AttributeError):
+            pass
+    e = log.get(path.relative_to(RAW).as_posix())
+    return (f"failed: HTTP {e['status']}, curl {e['curl_exit']}" if e else "failed: not requested"), []
+
+
+# --- What a CoinMarketCap answer proves ------------------------------------------------
+# Error codes as Claude knows them from CoinMarketCap's documentation; not re-read in this pass.
+# An unknown code is never read as a plan limit.
+CMC_CODES = {1001: "invalid credentials", 1002: "invalid credentials", 1005: "invalid credentials", 1007: "invalid credentials",
+             1003: "account or payment state", 1004: "account or payment state", 1006: "explicit plan restriction",
+             1008: "rate limit", 1009: "rate limit", 1010: "rate limit", 1011: "rate limit"}
+
+
+def ranking_outcome(entry, content):
+    """(outcome, detail, data). Only 'ok' has data; only 'explicit plan restriction' can support
+    the limitation route of A3, and then only for a key confirmed to be on the free plan."""
+    if entry is None:
+        return "not requested", "", None
+    if entry.get("outcome") == "missing credentials":
+        return "missing credentials", "no CMC_PRO_API_KEY in .env", None
+    status = entry["status"]
+    if entry["curl_exit"] or not status:
+        return "network or proxy failure", f"curl exit {entry['curl_exit']}, no answer from the provider", None
+    try:
+        body = json.loads(content)
+        info = body["status"]
+        code, message = int(info["error_code"]), str(info.get("error_message") or "")
+    except (ValueError, KeyError, TypeError):
+        body, code, message = None, None, ""
+    detail = f"HTTP {status}, error_code {code}" + (f", message: {message}" if message else "")
+    if body is None:                                  # not CoinMarketCap's own format
+        if status == 200:
+            return "malformed response", detail, None
+        if status in (401, 403, 407, 451):
+            return "access blocked, source unknown", detail + "; proxy, region or firewall, not a plan limit", None
+        return ("rate limit" if status == 429 else "transient failure" if status in (408, 500, 502, 503, 504)
+                else "unclassified error"), detail, None
+    if code:
+        kind = CMC_CODES.get(code)
+        if kind == "explicit plan restriction" and not (status == 403 and message):
+            kind = None
+        return kind or ("rate limit" if status == 429 else "transient failure" if status >= 500 else "unclassified error"), detail, None
+    if status != 200:
+        return ("transient failure" if status >= 500 else "unclassified error"), detail, None
+    data = body.get("data")
+    if data in (None, []):
+        return "empty response", detail, None
+    try:
+        ranks = [a["cmc_rank"] for a in data]
+        assert all(type(n) is int and n > 0 for n in ranks) and len(set(ranks)) == len(ranks)
+        assert all(a["symbol"] and a["name"] and Decimal(str(a["quote"]["USD"]["price"])) > 0 for a in data)
+    except (AssertionError, KeyError, TypeError, ArithmeticError):
+        return "malformed response", detail + "; ranks, names or prices are missing or repeated", None
+    return "ok", detail, data
+
+
+def ranking_file(path, log):
+    entry = log.get(path.relative_to(RAW).as_posix())
+    if entry and entry["sha256"] and not downloaded(path, log, entry["status"]):
+        return "malformed response", "the stored file changed after the download", None
+    return ranking_outcome(entry, path.read_bytes() if entry and entry["sha256"] else b"")

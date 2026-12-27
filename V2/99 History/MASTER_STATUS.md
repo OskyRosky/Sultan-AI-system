@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.17
+- Document revision: 0.18
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: only V2.1 Stage A
@@ -354,7 +354,7 @@ was altered. Never edit the board by hand; the documents are right.
 | Block | Work | Chat | Type | Delivery | Technical dependency | Phase | Waiting on | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: findings P-01 and P-02 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
-| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | In progress | Owner: run the Stage A download on his Mac. ChatGPT: audit A2 | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
+| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | In progress | Owner and ChatGPT: re-audit the Stage A tool corrections before any download | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Not started | V2.1 | — |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Not started | V2.2 | — |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
@@ -403,6 +403,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.18 | 2026-12-27 | ChatGPT verified A2 of V2.1. Three audit findings on the Stage A tools corrected, waiting for re-audit. A1, A3, A4 and A5 open; no provider contacted. |
 | 0.17 | 2026-12-27 | Build started V2.1 Stage A; phase In progress. A2 delivered; A1, A3, A4 and A5 open. Spending and Stage B not given. |
 | 0.16 | 2026-12-26 | ChatGPT verified the corrected V2.1 scope (criterion 7); V2.0 back to In progress. The owner authorized Stage A of V2.1 only, at zero cost. Spending and Stage B not given. Build brief aligned. |
 | 0.15 | 2026-12-26 | ChatGPT verified D2 (criterion 3) and rejected the first V2.1 scope (criterion 7). Scope corrected and resubmitted; V2.0 reads Returned until the re-audit. Stage A, spending and Stage B are authorized separately (§8). No block authorized. |
