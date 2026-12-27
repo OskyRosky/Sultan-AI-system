@@ -4,7 +4,7 @@
 
 1. Asks Binance for every closed candle that is missing, however many runs were missed.
 2. Saves them in PostgreSQL and compares the database with the files.
-3. Calculates the indicators of the new candles.
+3. Calculates the indicators and the structure of the new candles.
 4. Reads the new candles again, at least 60 seconds later. Equal: the candle is final.
 5. Checks that all assets are up to date. If one is not, the run is `failed` in market.runs,
    the Mac shows a notice and the next run tries again.
@@ -19,6 +19,7 @@ from datetime import datetime
 import confirm
 import indicators
 import load_market as market
+import structure
 
 source = market.source
 TRIES, PAUSE = 3, 60
@@ -74,9 +75,10 @@ def update(db):
         q.execute("UPDATE market.runs SET status = 'running', started_at = to_timestamp(%s), boot_at = to_timestamp(%s) WHERE run_id = %s",
                   (started, boot_time(), run_id))
     say(f"{indicators.update(db)} rows of indicators written")
+    say(f"{structure.update(db)} rows of structure written")
     confirmed, different = confirm.confirm(db)
     say(f"{confirmed} candles confirmed by a second read")
-    problems += different + market.verify(db)[1] + behind(db) + indicators.missing(db)
+    problems += different + market.verify(db)[1] + behind(db) + indicators.missing(db) + structure.missing(db)
     with db, db.cursor() as q:
         q.execute("UPDATE market.runs SET status = %s, finished_at = now(), message = %s WHERE run_id = %s",
                   ("failed" if problems else "ok", "; ".join(problems)[:500] or None, run_id))

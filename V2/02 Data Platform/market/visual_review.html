@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sultan: visual review of rule 1.0</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202c;--soft:#5b6675;--line:#d9dee5;--up:#0f8a6a;--down:#c8413b;--sup:#0f8a6a;--res:#c8413b;--accent:#2f5fd0;
+--rising:#0f8a6a;--falling:#c8413b;--ranging:#2f5fd0;--indeterminate:#a4adb9}
+@media (prefers-color-scheme:dark){:root{--bg:#11151b;--card:#191f28;--ink:#e8ecf2;--soft:#98a3b3;--line:#2c3542;--up:#35b592;--down:#ee6b63;--sup:#35b592;--res:#ee6b63;--accent:#7ea2ff;
+--rising:#35b592;--falling:#ee6b63;--ranging:#7ea2ff;--indeterminate:#5f6b7b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px}
+h1{font-size:20px;margin:0}
+p{margin:4px 0;color:var(--soft)}
+nav{display:grid;grid-template-columns:auto repeat(6,1fr);gap:6px;margin:16px 0;align-items:center;font-size:13px}
+nav span{color:var(--soft);padding-right:8px}
+button,.link{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
+button:focus-visible,.link:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav button{padding:6px 4px}
+[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.head{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;justify-content:space-between}
+.head h2{font-size:18px;margin:0}
+#says{font-size:16px;color:var(--ink);margin:8px 0 10px;max-width:90ch}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
+#hover{min-height:22px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--soft)}
+svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--soft);margin-top:4px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.answer{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+textarea{width:100%;min-height:58px;margin-top:8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px}
+.end{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:16px}
+#text{display:none;min-height:180px}
+@media (max-width:760px){nav{grid-template-columns:repeat(3,1fr)}nav span{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<h1>Does the system read the chart as you do?</h1>
+<p>Each chart ends at the candle being judged. Open the same chart in TradingView, compare, and answer. Nothing here is a trading signal.</p>
+<nav id="nav" aria-label="Charts"></nav>
+<section class="card">
+  <div class="head"><h2 id="name"></h2><p id="when"></p></div>
+  <p id="says"></p>
+  <svg id="chart" viewBox="0 0 1140 560" role="img"></svg>
+  <div id="hover"></div>
+  <div class="legend" id="legend"></div>
+  <div class="answer">
+    <button data-a="agree">I agree</button><button data-a="condition wrong">Condition looks wrong</button><button data-a="zone wrong">Zone looks wrong</button>
+    <a class="link" id="tv" target="_blank" rel="noopener">Open in TradingView</a>
+    <button id="next" style="margin-left:auto">Next chart</button>
+  </div>
+  <label for="note" style="position:absolute;left:-9999px">Remark on this chart</label>
+  <textarea id="note" placeholder="What would you have marked? Prices help, for example: support at 48,200, not 47,500"></textarea>
+</section>
+<div class="end"><button id="copy">Copy my answers</button><span id="done" aria-live="polite"></span></div>
+<textarea id="text" readonly aria-label="Your answers"></textarea>
+</main>
+<script>
+const C=/*DATA*/[];
+const $=id=>document.getElementById(id),W=1140,L=8,R=86,T=14,PH=390,VT=440,VH=80,NS="http://www.w3.org/2000/svg";
+let at=0,saved={};
+try{saved=JSON.parse(localStorage.getItem("v22review"))||{}}catch(e){}
+const keep=()=>{try{localStorage.setItem("v22review",JSON.stringify(saved))}catch(e){}};
+const digits=p=>{const m=Math.abs(p);return m>=1000?0:m>=100?1:m>=1?3:m>=.01?5:9};
+const fmt=p=>p.toLocaleString("en-US",{minimumFractionDigits:digits(p),maximumFractionDigits:digits(p)});
+const short=c=>c.pair.replace("USDT","");
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||$("chart")).appendChild(e);return e};
+const label=(x,y,s,a={})=>{const e=el("text",{x,y,...a});e.textContent=s;return e};
+function sentence(c){
+  const last=c.close.at(-1),s=c.state.at(-1),out=[`Condition: ${s||"not enough history"}.`];
+  if(c.level!=null)out.push(`A close crossed ${fmt(c.level)}, so the trend counts as broken until a new high and a new low are confirmed.`);
+  for(const [k,word] of [["support","Support"],["resistance","Resistance"]]){
+    const z=c.zones[k];
+    if(!z){out.push(`No ${k} zone.`);continue}
+    const gone=k=="support"?last<z[0]:last>z[1];
+    out.push(`${word} ${fmt(z[0])} to ${fmt(z[1])}, touched ${z[3]} times${gone?", already crossed by price":""}.`);
+  }
+  if(c.reaction.support)out.push(`Bounce at support with ${c.reaction.support}, ${c.ratio.toFixed(2)} times the mean.`);
+  if(c.reaction.resistance)out.push(`Rejection at resistance with ${c.reaction.resistance}, ${c.ratio.toFixed(2)} times the mean.`);
+  return out.join(" ");
+}
+function draw(){
+  const c=C[at],n=c.t.length,w=(W-L-R)/n,x=i=>L+(i+.5)*w;$("chart").replaceChildren();
+  let lo=Math.min(...c.low),hi=Math.max(...c.high);const span=hi-lo,off=[],top=[];
+  for(const k of ["support","resistance"]){const z=c.zones[k];if(!z)continue;
+    if(z[0]<lo-span*.35||z[1]>hi+span*.35)off.push([k,z]);else{lo=Math.min(lo,z[0]);hi=Math.max(hi,z[1])}}
+  const pad=(hi-lo)*.04;lo-=pad;hi+=pad;const y=p=>T+(hi-p)/(hi-lo)*PH;
+  const raw=(hi-lo)/6,mag=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].map(m=>m*mag).find(s=>s>=raw);
+  for(let p=Math.ceil(lo/step)*step;p<hi;p+=step){el("line",{x1:L,x2:W-R,y1:y(p),y2:y(p),stroke:"var(--line)"});label(W-R+8,y(p)+4,fmt(p))}
+  for(const [k,col] of [["support","var(--sup)"],["resistance","var(--res)"]]){const z=c.zones[k];
+    if(!z||off.some(o=>o[0]==k))continue;const a=Math.max(0,n-121);
+    el("rect",{x:L+a*w,y:y(z[1]),width:W-R-L-a*w,height:Math.max(2,y(z[0])-y(z[1])),fill:col,"fill-opacity":.2,stroke:col,"stroke-opacity":.7});
+    top.push([L+a*w+5,k=="support"?y(z[0])+14:y(z[1])-5,k,{style:`fill:${col};font-weight:600`}])}
+  off.forEach(([k,z],i)=>label(L+5,T+14+i*16,`${k} ${fmt(z[0])} to ${fmt(z[1])} is outside this view`));
+  if(c.level!=null&&c.level>lo&&c.level<hi){el("line",{x1:L,x2:W-R,y1:y(c.level),y2:y(c.level),stroke:"var(--ink)","stroke-dasharray":"6 4"});label(W-R-4,y(c.level)-5,"broken level",{"text-anchor":"end"})}
+  const vmax=Math.max(...c.volume);
+  for(let i=0;i<n;i++){const up=c.close[i]>=c.open[i],col=up?"var(--up)":"var(--down)";
+    el("line",{x1:x(i),x2:x(i),y1:y(c.high[i]),y2:y(c.low[i]),stroke:col});
+    el("rect",{x:x(i)-w*.35,y:y(Math.max(c.open[i],c.close[i])),width:w*.7,height:Math.max(1,Math.abs(y(c.open[i])-y(c.close[i]))),fill:col});
+    const h=c.volume[i]/vmax*VH;el("rect",{x:x(i)-w*.35,y:VT+VH-h,width:w*.7,height:h,fill:col,"fill-opacity":.55});
+    if(c.state[i])el("rect",{x:L+i*w,y:T+PH+8,width:w+.4,height:9,fill:`var(--${c.state[i]})`})}
+  const line=c.mean.map((m,i)=>m==null?"":`${x(i)},${VT+VH-Math.min(1,1.5*m/vmax)*VH}`).filter(Boolean).join(" ");
+  el("polyline",{points:line,fill:"none",stroke:"var(--ink)","stroke-width":1.3});label(W-R+8,VT+12,"volume");label(W-R+8,T+PH+17,"condition");
+  for(const [k,s] of [["high",-1],["low",1]])for(const [i,p] of c.pivots[k])if(i>=0){const Y=y(p)+s*7;el("path",{d:`M${x(i)} ${Y}l-4 ${s*7}h8z`,fill:"var(--soft)"})}
+  top.forEach(a=>label(...a));
+  const j=n-1;el("rect",{x:x(j)-w*.9,y:T,width:w*1.8,height:VT+VH-T,fill:"var(--accent)","fill-opacity":.14});
+  const every=Math.ceil(n/7);for(let i=0;i<n-every/2;i+=every)label(i?x(i):L,VT+VH+18,c.t[i].slice(0,10),{"text-anchor":i?"middle":"start"});label(x(j),VT+VH+18,"judged",{"text-anchor":"middle",style:"fill:var(--accent);font-weight:600"});
+  const hit=el("rect",{x:L,y:0,width:W-L-R,height:560,fill:"transparent"});
+  hit.onpointermove=e=>{const b=$("chart").getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.floor(((e.clientX-b.left)*W/b.width-L)/w)));
+    $("hover").textContent=`${c.t[i]} UTC   open ${fmt(c.open[i])}   high ${fmt(c.high[i])}   low ${fmt(c.low[i])}   close ${fmt(c.close[i])}   volume ${c.mean[i]?(c.volume[i]/c.mean[i]).toFixed(2)+" times the mean":"no mean yet"}   ${c.state[i]}`};
+  hit.onpointerleave=()=>{$("hover").textContent=""};
+  $("chart").setAttribute("aria-label",sentence(c));
+}
+function show(i){
+  at=(i+C.length)%C.length;const c=C[at];
+  $("name").textContent=`${short(c)}, ${c.tf=="1d"?"daily":"4 hours"}, ${c.kind=="now"?"latest candle":"a past reaction"}`;
+  $("when").textContent=`Judged at the close of ${c.local} Costa Rica (${c.utc} UTC). Candle that opened ${c.t.at(-1)} UTC.`;
+  $("says").textContent=sentence(c);$("hover").textContent="";
+  $("tv").href=`https://www.tradingview.com/chart/?symbol=BINANCE%3A${c.pair}&interval=${c.tf=="1d"?"D":"240"}`;
+  $("note").value=saved[c.id]?.note||"";marks();draw();
+}
+function marks(){
+  document.querySelectorAll("[data-a]").forEach(b=>b.setAttribute("aria-pressed",saved[C[at].id]?.answer==b.dataset.a));
+  document.querySelectorAll("nav button").forEach((b,i)=>{b.setAttribute("aria-pressed",i==at);const a=saved[C[i].id]?.answer;b.textContent=`${short(C[i])} ${C[i].tf}${a?a=="agree"?" ✓":" ✗":""}`});
+  const k=C.filter(c=>saved[c.id]?.answer).length;$("done").textContent=`${k} of ${C.length} answered`;
+}
+let kind="";C.forEach((c,i)=>{if(c.kind!=kind||i%6==0){const s=document.createElement("span");s.textContent=c.kind==kind?"":c.kind=="now"?"Latest candle":"Past reaction";$("nav").appendChild(s);kind=c.kind}
+  const b=document.createElement("button");b.onclick=()=>show(i);$("nav").appendChild(b)});
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const id=C[at].id;saved[id]={...saved[id],answer:b.dataset.a};keep();marks()});
+$("note").oninput=()=>{const id=C[at].id;saved[id]={...saved[id],note:$("note").value};keep()};
+$("next").onclick=()=>show(at+1);
+$("copy").onclick=async()=>{
+  const t=C.map(c=>{const s=saved[c.id]||{};return s.answer||s.note?`${short(c)} ${c.tf} ${c.kind} (${c.utc} UTC): ${s.answer||"no answer"}${s.note?". "+s.note:""}`:null}).filter(Boolean).join("\n")||"No answers yet";
+  $("text").style.display="block";$("text").value=t;$("text").select();
+  try{await navigator.clipboard.writeText(t);$("done").textContent="Copied. Paste it in the chat."}catch(e){$("done").textContent="Select the text below and copy it."}};
+$("legend").innerHTML=[["rising","rising"],["falling","falling"],["ranging","ranging"],["indeterminate","indeterminate"]].map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v}</span>`).join("")+"<span>small triangles: confirmed highs and lows</span><span>line on volume: 1.5 times the mean, above it is high volume</span>";
+show(0);
+</script>
+</body>
+</html>

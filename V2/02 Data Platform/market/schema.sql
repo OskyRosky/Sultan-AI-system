@@ -101,6 +101,28 @@ CREATE TABLE IF NOT EXISTS market.indicators (
     FOREIGN KEY (pair, market, timeframe, open_time) REFERENCES market.candles
 );
 
+-- Rule 1.0 applied to every candle: condition, zones and reactions. It publishes no signal and says
+-- nothing about what price did later. Zones are known before the candle opens. Code: structure.py.
+CREATE TABLE IF NOT EXISTS market.structure (
+    pair       TEXT NOT NULL,
+    market     TEXT NOT NULL,
+    timeframe  TEXT NOT NULL,
+    open_time  TIMESTAMPTZ NOT NULL,
+    condition  TEXT CHECK (condition IN ('rising', 'falling', 'ranging', 'indeterminate')),   -- at the close; NULL: not enough history
+    broken_level         DOUBLE PRECISION,         -- indeterminate because a close crossed this level...
+    broken_since         TIMESTAMPTZ,              -- ...on the candle that opened here
+    support_low          DOUBLE PRECISION, support_high    DOUBLE PRECISION, support_pivots    INTEGER, support_touches    INTEGER,
+    resistance_low       DOUBLE PRECISION, resistance_high DOUBLE PRECISION, resistance_pivots INTEGER, resistance_touches INTEGER,
+    support_reaction     TEXT CHECK (support_reaction IN ('high volume', 'ordinary volume')),      -- bounce, bullish side
+    support_distance     DOUBLE PRECISION,         -- from the close to the far edge of the zone, in ATR
+    resistance_reaction  TEXT CHECK (resistance_reaction IN ('high volume', 'ordinary volume')),   -- rejection, bearish side
+    resistance_distance  DOUBLE PRECISION,
+    formulas       INTEGER NOT NULL,
+    calculated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (pair, market, timeframe, open_time),
+    FOREIGN KEY (pair, market, timeframe, open_time) REFERENCES market.candles
+);
+
 -- Open this one first: what there is of each asset, and whether it is up to date.
 CREATE OR REPLACE VIEW market.coverage AS
 SELECT a.pair, a.market, t.timeframe, s.candles, s.first_candle, s.last_candle,
@@ -128,5 +150,24 @@ SELECT DISTINCT ON (c.pair, c.market, c.timeframe)
 FROM market.candles c
 JOIN market.assets a USING (pair, market)
 LEFT JOIN market.indicators i USING (pair, market, timeframe, open_time)
+WHERE a.active
+ORDER BY c.pair, c.market, c.timeframe, c.open_time DESC;
+
+-- How each chart reads at its last closed candle. Not a signal.
+CREATE OR REPLACE VIEW market.reading AS
+SELECT DISTINCT ON (c.pair, c.market, c.timeframe)
+       c.pair, c.timeframe, s.condition, c.close, s.support_low, s.support_high, s.resistance_low, s.resistance_high,
+       s.support_reaction, s.resistance_reaction, s.broken_level, c.open_time, c.market,
+       w.mean_7d < 50000000 AS little_volume, round(w.mean_7d / 1000000, 1) AS million_usdt_per_day,
+       c.close < s.support_low AS support_lost,            -- the rule names the nearest zone even if price
+       c.close > s.resistance_high AS resistance_passed    -- has already gone through it; it cannot react then
+FROM market.candles c
+JOIN market.assets a USING (pair, market)
+LEFT JOIN market.structure s USING (pair, market, timeframe, open_time)
+LEFT JOIN LATERAL (
+    SELECT avg(volume_usdt) AS mean_7d FROM (
+        SELECT volume_usdt FROM market.candles d
+        WHERE d.pair = c.pair AND d.market = c.market AND d.timeframe = '1d' ORDER BY open_time DESC LIMIT 7) last_week
+) w ON TRUE
 WHERE a.active
 ORDER BY c.pair, c.market, c.timeframe, c.open_time DESC;

@@ -11,7 +11,7 @@ go in the audit record of each block. Started 2026-12-27.
 | 2 | Findings S-01 (volume differs between Binance sources) and S-02 (tags are not of January) | Same, sections 3 and 4 |
 | 3 | Proposed rules P-A, P-B and P-C | Same, section 4 |
 | 4 | Change of B6 and B7, and the owner's decisions on the asset list and Stage B | Same, section 5 |
-| 5 | V2.2 scope and its nine criteria | [V2.2 record](V2_2_STRUCTURE_ZONES_VOLUME.md) |
+| 5 | V2.2 scope and its nine criteria. The owner authorized building before this review | [V2.2 record](V2_2_STRUCTURE_ZONES_VOLUME.md) |
 
 ## Built, waiting for its evidence
 

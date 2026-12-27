@@ -11,13 +11,13 @@ import sys
 import numpy as np
 import pandas as pd
 
+import derived
 import load_market as market
 
 FORMULAS = 1                                            # raise it when a formula changes: everything is recalculated
 YEAR = {"4h": 2190, "1d": 365}                          # candles in 52 weeks, as in V1
 CONFIRM = 3                                             # candles after a pivot before it is known
 YES_NO = ("price_above_sma20", "ema20_above_ema50")
-KEY = ", ".join(market.KEY)
 
 
 def ratio(a, b):
@@ -76,53 +76,12 @@ def calculate(d, timeframe):
 NAMES = tuple(calculate(pd.DataFrame(1.0, index=range(2), columns=["open", "high", "low", "close", "volume"]), "1d"))
 
 
-def pending(db):
-    """Series with candles whose indicators are missing, older than the candle, or of other formulas."""
-    with db, db.cursor() as q:
-        q.execute(f"SELECT DISTINCT pair, market, timeframe FROM market.candles c LEFT JOIN market.indicators i USING ({KEY}) "
-                  "WHERE i.pair IS NULL OR i.calculated_at < c.saved_at OR i.formulas <> %s ORDER BY 1, 2, 3", (FORMULAS,))
-        return q.fetchall()
-
-
-def text(value):
-    if value is None or value != value or value in (np.inf, -np.inf):
-        return "\\N"
-    return str(value) if isinstance(value, (bool, np.bool_)) else repr(float(value))
-
-
-def lines(db, series):
-    for pair, mkt, tf in series:
-        with db.cursor() as q:
-            q.execute("SELECT open_time, open::float8, high::float8, low::float8, close::float8, volume_base::float8 "
-                      "FROM market.candles WHERE pair = %s AND market = %s AND timeframe = %s ORDER BY open_time", (pair, mkt, tf))
-            d = pd.DataFrame(q.fetchall(), columns=["t", "open", "high", "low", "close", "volume"])
-        x = calculate(d, tf)
-        for t, *values in zip(d.t, *(x[n] for n in NAMES)):
-            yield "\t".join((pair, mkt, tf, t.isoformat(), *map(text, values))) + "\n"
-
-
 def update(db):
-    """Calculate what is pending, all or nothing. Returns the rows written."""
-    series = pending(db)
-    if not series:
-        return 0
-    names, same = ", ".join(NAMES), " AND ".join(f"i.{k} = n.{k}" for k in market.KEY)
-    rows = list(lines(db, series))                       # read before COPY: one connection does one thing at a time
-    with db, db.cursor() as q:
-        q.execute(f"CREATE TEMP TABLE new_values ON COMMIT DROP AS SELECT {KEY}, {names} FROM market.indicators WITH NO DATA")
-        q.copy_expert(f"COPY new_values ({KEY}, {names}) FROM STDIN", market.Lines(rows))
-        q.execute("ANALYZE new_values")
-        q.execute(f"UPDATE market.indicators i SET {', '.join(f'{x} = n.{x}' for x in NAMES)}, formulas = %s, calculated_at = now() "
-                  f"FROM new_values n JOIN market.candles c USING ({KEY}) WHERE {same} AND (i.formulas <> %s OR i.calculated_at < c.saved_at "
-                  f"OR ({', '.join('i.' + x for x in NAMES)}) IS DISTINCT FROM ({', '.join('n.' + x for x in NAMES)}))", (FORMULAS, FORMULAS))
-        written = q.rowcount
-        q.execute(f"INSERT INTO market.indicators ({KEY}, {names}, formulas) SELECT {KEY}, {names}, %s FROM new_values "
-                  "ON CONFLICT DO NOTHING", (FORMULAS,))
-        return written + q.rowcount
+    return derived.update(db, "indicators", NAMES, FORMULAS, calculate)
 
 
 def missing(db):
-    return [f"{p} {tf}: indicators not up to date" for p, _, tf in pending(db)]
+    return derived.missing(db, "indicators", FORMULAS)
 
 
 def main():

@@ -2,7 +2,8 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: plan approved by the owner on 2026-12-27. Scope waits for ChatGPT's review; nothing is built yet
+- Status: authorized by the owner on 2026-12-27 while ChatGPT is unavailable. ChatGPT still has to review
+  this scope, and what it corrects is changed afterwards. Steps 1 to 3 are built; no criterion is claimed yet
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen. This block applies it and changes nothing in it
 
@@ -22,8 +23,8 @@ reactions and their volume. For the owner's 29 assets, on 4-hour and daily candl
 | 5. Audit | ChatGPT, then the owner's acceptance |
 
 Input: final candles and indicators of schema `market`. Output: new tables in the same schema, updated
-by the same automatic job. Code: `V2/02 Data Platform/market/` or `V2/04 Research Layer/`, decided when
-built.
+by the same automatic job. Code: `V2/02 Data Platform/market/structure.py`, table `market.structure`,
+view `market.reading`.
 
 **Out of scope:** publishing or spacing alerts (V2.3), hits, misses, targets reached or returns (V2.4),
 the web, orders, and any new threshold. RSI, MACD and moving averages stay as context: rule 1.0 does not
@@ -51,6 +52,16 @@ candle files, those that open before 2026. No outcome was computed.
 
 Assets that move together add less evidence than their number suggests.
 
+## Execution log
+
+Kept by Claude (Build). Facts only; it records no verdict.
+
+| Date | Step | Entry |
+| --- | --- | --- |
+| 2026-12-27 | 1 to 3 | `structure.py` written from the text of rule 1.0, by an author who had also read the reference code. On the 524,618 candles of the 29 assets: no difference from the frozen reference in condition, broken level, zones or reactions, and the same research cases as the table above. 5 tests of its own OK, among them recomputing without later candles. Rehearsed on a disposable PostgreSQL. Oscar then ran it on `sultan_ai`: 524,618 candles read, 522,963 with a condition, 19,868 reactions at a zone, the same totals as the rehearsal |
+| 2026-12-27 | 4 | [Visual review](V2_2_VISUAL_REVIEW.html) prepared by `visual_review.py`: 24 charts of BTC, ETH, SOL, ADA, LINK and PEPE. Half end at the latest candle, half at one past reaction each, drawn with a fixed seed among those before 2026. Assets, dates and seed were written before any chart was drawn. Nothing after the judged candle is in the file. Waiting for the owner's answers |
+| 2026-12-27 | 2 | Seen in the data: rule 1.0 names the nearest qualifying zone even when price has already gone through it, so a support can lie above the price. It cannot give a reaction then. The view marks it as lost; the rule is unchanged |
+
 ## Gates
 
 Dated entries only. `By` names who gave the gate, not who typed it.
@@ -58,7 +69,7 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | Gate | Date | By | Statement |
 | --- | --- | --- | --- |
 | Scoped | 2026-12-27 | Claude (Build) | Plan approved by the owner; scope pending ChatGPT's review |
-| Authorized | — | — | Not given |
+| Authorized | 2026-12-27 | Owner | "apruebo el plan del bloque 2 [...] lo apruebo, vamos adelante" and, asked for the authorization while ChatGPT is unavailable, "Entonces sigamos con el siguiente". 29 assets, no spending |
 | Delivered | — | — | Not given |
 | Accepted | — | — | Not given |
 
