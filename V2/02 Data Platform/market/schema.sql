@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS market.candles (
 -- clears confirmed_at; first_confirmed_at never changes, so the original delay is not lost.
 ALTER TABLE market.candles ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;
 ALTER TABLE market.candles ADD COLUMN IF NOT EXISTS first_confirmed_at TIMESTAMPTZ;
+ALTER TABLE market.candles ADD COLUMN IF NOT EXISTS disputed_at TIMESTAMPTZ;   -- the second read gave other values
 ALTER TABLE market.runs ADD COLUMN IF NOT EXISTS boot_at TIMESTAMPTZ;      -- when the Mac was switched on
 
 -- The values a candle had before Binance corrected it.
@@ -146,40 +147,88 @@ LEFT JOIN LATERAL (
 WHERE a.active
 ORDER BY a.pair, a.market, t.timeframe;
 
--- The last closed candle of each asset with its main indicators.
-CREATE OR REPLACE VIEW market.latest AS
-SELECT DISTINCT ON (c.pair, c.market, c.timeframe)
-       c.pair, c.market, c.timeframe, c.open_time, c.close, c.volume_usdt, i.sma_20, i.sma_50, i.ema_20, i.ema_50,
-       i.rsi_14, i.macd, i.macd_signal, i.atr_14, i.volume_prev_ratio_20, i.close_vs_high_52w
-FROM market.candles c
-JOIN market.assets a USING (pair, market)
-LEFT JOIN market.indicators i USING (pair, market, timeframe, open_time)
-WHERE a.active
-ORDER BY c.pair, c.market, c.timeframe, c.open_time DESC;
+-- State of every stored candle. An early one, asked for before its close, is never stored.
+CREATE OR REPLACE VIEW market.candle_states AS
+SELECT pair, market, timeframe, open_time,
+       CASE WHEN confirmed_at IS NOT NULL THEN 'final' WHEN disputed_at IS NOT NULL THEN 'disputed' ELSE 'read after close' END AS state,
+       saved_at, confirmed_at, disputed_at
+FROM market.candles;
 
--- How each chart reads at its last closed candle. Not a signal.
+-- What each result was made of: the last definitive candle, and the last time one of them was saved.
+CREATE TABLE IF NOT EXISTS market.calculations (
+    pair       TEXT NOT NULL,
+    market     TEXT NOT NULL,
+    timeframe  TEXT NOT NULL,
+    result     TEXT NOT NULL,                      -- the table: indicators or structure
+    through    TIMESTAMPTZ,                        -- NULL: the series has no definitive candle
+    saved      TIMESTAMPTZ,
+    formulas   INTEGER NOT NULL,
+    calculated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (pair, market, timeframe, result)
+);
+CREATE INDEX IF NOT EXISTS candles_not_confirmed ON market.candles (pair, market, timeframe, open_time) WHERE confirmed_at IS NULL;
+CREATE INDEX IF NOT EXISTS candles_saved ON market.candles (pair, market, timeframe, saved_at);
+
+-- Results that still rest on definitive candles only. A series leaves this view the moment one of its
+-- candles is corrected or loses its confirmation, and comes back when it is calculated again.
+CREATE OR REPLACE VIEW market.valid_results AS
+SELECT m.pair, m.market, m.timeframe, m.result, m.through
+FROM market.calculations m
+WHERE m.through IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM market.candles c WHERE c.pair = m.pair AND c.market = m.market AND c.timeframe = m.timeframe
+                  AND c.confirmed_at IS NULL AND c.open_time <= m.through)
+  AND NOT EXISTS (SELECT 1 FROM market.candles c WHERE c.pair = m.pair AND c.market = m.market AND c.timeframe = m.timeframe
+                  AND c.saved_at > m.saved AND c.open_time <= m.through);
+
+-- THE ONLY SOURCE FOR SIGNALS (V2.3) and for anything shown as definitive. Never read the tables directly.
+CREATE OR REPLACE VIEW market.structure_final AS
+SELECT s.* FROM market.structure s
+JOIN market.valid_results v ON v.result = 'structure' AND v.pair = s.pair AND v.market = s.market AND v.timeframe = s.timeframe AND s.open_time <= v.through;
+
+CREATE OR REPLACE VIEW market.indicators_final AS
+SELECT i.* FROM market.indicators i
+JOIN market.valid_results v ON v.result = 'indicators' AND v.pair = i.pair AND v.market = i.market AND v.timeframe = i.timeframe AND i.open_time <= v.through;
+
+-- The last definitive candle of each asset with its main indicators. No candle: none can be shown now.
+CREATE OR REPLACE VIEW market.latest AS
+SELECT a.pair, a.market, t.timeframe, c.open_time, c.close, c.volume_usdt, i.sma_20, i.sma_50, i.ema_20, i.ema_50,
+       i.rsi_14, i.macd, i.macd_signal, i.atr_14, i.volume_prev_ratio_20, i.close_vs_high_52w,
+       (SELECT count(*) FROM market.candles w WHERE w.pair = a.pair AND w.market = a.market AND w.timeframe = t.timeframe
+          AND (v.through IS NULL OR w.open_time > v.through)) AS candles_waiting
+FROM market.assets a
+CROSS JOIN (VALUES ('4h'), ('1d')) AS t(timeframe)
+LEFT JOIN market.valid_results v ON v.result = 'indicators' AND v.pair = a.pair AND v.market = a.market AND v.timeframe = t.timeframe
+LEFT JOIN market.candles c ON c.pair = a.pair AND c.market = a.market AND c.timeframe = t.timeframe AND c.open_time = v.through
+LEFT JOIN market.indicators i ON i.pair = a.pair AND i.market = a.market AND i.timeframe = t.timeframe AND i.open_time = v.through
+WHERE a.active
+ORDER BY a.pair, a.market, t.timeframe;
+
+-- How each chart reads at its last definitive candle. Not a signal. No candle: it cannot be read now.
 CREATE OR REPLACE VIEW market.reading AS
-SELECT DISTINCT ON (c.pair, c.market, c.timeframe)
-       c.pair, c.timeframe, s.condition, c.close, s.support_low, s.support_high, s.resistance_low, s.resistance_high,
-       s.support_reaction, s.resistance_reaction, s.broken_level, c.open_time, c.market,
-       CASE WHEN c.market = 'spot' AND w.whole THEN w.mean_7d < 50000000 END AS little_volume,   -- NULL: cannot be said, see volume_note
-       round(w.mean_7d / 1000000, 1) AS million_usdt_per_day,
+SELECT a.pair, t.timeframe, s.condition, c.close, s.support_low, s.support_high, s.resistance_low, s.resistance_high,
+       s.support_reaction, s.resistance_reaction, s.broken_level, c.open_time, a.market,
+       CASE WHEN a.market = 'spot' AND w.whole THEN w.mean_7d < 50000000 END AS little_volume,   -- NULL: cannot be said, see volume_note
+       CASE WHEN w.whole THEN round(w.mean_7d / 1000000, 2) END AS million_usdt_per_day,         -- only with the seven days
        c.close < s.support_low AS support_lost,            -- the rule names the nearest zone even if price
        c.close > s.resistance_high AS resistance_passed,   -- has already gone through it; it cannot react then
        s.enough_history, s.volume_ratio,
        CASE WHEN w.whole IS NOT TRUE THEN 'unverified: not seven final days in a row up to yesterday'
-            WHEN c.market = 'spot' THEN 'spot'
-            ELSE 'perpetual contract: not comparable with the spot floor' END AS volume_note
-FROM market.candles c
-JOIN market.assets a USING (pair, market)
-LEFT JOIN market.structure s USING (pair, market, timeframe, open_time)
+            WHEN a.market = 'spot' THEN 'spot'
+            ELSE 'perpetual contract: not comparable with the spot floor' END AS volume_note,
+       (SELECT count(*) FROM market.candles n WHERE n.pair = a.pair AND n.market = a.market AND n.timeframe = t.timeframe
+          AND (v.through IS NULL OR n.open_time > v.through)) AS candles_waiting
+FROM market.assets a
+CROSS JOIN (VALUES ('4h'), ('1d')) AS t(timeframe)
+LEFT JOIN market.valid_results v ON v.result = 'structure' AND v.pair = a.pair AND v.market = a.market AND v.timeframe = t.timeframe
+LEFT JOIN market.candles c ON c.pair = a.pair AND c.market = a.market AND c.timeframe = t.timeframe AND c.open_time = v.through
+LEFT JOIN market.structure s ON s.pair = a.pair AND s.market = a.market AND s.timeframe = t.timeframe AND s.open_time = v.through
 LEFT JOIN LATERAL (                                        -- seven complete UTC days, the last one being yesterday
     SELECT avg(volume_usdt) AS mean_7d,
            count(*) = 7 AND bool_and(confirmed_at IS NOT NULL) AS whole
     FROM market.candles d
-    WHERE d.pair = c.pair AND d.market = c.market AND d.timeframe = '1d'
+    WHERE d.pair = a.pair AND d.market = a.market AND d.timeframe = '1d'
       AND d.open_time >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' - interval '7 days'
       AND d.open_time < date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
 ) w ON TRUE
 WHERE a.active
-ORDER BY c.pair, c.market, c.timeframe, c.open_time DESC;
+ORDER BY a.pair, a.market, t.timeframe;

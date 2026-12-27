@@ -9,6 +9,7 @@ file nor any code named there.
 import csv
 import hashlib
 import sys
+import zipfile
 from collections import Counter
 
 import pandas as pd
@@ -19,6 +20,21 @@ from load_market import CSV, REPO
 ASSETS = ("BTCUSDT", "ETHUSDT", "SOLUSDT", "ADAUSDT", "LINKUSDT", "PEPEUSDT")     # those of the visual review
 END = "2026-12-27 12:00"
 FOLDER = REPO / "data" / "curated" / "v2_independent"    # ignored by Git
+# Fixed on 2026-12-27, before anybody wrote the other implementation
+HASHES = {
+    "BTCUSDT_4h.csv": "1b6331a60cb40111f983c91f1f02c9dfbdd61ab3e8e07ba08f4248809252bbf4",
+    "BTCUSDT_1d.csv": "0c15f0fe4c98d0e2930f95e0c401c8769bae0f926624ad507018b90ec29ed342",
+    "ETHUSDT_4h.csv": "722983dd823137f7e0f489994e8e68dffa79b3d5c7c1b20efae2f6d4ed6b58b3",
+    "ETHUSDT_1d.csv": "39b2a38d6676a80cb86a6ab5f8b42cd68999e8c62ddd758b8dbdef37e6f35504",
+    "SOLUSDT_4h.csv": "c7977335f5e0321bfb553cb7237957a15529bcea87233cc3b3d8a9d88873ddbc",
+    "SOLUSDT_1d.csv": "87bdb1864e51f38afc62fcc490971f35ca872b15c24b9d8c4bbcaa6ee0d91136",
+    "ADAUSDT_4h.csv": "c6601d85579612f23c3704c7622d28809426319742814e717325dd22e3ae39b1",
+    "ADAUSDT_1d.csv": "78fb29031fa4bb497aab08d61e750df5a73d9ff0756afcff9dbc650a32b6e84e",
+    "LINKUSDT_4h.csv": "f1c58ea3c445654be48bc9f72e11f6c5f979af86ae2fff320eff49d283b5ebc4",
+    "LINKUSDT_1d.csv": "10b9bdacfbf8e27eef20bbf3a032f388b2ff8984a247dba10485cb5136969c42",
+    "PEPEUSDT_4h.csv": "7e35b354e10e8ae6d8b3298a675cb3cdb1b5d5de425e1120f50c8189c3e2ce7d",
+    "PEPEUSDT_1d.csv": "36696cd48a16a16b6c04a8afaa1d730ab9517c8346d94395e54d125af07eada0",
+}
 INPUT = ("open_time_utc", "open", "high", "low", "close", "volume")
 OUTPUT = ("open_time_utc", "condition", "support_low", "support_high", "resistance_low", "resistance_high",
           "support_reaction", "resistance_reaction", "volume_ratio", "support_distance", "resistance_distance")
@@ -40,6 +56,34 @@ def prepare():
             w.writerows([r["open_time_utc"], r["open"], r["high"], r["low"], r["close"], r["volume_base"]] for r in rows)
         out.append((path.name, len(rows), hashlib.sha256(path.read_bytes()).hexdigest()))
     return out
+
+
+def wrong_inputs():
+    """Input files that are missing or are not the frozen ones."""
+    out = []
+    for name, digest in HASHES.items():
+        path = FOLDER / "input" / name
+        if not path.is_file():
+            out.append(f"{name}: missing")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            out.append(f"{name}: not the frozen file")
+    return out
+
+
+def clean_room():
+    """One file for the other author: rule, specification and inputs, and nothing that he must not see."""
+    history = REPO / "V2" / "99 History"
+    rule = (history / "V2_D2_RULE_1_0.md").read_text()
+    signal = rule[rule.index("### 1. Signal rule"):rule.index("### 2. Two purposes")]
+    lengths = rule[rule.index("### 7. Two timeframes"):rule.index("Recommended default: the same candle counts")]
+    text = "# Signal rule 1.0, exact extract: section 1 and the table of section 7\n\n" + signal + lengths
+    package = FOLDER / "V2_2_clean_room.zip"
+    with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("RULE.md", text)
+        z.write(history / "V2_2_CLEAN_ROOM_BRIEF.md", "BRIEF.md")
+        for name in HASHES:
+            z.write(FOLDER / "input" / name, f"input/{name}")
+    return package.relative_to(REPO)
 
 
 def differences(mine, other):
@@ -65,6 +109,11 @@ def ours(pair, tf):
 
 
 def compare():
+    wrong = wrong_inputs()
+    if wrong:
+        print("INPUT NOT VALID:", "; ".join(wrong))
+        print("RESULT: NOT COMPARED")
+        return 1
     total, missing = Counter(), []
     for pair, tf in SERIES:
         path = FOLDER / "output" / f"{pair}_{tf}.csv"
@@ -95,6 +144,10 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["prepare"]:
         for name, rows, digest in prepare():
             print(f"| `{name}` | {rows:,} | `{digest}` |")
+        package = clean_room()
+        wrong = wrong_inputs()
+        print("RESULT: " + ("NOT THE FROZEN INPUT: " + "; ".join(wrong) if wrong else f"OK, package {package}"))
+        sys.exit(bool(wrong))
     elif sys.argv[1:] == ["compare"]:
         sys.exit(compare())
     else:

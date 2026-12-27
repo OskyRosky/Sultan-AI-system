@@ -1,6 +1,6 @@
 # V2.1 Stage A — Report
 
-- Date: 2026-12-27. Author: Claude (Build). Revision 1.3, after ChatGPT's audit of revision 1.2
+- Date: 2026-12-27. Author: Claude (Build). Revision 1.4: text proposed to close A3. No result changed
 - Scope: criteria A1 to A5 of the [V2.1 record](V2_1_DATA_AND_FEATURES.md), at zero cost
 - A1, A2, A4 and A5 verified by ChatGPT. **A3 open**: partial evidence, not a reconstruction of D1
 - **Later context:** the same day the owner fixed his own list of 29 assets. The recommendation below on the
@@ -136,6 +136,21 @@ rested on the uncorrected rules and is **withdrawn**. The rules are apart from t
 
 Dated evidence of the class and the pair of each asset on 2026-01-04, or the owner's decision to close it as
 partial evidence while D1's universe is paused.
+
+### Proposed closure, not approved
+
+The criterion has two ways out: a review from ranking to final list, **or "the exact limitation of the free source is
+documented"**. The first was not reached. The proposal is to close A3 by the second, with this text:
+
+> A3 is closed as partial feasibility evidence. The free plan gave the ranking of 2026-01-04, with 100 assets. It does
+> not give the class of each asset at that date, because its tags are of the day of the request, nor permission in
+> writing to keep the data. Six of the ten filters have no dated evidence for any asset. Therefore 0 of the 20 altcoin
+> places are settled and no monthly list was reconstructed. D1 stays decided and its monthly universe stays paused.
+> P-A, P-B, F-08 and F-09 are deferred until it is resumed. Nothing here supports a claim on past
+> results of the 29 assets, which the owner chose in 2026.
+
+It needs three steps, in this order: Oscar's explicit approval; ChatGPT's independent verdict on A3; and then the formal
+row of Stage B, which the board accepts only with all of Stage A Verified.
 
 ## For O-3, O-4 and O-5, without deciding them
 

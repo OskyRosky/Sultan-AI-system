@@ -2,7 +2,8 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: Stage A audited by ChatGPT on 2026-12-27: A1, A2, A4 and A5 Verified, A3 open. Stage B is under
+- Status: Stage A audited by ChatGPT on 2026-12-27: A1, A2, A4 and A5 Verified, A3 open with a closure
+  [proposed](V2_1_STAGE_A_REPORT.md) to the owner. Stage B is under
   way, authorized by the owner on 2026-12-27 for his 29 assets; see "Authorization by stage". No spending
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Stage A result: [report](V2_1_STAGE_A_REPORT.md)
@@ -261,6 +262,26 @@ mandatory. A test that was not run leaves its criterion Open.
 exclusions and their test in time. With a fixed list they cannot be met. New B1 and B2 take their place and B3
 is withdrawn. ChatGPT has not reviewed the new text.
 
+### Stage B: where each piece of evidence is
+
+Every row above stays Open: the board accepts no Done in Stage B before its formal row. This table says what
+is ready for the auditor, and is no verdict.
+
+| # | Evidence | State |
+| --- | --- | --- |
+| B1 | [Asset list](V2_1_ASSET_LIST.md) | Ready |
+| B2 | The notice is in the [coverage](../02%20Data%20Platform/candles/COVERAGE.md), [Stage B](V2_1_STAGE_B_EVIDENCE.md) and [V2.2](V2_2_EVIDENCE.md) evidence, and in the scripts that write them | Ready |
+| B4 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md): V1's versions and the ten candles. States of every candle: view `market.candle_states`, database part | File part ready |
+| B5 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md), counted twice; age and state: database part | File part ready |
+| B6, B7 | `punctuality.py`, on 2027-01-03 after 18:40 Costa Rica | Calendar |
+| B8 to B11 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md) | Ready |
+| B12 | Database part | Waits for the owner's Mac |
+| B13 | V1's logs, runs and SQL: database part. Twice and two at once: `test_market.py`, `test_update.py`. "Throughout the evaluation" ends with the seven days | Waits for the owner's Mac and the calendar |
+| B14 | Search for keys: database part. Limits: [operation and scope](V2_2_OPERATION_AND_SCOPE.md) | Waits for the owner's Mac |
+
+Commands: `market/stage_b_evidence.py`, offline and repeatable by the auditor. Database part: `market/database_evidence.py`,
+read-only, run by the owner; it writes `V2_1_STAGE_B_DATABASE.md`.
+
 ### How B6 and B7 are measured
 
 - **Changed by the owner on 2026-12-27, after the scope was verified; pending ChatGPT's review.**
@@ -336,6 +357,9 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | Stage B, step 2 | First scheduled download, 14:10: 29 new candles, 29 confirmed, 29 assets up to date in 62 seconds. Seen in the log of the owner's Mac |
 | 2026-12-27 | Audit, round 1 | Corrections authorized by Oscar on commit `d3addd4`. `punctuality.py`: frozen list and counts, five states, and the two false approvals of the auditor as tests; 11 tests OK. `analyze.py`: P-A reads every known interval, P-B needs a stated start on or before the ranking day, P-C removed; 63 tests OK. With them the January ranking settles 0 of 20 places, as the strict result does |
 | 2026-12-27 | S-01 | Both Binance sources are kept: 40 candles differ in volume, on six dates, and two in price. The archive is the provisional reproducible reference; which one is historically right is not established. The candles of the 29 assets come from the live endpoint and have not been compared with the archive |
+| 2026-12-27 | Stage B, F-07 | Nothing is calculated with a candle that lacks its second read, its own or an earlier one: `derived.py`, `update_market.py` and the views `market.structure_final` and `market.indicators_final`. Installed in the working copy at 16:49, between two runs. First run with it: 18:10 |
+| 2026-12-27 | B4, B5, B8 to B11 | `stage_b_evidence.py`, offline: the ten wrong candles of V1 resolved; 127 missing candles, none daily, counted twice; ATR, volume mean and pivots equal to the reference without tolerance; the four fingerprints and the counts 71/192, 82/188, 11/57 and 10/32 on V1's and on V2's candles; 465 and 103 eligible cases, now with the real traded amount; 58 files rebuilt from the raw answers without a difference |
+| 2026-12-27 | B1, B4, B5, B12 to B14 | `database_evidence.py` written and rehearsed on a disposable PostgreSQL. Waits for the owner to run it |
 
 ## Risks
 

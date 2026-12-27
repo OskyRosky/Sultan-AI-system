@@ -1,5 +1,7 @@
 # V2.2 criterion 8 — Comparison with TradingView
 
+**Withdrawn by the owner on 2026-12-27. Optional: nothing waits for it.** The text below is kept as it was.
+
 For Oscar. Prepared by Claude on 2026-12-27; **the last two columns are his and are empty until he answers.**
 His approval of the charts as a whole is already recorded in the [record](V2_2_STRUCTURE_ZONES_VOLUME.md);
 ChatGPT asks for the comparison itself.

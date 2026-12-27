@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.24
+- Document revision: 0.25
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: only V2.1 Stage A
@@ -353,8 +353,8 @@ was altered. Never edit the board by hand; the documents are right.
 | Block | Work | Chat | Type | Delivery | Technical dependency | Phase | Waiting on | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: finding P-02. ChatGPT: audit of criterion 5 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
-| V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | ChatGPT: second audit, corrected evaluator of B6 and B7, new B1 and B2. Seven-day test until 2027-01-03 18:00 Costa Rica. A3 open | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
-| V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Returned | ChatGPT: second audit of the scope and criteria 1, 3 and 7. Criterion 5 needs an independent author. Owner: criterion 8, comparison with TradingView | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
+| V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | Owner: closure of A3 as partial evidence, and the database evidence. ChatGPT: third audit. Seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
+| V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Returned | ChatGPT: verdict per criterion, and F-07 and F-11. New text of criterion 8, without TradingView. Criterion 5 needs an independent author | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Not started | V2.2 | — |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.25 | 2026-12-27 | Round 2 of ChatGPT received in summary. F-07 and F-11 corrected; closure of A3 proposed to the owner, not approved; F-08 and F-09 deferred with D1's universe. Evidence of the other Stage B criteria prepared. Comparison with TradingView withdrawn by the owner. Phases unchanged. |
 | 0.24 | 2026-12-27 | ChatGPT's first audit of Stage A and V2.2 recorded: A1, A4, A5 and V2.2 criteria 2 and 4 Verified; V2.2 Returned with criteria 1, 5, 7 and 8 rejected. Corrections delivered for a second audit. P-01 answered by the owner; B1 to B3 of V2.1 replaced. |
 | 0.23 | 2026-12-27 | V2.2 scoped, authorized by the owner and in progress; its criteria wait for ChatGPT. V2.1 Stage B under way with the owner's 29 assets; seven-day test from 2026-12-27 18:00 Costa Rica. |
 | 0.22 | 2026-12-27 | V2.1 A3: three rules proposed, not approved. With them the 20 places of the January review are settled and 7 altcoins pass the volume floor; without them, none is settled. A3 open. |

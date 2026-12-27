@@ -2,8 +2,9 @@
 
   poetry run python "V2/02 Data Platform/market/verify_structure.py"
 
-Read-only: the session cannot write. It takes every candle from the database, calculates its structure
-again and compares all the stored columns, reactions included.
+Read-only: the session cannot write. It takes every definitive candle from the database, calculates its
+structure again and compares all the stored columns, reactions included. It also checks that nothing
+stored or shown comes from a candle without its second read.
 """
 import datetime
 import sys
@@ -25,11 +26,16 @@ def verify(db):
     names, wrong, kinds = structure.NAMES, Counter(), Counter()
     candles = rows = incomplete = 0
     with db, db.cursor() as q:
-        q.execute("SELECT DISTINCT pair, market, timeframe FROM market.candles ORDER BY 1, 2, 3")
+        q.execute(f"SELECT * FROM ({derived.DEFINITIVE}) d ORDER BY 1, 2, 3")
         series = q.fetchall()
-    for pair, mkt, tf in series:
+        q.execute("SELECT count(*) FROM market.structure s WHERE EXISTS (SELECT 1 FROM market.candles c WHERE (c.pair, c.market, c.timeframe) "
+                  "= (s.pair, s.market, s.timeframe) AND c.open_time <= s.open_time AND c.confirmed_at IS NULL)")
+        wrong["row with a candle not confirmed"] = q.fetchone()[0]
+        q.execute("SELECT (SELECT count(*) FROM market.structure) - (SELECT count(*) FROM market.structure_final)")
+        wrong["row not shown as final"] = q.fetchone()[0]
+    for pair, mkt, tf, through, *_ in series:
         with db:
-            d = derived.candles(db, pair, mkt, tf)
+            d = derived.candles(db, pair, mkt, tf, through)
             with db.cursor() as q:
                 q.execute(f"SELECT open_time, {', '.join(names)} FROM market.structure WHERE pair = %s AND market = %s AND timeframe = %s", (pair, mkt, tf))
                 stored = {r[0]: r[1:] for r in q.fetchall()}
@@ -55,7 +61,8 @@ def main():
     db = market.connect()
     db.set_session(readonly=True)
     candles, rows, wrong, kinds, incomplete = verify(db)
-    print(f"{candles} candles, {rows} rows of structure. Different values: {wrong or 'none'}")
+    waiting = derived.definitive(db)[1] - candles
+    print(f"{candles} definitive candles, {waiting} waiting, {rows} rows of structure. Different values: {wrong or 'none'}")
     print(f"{sum(kinds.values())} reactions: " + ", ".join(f"{side}, {word}: {n}" for (side, word), n in sorted(kinds.items())))
     print(f"Reactions without condition, zone, volume ratio or distance: {incomplete}")
     ok = candles and candles == rows and not wrong and not incomplete

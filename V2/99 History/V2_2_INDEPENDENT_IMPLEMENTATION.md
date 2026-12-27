@@ -13,6 +13,12 @@ rule and the input files.
 `indicators.py`, `check_structure.py`, `independent.py`, any test of them, `V2_2_EVIDENCE.md`, the visual
 review, or the tables of the database.
 
+## The package
+
+`independent.py prepare` writes one file, `data/curated/v2_independent/V2_2_clean_room.zip`, with the
+[brief](V2_2_CLEAN_ROOM_BRIEF.md), an exact extract of the rule and the twelve inputs. The author receives that file
+and nothing else: neither this page nor access to the repository.
+
 ## What to read
 
 `V2_D2_RULE_1_0.md`: section 1, with "Broken trend and recovery", and the table of lengths in section 7.
@@ -67,7 +73,9 @@ opened. Do not compute hits, misses or returns.
 
 ## Comparison
 
-Oscar or Claude runs `python3 "V2/02 Data Platform/market/independent.py" compare`. Words must be equal and
+Oscar or Claude runs `python3 "V2/02 Data Platform/market/independent.py" compare`. It first checks the twelve
+inputs against the fingerprints above, which are fixed in the code, and compares nothing if one is missing or
+differs. Words must be equal and
 numbers equal within one part in a thousand million. Every difference is explained from the text of the
 rule: a mistake of either side, or an ambiguity. An unexplained difference fails the criterion. The rule is
 not changed here.

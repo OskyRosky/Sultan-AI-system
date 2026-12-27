@@ -100,7 +100,13 @@ class Stored(unittest.TestCase):
             for tf in I.YEAR:
                 self.put(pair, tf, walk(120, seed=k, scale=1e-5 if k else 100))
         m.create(self.db)
+        self.load()
+
+    def load(self, confirm=True):
+        """Load the files and, unless told otherwise, give every candle its second read."""
         m.load(self.db)
+        if confirm:
+            self.sql("UPDATE market.candles SET confirmed_at = clock_timestamp() WHERE confirmed_at IS NULL")
 
     def put(self, pair, tf, d):
         self.d[pair, tf] = d
@@ -124,14 +130,14 @@ class Stored(unittest.TestCase):
         I.update(self.db)
         d = walk(121, seed=0)
         self.put("AAAUSDT", "4h", d)                                         # another history: all of it is corrected, one is new
-        m.load(self.db)
+        self.load()
         self.assertEqual(I.missing(self.db), ["AAAUSDT 4h: indicators not up to date"])
         self.assertEqual(I.update(self.db), 121)
         self.check()
         d = d.copy()
         d.loc[100, "volume"] *= 2                                            # one corrected candle also changes the ones after it
         self.put("AAAUSDT", "4h", d)
-        m.load(self.db)
+        self.load()
         self.assertEqual(I.update(self.db), 21)
         self.assertEqual(I.missing(self.db), [])
         self.check()

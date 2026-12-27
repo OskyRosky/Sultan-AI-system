@@ -146,9 +146,37 @@ class Update(unittest.TestCase):
         self.assertEqual(u.main(), 1)
         self.assertIn("changed between two reads", self.sql("SELECT message FROM market.runs ORDER BY run_id DESC LIMIT 1")[0][0])
         self.assertGreater(self.sql("SELECT count(*) FROM market.candles WHERE confirmed_at IS NULL")[0][0], 0)
+        self.assertEqual(self.sql("SELECT DISTINCT state FROM market.candle_states ORDER BY 1"), [("disputed",), ("final",)])
         self.assertEqual(u.main(), 0)
         self.assertGreater(self.sql("SELECT count(*) FROM market.candle_changes WHERE open::text = '10'")[0][0], 0)
         self.assertEqual(self.sql("SELECT count(*) FROM market.candles WHERE confirmed_at IS NULL"), [(0,)])
+        self.assertEqual(self.sql("SELECT DISTINCT state FROM market.candle_states"), [("final",)])
+
+    def test_nothing_is_calculated_before_the_second_read(self):
+        order, real = [], (confirm.confirm, u.indicators.update, u.structure.update)
+        self.addCleanup(lambda: (setattr(confirm, "confirm", real[0]), setattr(u.indicators, "update", real[1]), setattr(u.structure, "update", real[2])))
+        confirm.confirm = lambda db: (order.append("second read"), real[0](db))[1]
+        u.indicators.update = lambda db: (order.append("indicators"), real[1](db))[1]
+        u.structure.update = lambda db: (order.append("structure"), real[2](db))[1]
+        self.assertEqual(u.main(), 0)
+        self.assertEqual(order, ["second read", "indicators", "structure"])
+
+    def test_second_read_fails_and_the_next_run_repairs_it(self):
+        self.shift = -2 * 86400
+        u.main()
+        final = "SELECT pair, timeframe, max(open_time) FROM market.structure_final GROUP BY 1, 2 ORDER BY 1, 2"
+        before = self.sql(final)
+        self.shift, self.down = 0, lambda url: False
+        real = net.fetch
+        net.fetch = lambda url, path, key=None: (0, 7) if "confirm-" in str(path) else real(url, path)
+        self.assertEqual(u.main(), 1)
+        self.assertEqual(self.sql(final), before)                            # the new candles are saved and not used
+        self.assertEqual(self.sql("SELECT sum(candles_waiting) FROM market.reading"), [(2 * (2 * 6 + 2),)])
+        self.assertIn("not confirmed", " ".join(self.notices + [self.sql("SELECT message FROM market.runs ORDER BY run_id DESC LIMIT 1")[0][0]]))
+        net.fetch = real
+        self.assertEqual(u.main(), 0)
+        self.assertEqual(self.sql("SELECT sum(candles_waiting) FROM market.reading"), [(0,)])
+        self.assertNotEqual(self.sql(final), before)
 
     def test_schedule(self):
         p = plistlib.loads(plistlib.dumps(install_job.plist()))

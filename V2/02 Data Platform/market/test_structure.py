@@ -125,7 +125,7 @@ class Tables(Base):
     def test_structure_is_stored_and_kept_up_to_date(self):
         d = walk(400, seed=1)
         self.put("AAAUSDT", "4h", d)
-        S.market.load(self.db)
+        self.load()
         self.assertEqual((S.update(self.db), S.update(self.db)), (400 + 360, 0))
         names = ", ".join(S.NAMES)
 
@@ -141,7 +141,7 @@ class Tables(Base):
         d = walk(401, seed=1)
         d.loc[350, "low"] *= 0.9                                             # a corrected candle, and a new one
         self.put("AAAUSDT", "4h", d)
-        S.market.load(self.db)
+        self.load()
         self.assertEqual(S.missing(self.db), ["AAAUSDT 4h: structure not up to date"])
         self.assertGreater(S.update(self.db), 1)
         self.assertEqual(S.missing(self.db), [])
@@ -156,12 +156,75 @@ class Tables(Base):
         self.assertEqual(S.update(self.db), 761)
         self.assertEqual(verify_structure.verify(self.db)[2], {})
 
+    def shown(self, view="structure_final"):
+        return self.sql(f"SELECT count(*), max(open_time)::text FROM market.{view} WHERE pair = 'AAAUSDT' AND timeframe = '4h'")[0]
+
+    def ready(self, d=None):
+        self.sql("SET timezone = 'UTC'")
+        self.put("AAAUSDT", "4h", walk(400, seed=1) if d is None else d)
+        self.load()
+        S.indicators.update(self.db), S.update(self.db)
+        self.assertEqual(self.shown()[0], 400)
+
+    def test_a_new_candle_waits_for_its_second_read(self):
+        d = walk(402, seed=1)
+        self.ready(d.iloc[:400])
+        before = self.shown()
+        self.put("AAAUSDT", "4h", d)
+        self.load(confirm=False)
+        self.assertEqual((S.indicators.update(self.db), S.update(self.db)), (0, 0))   # nothing new to calculate with
+        self.assertEqual(self.shown(), before)
+        self.assertEqual(self.sql("SELECT candles_waiting, open_time::text FROM market.reading WHERE pair = 'AAAUSDT' AND timeframe = '4h'"), [(2, before[1])])
+        self.assertEqual(S.missing(self.db), ["AAAUSDT 4h: 2 candles not confirmed, not used for structure"])
+        # Only the second of the two is confirmed: it still rests on the first
+        self.sql("UPDATE market.candles SET confirmed_at = now() WHERE open_time = (SELECT max(open_time) FROM market.candles WHERE timeframe = '4h')")
+        self.assertEqual((S.update(self.db), self.shown()), (0, before))
+        self.sql("UPDATE market.candles SET confirmed_at = now() WHERE confirmed_at IS NULL")
+        self.assertEqual((S.update(self.db), self.shown()[0]), (2, 402))
+        self.assertEqual(verify_structure.verify(self.db)[2], {})
+
+    def test_a_correction_hides_the_series_until_it_is_confirmed_and_calculated_again(self):
+        self.ready()
+        d = walk(400, seed=1)
+        d.loc[300, "low"] *= 0.9
+        self.put("AAAUSDT", "4h", d)
+        self.load(confirm=False)
+        for view in ("structure_final", "indicators_final"):
+            self.assertEqual(self.shown(view), (0, None))                    # at once, before anything is calculated
+        reading = "SELECT condition, close, open_time FROM market.reading WHERE pair = 'AAAUSDT' AND timeframe = '4h'"
+        self.assertEqual(self.sql(reading), [(None, None, None)])
+        self.assertIn("row with a candle not confirmed", verify_structure.verify(self.db)[2])
+        S.update(self.db)
+        self.assertEqual(self.shown()[0], 300)                               # up to the candle before the corrected one
+        self.assertEqual(self.sql("SELECT count(*) FROM market.structure WHERE pair = 'AAAUSDT' AND timeframe = '4h'"), [(300,)])
+        self.sql("UPDATE market.candles SET confirmed_at = now() WHERE confirmed_at IS NULL")
+        self.assertEqual(self.shown()[0], 300)                               # confirmed, not calculated yet: not shown
+        S.update(self.db)
+        self.assertEqual(self.shown()[0], 400)
+        self.assertEqual(verify_structure.verify(self.db)[2], {})
+        self.assertEqual(self.sql("SELECT count(*) FROM market.structure_final WHERE pair = 'BBBUSDT'"), [(240,)])   # the others never left
+
+    def test_confirmed_correction_is_not_shown_with_the_old_result(self):
+        self.ready()
+        self.sql("UPDATE market.candles SET low = low * 0.9, saved_at = clock_timestamp(), confirmed_at = clock_timestamp() WHERE pair = 'AAAUSDT' "
+                 "AND timeframe = '4h' AND open_time = '2024-01-20'")
+        self.assertEqual(self.shown(), (0, None))
+        S.update(self.db)
+        self.assertEqual(self.shown()[0], 400)
+
+    def test_a_series_never_confirmed_shows_nothing(self):
+        self.sql("UPDATE market.candles SET confirmed_at = NULL WHERE pair = 'BBBUSDT'")
+        S.indicators.update(self.db), S.update(self.db)
+        for view in ("structure_final", "indicators_final"):
+            self.assertEqual(self.sql(f"SELECT DISTINCT pair FROM market.{view}"), [("AAAUSDT",)])
+        self.assertEqual(self.sql("SELECT count(*) FROM market.reading WHERE pair = 'BBBUSDT' AND open_time IS NULL AND candles_waiting = 120"), [(2,)])
+
     def test_label_of_volume(self):
         def label():
             return self.sql("SELECT DISTINCT little_volume, split_part(volume_note, ':', 1) FROM market.reading WHERE pair = 'AAAUSDT'")
         self.assertEqual(label(), [(None, "unverified")])                    # the test candles are of 2024
         self.sql("UPDATE market.candles c SET open_time = open_time + (SELECT date_trunc('day', now(), 'UTC') - interval '1 day' - max(open_time) "
-                 "FROM market.candles WHERE timeframe = '1d') WHERE timeframe = '1d'")
+                 "FROM market.candles WHERE timeframe = '1d'), confirmed_at = NULL WHERE timeframe = '1d'")
         self.assertEqual(label(), [(None, "unverified")])                    # not final yet
         self.sql("UPDATE market.candles SET confirmed_at = now()")
         self.assertEqual(label(), [(True, "spot")])
@@ -169,12 +232,13 @@ class Tables(Base):
         self.assertEqual(label(), [(False, "spot")])
         self.sql("DELETE FROM market.candles WHERE timeframe = '1d' AND open_time = date_trunc('day', now(), 'UTC') - interval '3 days'")
         self.assertEqual(label(), [(None, "unverified")])                    # six days are not seven
+        self.assertEqual(self.sql("SELECT DISTINCT million_usdt_per_day FROM market.reading WHERE pair = 'AAAUSDT'"), [(None,)])   # nor shown as a mean
 
     def test_perpetual_volume_gets_no_spot_label(self):
         self.sql("INSERT INTO market.assets (pair, market) VALUES ('AAAUSDT', 'perpetual')")
         self.sql("INSERT INTO market.candles SELECT pair, 'perpetual', timeframe, date_trunc('day', now(), 'UTC') - n * interval '1 day', open, high, low, close, volume_base, "
                  "1, trades, run_id, now(), now(), now() FROM (SELECT * FROM market.candles WHERE pair = 'AAAUSDT' AND timeframe = '1d' LIMIT 1) c, generate_series(1, 7) n")
-        self.assertEqual(self.sql("SELECT little_volume, split_part(volume_note, ':', 1) FROM market.reading WHERE market = 'perpetual'"), [(None, "perpetual contract")])
+        self.assertEqual(self.sql("SELECT little_volume, split_part(volume_note, ':', 1) FROM market.reading WHERE market = 'perpetual' AND timeframe = '1d'"), [(None, "perpetual contract")])
 
 
 if __name__ == "__main__":

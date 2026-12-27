@@ -139,10 +139,11 @@ def main():
     left = missing(db)
     with db, db.cursor() as q:
         q.execute("SELECT count(*), count(DISTINCT pair), count(condition), count(*) FILTER (WHERE NOT enough_history), count(support_reaction) + count(resistance_reaction), "
-                  "(SELECT count(*) FROM market.candles) FROM market.structure")
-        rows, assets, known, early, reactions, candles = q.fetchone()
-    print(f"{assets} assets, {rows} of {candles} candles read, {known} with a condition, {early} without enough history, {reactions} reactions at a zone.")
-    ok = not left and rows == candles
+                  "(SELECT count(*) FROM market.structure_final) FROM market.structure")
+        rows, assets, known, early, reactions, shown = q.fetchone()
+    final, candles = derived.definitive(db)
+    print(f"{assets} assets, {rows} of {final} definitive candles read, {candles - final} wait, {known} with a condition, {early} without enough history, {reactions} reactions at a zone.")
+    ok = not left and rows == final == shown
     print("RESULT: OK" if ok else "RESULT: FAILED\n" + "\n".join(left))
     return 0 if ok else 1
 

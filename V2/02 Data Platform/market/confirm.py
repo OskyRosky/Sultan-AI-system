@@ -49,9 +49,11 @@ def confirm(db):
             with db, db.cursor() as q:
                 q.execute(f"SELECT extract(epoch FROM open_time)::bigint * 1000, {', '.join(market.VALUES)} FROM market.candles WHERE {where}", key)
                 differ = [t for t, *v in q.fetchall() if t not in second or v != [second[t][k] for k in FIELDS]]
-                q.execute(f"UPDATE market.candles SET confirmed_at = clock_timestamp(), first_confirmed_at = COALESCE(first_confirmed_at, clock_timestamp()) "
+                q.execute(f"UPDATE market.candles SET confirmed_at = clock_timestamp(), disputed_at = NULL, first_confirmed_at = COALESCE(first_confirmed_at, clock_timestamp()) "
                           f"WHERE {where} AND confirmed_at IS NULL AND NOT extract(epoch FROM open_time)::bigint * 1000 = ANY(%s::bigint[])", (*key, differ))
                 count += q.rowcount
+                q.execute(f"UPDATE market.candles SET disputed_at = clock_timestamp() WHERE {where} AND confirmed_at IS NULL "
+                          "AND extract(epoch FROM open_time)::bigint * 1000 = ANY(%s::bigint[])", (*key, differ))
             if differ:
                 problems.append(f"{pair} {tf}: {len(differ)} candles changed between two reads, first {c.utc(min(differ))}")
                 for stored in path.parent.glob("[0-9]*-*.json"):

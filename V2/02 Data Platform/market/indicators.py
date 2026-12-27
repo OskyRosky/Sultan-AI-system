@@ -94,10 +94,11 @@ def main():
     print(f"{update(db)} rows of indicators written.")
     left = missing(db)
     with db, db.cursor() as q:
-        q.execute("SELECT count(DISTINCT pair), sum(candles), sum(with_indicators) FROM market.coverage")
-        assets, candles, done = q.fetchone()
-    print(f"{assets} assets, {len(NAMES)} indicators, {done} of {candles} candles calculated.")
-    ok = not left and candles == done
+        q.execute("SELECT count(DISTINCT pair), sum(with_indicators) FROM market.coverage")
+        assets, done = q.fetchone()
+    final, candles = derived.definitive(db)
+    print(f"{assets} assets, {len(NAMES)} indicators, {done} of {final} definitive candles calculated; {candles - final} wait.")
+    ok = not left and final == done
     print("RESULT: OK" if ok else "RESULT: FAILED\n" + "\n".join(left))
     return 0 if ok else 1
 
