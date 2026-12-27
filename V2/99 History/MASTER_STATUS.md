@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.14
+- Document revision: 0.15
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION NOT STARTED.
@@ -135,7 +135,8 @@ Four conditions are recorded separately and none implies another:
 | Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided, and only for blocks inside the first delivery. | None given |
 
 The three decisions are recorded, so the owner may authorize a block of the first
-delivery. None is authorized. The next step is the review of the V2.1 scope. "Parallelizable" in §4 and §9 describes technical
+delivery. None is authorized. The next step is the re-audit of the corrected V2.1 scope, then the
+owner's decision on its Stage A alone. "Parallelizable" in §4 and §9 describes technical
 dependency, not authorization. The web work on fixtures is
 implementation and waits, although nothing technical blocks it (owner decision,
 2026-12-26).
@@ -153,9 +154,9 @@ supplies historical rankings. Months without sufficient evidence are marked
 unverified. Full text and rationale in `V2_DECISION_LOG.md`.
 
 The universe and the daily exclusions decide which assets may signal. Treatment
-of open positions is carried to execution planning. Still to define before V2.1
-is scoped: return after an exclusion, cut-off and effective times, vacated
-places and tokenised assets (findings A-04 to A-06 in the V2.0 record).
+of open positions is carried to execution planning. Return after an exclusion, cut-off
+times, vacated places and tokenised assets are proposals O-1, O-2 and O-5 of the V2.1
+record, not yet decided.
 
 Still to verify in V2.1: that price history for delisted assets can be
 obtained. If not, the historical period claimed must be shortened.
@@ -330,6 +331,11 @@ Claude drafts scope and criteria, executes authorized work and records the
 actual verdicts. It never originates an authorization, a verdict or an
 acceptance.
 
+V2.1 has two stages. Its record has a row for Stage A, one for spending and one for
+Stage B, each dated by the owner. Authorizing Stage A fills the first row and the
+`Authorized` gate. The board then names what is still not authorized, and rejects any
+Stage B work marked Done.
+
 Each block has one record, flat in this folder, named `V2_<n>_<NAME>.md`, with
 three tables: gates, acceptance criteria and audit record. It is created when
 the block is scoped, not before.
@@ -346,8 +352,8 @@ was altered. Never edit the board by hand; the documents are right.
 
 | Block | Work | Chat | Type | Delivery | Technical dependency | Phase | Waiting on | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner and ChatGPT: review the V2.1 scope | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
-| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | Scoped | Owner: decisions O-1 to O-7, then authorization | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
+| V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | Returned | ChatGPT: re-audit criterion 7, the corrected V2.1 scope | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
+| V2.1 | Stages 02 + 03: data and features, up to 22 pairs | Build | Implementation | First | D1 | Scoped | Owner: Stage A authorization, after that re-audit | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Not started | V2.1 | — |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Not started | V2.2 | — |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
@@ -360,7 +366,7 @@ cannot be authorized. The technical dependency column is not authorization.
 Every implementation block also needs D1, D2 and D3 decided and its own dated
 owner authorization (§3). None has been authorized.
 
-Requirement carried into the V2.1 scope (its criteria 6 to 8): for
+Requirement carried into the V2.1 scope (its criteria B4 to B7): for
 every eligible asset, on 4-hour and daily candles, price and volume must be inspectable
 for coverage (first and last candle, expected and present), freshness (age of the last
 closed candle) and gaps (each missing interval, and candles with zero volume).
@@ -396,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.15 | 2026-12-26 | ChatGPT verified D2 (criterion 3) and rejected the first V2.1 scope (criterion 7). Scope corrected and resubmitted; V2.0 reads Returned until the re-audit. Stage A, spending and Stage B are authorized separately (§8). No block authorized. |
 | 0.14 | 2026-12-26 | D2 decided by the owner as rule 1.0 and frozen in its own file. V2.1 scope and acceptance criteria drafted for review; phase Scoped. No block authorized. |
 | 0.13 | 2026-12-26 | Owner clarification: both timeframes carry their own signals (§1). Web requirements for the first delivery detailed (§5) and data inspection carried into V2.1 (§9). Rev 0.12 had placed the buy and sell rules in V3; only order execution belongs there. D2 still open. No block authorized. |
 | 0.12 | 2026-12-26 | Owner set two timeframes, 4 hours and 1 day, and placed order execution with its buy and sell rules in V3. Web requirement extended in §5. D2 still open. No block authorized. |

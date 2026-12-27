@@ -160,6 +160,34 @@ def load_record(b, name, text):
     if phase == "Accepted" and gates["Accepted"]["given"] < last_day:
         fail(f"{who}: acceptance is dated before the last audit verdict")
     b["criteria"], b["gates"], b["second"] = criteria, gates, second
+    b["parts"] = load_parts(b, who, text, name) if "\n## Authorization by stage" in text else []
+
+
+def load_parts(b, who, text, name):
+    """Stage A, spending and Stage B: each needs its own dated owner entry."""
+    rows = table(section(text, "## Authorization by stage", name), "Part", name)
+    if [r["Part"] for r in rows] != ["Stage A", "Spending", "Stage B"]:
+        fail(f"{who}: authorization by stage needs exactly Stage A, Spending and Stage B")
+    for r in rows:
+        if (r["Date"] == "—") != (r["By"] == "—"):
+            fail(f"{who}: {r['Part']} needs both a date and who gave it")
+        r["given"] = None if r["Date"] == "—" else day(r["Date"], f"{who}, {r['Part']}")
+        if r["given"] and r["By"] != "Owner":
+            fail(f"{who}: {r['Part']} must be authorized by Owner, not '{r['By']}'")
+    a, spending, second = (r["given"] for r in rows)
+    if a != b["gates"]["Authorized"]["given"]:
+        fail(f"{who}: the Authorized gate and the Stage A row must carry the same date")
+    if (spending or second) and not a:
+        fail(f"{who}: Spending and Stage B cannot be authorized before Stage A")
+    if any(c["#"][0] not in "AB" for c in b["criteria"]):
+        fail(f"{who}: every criterion must start with A or B")
+    if second and any(c["#"][0] == "A" and c["Audit"] != "Verified" for c in b["criteria"]):
+        fail(f"{who}: Stage B cannot be authorized until every Stage A criterion is Verified")
+    if not a and any(c["Delivery"] == "Done" for c in b["criteria"]):
+        fail(f"{who}: a criterion is Done and Stage A is not authorized")
+    if not second and any(c["#"][0] == "B" and c["Delivery"] == "Done" for c in b["criteria"]):
+        fail(f"{who}: a Stage B criterion is Done and Stage B is not authorized")
+    return rows
 
 
 def load():
@@ -238,7 +266,13 @@ def permission(b):
     if b["Delivery"] == "Outside":
         return "Outside the first delivery. Not committed."
     gate = b.get("gates", {}).get("Authorized")
-    return f"Authorized by the owner {gate['Date']}." if gate and gate["given"] else "Not authorized."
+    if not (gate and gate["given"]):
+        return "Not authorized."
+    if not b["parts"]:
+        return f"Authorized by the owner {gate['Date']}."
+    given = ", ".join(f"{r['Part']} ({r['Date']})" for r in b["parts"] if r["given"])
+    left = ", ".join(r["Part"] for r in b["parts"] if not r["given"])
+    return f"Authorized by the owner: {given}." + (f" Not authorized: {left}." if left else "")
 
 
 def render(d):
@@ -249,9 +283,12 @@ def render(d):
     ) or '<p class="next">No block is active.</p>'
     impl = [b for b in d["blocks"] if b["Type"] == "Implementation" and b["Delivery"] == "First"]
     given = sum(bool(b.get("gates") and b["gates"]["Authorized"]["given"]) for b in impl)
+    partial = [b["Block"] for b in impl if b.get("parts") and b["gates"]["Authorized"]["given"]
+               and not all(r["given"] for r in b["parts"])]
     left = d["undecided"]
     gate = (
-        f"First delivery: signals only. {given} of its {len(impl)} implementation blocks authorized. "
+        f"First delivery: signals only. {given} of its {len(impl)} implementation blocks authorized"
+        + (f" ({', '.join(partial)} only in part). " if partial else ". ")
         + (f"Still undecided: {', '.join(left)}. " if left else "D1, D2 and D3 are decided. ")
         + "Each block also needs its own dated authorization from the owner."
     )

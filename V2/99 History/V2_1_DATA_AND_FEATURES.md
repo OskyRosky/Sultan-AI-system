@@ -2,9 +2,10 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: DRAFT for owner and ChatGPT review. Not authorized. Nothing here has been
-  built.
+- Status: corrected 2026-12-26 after ChatGPT rejected the first draft. Not authorized.
+  Nothing here has been built or run.
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
+- Evidence behind the figures: [local evidence](V2_1_LOCAL_EVIDENCE.md)
 
 ## Purpose
 
@@ -12,48 +13,45 @@ Deliver the data that [rule 1.0](V2_D2_RULE_1_0.md) needs, for every asset eligi
 D1, on 4-hour and daily candles, in a state the owner can inspect. It produces no
 signals and measures no outcomes.
 
-## Starting point, checked 2026-12-26
+## Two stages, authorized separately
 
-| Fact | Consequence |
-| --- | --- |
-| Only BTCUSDT and ETHUSDT exist, from 2017-08-17. Curated candles were current | The other assets, retired ones included, have to be obtained |
-| Ingestion runs twice a day, 10:05 and 18:05 Costa Rica. Since June its longest pauses were about 1 day 16 hours | Too slow for 4-hour signals. The computer must be on for runs to happen |
-| Each 4-hour series has 8 known gaps (2018 to 2020) and one candle with zero volume. Daily has none | They must be visible, never filled |
-| On 3,409 complete days, daily candles equal the six 4-hour candles except on one or two days per asset | A cheap consistency check exists and its differences need an explanation |
-| D1's 12 months of history cut the BTC and ETH research cases from 533 to 484 on 4h and from 110 to 107 on daily. A USD 50M floor on Binance pair volume cuts them to 465 and 104 | D2's reference counts are an upper bound for these two assets |
-| V1's PostgreSQL connection test was never run | It is part of this block |
-
-## Scope
-
-**Stage A, feasibility. No payment.**
-Check that prices of retired assets can be obtained, that CoinMarketCap's free plan
-answers as expected, and that its terms allow keeping the data. Then stop: the owner
-decides on any subscription.
-
-**Stage B, delivery.** Starts only after that decision.
-Monthly membership, daily exclusions, candles for every asset ever eligible, the
-inspection report, the inputs of rule 1.0, and scheduled ingestion.
-
-New code lives in `V2/02 Data Platform/` and `V2/03 Feature Engineering/`. V1 stays as it
-is and its two scheduled jobs keep running until the owner accepts the replacement.
-
-**Out of scope:** signals, zones, market condition, screen alerts, hits, misses, returns,
-the web, Motor C, paper trading, orders, trading credentials, other exchanges, and
-regenerating V1's 27 technical features, which rule 1.0 does not use.
-
-## Decisions needed from the owner before authorization
-
-D1 is decided. These operating details are not (findings A-04 to A-07, A-09).
-
-| ID | Question | Proposal |
+| Stage | What it does | How it ends |
 | --- | --- | --- |
-| O-1 | When may an excluded asset return? | At the next monthly review, if it passes everything. Its place stays empty until then |
-| O-2 | From when does each fact count? All in UTC | Monthly list: data to the close of the Sunday before, in force from Tuesday 00:00. Volume: last complete day, in force from 04:00. Notices: from the next 4-hour candle after publication, or the next day if only the date is known |
-| O-3 | Which volume must average USD 50M over 7 days? The Memo does not say | The asset's Binance USDT pair. It can be verified from the candles and is the market being read. It is stricter than a global figure, so fewer assets may qualify |
-| O-4 | Do the exclusions also apply to BTC and ETH? Memo §3.1 says always included, §3.2 lists automatic exclusions | Yes. They need no ranking, but they do need 12 months of history and the volume floor |
-| O-5 | Are tokenised gold, stocks or funds altcoins? | No. Exclude them |
-| O-6 | What are results called? | Evaluations of the V2 universe approved by the owner, which differs from the Memo text in filter and source |
-| O-7 | May the computer stay on, awake and connected? | Needed for 4-hour freshness. Otherwise the freshness criterion cannot be met on this machine |
+| A. Feasibility | Checks, without paying, whether the data can be obtained and kept | A report and a full stop |
+| B. Delivery | Builds membership, exclusions, candles, the inspection report and scheduled ingestion | Criteria B1 to B14 |
+
+**Stop after A.** The report must support one of three owner decisions:
+
+1. Continue with a free source that satisfies D1.
+2. Approve a named paid option, with its price, term and scope, as a separate decision.
+3. Pause, or reduce the historical coverage.
+
+A ranking provider other than CoinMarketCap changes D1 and needs its own owner decision.
+Finishing Stage A never starts Stage B.
+
+New code lives in `V2/02 Data Platform/` and `V2/03 Feature Engineering/`. V1 is not
+modified.
+
+**Out of scope:** signals, zones, market condition, hits, misses, returns, the web,
+Motor C, paper trading, orders, trading credentials, other exchanges, and V1's 27
+technical features, which rule 1.0 does not use.
+
+## Authorization by stage
+
+Only the owner fills these rows. The `Authorized` gate below repeats the Stage A row and
+means nothing more. The board refuses a Stage B criterion marked Done, or a Stage B
+authorization, while the rows before it do not allow it.
+
+| Part | Date | By | Statement |
+| --- | --- | --- | --- |
+| Stage A | — | — | Not given |
+| Spending | — | — | Not given |
+| Stage B | — | — | Not given |
+
+**How Stage A alone is recorded:** the owner's date goes in the Stage A row and in the
+`Authorized` gate, and the phase becomes Authorized. Spending and Stage B stay "Not
+given". A1 to A5 are then delivered and audited one by one while the block stays In
+progress; the block itself is Delivered only when B1 to B14 are done too.
 
 ## Gates
 
@@ -61,45 +59,241 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 
 | Gate | Date | By | Statement |
 | --- | --- | --- | --- |
-| Scoped | 2026-12-26 | Claude (General) | Scope and criteria drafted; pending owner and ChatGPT review. |
+| Scoped | 2026-12-26 | Claude (General) | Corrected scope submitted for re-audit. |
 | Authorized | — | — | Not given |
 | Delivered | — | — | Not given |
 | Accepted | — | — | Not given |
 
+## Definitions
+
+### Pass, fail, unverified
+
+| Level | Pass | Fail | Unverified |
+| --- | --- | --- | --- |
+| One check, one asset, one date | Evidence shows it is met | Evidence shows it is not met | Evidence is missing |
+| Asset on a date | Every check passes: fully eligible | Any check fails: excluded | None fails, at least one is unverified: can be inspected, never counted as fully eligible |
+| Month | The ranking and the class of each candidate are known | — | The ranking is missing, so nobody's membership can be stated |
+
+One asset with an unknown exclusion does not make the month unverified. If the class of
+one candidate is unknown and that moves the 20th place, only the assets around that
+place are unverified.
+
+### Volume for the USD 50M floor
+
+This is an eligibility filter. It is not D2's rule of 1.5 times the mean of 20 candles,
+which compares base volume with itself.
+
+| Quantity | Where it is | State |
+| --- | --- | --- |
+| Base volume, in BTC or ETH | Position 5 of a Binance spot candle; V1's `volume` | Stored |
+| Traded quote amount, in USDT | Position 7, `Quote asset volume` | Not stored by V1 |
+| Value in USD | Quote amount times a USDT/USD rate | Not available; needs a convention |
+
+- **Field and unit:** `Quote asset volume` of the daily candle, in USDT. Stage A verifies it.
+- **Window:** the mean of seven complete UTC days, D-7 to D-1, for candles that open on day D.
+- **Missing day:** fewer than seven final daily candles makes the check unverified. No day
+  is filled, skipped or replaced by an older one.
+- **Conversion, proposed:** 1 USDT counts as 1 USD, always stated as a convention. Any
+  result that changes with USDT at 0.95 or 1.05 is listed.
+- Close price times base volume is an approximation, never the traded amount.
+
+### Final candles
+
+| State | Meaning |
+| --- | --- |
+| Early | The request started before the candle closed, by the exchange clock. Kept, never used |
+| Read after close | The request started after the close. Not confirmed yet |
+| Final | A second request, at least 60 seconds later, or Binance's published archive file, gives the same open, high, low, close, base and quote volume |
+| Disputed | Two reads after the close disagree. Unverified until the archive file settles it |
+
+- Every version is kept, with its request time, receipt time, source and fingerprint.
+- The canonical version is the final one. If a later correction is confirmed, it replaces
+  the previous one from that moment, and the affected cases are listed.
+- Order of files or of insertion never decides.
+- Two equal reads prove the value is stable, not that the source is right. The daily
+  candle is also compared with its six 4-hour candles.
+- **No finality:** the candle stays visible as unverified. Rule inputs that use it are
+  unverified and cannot publish a signal. It is not filled.
+
+## Stage A
+
+### Pilot: five withdrawals from Binance spot
+
+End dates come from Binance notices or press reports of them. Listing dates are filled in
+by Stage A from the data and a source.
+
+| Asset, identified by project | Pair | Trading ended, UTC | What it tests |
+| --- | --- | --- | --- |
+| Terra, original chain (now LUNC) | LUNA/USDT | 2022-05-13, [00:40](https://amp.fxempire.com/en/binance-comes-good-on-threat-and-delists-terra-luna/999908) or [00:50](https://it.finance.yahoo.com/news/binance-comes-good-threat-delists-032637962.html); sources differ | Same ticker later used by another asset, Terra 2.0, from 2022-05-31 |
+| FTX Token, first interval | FTT/USDT | [2022-11-15 04:30](https://fxnewsgroup.com/forex-news/cryptocurrency/binance-to-remove-several-ftt-pairs-from-list-of-trading-instruments/) | Relisted [2023-09-22 08:00](https://www.binance.com/en/support/announcement/fe93095a80944d31b42fa7eb2afdb12c): two intervals and a visible hole between them |
+| Monero | XMR/USDT | [2024-02-20 03:00](https://www.binance.com/en/support/articles/f73b083ba6834771b07dbe5319917ae5) | Plain withdrawal |
+| Bitcoin SV | BCHSV/USDT | [2019-04-22 10:00](https://www.binance.com/en/support/articles/360026666152) | Old data and a ticker that is not the project's usual one |
+| Polygon | MATIC/USDT | [2024-09-10 03:00](https://www.binance.com/en/support/articles/6a6de383727f4659a3050f7982e1620f) | Replaced by POL/USDT on 2024-09-13 |
+
+For each interval, on 4h and 1D, the window goes from the first to the last candle
+traded. The report gives expected candles, obtained candles, and the start and end of
+every missing stretch, including those in the middle. The candle during which trading
+stopped is marked. Two intervals are never joined into one series.
+
+### One historical monthly review
+
+Proposed month: review of Monday 2026-01-05, with the ranking of Sunday 2026-01-04. It is
+the oldest first Monday inside the one year that CoinMarketCap publishes for its free
+plan. It reads ranks, listings and volumes, and no signal outcome, so the 2026
+reserve is respected. That date leaves the one-year window about 2027-01-04; if Stage A
+runs later, it uses the oldest first Monday still available and says so.
+
+The report lists the cut-off, each candidate with rank and class, each filter with its
+value and source, the exclusions and what is unknown. If the free plan cannot supply the
+ranking, or its terms do not allow the use, that is written as the finding and the
+criterion is met. Any invented example is labelled as such.
+
+### CoinMarketCap: what is published and what is not
+
+Official pages, read through copies stored between 24 and 26 December 2026. Claude is not a lawyer; this is a reading, not advice.
+
+| Question | Published | To verify in Stage A |
+| --- | --- | --- |
+| Does a daily historical ranking exist? | [Yes](https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency/): one snapshot at the end of each UTC day, from 2013-04-28, ready 30 minutes later | That it includes assets that no longer trade |
+| How far back? | Free plan 1 year, Builder 3 years, Startup and above to 2013. The [FAQ](https://coinmarketcap.com/api/faq/) says the free plan has no historical data | Which page is right |
+| Price? | [Pricing](https://coinmarketcap.com/api/pricing/): Startup USD 948 a year, against a list price of USD 1,140. That is 79 or 95 a month | The price for one month without a yearly term |
+| Commitment? | Monthly or yearly. [Fees are not refundable](https://coinmarketcap.com/legal/pro-api-terms-commercial/) | How to cancel, and the date it takes effect |
+| May raw data be kept after cancelling? | **No.** The [commercial](https://coinmarketcap.com/legal/pro-api-terms-commercial/) and [personal](https://coinmarketcap.com/legal/pro-api-terms-personal/) terms both require destroying all content when the plan ends | Whether they grant a written exception |
+| May our own monthly lists be kept? | Not addressed. Derivative works are restricted | A written answer |
+| Which terms apply to the free plan? | Pricing says commercial use; there are two agreements | A written answer |
+
+Paying for one month, downloading and cancelling is therefore not a valid plan today. No
+purchase and no trial that asks for a card belongs to Stage A.
+
+### What Stage A needs
+
+| Need | From whom |
+| --- | --- |
+| Access to `data.binance.vision` and `api.binance.com` from where it runs. The first was blocked in an earlier Claude session. If it still is, the owner runs the command on his Mac | Owner, at the start |
+| A free CoinMarketCap account and key, kept in the ignored `.env`. The owner accepts the terms himself. Without it, the ranking part is reported as unverified | Owner, optional |
+| The questions above sent to CoinMarketCap support | Owner; Claude drafts them |
+| The Mac on permanently | Not needed |
+
+## Owner decisions O-1 to O-7
+
+None is decided. Each rule below is a proposal.
+
+| ID | Proposed rule | Effect | Decide no later than |
+| --- | --- | --- | --- |
+| O-1 | An excluded asset returns only at the next monthly review, if every check passes. Its place stays empty. A relisted pair starts its 12 months again | Fewer returns, no mid-month changes | Stage B authorization |
+| O-2 | The timetable below | No fact is used before it was available | Stage B authorization |
+| O-3 | Seven-day mean of the traded quote amount of the Binance spot USDT pair, with 1 USDT as 1 USD | Stricter than a global volume figure, so fewer assets may qualify | Stage B authorization, after the Stage A example |
+| O-4 | BTC and ETH are always collected and shown. To issue a signal they must pass every check of Memo §3.2: volume, both spread limits, delisting, regulatory notice, frozen withdrawals or trading, 12 months of history and supply concentration. Ranking does not apply to them | Missing evidence leaves them unverified, like any other asset | Stage B authorization, after Stage A shows which evidence exists |
+| O-5 | Tokens that represent gold, stocks or funds are not altcoins and are removed before counting 20. The class, its source and the date of the source are stored | Frees places for crypto assets | Stage B authorization, after Stage A tests the source |
+| O-6 | Reports say "evaluation of the owner-approved V2 universe", and state: CoinMarketCap ranking of the cut-off Sunday, first 20 altcoins after D1's removals, plus BTC and ETH | Nobody reads the results as the Memo's literal universe | First report of results |
+| O-7 | The Mac stays on, awake and connected at the six daily closes, 00:00, 04:00, 08:00, 12:00, 16:00 and 20:00 UTC (18:00, 22:00, 02:00, 06:00, 10:00 and 14:00 in Costa Rica), and 30 minutes after each, for the seven test days and afterwards while signals are expected on time | Without it B6 and B7 cannot pass on this Mac. Another machine would be a separate decision | Before the seven-day test |
+
+**Consequence to know about.** Past spread, supply concentration and regulatory notices
+may not be recoverable. If so, no past date would be fully eligible, BTC and ETH
+included. D1 already says that unverified months support no mandate-level claim. Stage A
+reports how much evidence exists. Research would then show fully eligible and unverified
+cases separately, never added together.
+
+### O-2: worked example, June 2025 (illustrative dates)
+
+A candle is governed by the list in force when it **opens**.
+
+| UTC | What happens |
+| --- | --- |
+| Sunday 1 June, 24:00 | Cut-off. Ranking of 1 June; volume of 26 May to 1 June |
+| Monday 2 June | The review is done. The **May list** still governs every candle that opens this day, including the one that closes on Tuesday at 00:00 |
+| Tuesday 3 June, 00:00 | The June list takes effect |
+| Tuesday 3 June, 04:00 | First 4-hour close under the June list. Its volume window is 27 May to 2 June |
+| Wednesday 4 June, 00:00 | First daily close under the June list, same volume window |
+
+Volume is rechecked daily. A day that ends at 00:00 is first used by the 4-hour candle
+that closes at 04:00, never at the instant it ends.
+
+| Exclusion notice (invented cases) | First 4h close blocked | First daily close blocked |
+| --- | --- | --- |
+| Published 10 June 09:17, while the 08:00 candle is open | 10 June 12:00 | 11 June 00:00 |
+| Published 10 June 12:00 exactly | 10 June 12:00 | 11 June 00:00 |
+| Only the date is known: 10 June | 11 June 00:00. Closes from 04:00 to 20:00 on 10 June are unverified | 11 June 00:00 |
+| No publication date | From the first dated evidence that it was public, treated as date only. Closes back to the last dated check without the notice are unverified; with no such check, back to the start of that list | Same rule |
+
+In live use the system also stores when it detected the notice. A signal issued between
+publication and detection is kept and marked, not erased.
+
 ## Acceptance criteria
 
 `Delivery` is Open or Done; Done needs a link to an existing evidence file.
-`Audit` is Pending, Verified or Rejected and must match the audit record.
+`Audit` is Pending, Verified or Rejected and must match the audit record. All are
+mandatory. A test that was not run leaves its criterion Open.
 
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
-| 1 | Stage A: 4h and daily prices obtained for five retired assets, old LUNA and FTT among them, each identified by asset and dates and not by ticker alone. If any fails, the report says how the historical period must shrink | — | Open | Pending |
-| 2 | Stage A: CoinMarketCap free plan tested, and price, coverage and terms for keeping data confirmed in writing. The owner's decision on payment is recorded before Stage B starts | — | Open | Pending |
-| 3 | Monthly membership for every review date in the period, at most 22 assets, with each candidate's rank, result and reason. Old LUNA is in the list of 2022-05-02 if it passes the filters, and blocked after its delisting. A month without evidence reads unverified | — | Open | Pending |
-| 4 | Every daily exclusion of Memo §3.2 shows its value, date, source and state: passes, fails or unverified. None is assumed to pass | — | Open | Pending |
-| 5 | Membership and exclusions for a past date are identical when recomputed with all later information removed, on at least 20 dates | — | Open | Pending |
-| 6 | Closed 4h and daily candles, UTC boundaries, for every asset ever eligible, from 12 months before its first eligible date where they exist. No open candle is stored as closed. Differences between daily and the six 4h candles are listed | — | Open | Pending |
-| 7 | One report shows, per asset and timeframe: first and last candle, expected and present candles, every missing interval, zero-volume candles and age of the last closed candle. Its totals match an independent count. No gap is filled | — | Open | Pending |
-| 8 | For seven consecutive days, at least 95% of the closed candles of the current list are available within 30 minutes. Every late one is explained and recovered | — | Open | Pending |
-| 9 | ATR, 20-candle volume mean and pivots of rule 1.0 match the reference diagnostic exactly for BTC and ETH, and exist for every asset and timeframe with their first usable date | — | Open | Pending |
-| 10 | BTC and ETH keep their V1 history: the reference diagnostic, run on the new candles to 2025-12-31, still gives 71/192 and 82/188 research cases on 4h, 11/57 and 10/32 on daily, before applying D1 eligibility. Any difference is traced to a candle | — | Open | Pending |
-| 11 | A documented command rebuilds the dataset from stored raw data with the same fingerprint. Versions, sources and run dates are recorded. PostgreSQL is tested, and all tests pass or are listed as not run | — | Open | Pending |
-| 12 | Only public market data and the ranking key are used. No key or password is in Git or in logs. No signal outcome is computed, 2026 included, and governance flags are unchanged | — | Open | Pending |
+| A1 | The five pilot withdrawals are reported per listing interval on 4h and 1D: identity, pair, dates and sources, candles expected and obtained, and every missing stretch. Old LUNA is kept apart from new LUNA, and the FTT hole is visible | — | Open | Pending |
+| A2 | The seven CoinMarketCap questions each have a dated answer with its source, or are marked unanswered. Permissions confirmed in writing are kept apart from our reading of the terms | — | Open | Pending |
+| A3 | One monthly review is shown from ranking to final list, with pass, fail or unverified for every filter; or the exact limitation of the free source is documented | — | Open | Pending |
+| A4 | One seven-day volume example for BTCUSDT: the raw `Quote asset volume` of each day, its sum and mean, base volume matched to V1, and the approximation next to it. The effect of USDT at 0.95 and 1.05 is shown | — | Open | Pending |
+| A5 | The Stage A report recommends one of the three owner decisions, states what stays unverified, and stops. Nothing was paid, no service was changed and no outcome was computed | — | Open | Pending |
+| B1 | Monthly membership for every review date in the approved period, at most 22 assets, with each candidate's rank, class, result and reason. A month without ranking reads unverified | — | Open | Pending |
+| B2 | Every exclusion of Memo §3.2 shows, per asset and day, its value, source, publication time and pass, fail or unverified. None is assumed to pass | — | Open | Pending |
+| B3 | On at least 20 past dates, membership and exclusions are identical when recomputed with all later information removed. The dates include a Monday, a Tuesday and one of each notice case in O-2 | — | Open | Pending |
+| B4 | Every stored candle has a state: early, read after close, final or disputed. For BTC and ETH on both timeframes, all V1 versions are listed, the canonical one is chosen by the definition above, and the ten candles known to be read wrongly are resolved or marked unverified | — | Open | Pending |
+| B5 | One report shows, per asset, listing interval and timeframe: first and last candle, expected and present, every missing stretch, zero-volume and unverified candles, and age of the last final candle. Totals match an independent count | — | Open | Pending |
+| B6 | 4-hour candles on time: at least 95% over the full seven-day window, measured as defined below | — | Open | Pending |
+| B7 | Daily candles on time: at least 95% over the same window, measured separately | — | Open | Pending |
+| B8 | ATR, 20-candle volume mean and pivots of rule 1.0 match the reference diagnostic exactly for BTC and ETH, and exist for every asset and timeframe with their first usable date | — | Open | Pending |
+| B9 | On the original V1 inputs, whose four fingerprints are in the local evidence, the unchanged D2 diagnostic gives 71/192 and 82/188 research cases on 4h and 11/57 and 10/32 on daily | — | Open | Pending |
+| B10 | On the reconciled inputs, the same D2 and eligibility diagnostics are run. Every difference from B9 and from the provisional counts is traced to its candles and cases. A confirmed correction may change a count; an unexplained change fails | — | Open | Pending |
+| B11 | A documented command rebuilds the dataset from the stored raw data with the same fingerprint. V1's original files are unchanged and their origin is recorded | — | Open | Pending |
+| B12 | PostgreSQL on the owner's Mac: connect, load, read back and compare with the files, with no difference and no duplicate | — | Open | Pending |
+| B13 | V1's two jobs ran throughout the evaluation, and V2 wrote nothing to V1's folders or tables. Running a V2 job twice, and two at once, leaves one canonical version of each candle | — | Open | Pending |
+| B14 | Only public market data and the ranking key are used. No key or password is in Git or logs. No signal outcome is computed, 2026 included, and governance flags are unchanged | — | Open | Pending |
+
+### How B6 and B7 are measured
+
+- **Target, proposed:** 95% within 30 minutes, over seven consecutive days, for the whole
+  window. Each day is also reported, without its own threshold.
+- **Expected closes:** every scheduled UTC close of every asset on the list in force whose
+  pair was trading. A daily exclusion does not remove an asset from the count.
+- **On time:** from the scheduled close to the moment the first **final** candle is saved
+  and validated. A candle that never arrives counts as late.
+- **Recovered candles** restore coverage and keep their original delay.
+- **Evidence:** a log that is only added to, with close, both request times, save time and
+  version; a table of delays per asset; and an independent recount from that log.
+
+With 22 assets there are 924 expected 4-hour closes and 154 daily ones. Missing one whole
+daily close for all of them gives 85.7%, so B7 would fail. On 4 hours, two whole missed
+closes still pass and three do not.
+
+### What each test needs
+
+| Need | Criteria |
+| --- | --- |
+| Internet access | A1, A3, A4, B1, B2, B4, B6, B7, B10 |
+| CoinMarketCap key | A3; B1 if CoinMarketCap is approved |
+| Owner available | A2 (account and questions), B6, B7 and B12 (his Mac) |
+| Local files only | B3, B5, B8, B9, B11, B13, B14 |
+
+**Optional, never blocking:** comparing a sample with a second price source; repeating the
+seven-day test for a second week; measuring the time to rebuild everything.
+
+### Living with V1's jobs
+
+V1 keeps running at 10:05 and 18:05 Costa Rica until the owner accepts the replacement.
+V2 reads V1's files and never writes to them. It has its own folder and its own database
+schema. One lock allows a single V2 writer. The key of a candle is asset, listing
+interval, timeframe, opening time and version.
 
 ## Risks
 
-- Retired prices or old rankings may be incomplete. The honest result is a shorter
-  period, not a filled gap.
-- Spread, supply concentration and regulatory notices may not be recoverable for past
-  dates. They will read unverified, and those months support no claim about the mandate.
-- The strict volume floor may leave well under 22 assets. The count is reported, not
-  adjusted.
-- About USD 95 for one month of CoinMarketCap is an estimate and is not approved.
+- Keeping CoinMarketCap data may require a continuous subscription or a written
+  exception. This can change the cost of D1.
+- Retired prices may be incomplete. The honest result is a shorter period.
+- The volume floor may leave well under 22 assets. The count is reported, not adjusted.
 
 ## Audit record
 
-One row per verdict. `Criteria` is a number, a list (1, 3) or All. `Verdict` is
-Verified or Rejected. The latest row for a criterion applies.
+One row per verdict. `Criteria` is an identifier, a list (A1, A3) or All. `Verdict` is
+Verified or Rejected. The latest row for a criterion applies. Verdicts on this scope as a
+document belong to criterion 7 of V2.0.
 
 | Date | Auditor | Criteria | Verdict | Notes |
 | --- | --- | --- | --- | --- |
