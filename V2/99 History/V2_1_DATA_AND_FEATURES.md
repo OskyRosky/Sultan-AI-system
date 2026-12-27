@@ -271,13 +271,13 @@ is ready for the auditor, and is no verdict.
 | --- | --- | --- |
 | B1 | [Asset list](V2_1_ASSET_LIST.md) | Ready |
 | B2 | The notice is in the [coverage](../02%20Data%20Platform/candles/COVERAGE.md), [Stage B](V2_1_STAGE_B_EVIDENCE.md) and [V2.2](V2_2_EVIDENCE.md) evidence, and in the scripts that write them | Ready |
-| B4 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md): V1's versions and the ten candles. States of every candle: view `market.candle_states`, database part | File part ready |
-| B5 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md), counted twice; age and state: database part | File part ready |
+| B4 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md): V1's versions and the ten candles. States of every candle: [database](V2_1_STAGE_B_DATABASE.md) | Ready |
+| B5 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md), counted twice; age and state: [database](V2_1_STAGE_B_DATABASE.md) | Ready |
 | B6, B7 | `punctuality.py`, on 2027-01-03 after 18:40 Costa Rica | Calendar |
 | B8 to B11 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md) | Ready |
-| B12 | Database part | Waits for the owner's Mac |
-| B13 | V1's logs, runs and SQL: database part. Twice and two at once: `test_market.py`, `test_update.py`. "Throughout the evaluation" ends with the seven days | Waits for the owner's Mac and the calendar |
-| B14 | Search for keys: database part. Limits: [operation and scope](V2_2_OPERATION_AND_SCOPE.md) | Waits for the owner's Mac |
+| B12 | [Database](V2_1_STAGE_B_DATABASE.md) | Ready |
+| B13 | V1's logs, runs and SQL: [database](V2_1_STAGE_B_DATABASE.md). Twice and two at once: `test_market.py`, `test_update.py`. "Throughout the evaluation" ends with the seven days | Ready up to today; the rest is calendar |
+| B14 | Search for keys: [database](V2_1_STAGE_B_DATABASE.md). Limits: [operation and scope](V2_2_OPERATION_AND_SCOPE.md) | Ready |
 
 Commands: `market/stage_b_evidence.py`, offline and repeatable by the auditor. Database part: `market/database_evidence.py`,
 read-only, run by the owner; it writes `V2_1_STAGE_B_DATABASE.md`.
@@ -360,6 +360,7 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | Stage B, F-07 | Nothing is calculated with a candle that lacks its second read, its own or an earlier one: `derived.py`, `update_market.py` and the views `market.structure_final` and `market.indicators_final`. Installed in the working copy at 16:49, between two runs. First run with it: 18:10 |
 | 2026-12-27 | B4, B5, B8 to B11 | `stage_b_evidence.py`, offline: the ten wrong candles of V1 resolved; 127 missing candles, none daily, counted twice; ATR, volume mean and pivots equal to the reference without tolerance; the four fingerprints and the counts 71/192, 82/188, 11/57 and 10/32 on V1's and on V2's candles; 465 and 103 eligible cases, now with the real traded amount; 58 files rebuilt from the raw answers without a difference |
 | 2026-12-27 | B1, B4, B5, B12 to B14 | `database_evidence.py` written and rehearsed on a disposable PostgreSQL. Waits for the owner to run it |
+| 2026-12-27 | B1, B4, B5, B12 to B14 | Oscar ran `database_evidence.py` on `sultan_ai`: 524,647 candles, all equal to the files, `RESULT: OK`. [Database evidence](V2_1_STAGE_B_DATABASE.md) |
 
 ## Risks
 

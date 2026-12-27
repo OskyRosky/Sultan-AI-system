@@ -59,7 +59,7 @@ Set `SULTAN_TEST_DSN` to a database whose name contains `test`; the tests drop i
    correction change a result that you verified (criteria 1 to 4)?
 2. **F-11.** Both parts.
 3. **V2.2 criteria 6 and 9.** For 6, use the 18:10 run and `V2_1_STAGE_B_DATABASE.md` if they are there; if not, Not verified.
-4. **V2.2 criterion 3**, if Oscar gives you the output of `verify_structure.py`.
+4. **V2.2 criterion 3.** Oscar ran `verify_structure.py` on `sultan_ai` at 16:54: no difference. See the execution log of the record.
 5. **V2.2 criterion 5.** Is the brief `V2_2_CLEAN_ROOM_BRIEF.md` enough, and free of hints? The criterion itself stays
    open until there is another implementation. You have read the reference, so you cannot write it.
 6. **V2.2 criterion 8.** The owner withdrew the comparison with TradingView. Judge the new text and his recorded approval.
@@ -79,7 +79,6 @@ verified. Then new findings, most serious first, with file, line and how to repr
 | What | Who |
 | --- | --- |
 | Approve or refuse the closure of A3 | Oscar |
-| Run the database evidence and `verify_structure.py` on `sultan_ai` | Oscar |
 | V2.2 criterion 5: independent implementation from the package | An author who has seen neither code |
 | B6, B7 and the end of B13 | Calendar: 2027-01-03, 18:00 Costa Rica |
 | Finding P-02, a repeated identifier | Oscar |

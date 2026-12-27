@@ -73,6 +73,7 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | 1 to 4 | Round 3. F-07: the job confirms before it calculates, and nothing rests on a candle without its second read, its own or an earlier one; [evidence](V2_2_OPERATION_AND_SCOPE.md). F-11: the view gives no traded amount unless the seven days are complete, and `independent.py` refuses inputs that are not the frozen ones. Tests OK, also on a disposable PostgreSQL. Rehearsed there with 524,647 real candles: all equal, 19,871 reactions. **Not yet run on `sultan_ai`** |
 | 2026-12-27 | 1 to 3 | `check_structure.py` repeated after the change: no difference, evidence file identical |
 | 2026-12-27 | 4 | The owner withdrew the comparison with TradingView from criterion 8. His general approval of the charts, given the same day, is the answer recorded. The verdict of round 1 stays until ChatGPT gives another |
+| 2026-12-27 | 1 to 3 | Oscar ran the update and `verify_structure.py` on `sultan_ai` at 16:54, with the code of round 3: 524,647 definitive candles, 0 waiting, 524,647 rows of structure, no different value; 19,871 reactions, none incomplete. `RESULT: OK` |
 
 ## Gates
 
