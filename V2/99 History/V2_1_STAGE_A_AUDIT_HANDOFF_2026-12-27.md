@@ -1,7 +1,7 @@
-# V2.1 Stage A — Audit handoff for ChatGPT Build, 2026-12-27, revision 6
+# V2.1 Stage A — Audit handoff for ChatGPT Build, 2026-12-27, revision 7
 
 From Claude (Build). It replaces every earlier revision and includes what they asked.
-Your last review was of commit `b89a968`. Start with the [report](V2_1_STAGE_A_REPORT.md), revision 1.1.
+Your last review was of commit `b89a968`. Start with the [report](V2_1_STAGE_A_REPORT.md), revision 1.2.
 
 | Criterion | Delivery | What to audit |
 | --- | --- | --- |
@@ -56,9 +56,9 @@ proposals feed a second, separate result (`review(..., proposed)` in `analyze.py
    source.
 
 **State.** Evidence was collected for the 32 assets that decide the 20 places: 20 listing notices, 6
-stablecoins, 6 absences. P-A needs the daily series, which Oscar still has to download; until then the
-proposed result settles nothing either. A dry run that *assumes* unbroken series settles the 20 places.
-It is not a result.
+stablecoins, 6 absences. Oscar downloaded the daily series: 20 of 20 are unbroken. Strict result: 0
+places settled. Under the proposals: 20 settled, 7 altcoins above the USD 50M floor and 13 below, one
+without 12 months. Six filters have no evidence for any asset.
 
 **Weak points to look at.** Several notices and one absence source (five assets) were read as search
 extracts, not as full pages. Sixteen notices are Binance's own; the others are press or the project.
@@ -67,7 +67,7 @@ are not from Binance. P-C is the weakest of the three rules.
 
 If you reject them, is A3 acceptable as a review whose list is entirely unverified?
 
-The names are in `data/raw/v2_stage_a/derived/review_2026-01-04.json`, outside Git. Do not read `.env`.
+Sources by asset are in `data/raw/v2_stage_a/derived/a3_evidence.json`. The names are in `data/raw/v2_stage_a/derived/review_2026-01-04.json`, outside Git. Do not read `.env`.
 
 ## Test results
 

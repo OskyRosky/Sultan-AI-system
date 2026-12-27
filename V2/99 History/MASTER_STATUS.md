@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.21
+- Document revision: 0.22
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: only V2.1 Stage A
@@ -403,6 +403,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.22 | 2026-12-27 | V2.1 A3: three rules proposed, not approved. With them the 20 places of the January review are settled and 7 altcoins pass the volume floor; without them, none is settled. A3 open. |
 | 0.21 | 2026-12-27 | V2.1 A3: ranking of 2026-01-04 obtained on the free plan. Its tags are not historical (S-02), so no altcoin place is settled. A3 open. |
 | 0.20 | 2026-12-27 | V2.1 Stage A: A1, A4 and A5 delivered with real Binance data, audit pending. A3 open. Interim working arrangement recorded in the decision log. |
 | 0.19 | 2026-12-27 | Re-audit of the V2.1 tools: two findings in A3 and one in A4 corrected, waiting for re-audit. A2 Verified; A1, A3, A4 and A5 open. |

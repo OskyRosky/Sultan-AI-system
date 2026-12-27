@@ -1,6 +1,6 @@
 # V2.1 Stage A — Report
 
-- Date: 2026-12-27. Author: Claude (Build). Revision 1.1, delivered for audit
+- Date: 2026-12-27. Author: Claude (Build). Revision 1.2, delivered for audit
 - Scope: criteria A1 to A5 of the [V2.1 record](V2_1_DATA_AND_FEATURES.md), at zero cost
 - A2 verified by ChatGPT. A1, A4 and A5 delivered, audit pending. **A3 open**, with the
   ranking obtained on 2026-12-27
@@ -82,7 +82,7 @@ for a small asset. Daily table: [A4 evidence](../02%20Data%20Platform/stage_a/ev
 | --- | --- | --- | --- |
 | A1 | Done | Pending | [A1](../02%20Data%20Platform/stage_a/evidence/A1.md) |
 | A2 | Done | Verified | [A2](../02%20Data%20Platform/stage_a/evidence/A2.md) |
-| A3 | **Open** | Pending | [A3](../02%20Data%20Platform/stage_a/evidence/A3.md), counts only. Ranking obtained; no altcoin place can be settled yet |
+| A3 | **Open** | Pending | [A3](../02%20Data%20Platform/stage_a/evidence/A3.md), counts only. Ranking obtained; no altcoin place settled under the strict rules, all 20 under three proposed rules |
 | A4 | Done | Pending | [A4](../02%20Data%20Platform/stage_a/evidence/A4.md) |
 | A5 | Done | Pending | This report. If A3 changes the answer, it is delivered again |
 
@@ -104,7 +104,7 @@ The ranking of 2026-01-04 arrived with 100 consecutive ranks. This settles quest
 does give it, and the FAQ is not right about this endpoint. Oscar's screenshots of 2026-12-27 show the
 Basic plan.
 
-**Result: none of the 20 altcoin places can be settled with the evidence at hand.** Six of the ten
+**Result: none of the 20 altcoin places can be settled under the strict rules.** Six of the ten
 filters have no dated evidence for any asset, BTC and ETH included.
 
 ### Finding S-02: the ranking is historical, its tags are not
@@ -115,23 +115,38 @@ Using them to remove stablecoins or wrapped tokens would bring later information
 code did so until today; tags of another day now decide nothing. As a hint, they would remove 13 of
 the 100 assets.
 
+### The review with three proposed rules
+
+None is approved. The strict result above does not change; this is a second one, kept apart.
+
+| Rule | Proposal |
+| --- | --- |
+| P-A, pair | Its listing notice, plus daily candles without a missing day from the listing to the cut-off. A reused ticker leaves a hole, as LUNA did |
+| P-B, class | A later source counts for the past if it describes the asset's design and the asset was already in CoinMarketCap at the ranking day |
+| P-C, absence | A dated source says the asset was not on Binance spot around the cut-off, and its ticker has no candle in either Binance source. The weakest: those sources are not Binance's |
+
+| Quantity | Strict | Proposed |
+| --- | --- | --- |
+| Places settled, of 20 | 0 | 20 |
+| Assets not counted, with evidence | 0 | 12: 6 stablecoins, 6 not on Binance |
+| Altcoins above the USD 50M floor | not known | **7 of 20** |
+| Altcoins with 12 months of history | not known | 19 of 20 |
+
+- All 20 daily series are unbroken, and each starts on the day its notice announces.
+- **With BTC and ETH, at most 9 of the 22 assets could be eligible at this review.** One more sits just
+  under the floor and would pass with USDT at 1.05. Six filters still have no evidence for any asset.
+- This is one review. It says nothing about other months.
+
 ### What closes A3
 
-Two rules need the auditor and Oscar. Neither is applied.
-
-| Need | Proposal |
-| --- | --- |
-| Pair of each project | Its listing notice, plus daily candles without a hole from the listing to the cut-off. A reused ticker leaves a hole, as LUNA did |
-| Class of each asset | A later source counts for the past if it describes how the asset was designed and the asset already existed at the cut-off |
-
-With them, about 30 ranked assets need a listing notice, and one more free download from Binance.
-Without them, A3 can still be delivered as it is: a review whose list is entirely unverified.
+A ruling by the auditor and Oscar on the three rules. If they are rejected, A3 can still be delivered
+as a review whose list is entirely unverified.
 
 ## For O-3, O-4 and O-5, without deciding them
 
 | ID | What is known now |
 | --- | --- |
-| O-3 | The field exists and is free. Its effect on smaller assets needs A3. S-01 affects it slightly: up to 2% on a daily candle in the pilots |
+| O-3 | The field exists and is free. In the January review, under the proposed rules, 13 of 20 altcoins fall below USD 50M. S-01 affects it slightly: up to 2% on a daily candle in the pilots |
 | O-4 | Binance's public spot archive is described as [candles, trades and aggregate trades](https://gitee.com/maxsys_admin/binance-public-data), with no order book. No free dated source for past spread or supply concentration was found, and the search was limited. A3 confirms the effect: BTC and ETH pass class, pair, volume and 12 months, and stay unverified on the other six |
 | O-5 | Today's tags do separate gold tokens in this ranking, but they are not of the ranking day (S-02) |
 
@@ -155,6 +170,9 @@ P-13: of 1,000 checks, 100 assets by 10 filters, **8 have evidence**, four each 
 | `analyze.py`, Python 3.11.18 | A1, A3 and A4 written. A1 and A4 identical before and after the A3 change |
 | Separate script that does not use `analyze.py` or `common.py` | Same expected, obtained and missing candles in all 14 rows; no bad checksum or duplicate; daily quote volume equals its 4h candles |
 | `test_stage_a.py` after S-01 and S-02 | 40 tests, OK |
+| `test_stage_a.py` with the proposed rules | 62 OK: 44 distinct, 18 repeated with the proposals available |
+| `collect.py`, Oscar's Mac, 15:52 UTC | Daily series asked for 20 listings; 1,593 files, 0 not obtained; no new CoinMarketCap request |
+| Separate script on the raw A3 files | 20 of 20 series unbroken; the same 7 altcoins above the floor |
 | `build_status_board.py --check` | Board matches its source documents exactly |
 | `test_status_board_rules.py`, unchanged | 15 PASS, then it stops; 23 of 38 cases not executed. It expects the phase Authorized. Left to General |
 
