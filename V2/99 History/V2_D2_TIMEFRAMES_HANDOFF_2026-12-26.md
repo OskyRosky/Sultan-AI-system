@@ -6,6 +6,9 @@ that the first delivery supports 4-hour and daily candles, and continues
 1.0-draft" in [the D2 paper](V2_D2_MULTIPLE_TESTING_OPTIONS.md). Visual:
 [V2_D2_SIGNAL_VISUAL.html](V2_D2_SIGNAL_VISUAL.html).
 
+Its counts are the pre-correction baseline. Finding P-09 was corrected afterwards:
+continue in [V2_D2_P09_HANDOFF_2026-12-26.md](V2_D2_P09_HANDOFF_2026-12-26.md).
+
 ## What changed
 
 | Point | Where |

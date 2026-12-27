@@ -30,8 +30,9 @@ TAIL = 0.05 / COMPARISONS / 2                         # 0.625% on each side, 98.
 
 # Each rule set lists the corrections it applies to the published diagnostic.
 PUBLISHED = frozenset()
-CORRECTED = frozenset({"separate", "indeterminate", "nearest"})
-DRAFT = CORRECTED | {"inclusive"}     # first draft: touch candles could supply the separating close
+BASELINE = frozenset({"separate", "indeterminate", "nearest"})   # before finding P-09
+CORRECTED = BASELINE | {"broken"}     # a trend whose level was broken by a close is indeterminate
+DRAFT = BASELINE | {"inclusive"}      # first draft: touch candles could supply the separating close
 
 
 class Series:
@@ -57,6 +58,39 @@ def condition(s, highs, lows, atr, rule):
     if "indeterminate" not in rule or (abs(dh) <= atr and abs(dl) <= atr):
         return "lateral"
     return "indeterminada"
+
+
+def structure(s, rule):
+    """Market state for every candle t, and for the candle after the last one (index n).
+
+    The state of t uses pivots confirmed before t opens and, for the break, the close of t.
+    Processing runs forward from the first candle, because a break is remembered.
+    Returns one dict per candle: state, and the pending break (or None).
+    """
+    n, out, pending = len(s.c), [], None
+    a = b = 0
+    for t in range(n + 1):
+        while a < len(s.highs) and s.highs[a] + CONFIRM < t:
+            a += 1
+        while b < len(s.lows) and s.lows[b] + CONFIRM < t:
+            b += 1
+        if a < 2 or b < 2 or t < 1 or not s.atr[t - 1] > 0:
+            out.append({"state": None, "pending": None})
+            continue
+        # Recovery: a new pivot high and a new pivot low, both confirmed after the breaking close.
+        if pending and min(s.highs[a - 1], s.lows[b - 1]) + CONFIRM > pending["at"]:
+            pending = None
+        state = condition(s, s.highs[:a], s.lows[:b], s.atr[t - 1], rule)
+        if "broken" in rule and not pending and state in ("alza", "baja"):
+            up = state == "alza"
+            pivot = s.lows[b - 1] if up else s.highs[a - 1]
+            level = s.l[pivot] if up else s.h[pivot]
+            closes = s.c[pivot + 1:t + 1]
+            beyond = np.flatnonzero(closes < level if up else closes > level)
+            if len(beyond):
+                pending = {"at": pivot + 1 + int(beyond[0]), "pivot": pivot, "level": level, "was": state}
+        out.append({"state": "indeterminada" if pending else state, "pending": pending})
+    return out
 
 
 def separated(s, up, a, b, lo, hi, atr, rule):
@@ -98,7 +132,7 @@ def zones(s, side, pivots, t, rule):
 
 def reactions(s, rule):
     """Every price reaction at a zone, any volume, before any spacing."""
-    found = []
+    found, states = [], structure(s, rule)
     a = b = 0
     for t in range(150, len(s.c)):
         while a < len(s.highs) and s.highs[a] + CONFIRM < t:
@@ -108,7 +142,7 @@ def reactions(s, rule):
         highs, lows = s.highs[:a], s.lows[:b]
         if len(highs) < 2 or len(lows) < 2 or not s.atr[t - 1] > 0:
             continue
-        state = condition(s, highs, lows, s.atr[t - 1], rule)
+        state = states[t]["state"]
         for side, pivots in (("alcista", lows), ("bajista", highs)):
             up = side == "alcista"
             if state in ("indeterminada", "baja" if up else "alza"):
@@ -158,7 +192,7 @@ def daily_context(daily, published):
     """
     closed = int((daily.d.timestamp + DAY <= published).sum()) - 1
     known = Series(daily.d.iloc[:closed + 1])
-    state = condition(known, known.highs, known.lows, known.atr[closed], CORRECTED)
+    state = structure(known, CORRECTED)[-1]["state"]
     new = [e["side"] for e in screen_alerts(reactions(known, CORRECTED)) if e["t"] == closed]
     return {"last": closed, "state": state, "signal": new[0] if new else None}
 
@@ -311,8 +345,8 @@ def illustrated():
     good, found = [], {}
     for key, s in data.items():
         side = "bajista" if key == "bear" else "alcista"
-        old, new = (on_side(research_cases(reactions(s, r)), side) for r in (PUBLISHED, CORRECTED))
-        for name, got in (("published", old), ("corrected", new)):
+        old, before, new = (on_side(research_cases(reactions(s, r)), side) for r in (PUBLISHED, BASELINE, CORRECTED))
+        for name, got in (("published", old), ("pre-P-09", before), ("corrected", new)):
             good.append(check(f"{key}: {name} rule finds one case, at the marked candle", [x["t"] for x in got] == [SIGNAL]))
         if not (old and new):
             return False, data, found
@@ -374,6 +408,94 @@ def touch_checks():
     good += [check("lows 48,000 and 48,200 give the zone 47,850-48,350", zone_of(48000, 48200) == {(47850, 48350)}),
              check("lows 48,000 and 48,400 give no zone", not zone_of(48000, 48400)),
              check("adding 48,200 between them gives 47,950-48,450", (47950, 48450) in zone_of(48000, 48200, 48400))]
+    return all(good)
+
+
+def zigzag(points, frame, mirror=False, volume=None, tweak=None):
+    """Synthetic candles through the given (candle, price) turns; `tweak` sets exact values."""
+    x, y = zip(*points)
+    c = np.interp(np.arange(x[-1] + 1), x, y)
+    o = np.r_[c[0], c[:-1]]
+    h, l = np.maximum(o, c) + 60, np.minimum(o, c) - 60
+    for k, v in points[1:-1]:                      # the turning candle alone carries the extreme
+        if v > np.interp(k - 1, x, y):
+            h[k] = v + 150
+        else:
+            l[k] = v - 150
+    for k, values in (tweak or {}).items():
+        for name, value in values.items():
+            {"open": o, "high": h, "low": l, "close": c}[name][k] = value
+    v = np.full(len(c), 1000.0)
+    for k, ratio in (volume or {}).items():
+        v[k] = 1000.0 * ratio
+    if mirror:
+        o, c, h, l = 100000 - o, 100000 - c, 100000 - l, 100000 - h
+    d = pd.DataFrame(dict(open=o, high=h, low=l, close=c, volume=v))
+    d["timestamp"] = pd.date_range("2023-01-01", periods=len(d), freq=TIMEFRAMES[frame], tz="UTC")
+    return Series(d)
+
+
+# Support at 48,000 touched twice, then a rise whose last confirmed low is 50,000. Candle 180
+# reaches the support again: whether it closes below 50,000 decides the state.
+BREAK = 180
+RISE = [(0, 40000), (20, 44000), (32, 42500), (60, 47000), (72, 45500), (100, 51000), (112, 48150),
+        (124, 51500), (136, 48150), (150, 52500), (160, 50150), (172, 54000), (179, 50400)]
+AFTER = RISE + [(180, 48900), (187, 51500), (193, 49500), (200, 53000), (206, 51200), (214, 54500), (220, 53500)]
+
+
+def break_series(frame, mirror, close=48900, points=AFTER):
+    """Candle 180 dips to 48,050 and closes at `close`; later candles follow `points`."""
+    return zigzag(points, frame, mirror, volume={BREAK: 1.8}, tweak={
+        BREAK: {"open": 50400, "low": 48050, "high": max(50460, close + 60), "close": close},
+        BREAK + 1: {"open": close}})
+
+
+def broken_trend_checks():
+    good = []
+    word = {False: ("alza", "baja", "alcista"), True: ("baja", "alza", "bajista")}
+    for frame in TIMEFRAMES:
+        for mirror in (False, True):
+            trend, opposite, side = word[mirror]
+            tag = f"{frame}, {'falling' if mirror else 'rising'} trend"
+            ok = lambda text, value: good.append(check(f"{tag}: {text}", value))
+            alerts = lambda s, rule: [e["t"] for e in screen_alerts(reactions(s, rule)) if e["side"] == side and e["t"] >= BREAK - 2]
+            s = break_series(frame, mirror)
+            st = structure(s, CORRECTED)
+            state = lambda t: st[t]["state"]
+            pivots = s.highs if mirror else s.lows
+            ok("the level is the last pivot confirmed before the candle opens",
+               max(i for i in pivots if i + CONFIRM < BREAK) == 160 and st[BREAK]["pending"]["level"] == 50000)
+            ok("trend intact one candle before", state(BREAK - 1) == trend)
+            for text, close in (("a wick through the level", 50100), ("a close exactly on the level", 50000)):
+                w = break_series(frame, mirror, close, RISE + [(180, close), (184, close + 900)])
+                ok(f"{text} keeps the trend and its alert",
+                   structure(w, CORRECTED)[BREAK]["state"] == trend and alerts(w, CORRECTED) == [BREAK])
+            ok("a close beyond the level turns that same candle indeterminate", state(BREAK) == "indeterminada")
+            ok("the pre-P-09 rule published there, the corrected one does not",
+               alerts(s, BASELINE)[:1] == [BREAK] and BREAK not in alerts(s, CORRECTED))
+            back = [t for t in range(BREAK + 1, 188) if (s.c[t] < 50000 if mirror else s.c[t] > 50000)]
+            ok("closing back across the level does not restore it", bool(back) and all(state(t) == "indeterminada" for t in back))
+            ok("one new pivot is not enough", {180} <= set(pivots) and state(184) == state(190) == "indeterminada")
+            other = s.lows if mirror else s.highs
+            ok("the second new pivot is the opposite extreme at candle 187", 187 in other)
+            upto = lambda t: structure(Series(s.d.iloc[:t + 1]), CORRECTED)[-1]["state"]
+            ok("still indeterminate until its confirmation candle closes", upto(189) == "indeterminada" and state(190) == "indeterminada")
+            ok("classified again when candle 190 closes, as the opposite trend", upto(190) == opposite and state(191) == opposite)
+            first = next(t for t in range(191, len(s.c)) if state(t) == trend)
+            ok(f"original trend returns only after two new pairs of pivots (candle {first})",
+               {180, 193} <= set(pivots) and {187, 200} <= set(other) and first == 200 + CONFIRM + 1)
+            early = zigzag([(0, 40000), (20, 44000), (32, 42500), (60, 47000), (72, 45500), (100, 51000), (112, 48150),
+                            (124, 53000), (136, 48150), (150, 52500), (160, 50150), (172, 54000), (175, 49500), (178, 51500)], frame, mirror)
+            ok("a level broken while the trend was still being confirmed counts as broken",
+               structure(early, BASELINE)[176]["state"] == trend and structure(early, CORRECTED)[176]["state"] == "indeterminada"
+               and structure(early, CORRECTED)[176]["pending"]["at"] == 175)
+            same = True
+            for t in range(150, len(s.c)):
+                cut = Series(s.d.iloc[:t + 1])
+                same &= structure(cut, CORRECTED)[t] == st[t]
+                same &= [(e["t"], e["side"], e["lo"]) for e in reactions(cut, CORRECTED)] == [
+                    (e["t"], e["side"], e["lo"]) for e in reactions(s, CORRECTED) if e["t"] <= t]
+            ok("every state and signal is identical with all later candles removed", same)
     return all(good)
 
 
@@ -478,50 +600,75 @@ def candles(symbol, timeframe="4h"):
     return Series(d[d.timestamp < CUTOFF])
 
 
+CELLS = [("alcista", True), ("alcista", False), ("bajista", True), ("bajista", False)]
+
+
+def show(name, events, only_high=False):
+    row = [sum((e["side"], e["high"]) == c for e in events) for c in CELLS]
+    print(f"{name:62}" + "".join(f"{'-' if only_high and not c[1] else n:>10}" for c, n in zip(CELLS, row)))
+
+
+def aligned(events):
+    return [e for e in events if e["state"] == ("alza" if e["side"] == "alcista" else "baja")]
+
+
+def level_broken(s, e, own_close):
+    """Had price closed beyond the last confirmed level before the alert (or at its own close)?"""
+    up, t = e["side"] == "alcista", e["t"]
+    pivot = max(i for i in (s.lows if up else s.highs) if i + CONFIRM < t)
+    closes = s.c[pivot + 1:t + (1 if own_close else 0)]
+    return bool((closes < s.l[pivot]).any() if up else (closes > s.h[pivot]).any())
+
+
 def counts():
-    cells = [("alcista", True), ("alcista", False), ("bajista", True), ("bajista", False)]
-
-    def show(name, events, only_high=False):
-        row = [sum((e["side"], e["high"]) == c for e in events) for c in cells]
-        print(f"{name:58}" + "".join(f"{'-' if only_high and not c[1] else n:>9}" for c, n in zip(cells, row)))
-
     for frame, candle in TIMEFRAMES.items():
         window = int(FIVE_DAYS / candle)
         series = {x: candles(x, frame) for x in ("BTCUSDT", "ETHUSDT")}
+        found = {rule: {x: reactions(s, rule) for x, s in series.items()} for rule in (BASELINE, CORRECTED)}
         ended = lambda e: e["time"] + candle + FIVE_DAYS <= CUTOFF
-        complete = lambda s, e: (e["t"] + window < len(s.c)
-                                 and s.d.timestamp[e["t"] + window] - e["time"] == FIVE_DAYS)
-        print(f"\n{'BTC and ETH, ' + frame + ' candles, 2017-08 to 2025-12':58}{'bull high':>9}{'bull ord':>9}{'bear high':>9}{'bear ord':>9}")
-        if frame == "4h":
-            steps = [("published diagnostic", PUBLISHED), ("+ separate touches", frozenset({"separate"})),
-                     ("+ indeterminate never signals", frozenset({"separate", "indeterminate"})),
-                     ("+ nearest zone fixed in advance = corrected rule", CORRECTED),
-                     ("first draft, touch candles counted (superseded)", DRAFT)]
-            print("Research cases, before any exclusion")
-            for name, rule in steps:
-                show("  " + name, [e for s in series.values() for e in research_cases(reactions(s, rule))])
-        print("Corrected rule")
-        final, rows = None, {}
+        complete = lambda x, e: (e["t"] + window < len(series[x].c)
+                                 and series[x].d.timestamp[e["t"] + window] - e["time"] == FIVE_DAYS)
+        key = lambda x, e: (x, e["t"], e["side"], e["high"])
+        print(f"\n{'BTC and ETH, ' + frame + ' candles, 2017-08 to 2025-12':62}{'bull high':>10}{'bull ord':>10}{'bear high':>10}{'bear ord':>10}")
+
+        old = [(x, e) for x in series for e in aligned(screen_alerts(found[BASELINE][x]))]
+        every = sum(len(screen_alerts(found[BASELINE][x])) for x in series)
+        print(f"P-09 baseline: of {every} alerts, {len(old)} went with the trend; level already broken by a close before the "
+              f"signal candle {sum(level_broken(series[x], e, False) for x, e in old)}, counting its own close too "
+              f"{sum(level_broken(series[x], e, True) for x, e in old)}")
+        if not all({key(x, e) for e in found[CORRECTED][x]} <= {key(x, e) for e in found[BASELINE][x]} for x in series):
+            sys.exit("the correction created a reaction that did not exist before")
+        kept = {}
         for label, pick in (("research cases", research_cases), ("screen alerts", screen_alerts)):
-            got = [(s, e) for s in series.values() for e in pick(reactions(s, CORRECTED))]
-            rows[label] = {(id(s), e["t"], e["side"], e["high"]) for s, e in got}
             high = label == "screen alerts"
-            show(f"  {label}, all", [e for _, e in got], high)
-            kept = [(s, e) for s, e in got if ended(e)]
-            show(f"  {label}, five days end by 2025-12-31", [e for _, e in kept], high)
-            kept = [(s, e) for s, e in kept if complete(s, e)]
-            show(f"  {label}, and no candle missing in the five days", [e for _, e in kept], high)
-            final = kept if final is None else final
-        high = {x for x in rows["research cases"] if x[3]}
-        alerts = rows["screen alerts"]
-        print(f"High-volume cases in both lists {len(high & alerts)}, alerts not in the comparison "
-              f"{len(alerts - high)}, in the comparison but silenced on screen {len(high - alerts)}")
-        gaps = sum(int((s.d.timestamp.diff().dropna() != candle).sum()) for s in series.values())
-        d = [e["distance"] for _, e in final]
-        print(f"Breaks in the candle sequence, both assets: {gaps}. Distance terciles of the {len(d)} development "
-              f"cases: {np.quantile(d, 1 / 3):.3f} and {np.quantile(d, 2 / 3):.3f} ATR; bands fixed at {BANDS}")
+            stage = {}
+            for name, rule in (("before P-09", BASELINE), ("after P-09", CORRECTED)):
+                got = [(x, e) for x in series for e in pick(found[rule][x])]
+                in_time = [(x, e) for x, e in got if ended(e)]
+                final = [(x, e) for x, e in in_time if complete(x, e)]
+                stage[name] = (got, final)
+                show(f"{label}, {name}: all", [e for _, e in got], high)
+                show(f"{label}, {name}: five days end by 2025-12-31", [e for _, e in in_time], high)
+                show(f"{label}, {name}: and no candle missing", [e for _, e in final], high)
+            for k, text in ((0, "all"), (1, "after exclusions")):
+                a, b = ({key(x, e): e for x, e in stage[n][k]} for n in ("before P-09", "after P-09"))
+                show(f"  removed, {text}", [e for q, e in a.items() if q not in b], high)
+                show(f"  added, {text}", [e for q, e in b.items() if q not in a], high)
+                if k == 0:
+                    own = {q for x in series for e in found[CORRECTED][x] for q in [key(x, e)]}
+                    lost = [q for q in a if q not in b]
+                    print(f"  of those removed: no longer a reaction {sum(q not in own for q in lost)}, displaced by spacing "
+                          f"{sum(q in own for q in lost)}; every addition was a reaction before, silenced by an earlier one")
+            kept[label] = stage["after P-09"]
+        research = {key(x, e) for x, e in kept["research cases"][0] if e["high"]}
+        alerts = {key(x, e) for x, e in kept["screen alerts"][0]}
+        print(f"After P-09: in both lists {len(research & alerts)}, alerts not in the comparison {len(alerts - research)}, "
+              f"in the comparison but silenced on screen {len(research - alerts)}")
+        final = [e for _, e in kept["research cases"][1]]
+        d = [e["distance"] for e in final]
+        print(f"Distance terciles of the {len(d)} development cases: {np.quantile(d, 1 / 3):.3f} and {np.quantile(d, 2 / 3):.3f} ATR; bands stay at {BANDS}")
         for side in ("alcista", "bajista"):
-            table = [[sum(e["side"] == side and e["high"] == h and band_of(e["distance"]) == b for _, e in final)
+            table = [[sum(e["side"] == side and e["high"] == h and band_of(e["distance"]) == b for e in final)
                       for h in (True, False)] for b in range(3)]
             text = ", ".join(f"{a}/{b}" for a, b in table)
             groups = merge_bands(table)
@@ -531,13 +678,17 @@ def counts():
             n = np.array([g[1] for g in groups])
             w = n[:, 0] / n[:, 0].sum()
             se = np.sqrt((w ** 2 * 0.25 * (1 / n).sum(1)).sum())
-            print(f"{side}: near, middle, far (high/ordinary) {text}; {len(groups)} bands used; detectable difference "
+            print(f"{side}: near, middle, far (high/ordinary) {text}; bands used {[g[0] for g in groups]}; detectable difference "
                   f"if cases were independent about {(2.4977 + 0.8416) * se * 100:.0f} points")
+        share = {rule: [x["state"] for s in series.values() for x in structure(s, rule)[150:-1]] for rule in (BASELINE, CORRECTED)}
+        for name, rule in (("before", BASELINE), ("after", CORRECTED)):
+            print(f"State of all candles {name}: " + ", ".join(
+                f"{k} {share[rule].count(k) / len(share[rule]):.0%}" for k in ("alza", "baja", "lateral", "indeterminada")))
 
 
 if __name__ == "__main__":
     ok, data, found = illustrated()
-    ok = all([ok, touch_checks(), spacing_checks(), timeframe_checks(data["bull"]), comparison_checks()])
+    ok = all([ok, touch_checks(), broken_trend_checks(), spacing_checks(), timeframe_checks(data["bull"]), comparison_checks()])
     print("all checks passed" if ok else "SOME CHECKS FAILED")
     if "--counts" in sys.argv:
         counts()

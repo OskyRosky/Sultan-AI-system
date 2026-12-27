@@ -119,14 +119,15 @@ processed on its own, with its own candles, zones, volumes and signals.
 
 Written for support; resistance is the mirror image (highs for lows, above for
 below). Candle `t` is the one being judged. Everything except its own prices and
-volume is known before it opens. Lengths are counted in available candles of the same
+volume is known before it opens. The condition also uses the close of `t`, for the
+broken-trend rule only. Lengths are counted in available candles of the same
 timeframe; missing candles are not filled. At least 150 earlier candles are required.
 
 | Element | Definition |
 | --- | --- |
 | ATR | Simple mean of the true range of the 14 candles before `t` |
 | Pivot low | A low not above the lows of the three candles before and the three after it. Usable once those three later candles have closed |
-| Condition | Compare the last two pivot highs and the last two pivot lows. Both higher: rising. Both lower: falling. Otherwise ranging if each pair differs by at most 1 ATR; if not, indeterminate |
+| Condition | Compare the last two pivot highs and the last two pivot lows. Both higher: rising. Both lower: falling. Otherwise ranging if each pair differs by at most 1 ATR; if not, indeterminate. Then apply the broken-trend rule below |
 | Allowed | Bullish in rising or ranging; bearish in falling or ranging; none in indeterminate |
 | Group | For each pivot low of the last 120 candles, the pivot lows within 0.25 ATR of it, itself included. At least two |
 | Zone | From the lowest to the highest low of the group; if shorter than 0.5 ATR, 0.5 ATR tall around their midpoint |
@@ -146,6 +147,44 @@ daily candles open at 00:00 and close at the next 00:00.
 
 Zone example, ATR 1,000: lows at 48,000 and 48,200 give 47,850 to 48,350. Lows at
 48,000 and 48,400 give no zone. Adding 48,200 between them gives 47,950 to 48,450.
+
+#### Broken trend and recovery
+
+Applied after the comparison of pivots, separately on each asset and timeframe.
+
+1. Level. In a rising structure, the last pivot low confirmed before candle `t` opens.
+   In a falling one, the last pivot high.
+2. Break. A close strictly below that low (or strictly above that high), at `t` or at any
+   candle since that pivot, makes the condition indeterminate. A wick, or a close exactly
+   on the level, does not.
+3. Timing. The break takes effect at the close that makes it, before deciding whether to
+   publish. That candle publishes no confirmed signal, on either side.
+4. While broken, the condition stays indeterminate. Closing back across the level
+   changes nothing.
+5. Recovery needs one new pivot high and one new pivot low, in any order, each confirmed
+   by a candle that closes after the breaking close. A pivot is known only when the third
+   candle after it closes. When the second of the two is known, the ordinary comparison
+   applies again, starting with the next candle's signals.
+6. The result may be rising, falling, ranging or indeterminate, as the last two highs and
+   the last two lows say. After a broken rise the first new low is normally lower than
+   the broken one, so rising usually needs a further higher low and higher high.
+7. The recovered trend has its own level and can break in turn.
+
+The break is remembered, so conditions are computed forward from the asset's first
+available candle. No later candle is ever used.
+
+Example, 4-hour candles, last confirmed low 50,000, rising. Candle numbers as in the
+visual's source.
+
+| Candle | What happens | Condition after its close |
+| --- | --- | --- |
+| 179 | Closes at 50,400 | Rising |
+| 180 | Low 48,050, closes at 48,900 | Indeterminate; its bullish signal is not published |
+| 183 | Closes back above 50,000. It is also the third candle after 180: new low confirmed | Indeterminate, the new high is missing |
+| 184 to 186 | Keep closing above 50,000 | Indeterminate |
+| 187 | High of 51,650 | Indeterminate, not confirmed yet |
+| 190 | Third candle after it: new high confirmed | Falling: 51,650 is below the previous high and 48,050 below the previous low |
+| 203 | A higher low and a higher high are now confirmed; in between it read indeterminate, with a higher low and a lower high | Rising again |
 
 ### 2. Two purposes, two spacing rules
 
@@ -225,8 +264,9 @@ Worked example with invented numbers:
 Estimate: 2.0 + 4.5 + 5.0 = 11.5 points.
 
 How the boundaries were chosen: the terciles of the distance over the 649 four-hour
-development cases of both directions and both volumes are 0.68 and 1.00 ATR, rounded to
-0.70 and 1.00. The 144 daily cases give 0.66 and 0.88; the same boundaries are kept for
+development cases of the pre-correction baseline are 0.68 and 1.00 ATR, rounded to 0.70
+and 1.00. The 523 cases after the correction give the same 0.68 and 1.00, and the
+boundaries were not changed. The 110 daily cases give 0.69 and 0.92; the same boundaries are kept for
 both, because distance is already measured in each timeframe's own ATR. Distance is known when the signal is issued; no outcome was used. They stay
 fixed when assets are added.
 
@@ -255,60 +295,79 @@ outcome, but the period is not entirely unseen.
 
 ### 6. Eligible cases, BTC and ETH, 2017-08 to 2025-12
 
-No hit, miss or return was computed.
+No hit, miss or return was computed. "Before" is the pre-correction baseline: this same
+rule without the broken-trend correction, as in commit `cbefea3`. "After" is the current
+proposal. "Final" removes cases whose window crosses into 2026 or misses a candle.
 
-#### 4-hour candles
+#### Research cases
 
-| Research cases, 4h | Bullish high | Bullish ordinary | Bearish high | Bearish ordinary |
+| | Bullish high | Bullish ordinary | Bearish high | Bearish ordinary |
 | --- | --- | --- | --- | --- |
-| All | 98 | 228 | 101 | 233 |
-| Window ends by the end of 2025 | 98 | 227 | 99 | 233 |
-| And no candle missing in the window | 98 | 222 | 96 | 233 |
+| 4h before, all | 98 | 228 | 101 | 233 |
+| 4h before, window ends in 2025 | 98 | 227 | 99 | 233 |
+| 4h before, final | 98 | 222 | 96 | 233 |
+| 4h removed / added, all | 31 / 4 | 51 / 15 | 26 / 7 | 66 / 21 |
+| 4h removed / added, final | 31 / 4 | 51 / 15 | 24 / 7 | 66 / 20 |
+| **4h after, all** | 71 | 192 | 82 | 188 |
+| 4h after, window ends in 2025 | 71 | 191 | 81 | 187 |
+| **4h after, final** | 71 | 186 | 79 | 187 |
+| 1D before | 14 | 71 | 14 | 45 |
+| 1D removed / added | 3 / 0 | 15 / 1 | 4 / 0 | 13 / 0 |
+| **1D after** | 11 | 57 | 10 | 32 |
 
-| Screen alerts, 4h | Bullish | Bearish |
-| --- | --- | --- |
-| All | 148 | 158 |
-| Window ends by the end of 2025 | 147 | 156 |
-| And no candle missing in the window | 146 | 153 |
+#### Screen alerts
 
-Of the 306 alerts, 198 are also research cases. The other 108 followed another
-reaction within five days, so they appear on screen but not in the comparison. One
-high-volume research case is silenced on screen by an earlier alert.
+| | 4h bullish | 4h bearish | 1D bullish | 1D bearish |
+| --- | --- | --- | --- | --- |
+| Before, all | 148 | 158 | 20 | 15 |
+| Before, final | 146 | 153 | 20 | 15 |
+| Removed / added, all | 38 / 1 | 46 / 3 | 5 / 0 | 4 / 0 |
+| Removed / added, final | 38 / 1 | 44 / 3 | 5 / 0 | 4 / 0 |
+| **After, all** | 111 | 115 | 15 | 11 |
+| After, window ends in 2025 | 110 | 114 | 15 | 11 |
+| **After, final** | 109 | 112 | 15 | 11 |
 
-What moves the 4-hour research count from the published diagnostic to this rule:
+On daily candles no window crosses into 2026 and no candle is missing, so "all" and
+"final" are equal.
 
-| Rule added, cumulative | Bullish high / ordinary | Bearish high / ordinary |
+- Removed four-hour alerts, 84: in 61 the trend's own level was already broken at the
+  close of the signal candle; 23 came while waiting for recovery after an earlier break,
+  18 of them in a structure that would otherwise read ranging. Daily, 9: 5 and 4.
+- Added: the correction never creates a reaction. Every added case or alert was already a
+  reaction before, silenced by an earlier one within five days that is now gone. For the
+  same reason 10 four-hour research cases leave although they are still reactions: an
+  added case now silences them.
+- After the correction, 152 of the 226 four-hour alerts are research cases; 74 follow
+  another reaction within five days and are not measured by the comparison (P-08). One
+  high-volume research case is silenced on screen. Daily: 21 of 26, and 5.
+
+Share of candles by condition, 4h before and after: rising 31% and 25%, falling 27% and
+21%, ranging 12% and 10%, indeterminate 30% and 44%. Daily indeterminate: 27% and 42%.
+
+#### Evidence available
+
+Cases per band after the correction and both exclusions, near, middle and far, high /
+ordinary. 4h bullish: 13/80, 19/60, 39/46. 4h bearish: 14/86, 16/63, 49/38. No band
+needs merging. If cases were independent, BTC and ETH alone could reliably detect
+differences of about 25 points (bullish) and 26 points (bearish), against 21 and 22
+before. An inconclusive result is the likeliest one until more assets are added, and
+assets that move together add less than their number.
+
+1D bullish: 0/25, 6/22, 5/10. 1D bearish: 0/15, 4/11, 6/6. All bands merge into one, so
+**both daily comparisons are inconclusive by rule with BTC and ETH alone**. That is a
+lack of evidence, not evidence against daily signals.
+
+#### Earlier steps, historical
+
+Four-hour research cases, all, high / ordinary:
+
+| Rule added, cumulative | Bullish | Bearish |
 | --- | --- | --- |
 | Published diagnostic | 172 / 344 | 157 / 355 |
 | Two separate touches, touch candles excluded | 154 / 321 | 139 / 327 |
-| Indeterminate never signals | 117 / 233 | 108 / 247 |
-| One zone, fixed before the candle opens | 98 / 228 | 101 / 233 |
-
-The first draft gave 97 / 232 and 101 / 234. The difference comes only from excluding
-the touch candles' own closes. That can add as well as remove cases, because when a
-zone stops qualifying another one becomes the nearest, and the five-day spacing shifts.
-
-Cases per band after all exclusions, near, middle and far, high / ordinary: bullish
-18/85, 31/74, 49/63; bearish 19/107, 23/76, 54/50. No band needs merging. If cases
-were independent, BTC and ETH alone could reliably detect differences of about 21
-points (bullish) and 22 points (bearish). An inconclusive result is the likeliest one
-until more assets are added, and assets that move together add less than their number.
-
-#### Daily candles
-
-| Daily, 1D | Bullish high | Bullish ordinary | Bearish high | Bearish ordinary |
-| --- | --- | --- | --- | --- |
-| Research cases | 14 | 71 | 14 | 45 |
-| Screen alerts | 20 | — | 15 | — |
-
-No daily window crosses into 2026 and no daily candle is missing, so the exclusions
-remove nothing. Of the 35 alerts, 28 are research cases and 7 followed another reaction
-within five days.
-
-Cases per band, near, middle and far, high / ordinary: bullish 1/31, 7/27, 6/13; bearish
-2/24, 6/13, 6/8. Every band is short of high-volume cases, so all merge into one and
-**both daily comparisons are inconclusive by rule with BTC and ETH alone**. That is a
-lack of evidence, not evidence against daily signals.
+| Mixed structures split into ranging and indeterminate | 117 / 233 | 108 / 247 |
+| One zone, fixed before the candle opens (pre-correction baseline) | 98 / 228 | 101 / 233 |
+| Broken trend is indeterminate (current) | 71 / 192 | 82 / 188 |
 
 ### 7. Two timeframes
 
@@ -345,25 +404,21 @@ rising counts as bullish and falling as bearish. The label informs the reader. I
 creates, confirms or blocks a signal, and it is not part of the evaluation. Example:
 "1D: rising, no new signal. 4h: bullish support bounce confirmed by volume. They agree."
 
-Known weakness, not corrected here (finding P-09): the condition can still read rising
-after price has closed below its last confirmed low, or falling after closing above its
-last confirmed high. It happens on 16% of the 4-hour candles with a trend, and 42 of the
-193 four-hour alerts issued with the trend came in that state; on daily, 15% and 4 of
-22. A possible fix is to call that state indeterminate. It would change the verified
-counts, so it is left for review before D2 is decided.
-
 ### 8. Recommended wording
 
-> D2 is decided as rule 1.0, defined in sections 1 to 5 and 7 of "Rule 1.0-draft" in
-> the D2 paper. On 4-hour and daily candles, a signal is a price reaction at support or
+> D2 is decided as rule 1.0, defined in sections 1 to 5 and 7 of "Rule 1.0-draft" in the
+> D2 paper. On 4-hour and daily candles, a signal is a price reaction at support or
 > resistance confirmed at the close by volume of at least 1.5 times the mean of the
-> previous 20 candles. Each signal is judged over the five days after publication. Four
-> comparisons, 4-hour and daily, bullish and bearish, are reported separately, high
-> against ordinary volume, within fixed distance bands. A result is favorable when the
-> estimated improvement is at least 10 percentage points and its 98.75% interval lies
-> above zero. This is evidence of improvement, not of its exact size or of
-> profitability. Where cases are too few the result is inconclusive, and the signal is
-> shown with its probability not yet estimated. 2026 is reserved for the first
-> evaluation of this signal's outcomes outside development. The parameters may be
-> revised; any change after outcomes are inspected is a new rule version. Signals place
-> no orders. This decision authorizes no block.
+> previous 20 candles. A trend whose last confirmed low, or high in a falling trend, is
+> broken by a close becomes indeterminate at that close and publishes no signal; it can
+> be classified again only after a new pivot high and a new pivot low are both confirmed
+> after the break, as defined under "Broken trend and recovery". Each signal is judged
+> over the five days after publication. Four comparisons, 4-hour and daily, bullish and
+> bearish, are reported separately, high against ordinary volume, within fixed distance
+> bands. A result is favorable when the estimated improvement is at least 10 percentage
+> points and its 98.75% interval lies above zero. This is evidence of improvement, not
+> of its exact size or of profitability. Where cases are too few the result is
+> inconclusive, and the signal is shown with its probability not yet estimated. 2026 is
+> reserved for the first evaluation of this signal's outcomes outside development. The
+> parameters may be revised; any change after outcomes are inspected is a new rule
+> version. Signals place no orders. This decision authorizes no block.

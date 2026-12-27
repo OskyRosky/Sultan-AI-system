@@ -62,9 +62,9 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | P-07 | Medium | Claude: in the diagnostic, an ordinary-volume case silences a confirmed signal on the same side for five days. | Corrected: separate spacing for screen and comparison, pending re-review |
 | A-14 | High | Owner and ChatGPT review: the two-touch check accepted the touch candles' own closes, so adjacent touches could pass. Confirmed. | Corrected in the diagnostic with regression checks, pending re-review |
 | A-15 | High | Same review: distance bands, weights and sparse groups were not specified. | Specified in rule 1.0-draft §4, pending D2 |
-| P-08 | Medium | Claude: 108 of 306 historical screen alerts are not research cases, because they follow another reaction within five days. The comparison does not measure them directly. | Disclosed, pending D2 |
-| P-09 | High | Claude: the condition can still read rising or falling after price has closed beyond the last confirmed low or high. It affects 42 of 193 four-hour alerts issued with the trend. | Open; decide before D2 |
-| P-10 | Medium | Claude: with BTC and ETH alone, both daily comparisons are inconclusive by rule (14 high-volume cases each). | Disclosed, pending D2 |
+| P-08 | Medium | Claude: 74 of 226 historical four-hour screen alerts (108 of 306 before the P-09 correction) are not research cases, because they follow another reaction within five days. The comparison does not measure them directly. | Disclosed, pending D2 |
+| P-09 | High | Claude: the condition could still read rising or falling after price had closed beyond the last confirmed low or high. First reported as 42 of 193 four-hour alerts issued with the trend and 4 of 22 daily; that count left out the close of the signal candle itself. Counting it, 61 of 193 and 5 of 22. | Corrected at the owner's request, 2026-12-26: broken-trend and recovery rule in the D2 paper §1, pending re-review and D2 |
+| P-10 | Medium | Claude: with BTC and ETH alone, both daily comparisons are inconclusive by rule (11 bullish and 10 bearish high-volume cases after the P-09 correction; 14 each before). | Disclosed, pending D2 |
 
 ## Audit record
 

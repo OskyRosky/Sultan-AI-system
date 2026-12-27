@@ -6,8 +6,8 @@ the rule's own output; nothing on the chart is placed by hand.
 from datetime import timedelta
 from pathlib import Path
 
-from diagnostic_d2_signal_rules import (CANDLE, CONFIRM, DAY, FIRST, SIGNAL, WINDOW, Series, agreement,
-                                         daily_context, synthetic_daily)
+from diagnostic_d2_signal_rules import (BREAK, CANDLE, CONFIRM, CORRECTED, DAY, FIRST, SIGNAL, WINDOW, Series,
+                                         agreement, break_series, daily_context, structure, synthetic_daily)
 
 OUT = Path(__file__).resolve().parent / "V2_D2_SIGNAL_VISUAL.html"
 MONTHS = "ene feb mar abr may jun jul ago sep oct nov dic".split()
@@ -157,6 +157,53 @@ La diaria no confirma ni bloquea la señal: solo muestra si van en la misma dire
 <div class="scroll">{daily_chart(daily, now['last'])}</div></section>"""
 
 
+def broken():
+    """The break and the recovery, drawn from the states the rule computes."""
+    s = break_series("4h", False)
+    states = structure(s, CORRECTED)
+    hit = states[BREAK]["pending"]
+    first, last = 164, 195
+    step, left, top, bottom = 26, 16, 44, 300
+    seen = range(first, last + 1)
+    high, low = max(s.h[i] for i in seen), min(s.l[i] for i in seen)
+    y = lambda p: top + (high - p) / (high - low) * (bottom - top)
+    x = lambda i: left + (i - first) * step + step / 2
+    end = x(last) + step / 2
+    e = [f'<line x1="{left}" y1="{y(hit["level"]):.1f}" x2="{end:.1f}" y2="{y(hit["level"]):.1f}" class="stop"/>',
+         f'<text x="{end + 10:.1f}" y="{y(hit["level"]) + 5:.1f}" class="strong">Último mínimo {num(hit["level"])}</text>']
+    for i in seen:
+        k = "up" if s.c[i] >= s.o[i] else "down"
+        a, b = max(s.o[i], s.c[i]), min(s.o[i], s.c[i])
+        e.append(f'<line x1="{x(i):.1f}" y1="{y(s.h[i]):.1f}" x2="{x(i):.1f}" y2="{y(a):.1f}" class="wick {k}"/>'
+                 f'<line x1="{x(i):.1f}" y1="{y(b):.1f}" x2="{x(i):.1f}" y2="{y(s.l[i]):.1f}" class="wick {k}"/>'
+                 f'<rect x="{x(i) - 7:.1f}" y="{y(a):.1f}" width="14" height="{max(1.5, y(b) - y(a)):.1f}" class="body {k}"/>')
+    e.append(f'<rect x="{x(BREAK) - 11:.1f}" y="{y(s.h[BREAK]) - 5:.1f}" width="22" height="{y(s.l[BREAK]) - y(s.h[BREAK]) + 10:.1f}" class="ring"/>')
+    e.append(f'<text x="{x(BREAK) - 18:.1f}" y="{y(s.c[BREAK]) + 5:.1f}" text-anchor="end" class="strong">1. Cierra en {num(s.c[BREAK])}, por debajo</text>')
+    new_low = min(i for i in s.lows if i + CONFIRM > hit["at"])
+    new_high = min(i for i in s.highs if i + CONFIRM > hit["at"])
+    e.append(f'<text x="{x(new_low):.1f}" y="{y(s.l[new_low]) + 22:.1f}" text-anchor="middle" class="strong">2. Nuevo mínimo {num(s.l[new_low])}</text>')
+    e.append(f'<text x="{x(new_high):.1f}" y="{y(s.h[new_high]) - 10:.1f}" text-anchor="middle" class="strong">3. Nuevo máximo {num(s.h[new_high])}</text>')
+    start = first
+    for i in range(first, last + 2):               # band of states under the chart
+        if i > last or states[i]["state"] != states[start]["state"]:
+            name = states[start]["state"]
+            a, b = x(start) - step / 2, x(i - 1) + step / 2
+            e.append(f'<rect x="{a + 1:.1f}" y="346" width="{b - a - 2:.1f}" height="30" class="state {name}"/>'
+                     f'<text x="{(a + b) / 2:.1f}" y="366" text-anchor="middle" class="strong">{STATE[name].capitalize()}</text>')
+            start = i
+    ready = max(new_low, new_high) + CONFIRM
+    w = int(end + 190)
+    svg = (f'<svg viewBox="0 0 {w} 388" role="img" style="max-width:{w}px"><title>Tendencia rota y recuperación, velas sintéticas de 4 horas</title>{"".join(e)}</svg>')
+    at = lambda i: when(s.d.timestamp[i] + CANDLE)
+    back = STATE[states[ready + 1]["state"]]
+    return f"""<section><h2>4 horas: cuándo una tendencia deja de ser válida</h2>
+<p class="status none">Sin señal confirmada mientras la estructura esté indeterminada</p>
+<ol><li>El {at(BREAK)} la vela cierra por debajo del último mínimo confirmado. En ese mismo cierre el estado pasa a <b>indeterminado</b> y la señal alcista que habría salido no se publica.</li>
+<li>Las velas siguientes vuelven a cerrar por encima, pero eso no basta. El nuevo mínimo se confirma el {at(new_low + CONFIRM)}: todavía falta un máximo.</li>
+<li>El nuevo máximo se confirma el {at(new_high + CONFIRM)}. Desde ese cierre se puede clasificar otra vez. Aquí queda <b>{back}</b>, porque el máximo y el mínimo nuevos son más bajos que los anteriores.</li></ol>
+<div class="scroll">{svg}</div></section>"""
+
+
 def panel(s, z, title):
     time = s.d.timestamp
     highs = [i for i in s.highs if i + CONFIRM < SIGNAL][-2:]
@@ -183,14 +230,14 @@ def write(data, found):
 main{{max-width:1240px;margin:auto;padding:32px 24px 64px}}h1{{font-size:28px;line-height:1.2;margin:0 0 8px}}h2{{font-size:21px;margin:0}}p{{margin:4px 0;max-width:80ch}}
 section{{margin-top:44px}}.status{{font-weight:600;color:var(--key)}}.none{{color:var(--mut)}}.ask{{font-size:18px;margin-top:12px}}
 button{{font:inherit;font-weight:600;padding:8px 16px;margin-top:12px;border:1px solid var(--fg);border-radius:6px;background:transparent;color:var(--fg);cursor:pointer}}button:focus-visible{{outline:3px solid var(--key);outline-offset:2px}}
-.scroll{{overflow-x:auto}}dl{{display:grid;grid-template-columns:max-content 1fr;gap:4px 20px;margin:12px 0;font-size:18px}}dt{{color:var(--mut)}}dd{{margin:0;font-weight:600}}svg{{display:block;width:100%;min-width:860px}}text{{font-size:13px;fill:var(--mut)}}text.strong{{fill:var(--fg);font-weight:600}}text.zonetext{{fill:var(--fg)}}
+.scroll{{overflow-x:auto}}dl{{display:grid;grid-template-columns:max-content 1fr;gap:4px 20px;margin:12px 0;font-size:18px}}ol{{max-width:80ch;margin:8px 0;padding-left:22px}}li{{margin:4px 0}}.state{{fill:none;stroke:var(--line);stroke-width:1.5}}.state.alza{{stroke:var(--up)}}.state.baja{{stroke:var(--down)}}.state.indeterminada{{fill:var(--zone);opacity:.35;stroke:none}}dt{{color:var(--mut)}}dd{{margin:0;font-weight:600}}svg{{display:block;width:100%;min-width:860px}}text{{font-size:13px;fill:var(--mut)}}text.strong{{fill:var(--fg);font-weight:600}}text.zonetext{{fill:var(--fg)}}
 .zone{{fill:var(--zone);opacity:.3}}.wick{{stroke-width:1.3}}.wick.up,.body.up{{stroke:var(--up)}}.wick.down,.body.down{{stroke:var(--down)}}.body.up{{fill:var(--bg)}}.body.down{{fill:var(--down)}}.body{{stroke-width:1.3}}
 .vol{{fill:var(--mut);opacity:.45}}.vol.key{{fill:var(--key);opacity:1}}.ring{{fill:none;stroke:var(--key);stroke-width:2.5;rx:4}}.mark{{fill:none;stroke:var(--fg);stroke-width:2}}
 .target{{stroke:var(--up);stroke-width:2;stroke-dasharray:8 4}}.stop{{stroke:var(--down);stroke-width:2;stroke-dasharray:3 3}}.close{{stroke:var(--key);stroke-width:1.2}}.lead{{stroke:var(--mut);stroke-dasharray:2 3}}.cut{{stroke:var(--fg);stroke-width:1.2;stroke-dasharray:6 4}}.mean{{stroke:var(--fg);stroke-width:1.5}}.need{{stroke:var(--bg);stroke-width:2.5}}.need.missed{{stroke:var(--down)}}
 body:not(.show) .later{{visibility:hidden}}
 </style></head><body><main>
 <h1>¿Habrías reconocido esta zona y entendido la señal en ese momento?</h1>
-<p>Todas las velas son <b>sintéticas</b>, no son datos de mercado. Los tres primeros gráficos son de 4 horas; el último, de 1 día. Horas en UTC. Vela vacía: sube. Vela llena: baja. El recuadro marca la vela de señal. En cada ejemplo solo una zona calificaba; sus límites se calculan al cierre de la vela anterior.</p>
+<p>Todas las velas son <b>sintéticas</b>, no son datos de mercado. Todos los gráficos son de 4 horas, salvo el último, de 1 día. Horas en UTC. Vela vacía: sube. Vela llena: baja. El recuadro marca la vela de señal. En cada ejemplo de señal solo una zona calificaba; sus límites se calculan al cierre de la vela anterior.</p>
 <p class="ask">El lado derecho está oculto. Respondé primero y después mostralo.</p>
 <button type="button" aria-pressed="false" onclick="const on=document.body.classList.toggle('show');this.setAttribute('aria-pressed',on);this.textContent=on?'Ocultar lo que pasó después':'Mostrar lo que pasó después'">Mostrar lo que pasó después</button>
 {panel(data['bull'], bull, '4 horas, alcista: rebote en soporte')}
@@ -199,6 +246,7 @@ body:not(.show) .later{{visibility:hidden}}
 <p class="status none">Sin señal confirmada</p>
 <p>Los precios son idénticos a los del ejemplo alcista. Solo cambia el volumen de la última vela: {plain['ratio']:.1f}× la media, y se exige 1.5×. El caso se guarda para comparar.</p>
 <div class="scroll">{chart(data['plain'], plain, SIGNAL - 22, later=False, compact=True)}</div></section>
+{broken()}
 {together(data['bull'], bull)}
 </main></body></html>
 """
