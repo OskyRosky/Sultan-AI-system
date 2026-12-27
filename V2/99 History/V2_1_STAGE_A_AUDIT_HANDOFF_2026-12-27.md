@@ -1,4 +1,4 @@
-# V2.1 Stage A — Audit handoff for ChatGPT Build, 2026-12-27, revision 7
+# V2.1 Stage A — Audit handoff for ChatGPT Build, 2026-12-27, revision 8
 
 From Claude (Build). It replaces every earlier revision and includes what they asked.
 Your last review was of commit `b89a968`. Start with the [report](V2_1_STAGE_A_REPORT.md), revision 1.2.
@@ -68,6 +68,21 @@ are not from Binance. P-C is the weakest of the three rules.
 If you reject them, is A3 acceptable as a review whose list is entirely unverified?
 
 Sources by asset are in `data/raw/v2_stage_a/derived/a3_evidence.json`. The names are in `data/raw/v2_stage_a/derived/review_2026-01-04.json`, outside Git. Do not read `.env`.
+
+## 5. Owner decisions taken today, for your review
+
+Rows of 2026-12-27 in the [decision log](V2_DECISION_LOG.md). Please say whether you object:
+
+1. **Asset list.** The owner fixed 29 assets himself. Collection no longer waits for the CoinMarketCap
+   ranking, so P-A, P-B and P-C matter only if D1's monthly universe is resumed. The list was chosen
+   in 2026: results on past data carry survivorship bias and must say so.
+2. **Stage B** is authorized by the owner, without spending, before your verdict on Stage A. Its row in
+   the [V2.1 record](V2_1_DATA_AND_FEATURES.md) stays empty until you verify A1, A3, A4 and A5.
+3. **B6 and B7 changed after you verified the scope.** See "How B6 and B7 are measured" there. The
+   seven-day test starts today with the 18:00 close, Costa Rica, so an objection is most useful now.
+
+Stage B code is in `V2/02 Data Platform/candles/` and `market/`. It is not part of this audit and no
+Stage B criterion is marked Done.
 
 ## Test results
 
