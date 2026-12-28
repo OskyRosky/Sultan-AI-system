@@ -7,7 +7,7 @@ Prepared by Claude (Build) on 2026-12-27. No verdict is given here.
 | File, in `market/` | Tests | What for |
 | --- | --- | --- |
 | `test_signals.py` | 26 OK | The hand-worked [examples](V2_3_EXAMPLES.md), random charts against the frozen reference, the record, the whole way from candles, and since round 6 what is shown while something is in doubt |
-| `test_validation.py` | 22 OK | The 48 hours: a perfect case passes, and each missing or impossible proof fails |
+| `test_validation.py` | 28 OK | The 48 hours: a perfect case passes, and each missing or impossible proof fails |
 | `test_update.py` | 14 OK | The job, now with the signals in it; one new |
 | `test_structure.py`, `test_indicators.py`, `test_market.py`, `test_condition_after.py`, `test_independent.py` | 20, 15, 9, 5 and 3 OK | Regression |
 | `check_structure.py` | 0 differences | `structure.py` version 3 adds a column. `V2_2_EVIDENCE.md` came out identical, byte by byte |
@@ -103,6 +103,36 @@ To stop finding them one by one, `test_no_single_proof_can_be_missing` takes awa
 series, one at a time: none of the 1,044 cases passes.
 
 **Not touched:** the four files of the engine and of the job, the same as in `3caaecd`. The earlier 17 tests pass without a change in what they ask.
+
+## Correction after round 9, and review of the whole evaluator
+
+The case of the auditor passed as he said: the last 58 candles, missing in the window, came in a download that started when it was over. Now
+only the downloads that started in the window count, with the run that opens it. What starts later repairs nothing and spoils nothing.
+
+Then every condition was gone through, with its limits. Three more holes of the same kind, all closed:
+
+| Hole | Now |
+| --- | --- |
+| A failed run that started at the very last second was not judged at the first moment in which the window can pass | It is judged |
+| Two downloads at once: nobody can say which one brought a candle | It fails |
+| The scheduled hours were read from `install_job.py`. With fewer hours there, less was asked for | The approved schedule is frozen in the evaluator, and it fails if the job has another |
+
+Each limit is tested exactly at its value, where it passes, and one second beyond, where it does not:
+
+| Condition | Limit |
+| --- | --- |
+| Downloads that count | Started after the window opens and up to its last second, and the one that opens it |
+| Scheduled run | Started from the close of the last 4h candle before its time up to 30 minutes after its time, and ended at its time or later |
+| Order | Download starts, ends; signals start at that moment or up to 10 minutes later, end |
+| Time to finish | Up to 30 minutes after the window |
+| Candle | Closed in the window up to the last scheduled time; second read after its close and during the download that its signals follow |
+| Series | 58 in every run, the first one included |
+| When it can pass | From 30 minutes after the window. Before that, NOT COMPLETE |
+
+What it does not ask for, on purpose: a maximum length for a run, because being on time is measured by the seven-day test; and the state of the
+data when the window closed, because it looks at the state at the moment of the report. It trusts the times that the database wrote down.
+
+**Not touched:** the four files of the engine and of the job, the same as in `3caaecd`. The 22 earlier tests are the same and pass.
 
 ## Known limits
 

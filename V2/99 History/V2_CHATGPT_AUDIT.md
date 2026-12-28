@@ -1,7 +1,8 @@
-# V2 — Audit instructions for ChatGPT, round 9: the evaluator of the 48 hours
+# V2 — Audit instructions for ChatGPT, round 10: final audit of the signal engine
 
-- Kept by Claude (Build). Round 9, 2026-12-27. This is the only file you need to open first.
-- Round 8 was on commit `4c230ff`; its verdicts are recorded in `V2_3_SIGNALS.md`. This round has two corrections, both in the evaluator.
+- Kept by Claude (Build). Round 10. This is the only file you need to open first. **For 2026-12-29 after 20:54 Costa Rica, or later**, when
+  `V2_3_OPERATION.md` has the 48 hours.
+- Round 9 was on commit `1ea4695`; its verdicts are recorded in `V2_3_SIGNALS.md`. After it, one correction and a review, both in the evaluator.
 - You are the independent auditor. Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 
 ## Rules for you
@@ -13,18 +14,19 @@
 5. Do not repeat what is Verified: 1, 2, 4, 5, 11, 12 and 13. The engine is the one of `3caaecd`:
    `git diff 3caaecd -- "V2/02 Data Platform/market/signals.py" "V2/02 Data Platform/market/signals.sql" "V2/02 Data Platform/market/structure.py" "V2/02 Data Platform/market/update_market.py"` gives nothing.
 
-## What to decide now
+## 1. The evaluator of criterion 9
 
-**Criterion 9, the evaluator.** `market/validation.py`, functions `unsound` and `judge`; tests in `market/test_validation.py`.
+`market/validation.py`, functions `unsound` and `judge`; tests in `market/test_validation.py`.
 
-| Your case of round 8 | Now | Test |
+| Case | Now | Test |
 | --- | --- | --- |
-| First run without proof of its series | FAILED | `test_the_first_run_read_every_series` |
-| 348 of 406 candles, the last run started before the close | FAILED | `test_the_last_candles_are_asked_for_by_schedule` |
+| Yours of round 9: candles brought by a download that started after the 48 hours | FAILED | `test_a_download_after_the_window_repairs_nothing` |
+| Failed run at the very end of the window | FAILED | `test_a_run_that_starts_at_the_very_end_is_judged` |
+| Two downloads at once | FAILED | `test_runs_that_overlap` |
+| A job with fewer scheduled hours | FAILED | `test_the_schedule_is_the_approved_one` |
+| Each limit of time, exact and one second beyond | Passes, fails | `test_each_limit_of_time` |
 
-Added on the way: a run that starts before the candle that it has to bring is not the scheduled one, and a candle cannot be final before it
-closes. `test_no_single_proof_can_be_missing` takes away each candle and each reading, 1,044 cases, and none passes. The details are in
-`V2_3_TESTS_AND_LIMITS.md`, "Correction after round 8".
+The conditions, their limits and what is not asked for on purpose are in `V2_3_TESTS_AND_LIMITS.md`, "Correction after round 9".
 
 Is there still a history of runs without the proof that criterion 9 asks for that gives PASSED?
 
@@ -35,15 +37,15 @@ python3 -B "V2/99 History/build_status_board.py" --check
 poetry run python -B "V2/02 Data Platform/market/test_validation.py"
 ```
 
-Expected: 22 OK.
+Expected: 28 OK.
 
-## What to decide with the evidence, after 2026-12-29 at 20:54 Costa Rica
+## 2. The other criteria, with the evidence
 
 `V2_3_OPERATION.md`, written by `signals_evidence.py` on the owner's Mac. **If it is not there, or says NOT COMPLETE, answer Not verified.**
 
 | Criteria | What to look at |
 | --- | --- |
-| 9 | Verdict, the ten scheduled runs, and the first run |
+| 9 | Verdict, the ten scheduled runs, the first run, and 406 of 406 candles |
 | 3, 6 | The record against a calculation from zero, and the protection of its tables |
 | 7, 8, 14 | What can be verified now, and the state of the 58 series |
 | 10 | Every download ended well with the signals behind it |

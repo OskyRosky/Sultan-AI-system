@@ -2,8 +2,8 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: audited by ChatGPT on 2026-12-27, round 8: the evaluator of criterion 9 Rejected again, for two cases, and corrected; seven of 15
-  criteria Verified and the rest without evidence yet. In operation; the 48 hours end on 2026-12-29 at 20:24 Costa Rica
+- Status: audited by ChatGPT on 2026-12-27, round 9: the evaluator of criterion 9 Rejected for one last case, and corrected; seven of 15
+  criteria Verified. The next audit is the final one, with the evidence of the 48 hours, which end on 2026-12-29 at 20:24 Costa Rica
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen: section 1, the "Screen" row of section 2 and the labels of section 7
 
@@ -177,6 +177,7 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | 4 and 5 | First run on the owner's Mac, `update_market.py` by hand, reported by Oscar with its output: started at 20:23:23 and ended at 20:24:17 Costa Rica; 29 assets, 524,705 candles, none new; 3,129 historical issued and 856 silenced; `RESULT: OK`. It opens the window of 48 hours. In the database: download 7, 2026-12-28 02:23:22 to 2026-12-28 02:24:10 UTC, and signals 8, tied to it, 2026-12-28 02:24:10 to 2026-12-28 02:24:17 UTC. The record equals a calculation from zero: 3,985 decisions, none different. [Operation](V2_3_OPERATION.md) |
 | 2026-12-27 | — | Round 7: `validation.py` now checks the order in time of each download and its signals. The signal engine was not touched, so the window goes on. [Tests](V2_3_TESTS_AND_LIMITS.md) |
 | 2026-12-27 | — | Round 8: `validation.py` asks for the 58 series of the first run, and for the candles by the schedule and not by the start of the last download. Only the evaluator, its tests and one label of its report changed; the window goes on. [Tests](V2_3_TESTS_AND_LIMITS.md) |
+| 2026-12-27 | — | Round 9: in `validation.py` only what started in the window counts, with the run that opens it. All its conditions and limits of time reviewed, and three more holes closed. Only the evaluator and its tests changed; the window goes on. [Review](V2_3_TESTS_AND_LIMITS.md) |
 
 ## Gates
 
@@ -224,11 +225,12 @@ latest row for a criterion applies.
 | 2026-12-27 | ChatGPT | 11 | Verified | Round 7, commit `3caaecd`, relayed by Oscar. The 845 lines of the CSV reproduced, all identical |
 | 2026-12-27 | ChatGPT | 9 | Rejected | Round 7. `validation.py` passed with signals 22 hours after the window, without a time of ending, or before their download |
 | 2026-12-27 | ChatGPT | 9 | Rejected | Round 8, commit `4c230ff`, relayed by Oscar. The three cases of round 7 are corrected and he ran the 17 tests. Two more passed: a first run without proof of its series, and 348 of 406 candles |
+| 2026-12-27 | ChatGPT | 9 | Rejected | Round 9, commit `1ea4695`, relayed by Oscar. The two cases of round 8 are corrected; he ran the 22 tests, and none of the 1,044 cases of missing evidence passes. One more passed: candles brought by a download that started after the 48 hours |
 
 Not in the table, because it has only two verdicts. Round 6: criteria 3, 6 and 10 Not verified. **Round 7: criteria 3, 6, 7, 8, 10, 14 and 15
 Not verified**, until there is evidence from PostgreSQL and from the operation. The corrections of 7, 8, 14 and 15 are recognized as made; the board
 has no "Not verified", so those four go on showing the rejection of round 6. Round 8: the engine has no change since it was audited, and the evidence of the
-first run is consistent; the 48 hours and criterion 15 Not verified, the second until its tests are run on a disposable PostgreSQL.
+first run is consistent; the 48 hours and criterion 15 Not verified, the second until its tests are run on a disposable PostgreSQL. Round 9: the same.
 
 ## Owner acceptance
 

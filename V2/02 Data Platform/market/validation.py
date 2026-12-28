@@ -2,12 +2,14 @@
 
 It asks for proof and not for absence of errors. Passing needs all of this in a window of 48 hours:
 
-  runs      each scheduled run (install_job.TIMES, the owner's schedule) started within 30 minutes of its time, or was
+  eligible  only the downloads that started in the window count, with their signals, and the run that opens it. What starts
+            after the window repairs nothing and spoils nothing
+  runs      each scheduled run (SCHEDULE, approved by the owner) started within 30 minutes of its time, or was
             already going because the Mac had just been switched on, but never before the candle that it has to bring closed;
             it ended well, and has its own run of signals, tied to it by `for_run`, that ended well too
   order     each download and its signals follow one another in time: the download starts and ends, the signals start within
             ten minutes and end, all of it recorded, not in the future, and before the window closes. A download that starts
-            in the window has until 30 minutes after it to finish with its signals
+            in the window has until 30 minutes after it to finish with its signals. No two of them overlap
   candles   every 4h and daily candle of the 29 assets that closed in the window up to the time of the last scheduled run,
             whatever run took place, is final,
             and the run of signals that treated it is the one tied to the download that confirmed it
@@ -24,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 from install_job import TIMES
 from punctuality import ASSETS, HERE, LENGTH
 
+SCHEDULE = ((7, 10), (9, 30), (10, 10), (14, 10), (18, 10))              # frozen: install_job.TIMES has to be this one
 WINDOW, MARGIN, GAP = timedelta(hours=48), timedelta(minutes=30), timedelta(minutes=10)
 SERIES = tuple((pair, tf) for pair, _ in ASSETS for tf in LENGTH)
 
@@ -32,7 +35,7 @@ def slots(start, end):
     """Scheduled runs after `start` and up to `end`."""
     day, out = start.astimezone(HERE).date(), []
     while day <= end.astimezone(HERE).date():
-        out += [t for t in (datetime(day.year, day.month, day.day, h, m, tzinfo=HERE) for h, m in TIMES) if start < t <= end]
+        out += [t for t in (datetime(day.year, day.month, day.day, h, m, tzinfo=HERE) for h, m in SCHEDULE) if start < t <= end]
         day += timedelta(days=1)
     return out
 
@@ -86,6 +89,8 @@ def judge(start, now, runs, work, candles, live, doubts):
     candles: {(pair, tf, opening): moment of the first second read, or None}.
     live: (pair, tf, side, opening, run that decided).   doubts: sentences on what is out of date now."""
     end, problems = start + WINDOW, []
+    if tuple(TIMES) != SCHEDULE:
+        problems.append("the schedule of install_job.py is not the approved one")
     done = slots(start, min(end, now - MARGIN))             # those whose 30 minutes are over
     inside = [r for r in runs if start < r["started"] <= end]
     updates = {r["run_id"]: r for r in runs if r["job"] == "update"}
@@ -93,15 +98,21 @@ def judge(start, now, runs, work, candles, live, doubts):
     for r in runs:
         if r["job"] == "signals" and r["for_run"] is not None:
             tied.setdefault(r["for_run"], []).append(r)
-    going = lambda r: now - r["started"] <= MARGIN          # noqa: E731  started just now: it is not judged yet
+    going = lambda r: now - r["started"] < MARGIN           # noqa: E731  started just now: it is not judged yet
+    first = max((r for r in runs if r["job"] == "signals" and r["started"] <= start), key=lambda r: r["started"], default=None)
+    # Only these can prove something: what started in the window, and the run that opens it
+    eligible = {n: r for n, r in updates.items() if start < r["started"] <= end or first is not None and n == first["for_run"]}
     pairs = {}                                              # sound ones: {download: its signals}
-    for n, r in updates.items():
+    for n, r in eligible.items():
         why = unsound(r, tied.get(n, []), end + MARGIN, now)
         if not why:
             pairs[n] = tied[n][0]
         elif r in inside and not going(r):
             problems += why
-    first = max((r for r in runs if r["job"] == "signals" and r["started"] <= start), key=lambda r: r["started"], default=None)
+    order = sorted(pairs, key=lambda n: updates[n]["started"])
+    for a, b in zip(order, order[1:]):
+        if updates[b]["started"] < pairs[a]["finished"]:
+            problems.append(f"runs {a} and {b} (update) overlap")
     initial = None
     if first is None or first["for_run"] not in updates or first["finished"] is not None and first["finished"] < start:
         problems.append("the window does not start in a run of signals tied to its download")
@@ -116,7 +127,7 @@ def judge(start, now, runs, work, candles, live, doubts):
     good, used = [], set()
     for t in done:
         closed = max(closes("4h", t - timedelta(hours=5), t))
-        found = [r for n, r in updates.items() if n in pairs and n not in used and closed <= r["started"] <= t + MARGIN and r["finished"] >= t]
+        found = [updates[n] for n in order if n not in used and closed <= updates[n]["started"] <= t + MARGIN and updates[n]["finished"] >= t]
         if found:
             good.append((t, found[0]))
             used.add(found[0]["run_id"])
@@ -135,7 +146,7 @@ def judge(start, now, runs, work, candles, live, doubts):
                 problems.append(f"run {r['run_id']} (signals) read {len(read & set(SERIES))} of {len(SERIES)} series")
     last = done[-1] if done else start                       # by the schedule: a late or missing run does not ask for less
     first_treated, treated = {}, 0
-    download_of = {s["run_id"]: updates[n] for n in updates for s in tied.get(n, []) if s["status"] == "ok"}
+    download_of = {s["run_id"]: updates[n] for n in eligible for s in tied.get(n, []) if s["status"] == "ok"}
     sound = {s["run_id"] for s in pairs.values()}
     ranges = {}
     for w in sorted(work, key=lambda w: w["run_id"]):

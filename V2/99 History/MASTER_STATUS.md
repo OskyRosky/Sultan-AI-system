@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.32
+- Document revision: 0.33
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -355,7 +355,7 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: finding P-02. ChatGPT: audit of criterion 5 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
 | V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | B6, B7 and B13: seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Accepted | Nothing | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
-| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | ChatGPT: round 9, on the evaluator of criterion 9. 48 hours of operation, until 2026-12-29 20:24 Costa Rica | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
+| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | 48 hours of operation, until 2026-12-29 20:24 Costa Rica; then ChatGPT's final audit | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.33 | 2026-12-27 | Round 9 of ChatGPT on V2.3, commit `1ea4695`: evaluator of criterion 9 rejected for one more case, corrected after a review of all its conditions. The next audit is the final one. |
 | 0.32 | 2026-12-27 | Round 8 of ChatGPT on V2.3, commit `4c230ff`: engine without changes and first run consistent; evaluator of criterion 9 rejected for two more cases, corrected. |
 | 0.31 | 2026-12-27 | Round 7 of ChatGPT on V2.3, commit `3caaecd`: criterion 11 Verified, 9 Rejected for its evaluator, corrected; seven criteria wait for evidence. First run of the signals on the owner's Mac, 20:24. |
 | 0.30 | 2026-12-27 | Round 6 of ChatGPT on V2.3, commit `7b1bc9f`: 6 criteria Verified, 3 Not verified, 6 Rejected. The six corrected; the calculation of the signals did not change. |

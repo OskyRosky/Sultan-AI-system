@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 import validation as V
 
 START = datetime(2026, 12, 28, 7, 13, tzinfo=V.HERE)
-MIN = timedelta(minutes=1)
+MIN, SECOND = timedelta(minutes=1), timedelta(seconds=1)
 
 
 class Judge(unittest.TestCase):
@@ -179,6 +179,91 @@ class Judge(unittest.TestCase):
     def test_a_candle_final_before_its_close(self):
         key = next(k for k in self.candles if k[2] + V.LENGTH[k[1]] > START)
         self.failed("final before it closed", candles=self.candles | {key: key[2] + timedelta(hours=1)})
+
+    def late(self, after, keep_last=False):
+        """The last scheduled run brings nothing, or did not take place, and a sound run `after` the window brings the 58 candles."""
+        case = self.early(10, 0)
+        slot = V.slots(self.start, self.now)[9]
+        t = self.start + V.WINDOW + after
+        n = self.runs[-1]["run_id"]
+        case["runs"] = (case["runs"] if keep_last else case["runs"][:20]) + [
+            dict(run_id=n + 1, job="update", for_run=None, started=t, finished=t + 2 * MIN, status="ok"),
+            dict(run_id=n + 2, job="signals", for_run=n + 1, started=t + 2 * MIN, finished=t + 3 * MIN, status="ok")]
+        if not keep_last:
+            case["work"] = [w for w in case["work"] if w["run_id"] != n]
+        closed = max(V.closes("4h", slot - timedelta(hours=5), slot))
+        for pair, tf in V.SERIES:
+            case["work"].append(dict(run_id=n + 2, pair=pair, tf=tf, read=True, after=closed - 2 * V.LENGTH[tf], through=closed - V.LENGTH[tf]))
+            case["candles"][pair, tf, closed - V.LENGTH[tf]] = t + MIN
+        return case
+
+    def test_a_download_after_the_window_repairs_nothing(self):
+        """Round 9: the last 58 candles come in a download that started when the 48 hours were over."""
+        self.build(datetime(2026, 12, 27, 20, 24, tzinfo=V.HERE))
+        for after in (timedelta(seconds=1), 5 * MIN, 20 * MIN):
+            for keep_last in (True, False):
+                self.failed("was not treated by any run", **self.late(after, keep_last))
+        before = self.late(-MIN, keep_last=True)                            # started in the window: it counts
+        self.assertEqual(self.verdict(**before)[0], "PASSED")
+
+    def test_runs_after_the_window_do_not_matter(self):
+        """Neither for good nor for bad: a complete window stays complete."""
+        t = self.start + V.WINDOW + SECOND
+        for status in ("ok", "failed", "running"):
+            later = dict(run_id=99, job="update", for_run=None, started=t, finished=None if status == "running" else t + MIN, status=status)
+            self.assertEqual(self.verdict(runs=[*self.runs, later])[0], "PASSED")
+
+    def test_each_limit_of_time(self):
+        """Exactly at the limit it is right; one second beyond, it is not."""
+        end, slot = self.start + V.WINDOW, V.slots(self.start, self.now)
+
+        def pair(i, **t):
+            """Scheduled run i with other times: download started (a) and finished (b), signals started (c) and finished (d)."""
+            runs = copy.deepcopy(self.runs)
+            for name, (k, field) in dict(a=(0, "started"), b=(0, "finished"), c=(1, "started"), d=(1, "finished")).items():
+                if name in t:
+                    runs[2 * i + k][field] = t[name]
+            moved = self.candles if "a" not in t else {k: t["a"] + SECOND if self.runs[2 * i]["started"] <= v <= self.runs[2 * i]["finished"] else v for k, v in self.candles.items()}
+            return dict(runs=runs, candles=moved)
+        close = slot[3].replace(minute=0)                                   # 18:00 of the 28th, for the run of 18:10
+        limits = {
+            "the signals end 30 minutes after the window": lambda x: pair(10, b=end + 28 * MIN, c=end + 28 * MIN, d=end + 30 * MIN + x),
+            "the download starts 30 minutes after its time": lambda x: pair(4, a=slot[3] + 30 * MIN + x, b=slot[3] + 33 * MIN, c=slot[3] + 33 * MIN, d=slot[3] + 34 * MIN),
+            "the signals start 10 minutes after the download": lambda x: pair(4, c=self.runs[8]["finished"] + 10 * MIN + x, d=self.runs[8]["finished"] + 12 * MIN),
+            "the download starts when the candle closes": lambda x: pair(4, a=close - x),
+            "the signals start when the download ends": lambda x: pair(4, c=self.runs[8]["finished"] - x),
+            "the download ends at its scheduled time": lambda x: pair(4, a=slot[3] - 2 * MIN, b=slot[3] - x, c=slot[3], d=slot[3] + MIN),
+        }
+        for name, case in limits.items():
+            self.assertEqual(self.verdict(**case(0 * SECOND))[:2], ("PASSED", []), name)
+            self.assertEqual(self.verdict(**case(SECOND))[0], "FAILED", name)
+        key = ("BTCUSDT", "4h", close - V.LENGTH["4h"])
+        for at, beyond in ((self.runs[8]["started"], -SECOND), (self.runs[8]["finished"], SECOND)):
+            self.assertEqual(self.verdict(candles=self.candles | {key: at})[0], "PASSED")
+            self.failed("confirmed by another run", candles=self.candles | {key: at + beyond})
+        self.assertEqual(self.verdict(now=end + 30 * MIN)[0], "PASSED")
+        self.assertEqual(self.verdict(now=end + 30 * MIN - SECOND)[0], "NOT COMPLETE")
+
+    def test_a_run_that_starts_at_the_very_end_is_judged(self):
+        """At the first moment in which the window can pass, that run has had its 30 minutes."""
+        end = self.start + V.WINDOW
+        last = dict(run_id=99, job="update", for_run=None, started=end, finished=end + MIN, status="failed")
+        self.failed("run 99 (update) failed", runs=[*self.runs, last], now=end + 30 * MIN)
+
+    def test_runs_that_overlap(self):
+        """With two downloads at once, nobody can say which one brought a candle."""
+        a, b = self.runs[8], self.runs[9]
+        twin = [dict(a, run_id=97, started=a["started"] + SECOND), dict(b, run_id=98, for_run=97)]
+        work = [dict(w, run_id=98, after=w["through"]) for w in self.work if w["run_id"] == b["run_id"]]
+        self.failed("overlap", runs=[*self.runs, *twin], work=[*self.work, *work])
+
+    def test_the_schedule_is_the_approved_one(self):
+        """With fewer hours in install_job.py, the window would ask for less."""
+        self.assertEqual(V.SCHEDULE, ((7, 10), (9, 30), (10, 10), (14, 10), (18, 10)))
+        self.addCleanup(setattr, V, "TIMES", V.TIMES)
+        V.TIMES = V.TIMES[:2]
+        self.assertEqual(self.verdict()[2]["scheduled"], 10)
+        self.failed("not the approved one")
 
     def test_no_single_proof_can_be_missing(self):
         """Each of the 406 candles, and each series of each run, taken away one by one."""
