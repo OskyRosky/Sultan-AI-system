@@ -1,10 +1,10 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.27
+- Document revision: 0.29
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
-  started 2026-12-26); IMPLEMENTATION: only V2.1 Stage A
-  authorized 2026-12-26, in progress since 2026-12-27.
+  started 2026-12-26); IMPLEMENTATION: V2.1 in
+  progress, V2.2 accepted and V2.3 in progress, all on 2026-12-27.
 - Predecessor: V1 closed as Proof of Concept, owner acceptance 2026-12-12,
   closure commit `0795c67`. Full record in `V1/99 History/`.
 
@@ -22,7 +22,7 @@ verified, but without committing capital. V3 is live trading with money.
 | Version | Goal | State |
 | --- | --- | --- |
 | V1 | Architecture, contracts, governance, honest blocked states | CLOSED 2026-12-12 |
-| V2 | Everything functional and corroborated; paper trading real; no capital | V2.0 PLANNING IN PROGRESS; V2.1 STAGE A IN PROGRESS |
+| V2 | Everything functional and corroborated; paper trading real; no capital | V2.0 PLANNING IN PROGRESS; V2.1 AND V2.3 IN PROGRESS; V2.2 ACCEPTED |
 | V3 | Live trading with real capital, scaling | FUTURE |
 
 V2 does not rebuild V1. It matures what exists.
@@ -132,7 +132,7 @@ Four conditions are recorded separately and none implies another:
 | Planning open | V2.0 prepares decisions, scopes and criteria. It builds nothing and carries no implementation authorization. | Open since 2026-12-26 (§1) |
 | Diagnostic work permitted | Verify health and freshness of the two current pairs, read-only; inventory hypotheses, features and tests; draft the Motor C event-classification contract as a document. Done at the owner's request and logged in the V2.0 record. It moves no block out of `Not started`. | Permitted |
 | Technical dependency met | The inputs a block needs exist (§9). V2.1 depends technically on D1 only, met 2026-12-26; V2.7 can use fixtures and depends on none of the three. | Per block, §9 |
-| Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided, and only for blocks inside the first delivery. | V2.1, Stage A only, 2026-12-26 |
+| Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided, and only for blocks inside the first delivery. | V2.1 (2026-12-26 and 27), V2.2 and V2.3 (2026-12-27) |
 
 The three decisions are recorded, so the owner may authorize a block of the first
 delivery. On 2026-12-26 he authorized Stage A of V2.1, at zero cost, and nothing else.
@@ -353,9 +353,9 @@ was altered. Never edit the board by hand; the documents are right.
 | Block | Work | Chat | Type | Delivery | Technical dependency | Phase | Waiting on | Record |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: finding P-02. ChatGPT: audit of criterion 5 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
-| V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | Owner: closure of A3 as partial evidence. Seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
-| V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Returned | 8 of 9 criteria Verified. Owner: new text of criterion 5, whose second implementation agrees but is not guaranteed as isolated. ChatGPT: F-12 | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
-| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Scoped | ChatGPT: review of the scope. Owner: acceptance of V2.2, decisions S-1 to S-4 and authorization | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
+| V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | B6, B7 and B13: seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
+| V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Accepted | Nothing | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
+| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | In progress | 48 hours of operation; then ChatGPT's audit | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
@@ -364,7 +364,7 @@ was altered. Never edit the board by hand; the documents are right.
 `Outside` means outside the first delivery and not committed: such a block
 cannot be authorized. The technical dependency column is not authorization.
 Every implementation block also needs D1, D2 and D3 decided and its own dated
-owner authorization (§3). V2.1 Stage A and V2.2 have it; V2.1 Stage B is authorized in the decision log and waits for its formal row.
+owner authorization (§3). V2.1, V2.2 and V2.3 have it.
 
 Requirement carried into the V2.1 scope (its criteria B4 to B7): for
 every eligible asset, on 4-hour and daily candles, price and volume must be inspectable
@@ -402,6 +402,8 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.29 | 2026-12-27 | V2.3 built and tested: 11 of 15 criteria delivered. The other four wait for 48 hours of operation. |
+| 0.28 | 2026-12-27 | Owner: A3 closed as partial evidence, V2.2 accepted with the new text of criterion 5, V2.3 authorized with S-1 to S-4. Formal row of Stage B filled; ten of its criteria Verified. |
 | 0.27 | 2026-12-27 | Round 4 of ChatGPT recorded, commit `27bc92d`: B2, B4 and criterion 6 of V2.2 Verified. F-12 explained by the ATR, with a tested calculation. Scope of V2.3 refined: two conditions, daily context, corrections; 15 criteria. |
 | 0.26 | 2026-12-27 | Round 3 of ChatGPT recorded, commit `18302c0`: scope and 7 of 9 criteria of V2.2 Verified, and eight of Stage B. B2 and B4 corrected. V2.3 scoped, not authorized. |
 | 0.25 | 2026-12-27 | Round 2 of ChatGPT received in summary. F-07 and F-11 corrected; closure of A3 proposed to the owner, not approved; F-08 and F-09 deferred with D1's universe. Evidence of the other Stage B criteria prepared. Comparison with TradingView withdrawn by the owner. Phases unchanged. |

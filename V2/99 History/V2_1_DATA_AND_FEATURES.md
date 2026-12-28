@@ -2,9 +2,8 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: Stage A audited by ChatGPT on 2026-12-27: A1, A2, A4 and A5 Verified, A3 open with a closure
-  [proposed](V2_1_STAGE_A_REPORT.md) to the owner. Stage B is under
-  way, authorized by the owner on 2026-12-27 for his 29 assets; see "Authorization by stage". No spending
+- Status: Stage A closed on 2026-12-27; A3 as partial feasibility evidence, by decision of the owner. Stage B in progress: 10 of 13
+  criteria Verified. B6, B7 and B13 wait for the end of the seven-day test. No spending
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Stage A result: [report](V2_1_STAGE_A_REPORT.md)
 - Work order for Build: [Stage A handoff](V2_1_STAGE_A_BUILD_HANDOFF.md)
@@ -49,16 +48,11 @@ Only the owner fills these rows. The `Authorized` gate below repeats the Stage A
 means nothing more. The board refuses a Stage B criterion marked Done, or a Stage B
 authorization, while the rows before it do not allow it.
 
-**Stage B is authorized** by the owner since 2026-12-27, with his words in the
-[decision log](V2_DECISION_LOG.md). Its row stays empty for one reason: the board accepts it only when every
-criterion of Stage A is Verified, and A3 is not. The rule of the board was not changed. Until then no Stage B
-criterion reads Done, whatever is built.
-
 | Part | Date | By | Statement |
 | --- | --- | --- | --- |
 | Stage A | 2026-12-26 | Owner | "I authorize only Stage A of V2.1, criteria A1 through A5, at zero cost." |
 | Spending | — | — | Not given |
-| Stage B | — | — | Given in the decision log on 2026-12-27; this row waits for A3 |
+| Stage B | 2026-12-27 | Owner | "Yo sí te doy permiso para el stage B de bloque 1 con esos 29 activos y sin gastar dinero". Row filled the same day, when A3 was closed |
 
 **How Stage A alone is recorded:** the owner's date goes in the Stage A row and in the
 `Authorized` gate, and the phase becomes Authorized. Spending and Stage B stay "Not
@@ -241,22 +235,22 @@ mandatory. A test that was not run leaves its criterion Open.
 | --- | --- | --- | --- | --- |
 | A1 | The five pilot withdrawals are reported per listing interval on 4h and 1D: identity, pair, dates and sources, candles expected and obtained, and every missing stretch. Old LUNA is kept apart from new LUNA, and the FTT hole is visible | [A1 evidence](../02%20Data%20Platform/stage_a/evidence/A1.md); wording corrected after the verdict | Done | Verified |
 | A2 | The seven CoinMarketCap questions each have a dated answer with its source, or are marked unanswered. Permissions confirmed in writing are kept apart from our reading of the terms | [A2 evidence](../02%20Data%20Platform/stage_a/evidence/A2.md) | Done | Verified |
-| A3 | One monthly review is shown from ranking to final list, with pass, fail or unverified for every filter; or the exact limitation of the free source is documented | — | Open | Pending |
+| A3 | One monthly review is shown from ranking to final list, with pass, fail or unverified for every filter; or the exact limitation of the free source is documented | [Partial evidence](V2_1_STAGE_A_REPORT.md): the limitation of the free source, not a monthly review | Done | Verified |
 | A4 | One seven-day volume example for BTCUSDT: the raw `Quote asset volume` of each day, its sum and mean, base volume matched to V1, and the approximation next to it. The effect of USDT at 0.95 and 1.05 is shown | [A4 evidence](../02%20Data%20Platform/stage_a/evidence/A4.md) | Done | Verified |
 | A5 | The Stage A report recommends one of the three owner decisions, states what stays unverified, and stops. Nothing was paid, no service was changed and no outcome was computed | [Stage A report](V2_1_STAGE_A_REPORT.md), revised after the verdict | Done | Verified |
-| B1 | The list of assets is fixed and recorded: 29 assets, with the date, who chose them, why, the market of each one, and what happens when Binance stops a pair | — | Open | Pending |
-| B2 | Every summary or result on past data says that the list was chosen in 2026, that it keeps only assets known to have survived, and that no mandate-level claim is made | — | Open | Pending |
-| B4 | Every stored candle has a state: early, read after close, final or disputed. For BTC and ETH on both timeframes, all V1 versions are listed, the canonical one is chosen by the definition above, and the ten candles known to be read wrongly are resolved or marked unverified | — | Open | Pending |
-| B5 | One report shows, per asset, listing interval and timeframe: first and last candle, expected and present, every missing stretch, zero-volume and unverified candles, and age of the last final candle. Totals match an independent count | — | Open | Pending |
+| B1 | The list of assets is fixed and recorded: 29 assets, with the date, who chose them, why, the market of each one, and what happens when Binance stops a pair | [Asset list](V2_1_ASSET_LIST.md) | Done | Verified |
+| B2 | Every summary or result on past data says that the list was chosen in 2026, that it keeps only assets known to have survived, and that no mandate-level claim is made | [V2.2 evidence](V2_2_EVIDENCE.md), [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md) | Done | Verified |
+| B4 | Every stored candle has a state: early, read after close, final or disputed. For BTC and ETH on both timeframes, all V1 versions are listed, the canonical one is chosen by the definition above, and the ten candles known to be read wrongly are resolved or marked unverified | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md), [Database](V2_1_STAGE_B_DATABASE.md) | Done | Verified |
+| B5 | One report shows, per asset, listing interval and timeframe: first and last candle, expected and present, every missing stretch, zero-volume and unverified candles, and age of the last final candle. Totals match an independent count | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md), [Database](V2_1_STAGE_B_DATABASE.md) | Done | Verified |
 | B6 | 4-hour candles on time: at least 95% of the daytime closes over the seven-day window and every night close recovered, measured as defined below | — | Open | Pending |
 | B7 | Daily candles on time: at least 95% over the same window, measured separately | — | Open | Pending |
-| B8 | ATR, 20-candle volume mean and pivots of rule 1.0 match the reference diagnostic exactly for BTC and ETH, and exist for every asset and timeframe with their first usable date | — | Open | Pending |
-| B9 | On the original V1 inputs, whose four fingerprints are in the local evidence, the unchanged D2 diagnostic gives 71/192 and 82/188 research cases on 4h and 11/57 and 10/32 on daily | — | Open | Pending |
-| B10 | On the reconciled inputs, the same D2 and eligibility diagnostics are run. Every difference from B9 and from the provisional counts is traced to its candles and cases. A confirmed correction may change a count; an unexplained change fails | — | Open | Pending |
-| B11 | A documented command rebuilds the dataset from the stored raw data with the same fingerprint. V1's original files are unchanged and their origin is recorded | — | Open | Pending |
-| B12 | PostgreSQL on the owner's Mac: connect, load, read back and compare with the files, with no difference and no duplicate | — | Open | Pending |
+| B8 | ATR, 20-candle volume mean and pivots of rule 1.0 match the reference diagnostic exactly for BTC and ETH, and exist for every asset and timeframe with their first usable date | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md) | Done | Verified |
+| B9 | On the original V1 inputs, whose four fingerprints are in the local evidence, the unchanged D2 diagnostic gives 71/192 and 82/188 research cases on 4h and 11/57 and 10/32 on daily | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md) | Done | Verified |
+| B10 | On the reconciled inputs, the same D2 and eligibility diagnostics are run. Every difference from B9 and from the provisional counts is traced to its candles and cases. A confirmed correction may change a count; an unexplained change fails | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md) | Done | Verified |
+| B11 | A documented command rebuilds the dataset from the stored raw data with the same fingerprint. V1's original files are unchanged and their origin is recorded | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md) | Done | Verified |
+| B12 | PostgreSQL on the owner's Mac: connect, load, read back and compare with the files, with no difference and no duplicate | [Database](V2_1_STAGE_B_DATABASE.md) | Done | Verified |
 | B13 | V1's two jobs ran throughout the evaluation, and V2 wrote nothing to V1's folders or tables. Running a V2 job twice, and two at once, leaves one canonical version of each candle | — | Open | Pending |
-| B14 | Only public market data and the ranking key are used. No key or password is in Git or logs. No signal outcome is computed, 2026 included, and governance flags are unchanged | — | Open | Pending |
+| B14 | Only public market data and the ranking key are used. No key or password is in Git or logs. No signal outcome is computed, 2026 included, and governance flags are unchanged | [Database](V2_1_STAGE_B_DATABASE.md), [limits](V2_2_OPERATION_AND_SCOPE.md) | Done | Verified |
 
 **B1, B2 and B3, changed by the owner on 2026-12-27.** They asked for monthly membership by ranking, daily
 exclusions and their test in time. With a fixed list they cannot be met. New B1 and B2 take their place and B3
@@ -264,8 +258,7 @@ is withdrawn. ChatGPT has not reviewed the new text.
 
 ### Stage B: where each piece of evidence is
 
-Every row above stays Open: the board accepts no Done in Stage B before its formal row. This table says what
-is ready. The last column repeats the verdicts of round 3, commit `18302c0`, and round 4, commit `27bc92d`, which enter the table above with the formal row.
+The verdicts are those of round 3, commit `18302c0`, and round 4, commit `27bc92d`.
 
 | # | Evidence | State | ChatGPT |
 | --- | --- | --- | --- |
@@ -381,6 +374,9 @@ document belong to criterion 7 of V2.0.
 | --- | --- | --- | --- | --- |
 | 2026-12-27 | ChatGPT | A2 | Verified | Relayed by Oscar. Documentary criterion only: the seven questions are documented. Written permission for permanent retention remains unconfirmed. |
 | 2026-12-27 | ChatGPT | A1, A4, A5 | Verified | Round 1, commit `d3addd4`, relayed by Oscar. A1: 33,690 4h candles expected, 10 missing, none daily; the holes must not be called exchange-wide. A4: seven days, two reads 61.4 seconds apart, mean 1,776,317,962.47 USDT. A5: the results support the partial conclusion; asks to separate published from demonstrated access |
+| 2026-12-27 | ChatGPT | B1, B5, B8, B9, B10, B11, B12, B14 | Verified | Round 3, commit `18302c0`, relayed by Oscar. B12: his own run on PostgreSQL. B14: to be confirmed again at closure |
+| 2026-12-27 | ChatGPT | B2, B4 | Verified | Round 4, commit `27bc92d`, relayed by Oscar. B2 had been rejected in round 3 for one missing sentence. B4: 171,732 versions intact and 32 more |
+| 2026-12-27 | Owner | A3 | Verified | Closed as partial feasibility evidence. ChatGPT had left it Not verified only for lack of this approval, and found its text adequate. It is not a reconstruction of D1 |
 
 Round 3, commit `18302c0`: A3 Not verified, "Evidencia parcial válida", waits for the owner's formal approval. The Stage B verdicts
 are in "Stage B: where each piece of evidence is". Round 4, commit `27bc92d`: B2 Verified; B4 Verified, with the 171,732 versions intact and

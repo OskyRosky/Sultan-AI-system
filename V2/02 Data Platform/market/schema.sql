@@ -127,6 +127,8 @@ CREATE TABLE IF NOT EXISTS market.structure (
 -- Added on 2026-12-27 after ChatGPT's audit. Rule 1.0 needs 150 earlier candles; before that nothing is given.
 ALTER TABLE market.structure ADD COLUMN IF NOT EXISTS enough_history BOOLEAN;
 ALTER TABLE market.structure ADD COLUMN IF NOT EXISTS volume_ratio DOUBLE PRECISION;   -- of the reaction: times the mean of the 20 candles before
+-- Added for V2.3 (finding F-12). `condition` judges the candle; this one is the market after its close, which the next candle finds.
+ALTER TABLE market.structure ADD COLUMN IF NOT EXISTS condition_after TEXT CHECK (condition_after IN ('rising', 'falling', 'ranging', 'indeterminate'));
 
 -- Open this one first: what there is of each asset, and whether it is up to date.
 CREATE OR REPLACE VIEW market.coverage AS
@@ -216,7 +218,8 @@ SELECT a.pair, t.timeframe, s.condition, c.close, s.support_low, s.support_high,
             WHEN a.market = 'spot' THEN 'spot'
             ELSE 'perpetual contract: not comparable with the spot floor' END AS volume_note,
        (SELECT count(*) FROM market.candles n WHERE n.pair = a.pair AND n.market = a.market AND n.timeframe = t.timeframe
-          AND (v.through IS NULL OR n.open_time > v.through)) AS candles_waiting
+          AND (v.through IS NULL OR n.open_time > v.through)) AS candles_waiting,
+       s.condition_after AS condition_now                   -- how the market is now; `condition` is the one that judged the last candle
 FROM market.assets a
 CROSS JOIN (VALUES ('4h'), ('1d')) AS t(timeframe)
 LEFT JOIN market.valid_results v ON v.result = 'structure' AND v.pair = a.pair AND v.market = a.market AND v.timeframe = t.timeframe

@@ -1,7 +1,7 @@
 # V2.2 criterion 5 — Second implementation: result and its limits
 
-Prepared by Claude (Build) on 2026-12-27. **The criterion is not claimed as met.** The owner asked for an isolated session
-instead of another chat, and said that without guaranteed isolation the criterion stays pending.
+Prepared by Claude (Build) on 2026-12-27. The owner asked for an isolated session
+instead of another chat. Isolation could not be guaranteed, and on that basis he changed the text of the criterion and accepted it the same day.
 
 ## Was the author isolated?
 
@@ -65,13 +65,7 @@ after the close. Two consequences, none on a reaction:
 The calculation of the second condition is ready and tested, apart from `structure.py`, which has no change. The daily job does not use it yet:
 storing it and showing it belong to [V2.3](V2_3_SIGNALS.md).
 
-## Alternative for the owner's approval
+## Decision of the owner, 2026-12-27
 
-Keep the test and say what it is. New text of criterion 5:
-
-> A second implementation, written from the text of rule 1.0 by a separate session of another model, which received no code
-> or result of the project, gives the same conditions, zones and reactions on six assets fixed in advance. What it received is
-> declared, and its isolation is by instruction, not guaranteed. Every difference is explained; an unexplained one fails.
-
-If he approves, ChatGPT decides whether this evidence meets it. If not, the criterion stays pending until a person or a
-session without access to the project writes another one from the same package.
+He approved the new text of criterion 5, "acknowledging that isolation was not guaranteed". The result may be quoted as a second
+implementation that agrees, never as an isolated or fully independent one.

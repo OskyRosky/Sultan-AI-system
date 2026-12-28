@@ -47,10 +47,10 @@ SERIES = [(p, tf) for p in ASSETS for tf in ("4h", "1d")]
 def prepare():
     (FOLDER / "input").mkdir(parents=True, exist_ok=True)
     (FOLDER / "output").mkdir(exist_ok=True)
-    out = []
+    out = []                                             # daily: the last one closed at END
     for pair, tf in SERIES:
         with open(CSV / f"{pair}_{tf}.csv", newline="") as f:
-            rows = [r for r in csv.DictReader(f) if r["open_time_utc"] <= END]
+            rows = [r for r in csv.DictReader(f) if r["open_time_utc"] <= (END if tf == "4h" else "2026-12-26 00:00")]
         path = FOLDER / "input" / f"{pair}_{tf}.csv"
         with open(path, "w", newline="") as f:
             w = csv.writer(f, lineterminator="\n")

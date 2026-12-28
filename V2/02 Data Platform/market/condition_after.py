@@ -1,6 +1,6 @@
 """Rule 1.0: market condition after the close of each candle. Finding F-12 of V2.2, for block V2.3.
 
-It is not used by the daily job yet, and structure.py is unchanged. A candle has two conditions:
+structure.py stores it in the column `condition_after`. A candle has two conditions:
 
   the one that judges it   pivots known before it opens, ATR of the 14 candles before it, and its close for a
                            broken trend. Column `condition` of market.structure. Reactions use this one.
@@ -14,11 +14,12 @@ import indicators
 import structure
 
 
-def after_close(d, timeframe, updated_atr=True):
+def after_close(d, timeframe, updated_atr=True, x=None):
     """List with the condition after the close of each candle; None where the rule needs more history.
 
-    updated_atr=False leaves the closed candle out of the ATR. It is wrong, and exists to show what that changes."""
-    x = indicators.calculate(d, timeframe)
+    updated_atr=False leaves the closed candle out of the ATR. It is wrong, and exists to show what that changes.
+    x: the indicators of d, if they are already calculated."""
+    x = indicators.calculate(d, timeframe) if x is None else x
     close, atr = d.close.tolist(), x.atr_14.tolist()
     peak, trough = x.pivot_high_known.tolist(), x.pivot_low_known.tolist()
     highs_at, highs, lows_at, lows = [], [], [], []

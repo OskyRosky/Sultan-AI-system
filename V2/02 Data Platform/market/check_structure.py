@@ -34,7 +34,7 @@ SIDES = (("support", "alcista"), ("resistance", "bajista"))
 
 def read(pair, tf):
     d = pd.read_csv(CSV / f"{pair}_{tf}.csv").rename(columns={"volume_base": "volume"})
-    d = d[d.open_time_utc <= END].reset_index(drop=True)
+    d = d[d.open_time_utc <= (END if tf == "4h" else LAST_DAY + " 00:00")].reset_index(drop=True)      # the last closed at END
     d["t"] = pd.to_datetime(d.open_time_utc, utc=True)
     return d
 

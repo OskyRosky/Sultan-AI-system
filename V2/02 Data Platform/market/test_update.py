@@ -59,7 +59,7 @@ class Update(unittest.TestCase):
             db.close()
 
     def runs(self):
-        return self.sql("SELECT status, candles_new FROM market.runs ORDER BY run_id")
+        return self.sql("SELECT status, candles_new FROM market.runs WHERE job = 'update' ORDER BY run_id")
 
     def test_first_run_then_nothing_new(self):
         self.assertEqual((u.main(), u.main()), (0, 0))
@@ -95,7 +95,7 @@ class Update(unittest.TestCase):
         self.shift, self.down = 0, lambda url: "BBB" in url
         self.assertEqual(u.main(), 1)
         self.assertEqual(self.sql("SELECT pair, bool_and(up_to_date) FROM market.coverage GROUP BY pair ORDER BY pair"), [("AAAUSDT", True), ("BBBUSDT", False)])
-        self.assertIn("BBBUSDT", self.sql("SELECT message FROM market.runs ORDER BY run_id DESC LIMIT 1")[0][0])
+        self.assertIn("BBBUSDT", self.sql("SELECT message FROM market.runs WHERE job = 'update' ORDER BY run_id DESC LIMIT 1")[0][0])
 
     def test_short_network_failure_is_retried(self):
         calls = []
@@ -144,7 +144,7 @@ class Update(unittest.TestCase):
             return real(url, path, key)
         net.fetch = fetch
         self.assertEqual(u.main(), 1)
-        self.assertIn("changed between two reads", self.sql("SELECT message FROM market.runs ORDER BY run_id DESC LIMIT 1")[0][0])
+        self.assertIn("changed between two reads", self.sql("SELECT message FROM market.runs WHERE job = 'update' ORDER BY run_id DESC LIMIT 1")[0][0])
         self.assertGreater(self.sql("SELECT count(*) FROM market.candles WHERE confirmed_at IS NULL")[0][0], 0)
         self.assertEqual(self.sql("SELECT DISTINCT state FROM market.candle_states ORDER BY 1"), [("disputed",), ("final",)])
         self.assertEqual(u.main(), 0)
@@ -172,11 +172,24 @@ class Update(unittest.TestCase):
         self.assertEqual(u.main(), 1)
         self.assertEqual(self.sql(final), before)                            # the new candles are saved and not used
         self.assertEqual(self.sql("SELECT sum(candles_waiting) FROM market.reading"), [(2 * (2 * 6 + 2),)])
-        self.assertIn("not confirmed", " ".join(self.notices + [self.sql("SELECT message FROM market.runs ORDER BY run_id DESC LIMIT 1")[0][0]]))
+        self.assertIn("not confirmed", " ".join(self.notices + [self.sql("SELECT message FROM market.runs WHERE job = 'update' ORDER BY run_id DESC LIMIT 1")[0][0]]))
         net.fetch = real
         self.assertEqual(u.main(), 0)
         self.assertEqual(self.sql("SELECT sum(candles_waiting) FROM market.reading"), [(0,)])
         self.assertNotEqual(self.sql(final), before)
+
+    def test_a_fault_of_the_signals_stays_theirs(self):
+        import signals
+        self.assertEqual(u.main(), 0)
+        self.assertEqual(self.sql("SELECT status FROM market.runs WHERE job = 'signals'"), [("ok",)])
+        self.addCleanup(setattr, signals, "update", signals.update)
+        signals.update = lambda *_: 1 / 0
+        data = ("SELECT count(*), min(confirmed_at), max(confirmed_at), max(saved_at) FROM market.candles", "SELECT count(*), max(calculated_at) FROM market.structure")
+        before = [self.sql(x) for x in data]
+        self.assertEqual(u.main(), 1)
+        self.assertEqual([self.sql(x) for x in data], before)
+        self.assertEqual(self.sql("SELECT job, status FROM market.runs ORDER BY run_id DESC LIMIT 2"), [("signals", "failed"), ("update", "ok")])
+        self.assertIn("ZeroDivisionError", self.notices[-1])
 
     def test_schedule(self):
         p = plistlib.loads(plistlib.dumps(install_job.plist()))

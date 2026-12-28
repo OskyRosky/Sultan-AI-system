@@ -8,6 +8,8 @@
 4. Calculates indicators and structure, with final candles only.
 5. Checks that all assets are up to date. If one is not, the run is `failed` in market.runs,
    the Mac shows a notice and the next run tries again.
+6. With the data saved and checked, brings the signals up to date (signals.py). A failure there is
+   noticed, and changes neither the candles nor the result of the steps before.
 """
 import fcntl
 import re
@@ -85,6 +87,17 @@ def update(db):
     return problems
 
 
+def signals_step():
+    """The signals, with their own connection and import, so that a fault of theirs stays theirs."""
+    try:
+        import signals
+        text, problems = signals.run(market.connect())
+        say(f"signals: {text}")
+        return problems
+    except (Exception, SystemExit) as e:
+        return [f"signals: {type(e).__name__}: {e}"]
+
+
 def main():
     source.RAW.mkdir(parents=True, exist_ok=True)
     with open(source.RAW / "update.lock", "w") as lock:
@@ -97,6 +110,7 @@ def main():
             db = market.connect()
             market.create(db)
             problems = update(db)
+            problems += signals_step()
         except (Exception, SystemExit) as e:                # PostgreSQL stopped, disk full...
             problems = [f"{type(e).__name__}: {e}"]
     for p in problems:

@@ -2,8 +2,7 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: fourth audit by ChatGPT on 2026-12-27: 8 of 9 criteria Verified. Criterion 5, independent implementation, waits for
-  the owner's decision on its text. The phase stays Returned until it has another verdict
+- Status: **accepted by the owner on 2026-12-27.** Nine of nine criteria Verified; the limits of criterion 5 are part of its text
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen. This block applies it and changes nothing in it
 
@@ -85,8 +84,8 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | --- | --- | --- | --- |
 | Scoped | 2026-12-27 | Claude (Build) | Plan approved by the owner; scope pending ChatGPT's review |
 | Authorized | 2026-12-27 | Owner | "apruebo el plan del bloque 2 [...] lo apruebo, vamos adelante" and, asked for the authorization while ChatGPT is unavailable, "Entonces sigamos con el siguiente". 29 assets, no spending |
-| Delivered | — | — | Not given |
-| Accepted | — | — | Not given |
+| Delivered | 2026-12-27 | Claude (Build) | Nine criteria with their evidence, after five rounds of audit |
+| Accepted | 2026-12-27 | Owner | "I accept Block 2 under the revised acceptance criteria" |
 
 ## Acceptance criteria
 
@@ -99,7 +98,7 @@ or Rejected and must match the audit record. All are mandatory.
 | 2 | For every candle, the support and the resistance zone that rule 1.0 would use equal the frozen reference: edges, pivots and touches. No zone is also a stated result | [Evidence](V2_2_EVIDENCE.md) | Done | Verified |
 | 3 | Every reaction is stored with side, condition, zone, volume ratio and distance, and equals the frozen reference. For BTC and ETH before 2026 the research cases are 71/192 and 82/188 on 4h, and 11/57 and 10/32 on 1D | [Evidence](V2_2_EVIDENCE.md); persistence in the execution log | Done | Verified |
 | 4 | No later candle is used: at 20 cut-off dates per timeframe, fixed before the test, and candle by candle over 250 candles of every series, everything recomputed without the later candles is identical. The test catches deliberate leaks | [Evidence](V2_2_EVIDENCE.md), extended after the verdict | Done | Verified |
-| 5 | A second implementation, written from the text of rule 1.0 by an author who has seen neither the reference code nor `structure.py`, gives the same conditions, zones and reactions on six assets fixed in advance. Every difference is explained; an unexplained one fails | [Specification](V2_2_INDEPENDENT_IMPLEMENTATION.md) and [result](V2_2_INDEPENDENT_RESULT.md) of a separate session whose isolation is not guaranteed: not claimed as met | Open | Rejected |
+| 5 | A second implementation, written from the text of rule 1.0 by a separate session of another model, which received no code or result of the project, gives the same conditions, zones and reactions on six assets fixed in advance. What it received is declared, and its isolation is by instruction, not guaranteed. Every difference is explained; an unexplained one fails. Text changed by the owner on 2026-12-27 | [Result and limits](V2_2_INDEPENDENT_RESULT.md), [specification](V2_2_INDEPENDENT_IMPLEMENTATION.md) | Done | Verified |
 | 6 | The automatic job adds the new candles by itself and recomputes what a corrected candle changes. Running it twice changes nothing | [Evidence](V2_2_OPERATION_AND_SCOPE.md), with the scheduled run of 18:10 | Done | Verified |
 | 7 | One report shows, per asset and timeframe: candles without enough history, first usable date, share of **all** the candles in each condition, reactions with high and ordinary volume, and the labels of little volume and perpetual contract; and the totals with and without the assets of little volume | [Evidence](V2_2_EVIDENCE.md), corrected after the rejection | Done | Verified |
 | 8 | Visual review: charts of six assets on both timeframes, with dates fixed in advance and without any candle after the one judged. The owner looks at them and his answer is recorded. The comparison with TradingView was withdrawn by the owner on 2026-12-27. A remark never changes a parameter here: that needs a new rule version | [Charts](V2_2_VISUAL_REVIEW.html); the owner's approval is in the execution log | Done | Verified |
@@ -116,12 +115,15 @@ latest row for a criterion applies.
 | 2026-12-27 | ChatGPT | 1, 5, 7, 8 | Rejected | 1: candles with fewer than 150 earlier ones are not identified. 5: the author knew the reference code. 7: wrong denominator of the shares, and no counts with and without little volume. 8: the comparison with TradingView is not documented |
 | 2026-12-27 | ChatGPT | 1, 2, 3, 4, 7, 8, 9 | Verified | Round 3, commit `18302c0`, relayed by Oscar. 1: minimum history. 3: the owner's run on PostgreSQL and an independent recalculation. 7: reports, conditions and volume. 8: new definition and the approval recorded. 9: to be confirmed again at closure |
 | 2026-12-27 | ChatGPT | 6 | Verified | Round 4, commit `27bc92d`, relayed by Oscar. 58 candles confirmed and processed by the scheduled run, finished at 18:12 |
+| 2026-12-27 | Owner | 5 | Verified | Accepted with its new text, "acknowledging that isolation was not guaranteed". ChatGPT had recommended it in round 4 |
 
 Not in the table, because it has only two verdicts. Round 1: criterion 3 Not verified and scope Rejected. Round 2,
 commit `44dee50`: only a summary reached this record. **Round 3: scope Verified; F-07 and F-11 Verified; criteria 5 and 6 Not
 verified.** Round 4, commit `27bc92d`: criterion 5 Not
-verified, waits for the owner's approval of the new text; F-12 partly corrected, with an ATR that was missing in the explanation. The board has no "Not verified", so criterion 5 goes on showing the rejection of round 1.
+verified, for lack of the owner's approval of the new text; F-12 partly corrected, with an ATR that was missing in the explanation.
+**Round 5, commit `30b5cb6`:** Oscar relayed its conclusion, technical green light for V2.3 without another round of corrections,
+and not a table of verdicts. F-12 and the scope of V2.3 enter with that wording.
 
 ## Owner acceptance
 
-Not given.
+2026-12-27, Oscar: "I accept Block 2 under the revised acceptance criteria and authorize Block 3 implementation at zero cost."

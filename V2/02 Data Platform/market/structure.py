@@ -16,12 +16,12 @@ import derived
 import indicators
 import load_market as market
 
-RULE = 2                                                # version of this file; rule 1.0 itself is frozen
+RULE = 3                                                # version of this file; rule 1.0 itself is frozen
 HISTORY, MEMORY, HIGH_VOLUME = 150, 120, 1.5            # candles, candles, times the mean of 20
 CONFIRM = indicators.CONFIRM
 SIDES = ("support", "resistance")
 NAMES = ("enough_history", "condition", "broken_level", "broken_since", "volume_ratio",
-         *(f"{side}_{x}" for side in SIDES for x in ("low", "high", "pivots", "touches", "reaction", "distance")))
+         *(f"{side}_{x}" for side in SIDES for x in ("low", "high", "pivots", "touches", "reaction", "distance")), "condition_after")
 
 
 def compare(high, low, atr):
@@ -115,6 +115,9 @@ def calculate(d, timeframe, warm_up=False):
                 row[f"{side}_reaction"] = "high volume" if volume[t] >= HIGH_VOLUME else "ordinary volume"
                 row["volume_ratio"] = volume[t]
                 row[f"{side}_distance"] = abs(close[t] - (bottom if sign > 0 else top)) / before
+    from condition_after import after_close            # it needs this file
+    for row, after in zip(out, after_close(d, timeframe, x=x)):
+        row["condition_after"] = after
     return pd.DataFrame(out, columns=NAMES, index=d.index, dtype=object).replace({np.nan: None})
 
 
