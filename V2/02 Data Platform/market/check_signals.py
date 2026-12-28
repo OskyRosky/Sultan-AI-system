@@ -76,6 +76,7 @@ def one_asset(pair):
                 bad["silence"] += not (0 < hours < 120 and mine[tf][side, by][0] == "issued")
             n[tf, side, state, t.year] += 1
             n["note", v["volume_note"], tf, side, state] += 1
+            n["cell", tf, side, t.year, v["volume_note"], state] += 1
             n["both", tf] += v["both_sides"] and up
             if state == "issued" and t < R.CUTOFF:
                 n["before 2026", tf, side] += 1
@@ -151,6 +152,30 @@ def one_leak(fault, pair="BTCUSDT"):
         G.daily_context, G.silence, G.volume_note = context, silence, note
 
 
+CLASSES = ("enough volume", "little volume", "unverified", "perpetual contract")
+STATES = ("issued", "silenced", "withdrawn")
+
+
+def breakdown(cells):
+    """cells: {(asset, timeframe, side, year, volume, state): n}. Two tables in Markdown, and every cell as CSV lines."""
+    def add(**fixed):
+        names = ("asset", "tf", "side", "year", "volume", "state")
+        return sum(v for k, v in cells.items() if all(k[names.index(a)] == b for a, b in fixed.items()))
+
+    def three(**fixed):
+        return " / ".join(str(add(state=s, **fixed)) for s in STATES)
+    used = [c for c in CLASSES if any(k[4] == c for k in cells)]
+    years = sorted({k[3] for k in cells})
+    head = ["4h bullish", "4h bearish", "1D bullish", "1D bearish"]
+    by_year = table(["Volume", "Year", *head], [[c, y, *(three(tf=tf, side=side, year=y, volume=c) for tf, side in KINDS)]
+                                                for c in used for y in years if any(k[3] == y and k[4] == c for k in cells)])
+    by_asset = table(["Asset", "Volume", *head], [[a, c, *(three(asset=a, tf=tf, side=side, volume=c) for tf, side in KINDS)]
+                                                  for a in SPOT for c in used if any(k[0] == a and k[4] == c for k in cells)])
+    keys = sorted({k[:5] for k in cells})
+    lines = ["asset,timeframe,side,year,volume,issued,silenced,withdrawn"] + [",".join(map(str, (*k, *(cells.get((*k, s), 0) for s in STATES)))) for k in keys]
+    return by_year, by_asset, "\n".join(lines) + "\n"
+
+
 STEPS = ("signals", "leaks", "condition 4h", "condition 1d")
 
 
@@ -183,6 +208,10 @@ def write():
     years = sorted({q[3] for q in n if len(q) == 4 and q[2] in ("issued", "silenced")})
     issued, silenced = (sum(total(n, k, state) for k in KINDS) for state in ("issued", "silenced"))
     ok = not bad and got == required and leak["none"] == 0 and all(v for f, v in leak.items() if f != "none") and four[2] == one[2] == 0 and four[1] and one[1]
+    cells = {(pair, *q[1:]): v for pair, c in by_asset.items() for q, v in c.items() if q[0] == "cell"}
+    year_table, asset_table, lines = breakdown(cells)
+    (HERE / "V2_3_EVIDENCE_COUNTS.csv").write_text(lines)
+    ok = ok and sum(cells.values()) == issued + silenced and all((k[4] == "perpetual contract") == (k[0] == "XMRUSDT") for k in cells)
     split = [["All 29", ["enough volume", "little volume", "unverified", "perpetual contract"]], ["Spot, USD 50M a day or more", ["enough volume"]], ["Spot, little volume", ["little volume"]],
              ["Spot, volume unverified", ["unverified"]], ["Monero, perpetual contract", ["perpetual contract"]]]
     head = ["4h bullish", "4h bearish", "1D bullish", "1D bearish"]
@@ -244,6 +273,16 @@ By year of the candle, issued / silenced:
 By asset, issued / silenced. Assets that move together add less evidence than their number suggests:
 
 {table(["Asset", *head], [[p, *(f"{total(c, k, 'issued')} / {total(c, k, 'silenced')}" for k in KINDS)] for p, c in by_asset.items()])}
+
+### By volume, year and asset
+
+Issued / silenced / withdrawn. The volume is that of the moment of each signal, so an asset can be in two classes. Monero is apart. The
+withdrawn of the record are in `V2_3_OPERATION.md`: a calculation from the files has none. One line for every combination of asset,
+timeframe, side, year and volume, {len(lines.splitlines()) - 1:,} in all, is in [V2_3_EVIDENCE_COUNTS.csv](V2_3_EVIDENCE_COUNTS.csv).
+
+{year_table}
+
+{asset_table}
 
 2026 is counted here, and nothing was measured in it. Whether signals are any good is a question of V2.4.
 """)

@@ -2,7 +2,8 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: built and tested on 2026-12-27; 11 of 15 criteria delivered. In progress: 48 hours of operation, for criteria 6, 8, 9 and 10
+- Status: audited by ChatGPT on 2026-12-27, round 6. **Returned:** 6 criteria Verified, 3 Not verified and 6 Rejected. Corrected the same
+  day and waiting for round 7; criteria 3, 6, 8, 9 and 10 also need 48 hours of operation
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen: section 1, the "Screen" row of section 2 and the labels of section 7
 
@@ -97,6 +98,26 @@ It is decided for the moment of publication, not of issue, in this order. The fi
 withdrawn, B is issued, and C, 64 hours after B, is withdrawn as silenced by B. Six rows tell the story: three first decisions
 and three events.
 
+### Recorded, verified and in doubt
+
+Added after round 6. Three things that must not be confused:
+
+| | Where | What it says |
+| --- | --- | --- |
+| Recorded | `market.signals_recorded(moment)`, and the columns `recorded_*` | The decision and its events. It never changes and never says whether it can still be verified |
+| Shown now | `market.signals_today`, `market.signals_now`. **The source for the web and for V2.4** | A signal is valid only with `state = 'issued'`. What cannot be verified at this moment says so |
+| Shown then | `market.signals_at(moment)` | The same, as it was known at that moment |
+
+A candle puts in doubt what was calculated with it when it has no second read, or when that read is later than the calculation. It is
+looked up in the candles themselves each time, so it does not wait for a run:
+
+- **A candle of the signal's own series, up to it:** the signal reads "not verified now" and the series "no definitive reading".
+- **A daily candle up to that of the context:** the 4h signal stays, and its context reads "unavailable".
+- **One of the seven days of the volume:** the signal stays, and its volume reads "unverified".
+
+It ends when the candle is final and the signals have been calculated with it. If the result is the same, the recorded label is shown
+again; if not, an event is added. `market.signal_validity` keeps when each doubt began and ended.
+
 So two questions have an answer at any time: **what is valid today**, equal to the rule on today's data, which V2.4 will measure;
 and **what the owner was shown at a given moment**, read from the events up to it. A signal is identified by asset, market,
 timeframe, side, opening of its candle and rule version.
@@ -152,6 +173,7 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | 1 | [Examples](V2_3_EXAMPLES.md) worked by hand before the code |
 | 2026-12-27 | 2 | `structure.py` version 3 with `condition_after`; `signals.py`. On 524,618 real candles: 3,129 signals issued and 856 silenced, none different from the frozen reference; BTC and ETH before 2026: 111, 115, 15 and 11. [Evidence](V2_3_EVIDENCE.md) |
 | 2026-12-27 | 3 and 4 | `signals.sql` and last step of `update_market.py`. Rehearsed on a disposable PostgreSQL from the present state of the owner's database: first run 1 second, second run nothing new. Installed in the working copy at 19:04, between two runs. [Tests](V2_3_TESTS_AND_LIMITS.md) |
+| 2026-12-27 | — | Round 6: the six rejected criteria corrected. Views that check the candles at the moment of reading; `signal_validity`; inputs and work of each run; `validation.py` for the 48 hours; breakdown by volume. `signals.py` version 2. The calculation did not change: same signals, same figures. Installed at 20:18, between two runs. The 48 hours count from the first run of version 2; the activation of the signals is not moved. [Tests](V2_3_TESTS_AND_LIMITS.md) |
 
 ## Gates
 
@@ -171,21 +193,21 @@ or Rejected and must match the audit record. All are mandatory.
 
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
-| 1 | On the candles of the 29 assets and both timeframes, the issued signals equal those of the frozen reference in candle, side, zone, volume ratio and distance. For BTC and ETH before 2026 they are 111 and 115 on 4h, and 15 and 11 on 1D | [Evidence](V2_3_EVIDENCE.md) | Done | Pending |
-| 2 | Silence of 120 hours by asset, timeframe and side, exact at the limit. The opposite side, the other timeframe and ordinary volume silence nothing. Every reaction with high volume is either issued or silenced, and a silenced one names the signal that silenced it | [Evidence](V2_3_EVIDENCE.md), [tests](V2_3_TESTS_AND_LIMITS.md) | Done | Pending |
+| 1 | On the candles of the 29 assets and both timeframes, the issued signals equal those of the frozen reference in candle, side, zone, volume ratio and distance. For BTC and ETH before 2026 they are 111 and 115 on 4h, and 15 and 11 on 1D | [Evidence](V2_3_EVIDENCE.md) | Done | Verified |
+| 2 | Silence of 120 hours by asset, timeframe and side, exact at the limit. The opposite side, the other timeframe and ordinary volume silence nothing. Every reaction with high volume is either issued or silenced, and a silenced one names the signal that silenced it | [Evidence](V2_3_EVIDENCE.md), [tests](V2_3_TESTS_AND_LIMITS.md) | Done | Verified |
 | 3 | Every signal carries side, asset, market, timeframe, publication and issue times, condition, zone, volume and its reference, invalidation, target, rule version and explanation. An independent calculation from the candle and the zone gives the same levels, and the text says nothing that the fields do not | [Evidence](V2_3_EVIDENCE.md), [tests](V2_3_TESTS_AND_LIMITS.md) | Done | Pending |
-| 4 | No later candle is used. Recomputed at dates fixed in advance without the later candles, the signals up to each date are identical, daily context included; the test catches deliberate leaks, among them a daily candle still open when the 4h signal is published | [Evidence](V2_3_EVIDENCE.md) | Done | Pending |
-| 5 | Only definitive candles give signals. With a candle not confirmed, its own or an earlier one, nothing is issued until it is. The code reads no structure except `market.structure_final`, and a test fails if that changes | [Tests](V2_3_TESTS_AND_LIMITS.md) | Done | Pending |
+| 4 | No later candle is used. Recomputed at dates fixed in advance without the later candles, the signals up to each date are identical, daily context included; the test catches deliberate leaks, among them a daily candle still open when the 4h signal is published | [Evidence](V2_3_EVIDENCE.md) | Done | Verified |
+| 5 | Only definitive candles give signals. With a candle not confirmed, its own or an earlier one, nothing is issued until it is. The code reads no structure except `market.structure_final`, and a test fails if that changes | [Tests](V2_3_TESTS_AND_LIMITS.md) | Done | Verified |
 | 6 | The record only grows: editing or deleting a row is refused by the database. Running twice, or two at once, duplicates nothing. Live and historical are never mixed | Tests ready; waits for the owner's database | Open | Pending |
-| 7 | Warnings and states are right in every example: both sides at once, little volume, volume unverified, perpetual contract, issued late and issued after a correction | [Tests](V2_3_TESTS_AND_LIMITS.md) | Done | Pending |
-| 8 | Each of the 58 series always shows one state: bullish, bearish, both, or no confirmed signal with its reason, among them silenced, ordinary volume, condition that does not allow it, no reaction, not enough history and no definitive candle | Tests ready; waits for the owner's database | Open | Pending |
-| 9 | Live for at least 48 hours: every run of the job treats every new definitive candle, and each signal is issued in the same run in which its candle becomes definitive. If no signal appears, that is said, and the complete path is shown on a disposable database with real candles | 48 hours of operation | Open | Pending |
+| 7 | Warnings and states are right in every example: both sides at once, little volume, volume unverified, perpetual contract, issued late and issued after a correction | [Tests](V2_3_TESTS_AND_LIMITS.md) | Done | Rejected |
+| 8 | Each of the 58 series always shows one state: bullish, bearish, both, or no confirmed signal with its reason, among them silenced, ordinary volume, condition that does not allow it, no reaction, not enough history and no definitive candle | Tests ready; waits for the owner's database | Open | Rejected |
+| 9 | Live for at least 48 hours, with proof and not only with time passed: every scheduled run took place and ended well, each run of signals is tied to its download and read the 58 series, every candle that closed is final and was treated by the run tied to the download that confirmed it, no run failed and nothing is out of date. No activity fails. If no signal appears, that is said, and the complete path is shown on a disposable database | 48 hours of operation | Open | Rejected |
 | 10 | The collection is not affected: 29 assets up to date in every run, and a deliberate failure of the new step leaves candles, confirmations and structure as they were and is noticed | Tests ready; waits for the 48 hours | Open | Pending |
-| 11 | One report with the counts per asset, timeframe, side and year: issued, silenced and withdrawn; with and without little volume; Monero apart; and the notice of survivorship bias, without any claim about the mandate | [Evidence](V2_3_EVIDENCE.md) | Done | Pending |
-| 12 | No hit, miss, target reached, return or probability is computed, 2026 included. No order, no spending. Rule 1.0, V1 and the governance flags unchanged | [Limits](V2_3_TESTS_AND_LIMITS.md) | Done | Pending |
-| 13 | The condition after the close, with the ATR that includes the candle, equals the frozen reference: on 250 consecutive candles of each of the 58 series and on every candle where the older ATR gives another result. A test fails with the older ATR. The values verified in V2.2 do not change | [Evidence](V2_3_EVIDENCE.md) | Done | Pending |
-| 14 | Daily context: each of the five lines has a test, and also a publication at 00:00 UTC, a daily signal silenced and one withdrawn, a missing day with an older one available, and a day confirmed after the 4h signal. Where lines 1 and 2 do not apply, the label equals `daily_context` and `agreement` of the frozen reference on every 4h signal of the 29 assets | [Evidence](V2_3_EVIDENCE.md), [tests](V2_3_TESTS_AND_LIMITS.md) | Done | Pending |
-| 15 | Corrections, on a disposable database: the example A, B, C gives exactly its three decisions and three events; a changed value gives a revision; a signal withdrawn and back gives a reinstatement; a correction in the past that changes a trend reaches the later signals; a daily correction revises the label of its 4h signals; while the correction is not confirmed nothing is issued; repeating the run adds nothing. After each case, what is valid equals a calculation from zero, and what was shown before the correction can still be read | [Tests](V2_3_TESTS_AND_LIMITS.md) | Done | Pending |
+| 11 | One report with the counts per asset, timeframe, side and year: issued, silenced and withdrawn; with and without little volume; Monero apart; and the notice of survivorship bias, without any claim about the mandate | [Evidence](V2_3_EVIDENCE.md) | Done | Rejected |
+| 12 | No hit, miss, target reached, return or probability is computed, 2026 included. No order, no spending. Rule 1.0, V1 and the governance flags unchanged | [Limits](V2_3_TESTS_AND_LIMITS.md) | Done | Verified |
+| 13 | The condition after the close, with the ATR that includes the candle, equals the frozen reference: on 250 consecutive candles of each of the 58 series and on every candle where the older ATR gives another result. A test fails with the older ATR. The values verified in V2.2 do not change | [Evidence](V2_3_EVIDENCE.md) | Done | Verified |
+| 14 | Daily context: each of the five lines has a test, and also a publication at 00:00 UTC, a daily signal silenced and one withdrawn, a missing day with an older one available, and a day confirmed after the 4h signal. Where lines 1 and 2 do not apply, the label equals `daily_context` and `agreement` of the frozen reference on every 4h signal of the 29 assets | [Evidence](V2_3_EVIDENCE.md), [tests](V2_3_TESTS_AND_LIMITS.md) | Done | Rejected |
+| 15 | Corrections, on a disposable database: the example A, B, C gives exactly its three decisions and three events; a changed value gives a revision; a signal withdrawn and back gives a reinstatement; a correction in the past that changes a trend reaches the later signals; a daily correction revises the label of its 4h signals; while the correction is not confirmed nothing is issued; repeating the run adds nothing. After each case, what is valid equals a calculation from zero, and what was shown before the correction can still be read | [Tests](V2_3_TESTS_AND_LIMITS.md) | Done | Rejected |
 
 ## Audit record
 
@@ -194,6 +216,10 @@ latest row for a criterion applies.
 
 | Date | Auditor | Criteria | Verdict | Notes |
 | --- | --- | --- | --- | --- |
+| 2026-12-27 | ChatGPT | 1, 2, 4, 5, 12, 13 | Verified | Round 6, commit `7b1bc9f`, relayed by Oscar. Reproduced: 524,618 candles, 3,129 issued and 856 silenced, no difference; 561 recomputations; 17,241 conditions after the close; `V2_3_EVIDENCE.md` identical |
+| 2026-12-27 | ChatGPT | 7, 8, 9, 11, 14, 15 | Rejected | 7 and 14: a context and a volume that lost their confirmation kept their labels without a warning. 8 and 15: a signal could look valid between a correction and its calculation. 9: the check could pass by time alone. 11: incomplete breakdown by volume |
+
+Not in the table, because it has only two verdicts: criteria 3, 6 and 10 are **Not verified**; they lack evidence from the operation.
 
 ## Owner acceptance
 

@@ -6,6 +6,7 @@ The daily job runs it as its last step. Scope: V2_3_SIGNALS.md. Hand-worked exam
 A signal is a reaction with high volume at a zone, of market.structure_final and of no other source. The whole
 record is compared in each run with what the rule gives on today's data; a difference is added as an event.
 """
+import hashlib
 import math
 import sys
 from datetime import datetime, timedelta, timezone
@@ -15,7 +16,7 @@ from psycopg2.extras import execute_values
 
 import load_market as market
 
-RULE, VERSION = "1.0", 1                                # the frozen rule; this file
+RULE, VERSION = "1.0", 2                                # the frozen rule; this file
 SILENCE, LATE, FLOOR = timedelta(hours=120), timedelta(minutes=30), 50e6
 DAY = timedelta(days=1)
 LENGTH = {"4h": timedelta(hours=4), "1d": DAY}
@@ -104,7 +105,8 @@ def changes(recorded, valid):
     """What to add to the record so that it says what is valid. Yields (key, kind, state, values, reason).
 
     recorded: {key: (state now, values, was it ever issued)}. kind None: the first decision on that reaction.
-    Something known is never replaced by "not known now": a daily candle that loses its confirmation changes no label."""
+    The record keeps what was known. That a daily candle has lost its confirmation is not a new decision on the signal, so
+    it adds no event here: market.signal_validity says since when, and market.signals_today shows the label as unavailable."""
     for key, (state, new) in valid.items():
         if key not in recorded:
             yield key, None, state, new, None
@@ -168,8 +170,15 @@ def explain(key, state, v, notes, reason=None):
 
 # ------------------------------------------------------------------ the record
 def create(db):
+    """Tables and views, only when signals.sql changed: replacing a view waits for whoever is reading it."""
+    text = (Path(__file__).resolve().parent / "signals.sql").read_text()
+    mark = "signals.sql " + hashlib.sha256(text.encode()).hexdigest()
     with db, db.cursor() as q:
-        q.execute((Path(__file__).resolve().parent / "signals.sql").read_text())
+        q.execute("SELECT obj_description(to_regclass('market.signals_now'), 'pg_class')")
+        if q.fetchone()[0] != mark:
+            q.execute("SET LOCAL lock_timeout = '60s'")
+            q.execute(text)
+            q.execute("COMMENT ON VIEW market.signals_now IS %s", (mark,))
 
 
 def rows(q, sql, *args):
@@ -189,6 +198,58 @@ def grouped(items, drop=()):
     return out
 
 
+INPUTS = """
+    SELECT a.pair, a.market, t.timeframe, v.through, c.formulas, i.through AS before,
+           max(k.confirmed_at) FILTER (WHERE k.open_time <= v.through) AS seen, max(k.confirmed_at) AS all_seen,
+           count(*) FILTER (WHERE k.open_time <= v.through AND (i.through IS NULL OR k.open_time > i.through)) AS fresh
+    FROM market.assets a CROSS JOIN (VALUES ('1d'), ('4h')) t(timeframe)
+    JOIN market.candles k USING (pair, market, timeframe)
+    LEFT JOIN market.valid_results v ON v.result = 'structure' AND (v.pair, v.market, v.timeframe) = (a.pair, a.market, t.timeframe)
+    LEFT JOIN market.calculations c ON c.result = 'structure' AND (c.pair, c.market, c.timeframe) = (a.pair, a.market, t.timeframe)
+    LEFT JOIN market.signal_inputs i ON (i.pair, i.market, i.timeframe) = (a.pair, a.market, t.timeframe)
+    WHERE a.active GROUP BY 1, 2, 3, 4, 5, 6"""
+
+
+def note_inputs(q, run_id, series, unread):
+    """Write down what this calculation was made of, what it treated, and since when something cannot be verified."""
+    data = {(r["pair"], r["market"], r["timeframe"]): r for r in rows(q, INPUTS)}
+    for s in series:
+        r, day = data.get(s), data.get((*s[:2], "1d"))
+        read = r is not None and s not in unread
+        q.execute("INSERT INTO market.signal_work VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                  (run_id, *s, read, r["before"] if read else None, r["through"] if read else None, r["fresh"] if read else 0))
+        if not read:
+            continue                                        # the inputs of the last calculation stay: that is what is in doubt
+        good = s[2] == "4h" and day is not None and day["through"] is not None
+        q.execute("INSERT INTO market.signal_inputs VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (pair, market, timeframe) DO UPDATE SET "
+                  "through = EXCLUDED.through, seen = EXCLUDED.seen, formulas = EXCLUDED.formulas, volume_seen = EXCLUDED.volume_seen, run_id = EXCLUDED.run_id, "
+                  # while the daily series cannot be read, its marks are those of the last time that it could
+                  "daily_through = COALESCE(EXCLUDED.daily_through, signal_inputs.daily_through), daily_seen = COALESCE(EXCLUDED.daily_seen, signal_inputs.daily_seen), "
+                  "daily_formulas = COALESCE(EXCLUDED.daily_formulas, signal_inputs.daily_formulas)",
+                  (*s, r["through"], r["seen"], r["formulas"], *((day["through"], day["seen"], day["formulas"]) if good else (None,) * 3), day["all_seen"] if day else None, run_id))
+
+
+def note_validity(q, run_id):
+    """A row in market.signal_validity for each series where something recorded became, or stopped being, unverifiable."""
+    q.execute("""
+        WITH recorded AS MATERIALIZED (SELECT * FROM market.signals_recorded('infinity')),
+        checked AS MATERIALIZED (SELECT * FROM market.signal_validity_now),      -- once for each series, not for each signal
+        doubt AS (
+            SELECT n.pair, n.market, n.timeframe,
+                   CASE WHEN bool_or(r.open_time >= n.own_from) THEN n.own_from END AS own_from,
+                   CASE WHEN bool_or(r.daily_context <> 'unavailable' AND r.daily_open >= n.daily_from) THEN n.daily_from END AS daily_from,
+                   ARRAY(SELECT d FROM unnest(n.volume_days) d WHERE EXISTS (SELECT 1 FROM recorded x WHERE (x.pair, x.market, x.timeframe) = (n.pair, n.market, n.timeframe)
+                         AND x.volume_note IN ('little volume', 'enough volume') AND x.open_time >= d + interval '1 day' AND x.open_time < d + interval '8 days') ORDER BY d) AS volume_days
+            FROM checked n JOIN recorded r ON (r.pair, r.market, r.timeframe) = (n.pair, n.market, n.timeframe)
+            GROUP BY n.pair, n.market, n.timeframe, n.own_from, n.daily_from, n.volume_days),
+        last AS (SELECT DISTINCT ON (pair, market, timeframe) * FROM market.signal_validity ORDER BY pair, market, timeframe, validity_id DESC)
+        INSERT INTO market.signal_validity (at, pair, market, timeframe, own_from, daily_from, volume_days, run_id)
+        SELECT clock_timestamp(), d.pair, d.market, d.timeframe, d.own_from, d.daily_from, d.volume_days, %s
+        FROM doubt d LEFT JOIN last l USING (pair, market, timeframe)
+        WHERE (d.own_from, d.daily_from, d.volume_days) IS DISTINCT FROM (l.own_from, l.daily_from, COALESCE(l.volume_days, '{}'))""", (run_id,))
+    return q.rowcount
+
+
 def update(db, run_id):
     """Bring the record up to date, all or nothing. Returns ({what: how many}, series that cannot be read now)."""
     db.set_session(isolation_level="REPEATABLE READ")       # one picture of the data for the whole calculation
@@ -197,6 +258,7 @@ def update(db, run_id):
         q.execute("INSERT INTO market.signal_start DEFAULT VALUES ON CONFLICT DO NOTHING")
         q.execute("SELECT at, clock_timestamp() FROM market.signal_start")
         start, now = q.fetchone()
+        q.execute("INSERT INTO market.signal_versions VALUES (%s, %s) ON CONFLICT DO NOTHING", (VERSION, now))
         through = {(r["pair"], r["market"], r["timeframe"]): r for r in rows(q, "SELECT v.pair, v.market, v.timeframe, v.through, c.saved FROM market.valid_results v "
                    "JOIN market.calculations c USING (pair, market, timeframe, result) WHERE v.result = 'structure'")}
         treated = {(r["pair"], r["market"], r["timeframe"]): r["through"] for r in rows(q, "SELECT pair, market, timeframe, through FROM market.calculations WHERE result = 'signals'")}
@@ -207,14 +269,14 @@ def update(db, run_id):
         daily = grouped(rows(q, "SELECT pair, market, timeframe, open_time, enough_history, condition_after FROM market.structure_final WHERE timeframe = '1d'"))
         amounts = grouped(rows(q, "SELECT pair, market, timeframe, open_time, volume_usdt::float8 AS usdt, confirmed_at IS NOT NULL AS final FROM market.candles WHERE timeframe = '1d'"))
         record = {}
-        for r in rows(q, f"SELECT signal_id, {', '.join(KEY)}, state, issued_at, warnings, {', '.join(VALUES)} FROM market.signals_today"):
+        for r in rows(q, f"SELECT signal_id, {', '.join(KEY)}, state, issued_at, warnings, {', '.join(VALUES)} FROM market.signals_recorded('infinity')"):
             record.setdefault((r["pair"], r["market"], r["timeframe"]), {})[r["side"], utc(r["open_time"])] = (r["signal_id"], r["state"], {k: utc(r[k]) for k in VALUES}, r["issued_at"] is not None, utc(r["issued_at"]), r["warnings"])
         q.execute("SELECT pair, market, timeframe FROM market.assets CROSS JOIN (VALUES ('1d'), ('4h')) t(timeframe) WHERE active ORDER BY timeframe, pair, market")
-        series, unread, first, events, days = q.fetchall(), [], [], [], {}               # '1d' goes before '4h'
+        series, unread, first, events, days = q.fetchall(), {}, [], [], {}               # '1d' goes before '4h'
         for s in series:
             pair, mkt, tf = s
             if s not in through:
-                unread.append(f"{pair} {tf}")
+                unread[s] = f"{pair} {tf}"
                 continue
             last, day = utc(through[s]["through"]), (pair, mkt, "1d")
             final = {r["open_time"]: r["usdt"] for r in amounts.get(day, []) if r["final"]}
@@ -247,17 +309,24 @@ def update(db, run_id):
             execute_values(q, f"INSERT INTO market.signals ({', '.join(KEY)}, rule, published_at, origin, state, decided_at, {', '.join(VALUES)}, warnings, explanation, run_id) VALUES %s", first)
         if events:
             execute_values(q, f"INSERT INTO market.signal_events (signal_id, kind, state, decided_at, reason, {', '.join(VALUES)}, warnings, explanation, run_id) VALUES %s", events)
-    return count, unread
+        if len(first) > 500:                                 # the first run writes the whole history
+            q.execute("ANALYZE market.signals")
+        note_inputs(q, run_id, series, unread)
+        doubts = note_validity(q, run_id)
+        if doubts:
+            count["series whose verification changed"] = doubts
+    return count, list(unread.values())
 
 
-def run(db):
-    """The step of the daily job, with its own row in market.runs. Returns (sentence, problems)."""
+def run(db, for_run=None):
+    """The step of the daily job, with its own row in market.runs. for_run: the run of the download that it follows.
+    Returns (sentence, problems)."""
     with db, db.cursor() as q:
         q.execute("SELECT pg_advisory_lock(%s)", (LOCK,))   # two at once: the second waits, and finds nothing to add
     try:
         create(db)
         with db, db.cursor() as q:
-            q.execute("INSERT INTO market.runs (job) VALUES ('signals') RETURNING run_id")
+            q.execute("INSERT INTO market.runs (job, for_run) VALUES ('signals', %s) RETURNING run_id", (for_run,))
             run_id = q.fetchone()[0]
         try:
             count, unread = update(db, run_id)

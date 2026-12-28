@@ -55,3 +55,18 @@ A: Monday 2 March 00:00. B: Wednesday 4 March 12:00, 60 hours later. C: Saturday
 | The series has a candle not confirmed | — | — | — | None |
 
 What was shown before the correction, read at that time, is still A and C.
+
+## 6. A label that loses its confirmation
+
+Added after round 6. Bullish 4h signal of Monday 2 March 08:00: context of Sunday 1, volume of 23 February to 1 March. Recorded: "agree" and
+"enough volume".
+
+| Moment | State | Context shown | Volume shown | Recorded |
+| --- | --- | --- | --- | --- |
+| Issued | Issued | Agree | Enough | Agree, enough |
+| The candle of Sunday 1 is corrected and waits for its second read | Issued | Unavailable | Unverified | The same |
+| It is final, and the signals have not been calculated with it | Issued | Unavailable | Unverified | The same |
+| Calculated: nothing changes | Issued | Agree | Enough | The same |
+| Instead, the corrected one is Saturday 21 February | Issued | Unavailable: the trend remembers | Enough: outside the seven days | The same |
+| Instead, it is Monday 2 March | Issued | Agree | Enough | The same |
+| Instead, it is a 4h candle before the signal | Not verified now | — | — | Issued |

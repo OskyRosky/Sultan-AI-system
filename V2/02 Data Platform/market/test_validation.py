@@ -1,0 +1,112 @@
+"""The 48 hours of criterion 9: it passes with proof, and with nothing less. No database."""
+import copy
+import unittest
+from datetime import datetime, timedelta, timezone
+
+import validation as V
+
+START = datetime(2026, 12, 28, 7, 13, tzinfo=V.HERE)
+MIN = timedelta(minutes=1)
+
+
+class Judge(unittest.TestCase):
+    def setUp(self):
+        """A perfect week-end: first run at 7:10 of the 28th, and all the scheduled ones after it."""
+        self.now = START + V.WINDOW + timedelta(hours=1)
+        self.runs, self.work, self.candles, self.live, n = [], [], {}, [], 0
+        before = START - 3 * MIN - timedelta(days=3)
+        for t in [START - 3 * MIN, *V.slots(START, self.now)]:
+            self.runs.append(dict(run_id=n + 1, job="update", for_run=None, started=t, finished=t + 2 * MIN, status="ok"))
+            self.runs.append(dict(run_id=n + 2, job="signals", for_run=n + 1, started=t + 2 * MIN, finished=t + 3 * MIN, status="ok"))
+            for pair, tf in V.SERIES:
+                a, b = (max((c for c in V.closes(tf, u - timedelta(days=2), u)), default=None) - V.LENGTH[tf] for u in (before, t))
+                self.work.append(dict(run_id=n + 2, pair=pair, tf=tf, read=True, after=a, through=b))
+                for c in V.closes(tf, before, t):
+                    self.candles[pair, tf, c - V.LENGTH[tf]] = t + MIN
+            n, before = n + 2, t
+
+    def verdict(self, **more):
+        a = dict(start=START, now=self.now, runs=self.runs, work=self.work, candles=self.candles, live=self.live, doubts=[]) | more
+        return V.judge(**a)
+
+    def failed(self, text, **more):
+        verdict, problems, _ = self.verdict(**more)
+        self.assertEqual(verdict, "FAILED")
+        self.assertTrue(any(text in p for p in problems), problems)
+
+    def test_everything_right(self):
+        verdict, problems, facts = self.verdict()
+        self.assertEqual((verdict, problems), ("PASSED", []))
+        self.assertEqual((facts["scheduled"], len(facts["good"]), facts["candles"], facts["treated"]), (10, 10, 29 * 14, 29 * 14))
+
+    def test_before_the_end_it_does_not_pass(self):
+        now = START + timedelta(hours=47)
+        early = [r for r in self.runs if r["started"] < now]
+        verdict, problems, facts = self.verdict(now=now, runs=early, work=[w for w in self.work if w["run_id"] <= early[-1]["run_id"]])
+        self.assertEqual((verdict, problems), ("NOT COMPLETE", []))
+
+    def test_no_activity(self):
+        self.failed("nothing was treated", runs=[], work=[], candles={})
+        self.failed("nothing was treated", runs=self.runs[:2], work=[w for w in self.work if w["run_id"] == 2])
+        self.assertEqual(self.verdict(now=START + timedelta(days=30), runs=[], work=[], candles={})[0], "FAILED")
+
+    def test_a_scheduled_run_is_missing(self):
+        for i in range(1, 11):                                              # each of the ten, the download and its signals
+            gone = {self.runs[2 * i]["run_id"], self.runs[2 * i + 1]["run_id"]}
+            self.failed("no good run for", runs=[r for r in self.runs if r["run_id"] not in gone])
+
+    def test_a_run_out_of_time_does_not_count(self):
+        runs = copy.deepcopy(self.runs)
+        runs[4]["started"] += 31 * MIN
+        self.failed("no good run for", runs=runs)
+
+    def test_a_run_already_going_at_its_time_counts(self):
+        """The Mac is switched on at 7:08: the run of the login covers 7:10, because launchd does not start two."""
+        runs = copy.deepcopy(self.runs)
+        for r in runs[12:14]:
+            r["started"] -= 1.5 * MIN
+        self.assertEqual(self.verdict(runs=runs)[0], "PASSED")
+
+    def test_failed_and_unfinished_runs(self):
+        for i, status, text in ((4, "failed", "(update) failed"), (5, "failed", "(signals) failed"), (5, "running", "(signals) did not end")):
+            runs = copy.deepcopy(self.runs)
+            runs[i]["status"] = status
+            self.failed(text, runs=runs)
+        extra = dict(run_id=99, job="update", for_run=None, started=START + 60 * MIN, finished=START + 61 * MIN, status="failed")
+        self.failed("run 99 (update) failed", runs=[*self.runs, extra])     # even if it is not a scheduled one
+
+    def test_signals_not_tied_to_their_download(self):
+        runs = copy.deepcopy(self.runs)
+        runs[5]["for_run"] = None
+        self.failed("not tied to a download", runs=runs)
+        self.failed("has no run of signals", runs=runs)
+        by_hand = dict(self.runs[5], run_id=98, for_run=None)                  # signals.py by hand, with nothing left to treat
+        idle = [dict(w, run_id=98, after=w["through"]) for w in self.work if w["run_id"] == 6]
+        self.assertEqual(self.verdict(runs=[*self.runs, by_hand], work=[*self.work, *idle])[0], "PASSED")
+        runs = copy.deepcopy(self.runs)
+        runs[5]["for_run"], runs[7]["for_run"] = runs[7]["for_run"], runs[5]["for_run"]
+        self.failed("confirmed by another run", runs=runs)
+
+    def test_candles_not_final_or_not_treated(self):
+        key = next(k for k in self.candles if k[2] + V.LENGTH[k[1]] > START)
+        self.failed("is not final", candles=self.candles | {key: None})
+        self.failed("is not final", candles={k: v for k, v in self.candles.items() if k != key})
+        stale = [w | ({"through": w["after"]} if w["pair"] == "BTCUSDT" and w["tf"] == "4h" and w["run_id"] > 4 else {}) for w in self.work]
+        self.failed("was not treated by any run", work=stale)
+        self.failed("was not treated by any run", work=[w for w in self.work if w["run_id"] == 2])
+
+    def test_series_not_read(self):
+        self.failed("read 57 of 58 series", work=[w | ({"read": False} if (w["run_id"], w["pair"], w["tf"]) == (6, "XMRUSDT", "1d") else {}) for w in self.work])
+
+    def test_out_of_date_now(self):
+        self.failed("BTCUSDT 4h is out of date", doubts=["BTCUSDT 4h is out of date"])
+
+    def test_a_signal_decided_by_another_run(self):
+        t = next(c for c in V.closes("4h", START, self.now)) - V.LENGTH["4h"]
+        run = next(w["run_id"] for w in self.work if (w["pair"], w["tf"]) == ("BTCUSDT", "4h") and w["after"] < t <= w["through"])
+        self.assertEqual(self.verdict(live=[("BTCUSDT", "4h", "bullish", t, run)])[0], "PASSED")
+        self.failed("was decided by run", live=[("BTCUSDT", "4h", "bullish", t, run + 2)])
+
+
+if __name__ == "__main__":
+    unittest.main()

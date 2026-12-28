@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.29
+- Document revision: 0.30
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -355,7 +355,7 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: finding P-02. ChatGPT: audit of criterion 5 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
 | V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | B6, B7 and B13: seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Accepted | Nothing | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
-| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | In progress | 48 hours of operation; then ChatGPT's audit | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
+| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | ChatGPT: round 7, on the six corrected criteria. 48 hours of operation | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.30 | 2026-12-27 | Round 6 of ChatGPT on V2.3, commit `7b1bc9f`: 6 criteria Verified, 3 Not verified, 6 Rejected. The six corrected; the calculation of the signals did not change. |
 | 0.29 | 2026-12-27 | V2.3 built and tested: 11 of 15 criteria delivered. The other four wait for 48 hours of operation. |
 | 0.28 | 2026-12-27 | Owner: A3 closed as partial evidence, V2.2 accepted with the new text of criterion 5, V2.3 authorized with S-1 to S-4. Formal row of Stage B filled; ten of its criteria Verified. |
 | 0.27 | 2026-12-27 | Round 4 of ChatGPT recorded, commit `27bc92d`: B2, B4 and criterion 6 of V2.2 Verified. F-12 explained by the ATR, with a tested calculation. Scope of V2.3 refined: two conditions, daily context, corrections; 15 criteria. |

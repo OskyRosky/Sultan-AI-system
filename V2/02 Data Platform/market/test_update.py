@@ -181,7 +181,7 @@ class Update(unittest.TestCase):
     def test_a_fault_of_the_signals_stays_theirs(self):
         import signals
         self.assertEqual(u.main(), 0)
-        self.assertEqual(self.sql("SELECT status FROM market.runs WHERE job = 'signals'"), [("ok",)])
+        self.assertEqual(self.sql("SELECT s.status, u.job, u.status FROM market.runs s JOIN market.runs u ON u.run_id = s.for_run WHERE s.job = 'signals'"), [("ok", "update", "ok")])
         self.addCleanup(setattr, signals, "update", signals.update)
         signals.update = lambda *_: 1 / 0
         data = ("SELECT count(*), min(confirmed_at), max(confirmed_at), max(saved_at) FROM market.candles", "SELECT count(*), max(calculated_at) FROM market.structure")

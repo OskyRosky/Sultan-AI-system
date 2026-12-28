@@ -65,6 +65,45 @@ CREATE TABLE IF NOT EXISTS market.signal_events (
 );
 CREATE INDEX IF NOT EXISTS signal_events_of ON market.signal_events (signal_id, event_id);
 
+-- Which data each calculation of signals was made of. Not the record: one row per series, replaced in each run.
+CREATE TABLE IF NOT EXISTS market.signal_inputs (
+    pair TEXT NOT NULL, market TEXT NOT NULL, timeframe TEXT NOT NULL,
+    through        TIMESTAMPTZ NOT NULL,           -- last candle whose structure was used
+    seen           TIMESTAMPTZ,                    -- the latest second read among those candles
+    formulas       INTEGER NOT NULL,               -- version of structure.py
+    daily_through  TIMESTAMPTZ, daily_seen TIMESTAMPTZ, daily_formulas INTEGER,      -- 4h only: the same of its daily series
+    volume_seen    TIMESTAMPTZ,                    -- the latest second read among all its daily candles
+    run_id         BIGINT NOT NULL REFERENCES market.runs,
+    PRIMARY KEY (pair, market, timeframe)
+);
+CREATE INDEX IF NOT EXISTS candles_confirmed ON market.candles (pair, market, timeframe, confirmed_at);
+
+-- The run of the download that a run of signals follows, and what each run of signals did with each series.
+ALTER TABLE market.runs ADD COLUMN IF NOT EXISTS for_run BIGINT REFERENCES market.runs;
+CREATE TABLE IF NOT EXISTS market.signal_work (
+    run_id      BIGINT NOT NULL REFERENCES market.runs,
+    pair TEXT NOT NULL, market TEXT NOT NULL, timeframe TEXT NOT NULL,
+    read        BOOLEAN NOT NULL,                  -- FALSE: no definitive reading, nothing was calculated
+    after_open  TIMESTAMPTZ,                       -- candles that open after this one...
+    through     TIMESTAMPTZ,                       -- ...and up to this one were treated for the first time
+    candles     INTEGER NOT NULL,
+    PRIMARY KEY (run_id, pair, market, timeframe)
+);
+
+-- First run of each version of signals.py. The 48 hours of criterion 9 count from that of the version in use.
+CREATE TABLE IF NOT EXISTS market.signal_versions (version INTEGER PRIMARY KEY, at TIMESTAMPTZ NOT NULL);
+
+-- When something recorded stopped being verifiable, and when it was again. A row only when that changes.
+CREATE TABLE IF NOT EXISTS market.signal_validity (
+    validity_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    at          TIMESTAMPTZ NOT NULL,
+    pair TEXT NOT NULL, market TEXT NOT NULL, timeframe TEXT NOT NULL,
+    own_from    TIMESTAMPTZ,                       -- signals of candles from this one on are not verified. NULL: all are
+    daily_from  TIMESTAMPTZ,                       -- nor daily contexts from this day on
+    volume_days TIMESTAMPTZ[] NOT NULL,            -- nor volume warnings that need one of these days
+    run_id      BIGINT NOT NULL REFERENCES market.runs
+);
+
 CREATE OR REPLACE FUNCTION market.only_add() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     RAISE EXCEPTION 'market.% only grows: % is not allowed', TG_TABLE_NAME, TG_OP;
@@ -72,15 +111,21 @@ END $$;
 DO $$
 DECLARE t TEXT;
 BEGIN
-    FOREACH t IN ARRAY ARRAY['signal_start', 'signals', 'signal_events'] LOOP
+    FOREACH t IN ARRAY ARRAY['signal_start', 'signals', 'signal_events', 'signal_work', 'signal_versions', 'signal_validity'] LOOP
         IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'only_add' AND tgrelid = ('market.' || t)::regclass) THEN
             EXECUTE format('CREATE TRIGGER only_add BEFORE UPDATE OR DELETE OR TRUNCATE ON market.%I FOR EACH STATEMENT EXECUTE FUNCTION market.only_add()', t);
         END IF;
     END LOOP;
 END $$;
 
--- The signals as they were at a moment: what the owner could see then.
-CREATE OR REPLACE FUNCTION market.signals_at(moment TIMESTAMPTZ) RETURNS TABLE (
+-- Views and functions only, no data. CASCADE: in the first version the view rested on the function, and now it is the other way.
+DROP VIEW IF EXISTS market.signals_now;
+DROP FUNCTION IF EXISTS market.signals_at(TIMESTAMPTZ) CASCADE;
+DROP VIEW IF EXISTS market.signals_today CASCADE;
+DROP FUNCTION IF EXISTS market.signals_shown(TIMESTAMPTZ, BOOLEAN);
+
+-- 1. RECORDED: each decision with its last event up to a moment. It never says whether it can still be verified.
+CREATE OR REPLACE FUNCTION market.signals_recorded(moment TIMESTAMPTZ) RETURNS TABLE (
     signal_id BIGINT, pair TEXT, market TEXT, timeframe TEXT, side TEXT, open_time TIMESTAMPTZ, rule TEXT, published_at TIMESTAMPTZ, origin TEXT,
     state TEXT, issued_at TIMESTAMPTZ, decided_at TIMESTAMPTZ, changes BIGINT, reason TEXT, condition TEXT, zone_low DOUBLE PRECISION, zone_high DOUBLE PRECISION,
     zone_pivots INTEGER, zone_touches INTEGER, close DOUBLE PRECISION, volume DOUBLE PRECISION, volume_mean DOUBLE PRECISION, volume_ratio DOUBLE PRECISION,
@@ -110,19 +155,103 @@ LANGUAGE sql STABLE AS $$
     WHERE s.decided_at <= moment
 $$;
 
--- What is valid today: the rule on the data as they are today. V2.4 measures these, with state = 'issued'.
-CREATE OR REPLACE VIEW market.signals_today AS SELECT * FROM market.signals_at('infinity');
-
--- One row per asset and timeframe, always with a state.
-CREATE OR REPLACE VIEW market.signals_now AS
+-- 2. VERIFIABLE NOW, from the candles themselves and not from the last calculation. A candle puts in doubt what was
+-- calculated with it if it has no second read, or if that read is later than the calculation: it was corrected since.
+CREATE OR REPLACE VIEW market.signal_validity_now AS
 SELECT a.pair, a.market, t.timeframe,
-       CASE WHEN r.through IS NULL OR r.waiting > 0 OR g.through IS DISTINCT FROM r.through THEN 'no definitive reading'
-            WHEN n.bullish AND n.bearish THEN 'bullish and bearish signals'
-            WHEN n.bullish THEN 'bullish signal' WHEN n.bearish THEN 'bearish signal'
-            ELSE 'no confirmed signal' END AS state,
-       CASE WHEN r.through IS NULL THEN 'no candle of this series is definitive with a calculated result'
-            WHEN r.waiting > 0 THEN r.waiting || ' candles wait for their second read'
-            WHEN g.through IS DISTINCT FROM r.through THEN 'its signals are not calculated yet'
+       CASE WHEN i.through IS NULL OR c.formulas IS DISTINCT FROM i.formulas THEN '-infinity'::timestamptz
+            ELSE LEAST(i.through + CASE t.timeframe WHEN '4h' THEN interval '4 hours' ELSE interval '1 day' END,
+                       (SELECT min(k.open_time) FROM market.candles k WHERE (k.pair, k.market, k.timeframe) = (a.pair, a.market, t.timeframe) AND k.confirmed_at IS NULL),
+                       (SELECT min(k.open_time) FROM market.candles k WHERE (k.pair, k.market, k.timeframe) = (a.pair, a.market, t.timeframe) AND k.confirmed_at > i.seen)) END AS own_from,
+       CASE WHEN t.timeframe = '1d' THEN NULL
+            WHEN i.daily_through IS NULL OR d.formulas IS DISTINCT FROM i.daily_formulas THEN '-infinity'::timestamptz
+            ELSE LEAST(i.daily_through + interval '1 day',
+                       (SELECT min(k.open_time) FROM market.candles k WHERE (k.pair, k.market, k.timeframe) = (a.pair, a.market, '1d') AND k.confirmed_at IS NULL),
+                       (SELECT min(k.open_time) FROM market.candles k WHERE (k.pair, k.market, k.timeframe) = (a.pair, a.market, '1d') AND k.confirmed_at > i.daily_seen)) END AS daily_from,
+       ARRAY(SELECT k.open_time FROM market.candles k WHERE (k.pair, k.market, k.timeframe) = (a.pair, a.market, '1d') AND k.confirmed_at IS NULL
+             UNION ALL SELECT k.open_time FROM market.candles k WHERE (k.pair, k.market, k.timeframe) = (a.pair, a.market, '1d') AND k.confirmed_at > i.volume_seen ORDER BY 1) AS volume_days
+FROM market.assets a
+CROSS JOIN (VALUES ('4h'), ('1d')) AS t(timeframe)
+LEFT JOIN market.signal_inputs i ON (i.pair, i.market, i.timeframe) = (a.pair, a.market, t.timeframe)
+LEFT JOIN market.calculations c ON c.result = 'structure' AND (c.pair, c.market, c.timeframe) = (a.pair, a.market, t.timeframe)
+LEFT JOIN market.calculations d ON d.result = 'structure' AND (d.pair, d.market, d.timeframe) = (a.pair, a.market, '1d');
+
+-- 3. SHOWN: the record, with what cannot be verified said so. Nothing recorded is lost: it is in the columns recorded_*.
+CREATE FUNCTION market.signals_shown(moment TIMESTAMPTZ, live BOOLEAN) RETURNS TABLE (
+    signal_id BIGINT, pair TEXT, market TEXT, timeframe TEXT, side TEXT, open_time TIMESTAMPTZ, rule TEXT, published_at TIMESTAMPTZ, origin TEXT,
+    state TEXT, verification TEXT, verification_reason TEXT, issued_at TIMESTAMPTZ, decided_at TIMESTAMPTZ, changes BIGINT, reason TEXT, condition TEXT,
+    zone_low DOUBLE PRECISION, zone_high DOUBLE PRECISION, zone_pivots INTEGER, zone_touches INTEGER, close DOUBLE PRECISION, volume DOUBLE PRECISION,
+    volume_mean DOUBLE PRECISION, volume_ratio DOUBLE PRECISION, distance DOUBLE PRECISION, invalidation DOUBLE PRECISION, target DOUBLE PRECISION,
+    silenced_by TIMESTAMPTZ, both_sides BOOLEAN, daily_open TIMESTAMPTZ, daily_context TEXT, daily_reason TEXT, volume_note TEXT, warnings TEXT, explanation TEXT,
+    probability TEXT, recorded_state TEXT, recorded_daily_context TEXT, recorded_daily_reason TEXT, recorded_volume_note TEXT, recorded_warnings TEXT)
+LANGUAGE sql STABLE AS $$
+    WITH validity AS MATERIALIZED (
+        SELECT n.pair, n.market, n.timeframe, n.own_from, n.daily_from, n.volume_days FROM market.signal_validity_now n WHERE live
+        UNION ALL
+        SELECT * FROM (SELECT DISTINCT ON (l.pair, l.market, l.timeframe) l.pair, l.market, l.timeframe, l.own_from, l.daily_from, l.volume_days
+                       FROM market.signal_validity l WHERE NOT live AND l.at <= moment ORDER BY l.pair, l.market, l.timeframe, l.validity_id DESC) x
+    ), checked AS (
+        SELECT r.*, (v.own_from IS NULL OR r.open_time < v.own_from) AS own_ok,
+               (r.timeframe = '1d' OR r.daily_context = 'unavailable' OR v.daily_from IS NULL OR r.daily_open < v.daily_from) AS context_ok,
+               (r.volume_note IN ('unverified', 'perpetual contract') OR NOT EXISTS (
+                    SELECT 1 FROM unnest(v.volume_days) AS b(day) WHERE b.day < date_trunc('day', r.open_time AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
+                      AND b.day >= date_trunc('day', r.open_time AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' - interval '7 days')) AS volume_ok
+        FROM market.signals_recorded(moment) r LEFT JOIN validity v ON (v.pair, v.market, v.timeframe) = (r.pair, r.market, r.timeframe)
+    ), now_known AS (
+        SELECT c.*, CASE WHEN c.context_ok THEN c.daily_context ELSE 'unavailable' END AS context_now, CASE WHEN c.volume_ok THEN c.volume_note ELSE 'unverified' END AS note_now,
+               concat_ws('; ', CASE WHEN NOT c.own_ok THEN 'its candles were corrected or lost their second read, and it has not been calculated again' END,
+                               CASE WHEN NOT c.context_ok THEN 'its daily context rests on daily candles in that situation' END,
+                               CASE WHEN NOT c.volume_ok THEN 'its volume warning rests on daily candles in that situation' END) AS doubt
+        FROM checked c
+    ), worded AS (
+        SELECT k.*, concat_ws('; ', CASE WHEN NOT k.own_ok AND k.state <> 'withdrawn' THEN 'NOT VERIFIED NOW' END,
+                   CASE k.note_now WHEN 'little volume' THEN 'little volume: below USD 50M a day' WHEN 'unverified' THEN 'volume unverified: seven final days are not available'
+                                   WHEN 'perpetual contract' THEN 'perpetual contract: its volume is not spot volume' END,
+                   CASE WHEN k.both_sides THEN 'both sides: this candle also gives the opposite signal' END,
+                   CASE WHEN k.context_now = 'unavailable' THEN 'daily context unavailable' END,
+                   CASE WHEN k.warnings LIKE '%issued late%' THEN 'issued late: more than 30 minutes after the close' END,
+                   CASE WHEN k.warnings LIKE '%issued after a correction%' THEN 'issued after a correction of the candles' END) AS warnings_now
+        FROM now_known k
+    )
+    SELECT w.signal_id, w.pair, w.market, w.timeframe, w.side, w.open_time, w.rule, w.published_at, w.origin,
+           CASE WHEN w.own_ok OR w.state = 'withdrawn' THEN w.state ELSE 'not verified now' END,
+           CASE WHEN NOT w.own_ok THEN 'not verified now' WHEN w.doubt <> '' THEN 'verified in part' ELSE 'verified' END, NULLIF(w.doubt, ''),
+           w.issued_at, w.decided_at, w.changes, w.reason, w.condition, w.zone_low, w.zone_high, w.zone_pivots, w.zone_touches, w.close, w.volume, w.volume_mean,
+           w.volume_ratio, w.distance, w.invalidation, w.target, w.silenced_by, w.both_sides, w.daily_open, w.context_now,
+           CASE WHEN w.context_ok THEN w.daily_reason ELSE 'daily candles not verified now' END, w.note_now, w.warnings_now,
+           CASE WHEN w.doubt = '' THEN w.explanation ELSE 'NOT VERIFIED NOW: ' || w.doubt || '. What was recorded: ' || w.explanation END,
+           w.probability, w.state, w.daily_context, w.daily_reason, w.volume_note, w.warnings
+    FROM worded w
+$$;
+
+-- THE SOURCE FOR THE WEB (V2.7) AND FOR V2.4. A signal is valid only with state = 'issued'.
+CREATE VIEW market.signals_today AS SELECT * FROM market.signals_shown('infinity', TRUE);
+
+-- What the owner could see at a moment. Between a correction and the next run, a few minutes, the live view knows more than this one.
+CREATE FUNCTION market.signals_at(moment TIMESTAMPTZ) RETURNS SETOF market.signals_today LANGUAGE sql STABLE AS 'SELECT * FROM market.signals_shown(moment, FALSE)';
+
+-- One row per asset and timeframe, always with a state, and never with something that is not verified.
+CREATE VIEW market.signals_now AS
+WITH shown AS MATERIALIZED (SELECT * FROM market.signals_today),
+series AS (
+    SELECT a.pair, a.market, t.timeframe, i.through AS calculated, v.own_from,
+           (SELECT r.through FROM market.valid_results r WHERE r.result = 'structure' AND (r.pair, r.market, r.timeframe) = (a.pair, a.market, t.timeframe)) AS through,
+           (SELECT count(*) FROM market.candles w WHERE (w.pair, w.market, w.timeframe) = (a.pair, a.market, t.timeframe) AND w.confirmed_at IS NULL) AS waiting,
+           CASE t.timeframe WHEN '4h' THEN interval '4 hours' ELSE interval '1 day' END AS length
+    FROM market.assets a
+    CROSS JOIN (VALUES ('4h'), ('1d')) AS t(timeframe)
+    LEFT JOIN market.signal_inputs i ON (i.pair, i.market, i.timeframe) = (a.pair, a.market, t.timeframe)
+    LEFT JOIN market.signal_validity_now v ON (v.pair, v.market, v.timeframe) = (a.pair, a.market, t.timeframe)
+    WHERE a.active
+), read AS (
+    SELECT x.*, COALESCE(x.through IS NOT NULL AND x.waiting = 0 AND x.calculated = x.through AND x.own_from > x.through, FALSE) AS good FROM series x
+)
+SELECT r.pair, r.market, r.timeframe,
+       CASE WHEN NOT r.good THEN 'no definitive reading' WHEN n.bullish AND n.bearish THEN 'bullish and bearish signals'
+            WHEN n.bullish THEN 'bullish signal' WHEN n.bearish THEN 'bearish signal' ELSE 'no confirmed signal' END AS state,
+       CASE WHEN r.waiting > 0 THEN r.waiting || ' candles wait for their second read'
+            WHEN r.through IS NULL THEN 'its structure is not calculated on the candles as they are now'
+            WHEN NOT r.good THEN 'its signals are not calculated on the candles as they are now'
             WHEN n.bullish OR n.bearish THEN 'reaction with high volume'
             WHEN n.silenced THEN 'silenced: a signal of the same side was issued less than 120 hours before'
             WHEN NOT s.enough_history THEN 'fewer than 150 earlier candles'
@@ -130,24 +259,19 @@ SELECT a.pair, a.market, t.timeframe,
             WHEN p.close >= s.support_low AND c.low <= s.support_high AND c.close > s.support_high
               OR p.close <= s.resistance_high AND c.high >= s.resistance_low AND c.close < s.resistance_low THEN 'a price reaction that the condition does not allow'
             ELSE 'no reaction at a zone' END AS reason,
-       s.condition_after AS condition_now, r.through AS candle, r.through + CASE t.timeframe WHEN '4h' THEN interval '4 hours' ELSE interval '1 day' END AS closed_at,
-       now() < r.through + 2 * CASE t.timeframe WHEN '4h' THEN interval '4 hours' ELSE interval '1 day' END AS up_to_date,
-       l.side AS last_signal, l.published_at AS last_signal_at, l.origin AS last_signal_origin, l.warnings AS last_signal_warnings
-FROM market.assets a
-CROSS JOIN (VALUES ('4h'), ('1d')) AS t(timeframe)
-LEFT JOIN LATERAL (
-    SELECT (SELECT v.through FROM market.valid_results v WHERE v.result = 'structure' AND (v.pair, v.market, v.timeframe) = (a.pair, a.market, t.timeframe)) AS through,
-           (SELECT count(*) FROM market.candles w WHERE (w.pair, w.market, w.timeframe) = (a.pair, a.market, t.timeframe) AND w.confirmed_at IS NULL) AS waiting) r ON TRUE
-LEFT JOIN market.calculations g ON g.result = 'signals' AND (g.pair, g.market, g.timeframe) = (a.pair, a.market, t.timeframe)
-LEFT JOIN market.structure_final s ON (s.pair, s.market, s.timeframe, s.open_time) = (a.pair, a.market, t.timeframe, r.through)
-LEFT JOIN market.candles c ON (c.pair, c.market, c.timeframe, c.open_time) = (a.pair, a.market, t.timeframe, r.through)
-LEFT JOIN LATERAL (SELECT b.close FROM market.candles b WHERE (b.pair, b.market, b.timeframe) = (a.pair, a.market, t.timeframe) AND b.open_time < r.through
+       CASE WHEN r.good THEN s.condition_after END AS condition_now, r.calculated AS candle, r.calculated + r.length AS closed_at,
+       r.good AND now() < r.calculated + 2 * r.length AS up_to_date,
+       l.side AS last_signal, l.published_at AS last_signal_at, l.origin AS last_signal_origin, l.verification AS last_signal_verification,
+       l.daily_context AS last_signal_daily_context, l.warnings AS last_signal_warnings,
+       (SELECT count(*) FROM shown x WHERE (x.pair, x.market, x.timeframe) = (r.pair, r.market, r.timeframe) AND x.verification <> 'verified') AS signals_in_doubt
+FROM read r
+LEFT JOIN market.structure_final s ON r.good AND (s.pair, s.market, s.timeframe, s.open_time) = (r.pair, r.market, r.timeframe, r.through)
+LEFT JOIN market.candles c ON (c.pair, c.market, c.timeframe, c.open_time) = (r.pair, r.market, r.timeframe, r.through)
+LEFT JOIN LATERAL (SELECT b.close FROM market.candles b WHERE (b.pair, b.market, b.timeframe) = (r.pair, r.market, r.timeframe) AND b.open_time < r.through
                    ORDER BY b.open_time DESC LIMIT 1) p ON TRUE
 LEFT JOIN LATERAL (
     SELECT bool_or(x.state = 'issued' AND x.side = 'bullish') AS bullish, bool_or(x.state = 'issued' AND x.side = 'bearish') AS bearish, bool_or(x.state = 'silenced') AS silenced
-    FROM market.signals_today x WHERE (x.pair, x.market, x.timeframe, x.open_time) = (a.pair, a.market, t.timeframe, r.through)) n ON TRUE
+    FROM shown x WHERE (x.pair, x.market, x.timeframe, x.open_time) = (r.pair, r.market, r.timeframe, r.through)) n ON TRUE
 LEFT JOIN LATERAL (
-    SELECT x.side, x.published_at, x.origin, x.warnings FROM market.signals_today x
-    WHERE (x.pair, x.market, x.timeframe) = (a.pair, a.market, t.timeframe) AND x.state = 'issued' ORDER BY x.published_at DESC, x.side LIMIT 1) l ON TRUE
-WHERE a.active
-ORDER BY a.pair, a.market, t.timeframe;
+    SELECT x.* FROM shown x WHERE (x.pair, x.market, x.timeframe) = (r.pair, r.market, r.timeframe) AND x.state = 'issued' ORDER BY x.published_at DESC, x.side LIMIT 1) l ON TRUE
+ORDER BY r.pair, r.market, r.timeframe;

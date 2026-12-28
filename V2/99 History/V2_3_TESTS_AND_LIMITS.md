@@ -6,7 +6,8 @@ Prepared by Claude (Build) on 2026-12-27. No verdict is given here.
 
 | File, in `market/` | Tests | What for |
 | --- | --- | --- |
-| `test_signals.py` | 21 OK | New: the hand-worked [examples](V2_3_EXAMPLES.md), random charts against the frozen reference, the record, and the whole way from candles |
+| `test_signals.py` | 26 OK | The hand-worked [examples](V2_3_EXAMPLES.md), random charts against the frozen reference, the record, the whole way from candles, and since round 6 what is shown while something is in doubt |
+| `test_validation.py` | 12 OK | The 48 hours: a perfect case passes, and each missing proof fails |
 | `test_update.py` | 14 OK | The job, now with the signals in it; one new |
 | `test_structure.py`, `test_indicators.py`, `test_market.py`, `test_condition_after.py`, `test_independent.py` | 20, 15, 9, 5 and 3 OK | Regression |
 | `check_structure.py` | 0 differences | `structure.py` version 3 adds a column. `V2_2_EVIDENCE.md` came out identical, byte by byte |
@@ -22,13 +23,13 @@ Prepared by Claude (Build) on 2026-12-27. No verdict is given here.
 | 4 | Same file: 561 recomputations, none different, and three deliberate faults noticed |
 | 5 | `test_the_only_source`, `test_not_confirmed_adds_nothing`, `test_correction_in_the_past` |
 | 6 | `test_the_record_only_grows`, `test_two_at_once`, `test_live_late_and_historical`; and the owner's database |
-| 7 | `test_both_sides_of_a_candle`, `test_volume_note`, `test_live_late_and_historical`, `test_new_after_a_correction`, `test_daily_context` |
-| 8 | `test_every_state`; and the owner's database |
-| 9 | The owner's database, 48 hours |
+| 7 | `test_context_and_volume_that_lose_their_confirmation`, `test_only_what_depends_on_the_candle_is_in_doubt`; `test_both_sides_of_a_candle`, `test_volume_note`, `test_live_late_and_historical`, `test_new_after_a_correction`, `test_daily_context` |
+| 8 | `test_a_correction_not_calculated_yet_hides_the_signal`, `test_every_state`; and the owner's database |
+| 9 | `validation.py`, `test_validation.py`; and the owner's database, 48 hours |
 | 10 | `test_a_fault_of_the_signals_stays_theirs`; and the owner's database |
 | 12 | Below |
-| 14, cases without reference | `test_daily_context`, `test_daily_context_arrives_later_and_is_not_lost` |
-| 15 | `test_a_b_c`, `test_a_daily_correction_revises_the_label`, `test_not_confirmed_adds_nothing`, `test_correction_in_the_past` |
+| 14, cases without reference | `test_context_and_volume_that_lose_their_confirmation`, `test_daily_context`, `test_daily_context_arrives_later_and_is_not_lost` |
+| 15 | `test_a_correction_not_calculated_yet_hides_the_signal`, `test_a_b_c`, `test_a_daily_correction_revises_the_label`, `test_not_confirmed_adds_nothing`, `test_correction_in_the_past` |
 
 ## Criterion 12: limits kept
 
@@ -50,7 +51,27 @@ Prepared by Claude (Build) on 2026-12-27. No verdict is given here.
 - **Volume warning.** The scope did not say of which moment. It uses the seven UTC days before the one on which the candle opens, as O-2
   proposes, so that a past signal never uses a later day.
 
+## Corrections after round 6
+
+| Finding | Before | Now | Test |
+| --- | --- | --- | --- |
+| Freshness, `signals.sql` | Only the last candle was compared, so a correction in the past went unnoticed until the signals were calculated | The candles behind each signal are checked when it is read: second read, moment of that read, version of the structure, and the daily ones for the context | `test_a_correction_not_calculated_yet_hides_the_signal`: four moments, from the correction to the calculation |
+| Context and volume, `signals.py` | A label that lost its confirmation was shown as good | Shown as unavailable or unverified, with the reason; the recorded one stays in its column and comes back when it can be verified | `test_context_and_volume_that_lose_their_confirmation` |
+| The 48 hours, `signals_evidence.py` | Could pass by time | Ten scheduled runs, 406 candles or so, each one tied to its download and its signals. The start is that of version 2 | `test_no_activity`, `test_a_scheduled_run_is_missing`, `test_candles_not_final_or_not_treated`, and nine more |
+| Breakdown, `check_signals.py` | By volume only in total | By asset, timeframe, side, year and volume, for issued, silenced and withdrawn; Monero apart | [845 lines](V2_3_EVIDENCE_COUNTS.csv); their sum is checked |
+
+**The calculation did not change.** `check_signals.py` gives the same 3,129 and 856 with no difference, and no line that `V2_3_EVIDENCE.md`
+had is different: the breakdown was added. `structure.py`, `condition_after.py` and `schema.sql` were not touched.
+
+**Found while rehearsing the update** from the version installed on the owner's Mac: the old views could not be replaced, and one query took
+20 seconds. Both corrected, with a test for the first.
+
 ## Known limits
+
+- Between a correction and the next run of signals, a few minutes, `signals_today` already says "not verified now", and `signals_at` for those
+  minutes does not: the moment of a doubt is written down by the run.
+- One failed run inside the 48 hours fails them, even if a later one repairs the data. Another window can then be chosen by hand with
+  `--from`, and the document says which one and why it starts there.
 
 - The database refuses to edit or delete a signal, but the owner of the tables could remove that protection.
 - No real correction by Binance has been seen. That part rests on tests.

@@ -68,7 +68,7 @@ def boot_time():
 
 
 def update(db):
-    """Returns the list of problems; empty means that everything is up to date and equal to the files."""
+    """Returns its run and the list of problems; empty means that everything is up to date and equal to the files."""
     started = time.time()
     problems = download()
     run_id, read, new, changed = market.load(db, job="update", with_id=True)
@@ -84,14 +84,14 @@ def update(db):
     with db, db.cursor() as q:
         q.execute("UPDATE market.runs SET status = %s, finished_at = now(), message = %s WHERE run_id = %s",
                   ("failed" if problems else "ok", "; ".join(problems)[:500] or None, run_id))
-    return problems
+    return run_id, problems
 
 
-def signals_step():
+def signals_step(run_id):
     """The signals, with their own connection and import, so that a fault of theirs stays theirs."""
     try:
         import signals
-        text, problems = signals.run(market.connect())
+        text, problems = signals.run(market.connect(), run_id)
         say(f"signals: {text}")
         return problems
     except (Exception, SystemExit) as e:
@@ -109,8 +109,8 @@ def main():
         try:
             db = market.connect()
             market.create(db)
-            problems = update(db)
-            problems += signals_step()
+            run_id, problems = update(db)
+            problems += signals_step(run_id)
         except (Exception, SystemExit) as e:                # PostgreSQL stopped, disk full...
             problems = [f"{type(e).__name__}: {e}"]
     for p in problems:
