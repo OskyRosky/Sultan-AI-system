@@ -1,8 +1,8 @@
-# V2 — Audit instructions for ChatGPT, round 10: final audit of the signal engine
+# V2 — Audit instructions for ChatGPT, round 11: final audit of the signal engine
 
-- Kept by Claude (Build). Round 10. This is the only file you need to open first. **For 2026-12-29 after 20:54 Costa Rica, or later**, when
-  `V2_3_OPERATION.md` has the 48 hours.
-- Round 9 was on commit `1ea4695`; its verdicts are recorded in `V2_3_SIGNALS.md`. After it, one correction and a review, both in the evaluator.
+- Kept by Claude (Build). Round 11. This is the only file you need to open first. **For 2026-12-30**, when `V2_3_OPERATION.md` has the
+  48 hours. The owner generates it that morning, as you recommended.
+- Round 10 was on commit `1c5c6af`; its verdicts are recorded in `V2_3_SIGNALS.md`. After it, one correction in the evaluator.
 - You are the independent auditor. Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 
 ## Rules for you
@@ -20,13 +20,11 @@
 
 | Case | Now | Test |
 | --- | --- | --- |
-| Yours of round 9: candles brought by a download that started after the 48 hours | FAILED | `test_a_download_after_the_window_repairs_nothing` |
-| Failed run at the very end of the window | FAILED | `test_a_run_that_starts_at_the_very_end_is_judged` |
-| Two downloads at once | FAILED | `test_runs_that_overlap` |
-| A job with fewer scheduled hours | FAILED | `test_the_schedule_is_the_approved_one` |
-| Each limit of time, exact and one second beyond | Passes, fails | `test_each_limit_of_time` |
+| Yours of round 10: a run at the very end that ended well, without proof of its series, at the first moment allowed | FAILED, also with 57 of 58. With 58, PASSED | `test_a_recent_run_proves_its_series_like_any_other` |
+| 56 faults, one by one and every two of them, at four moments | FAILED at the four | `test_the_verdict_does_not_depend_on_the_hour` |
+| What is wrong and has just happened; what has not ended | Said at once; waits, and blocks PASSED | `test_what_is_known_to_be_wrong_is_said_at_once` |
 
-The conditions, their limits and what is not asked for on purpose are in `V2_3_TESTS_AND_LIMITS.md`, "Correction after round 9".
+The branches that still leave something out, and why none can give a false PASSED, are in `V2_3_TESTS_AND_LIMITS.md`, "Correction after round 10".
 
 Is there still a history of runs without the proof that criterion 9 asks for that gives PASSED?
 
@@ -37,7 +35,7 @@ python3 -B "V2/99 History/build_status_board.py" --check
 poetry run python -B "V2/02 Data Platform/market/test_validation.py"
 ```
 
-Expected: 28 OK.
+Expected: 31 OK, in about ten seconds.
 
 ## 2. The other criteria, with the evidence
 
@@ -62,7 +60,7 @@ Use Verified, Rejected or Not verified. Then new findings, most serious first, w
 
 | What | Who |
 | --- | --- |
-| The 48 hours end on 2026-12-29 at 20:24 Costa Rica; then `signals_evidence.py` | Calendar and Oscar |
+| The 48 hours end on 2026-12-29 at 20:24 Costa Rica; `signals_evidence.py` on the 30th in the morning | Calendar and Oscar |
 | B6, B7 and the end of B13 | Calendar: 2027-01-03, 18:00 Costa Rica |
 | Acceptance of V2.3; authorization of V2.4 | Oscar |
 | Finding P-02, a repeated identifier | Oscar |

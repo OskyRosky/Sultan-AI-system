@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.33
+- Document revision: 0.34
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.34 | 2026-12-27 | Round 10 of ChatGPT on V2.3, commit `1c5c6af`: one exception left in the evaluator of criterion 9, corrected. Final evidence on 2026-12-30 in the morning. |
 | 0.33 | 2026-12-27 | Round 9 of ChatGPT on V2.3, commit `1ea4695`: evaluator of criterion 9 rejected for one more case, corrected after a review of all its conditions. The next audit is the final one. |
 | 0.32 | 2026-12-27 | Round 8 of ChatGPT on V2.3, commit `4c230ff`: engine without changes and first run consistent; evaluator of criterion 9 rejected for two more cases, corrected. |
 | 0.31 | 2026-12-27 | Round 7 of ChatGPT on V2.3, commit `3caaecd`: criterion 11 Verified, 9 Rejected for its evaluator, corrected; seven criteria wait for evidence. First run of the signals on the owner's Mac, 20:24. |

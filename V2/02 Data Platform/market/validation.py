@@ -17,6 +17,9 @@ It asks for proof and not for absence of errors. Passing needs all of this in a 
   signals   each live signal was decided by the run that treated its candle
   now       no series is out of date, and nothing recorded is in doubt
 
+Being recent excuses nothing that has ended. Only a download that started less than 30 minutes ago and has not ended, or whose
+signals have not, may wait; and while something waits the verdict cannot be PASSED.
+
 A failed run in the window fails it, even if a later one repaired the data. Nothing counted is a failure as well.
 The window starts in the first run of the version of signals.py in use, or in a later run named by hand. That run has to be
 sound too.
@@ -82,6 +85,14 @@ def unsound(download, signals, close, now):
     return out
 
 
+def unfinished(download, signals):
+    """Still working, and with nothing wrong so far: there is no proof to ask for yet."""
+    runs = [download, *signals]
+    if len(signals) > 1 or any(r["status"] not in ("ok", "running") for r in runs):
+        return False
+    return any(r["status"] == "running" for r in runs) or not signals
+
+
 def judge(start, now, runs, work, candles, live, doubts):
     """(verdict, problems, facts). Verdict: PASSED, FAILED or NOT COMPLETE.
 
@@ -98,7 +109,7 @@ def judge(start, now, runs, work, candles, live, doubts):
     for r in runs:
         if r["job"] == "signals" and r["for_run"] is not None:
             tied.setdefault(r["for_run"], []).append(r)
-    going = lambda r: now - r["started"] < MARGIN           # noqa: E731  started just now: it is not judged yet
+    waiting = []                                            # not ended yet, within its 30 minutes
     first = max((r for r in runs if r["job"] == "signals" and r["started"] <= start), key=lambda r: r["started"], default=None)
     # Only these can prove something: what started in the window, and the run that opens it
     eligible = {n: r for n, r in updates.items() if start < r["started"] <= end or first is not None and n == first["for_run"]}
@@ -107,7 +118,9 @@ def judge(start, now, runs, work, candles, live, doubts):
         why = unsound(r, tied.get(n, []), end + MARGIN, now)
         if not why:
             pairs[n] = tied[n][0]
-        elif r in inside and not going(r):
+        elif r in inside and unfinished(r, tied.get(n, [])) and now - r["started"] < MARGIN:
+            waiting.append(n)
+        elif r in inside:
             problems += why
     order = sorted(pairs, key=lambda n: updates[n]["started"])
     for a, b in zip(order, order[1:]):
@@ -122,7 +135,10 @@ def judge(start, now, runs, work, candles, live, doubts):
             problems += unsound(initial[0], tied[first["for_run"]], end + MARGIN, now)
     known = {r["run_id"] for n in updates for r in tied.get(n, [])}
     for r in inside:
-        if r["job"] == "signals" and r["run_id"] not in known and r["status"] != "ok" and not going(r):
+        if r["job"] == "signals" and r["run_id"] not in known and r["status"] != "ok":
+            if r["status"] == "running" and now - r["started"] < MARGIN:
+                waiting.append(r["run_id"])
+                continue
             problems.append(f"run {r['run_id']} (signals) {'failed' if r['status'] == 'failed' else 'did not end'}")
     good, used = [], set()
     for t in done:
@@ -138,7 +154,7 @@ def judge(start, now, runs, work, candles, live, doubts):
         by_run.setdefault(w["run_id"], []).append(w)
     behind = [s for r in inside if r["job"] == "update" for s in tied.get(r["run_id"], [])] + ([initial[1]] if initial else [])
     for r in {r["run_id"]: r for r in [*inside, *behind]}.values():
-        if r["job"] == "signals" and r["status"] == "ok" and not (going(r) and r["run_id"] not in by_run):
+        if r["job"] == "signals" and r["status"] == "ok":              # without exception: it ended well, so it has its proof
             if r["for_run"] is None and any(w["read"] and w["through"] != w["after"] for w in by_run.get(r["run_id"], [])):
                 problems.append(f"run {r['run_id']} (signals) treated candles and is not tied to a download")      # by hand, and it added something
             read = {(w["pair"], w["tf"]) for w in by_run.get(r["run_id"], []) if w["read"]}
@@ -183,4 +199,4 @@ def judge(start, now, runs, work, candles, live, doubts):
         problems.append("nothing was treated: no activity is not a pass")
     facts = dict(initial=initial, start=start, end=end, scheduled=len(slots(start, end)), due=len(done), good=good, candles=len(expected), treated=treated,
                  live=sum((pair, tf, t) in first_treated for pair, tf, _, t, _ in live))
-    return "FAILED" if problems else "NOT COMPLETE" if now < end + MARGIN else "PASSED", problems, facts
+    return "FAILED" if problems else "NOT COMPLETE" if now < end + MARGIN or waiting else "PASSED", problems, facts

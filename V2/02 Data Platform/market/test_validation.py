@@ -265,6 +265,81 @@ class Judge(unittest.TestCase):
         self.assertEqual(self.verdict()[2]["scheduled"], 10)
         self.failed("not the approved one")
 
+    def extra(self, start, series=58, **signals):
+        """The complete window, and one more download at `start` with its signals, that read so many series."""
+        n = self.runs[-1]["run_id"]
+        runs = [dict(run_id=n + 1, job="update", for_run=None, started=start, finished=start + 2 * MIN, status="ok"),
+                dict(run_id=n + 2, job="signals", for_run=n + 1, started=start + 2 * MIN, finished=start + 3 * MIN, status="ok") | signals]
+        through = {(w["pair"], w["tf"]): w["through"] for w in self.work}
+        work = [dict(run_id=n + 2, pair=p, tf=tf, read=True, after=through[p, tf], through=through[p, tf]) for p, tf in V.SERIES[:series]]
+        return dict(runs=[*self.runs, *runs], work=[*self.work, *work])
+
+    def test_a_recent_run_proves_its_series_like_any_other(self):
+        """Round 10: a run that starts at the very end, ends well and has no proof of its series, seen at the first moment allowed."""
+        self.build(datetime(2026, 12, 27, 20, 24, tzinfo=V.HERE))
+        end = self.start + V.WINDOW
+        for started in (end, end - SECOND, end - 20 * MIN):
+            for now in (end + 30 * MIN, end + 33 * MIN, end + timedelta(days=2)):
+                for series in (0, 1, 57):
+                    self.failed(f"read {series} of 58 series", now=now, **self.extra(started, series))
+                self.assertEqual(self.verdict(now=now, **self.extra(started))[:2], ("PASSED", []))
+        slow = dict(started=end + 28 * MIN, finished=end + 30 * MIN)          # the most recent that a signals run can be
+        case = self.extra(end, 0, **slow)
+        case["runs"][-2] |= {"finished": end + 28 * MIN}
+        self.failed("read 0 of 58 series", now=end + 30 * MIN, **case)
+
+    def test_what_is_known_to_be_wrong_is_said_at_once(self):
+        """In the middle of the window, one minute after it happened. Only what has not ended yet may wait."""
+        t = V.slots(self.start, self.now)[3] + 60 * MIN
+        early = dict(now=t + 4 * MIN, runs=[r for r in self.runs if r["started"] < t])
+        n = early["runs"][-1]["run_id"]
+
+        def add(series=58, **signals):
+            case = self.extra(t, series, **signals)
+            return early | dict(runs=[*early["runs"], *case["runs"][-2:]], work=[w for w in self.work if w["run_id"] <= n] + case["work"][len(self.work):])
+        self.assertEqual(self.verdict(**add())[:2], ("NOT COMPLETE", []))
+        self.failed("read 0 of 58 series", **add(0))
+        self.failed("(signals) failed", **add(0, status="failed"))
+        self.failed("before its download ended", **add(started=t))
+        self.assertEqual(self.verdict(**add(0, status="running", finished=None))[:2], ("NOT COMPLETE", []))       # it is still working
+        self.failed("did not end", **(add(0, status="running", finished=None) | dict(now=t + 31 * MIN)))
+
+    def test_the_verdict_does_not_depend_on_the_hour(self):
+        """The same evidence, seen at the first moment allowed and a day later, gives the same verdict: nothing is forgiven for being
+        recent. With one fault, with every two of them, and with none."""
+        end = self.start + V.WINDOW
+        base = self.extra(end)
+        many = len(base["runs"])
+
+        def run(i, **values):
+            def change(case):
+                case["runs"][i] = case["runs"][i] | {k: v(case["runs"][i]) if callable(v) else v for k, v in values.items()}
+            return change
+
+        def unread(i, series):
+            def change(case):
+                n, left = case["runs"][i]["run_id"], iter(range(58))
+                case["work"] = [w for w in case["work"] if w["run_id"] != n or next(left) < series]
+            return change
+        faults = {}
+        for i in (0, 1, 10, 11, many - 4, many - 3, many - 2, many - 1):     # the first, one in the middle, the last and the extra one
+            faults |= {f"{i} failed": run(i, status="failed"), f"{i} going": run(i, status="running", finished=None), f"{i} without end": run(i, finished=None),
+                       f"{i} ends before": run(i, finished=lambda r: r["started"] - MIN), f"{i} ends late": run(i, finished=end + 31 * MIN)}
+            if i % 2:
+                faults |= {f"{i} not tied": run(i, for_run=None), f"{i} read 0": unread(i, 0), f"{i} read 57": unread(i, 57), f"{i} early": run(i, started=lambda r: r["started"] - 3 * MIN)}
+        names, seen = list(faults), 0
+        for a in range(len(names)):
+            for b in range(a, len(names)):
+                case = dict(runs=list(base["runs"]), work=base["work"])
+                faults[names[a]](case)
+                if a != b:
+                    faults[names[b]](case)
+                verdicts = {self.verdict(now=now, **case)[0] for now in (end + 30 * MIN, end + 31 * MIN, end + 45 * MIN, end + timedelta(days=1))}
+                self.assertEqual(verdicts, {"FAILED"}, (names[a], names[b]))
+                seen += 1
+        self.assertGreater(seen, 1500)
+        self.assertEqual({self.verdict(now=now, **base)[0] for now in (end + 30 * MIN, end + 31 * MIN, end + timedelta(days=1))}, {"PASSED"})
+
     def test_no_single_proof_can_be_missing(self):
         """Each of the 406 candles, and each series of each run, taken away one by one."""
         needed = [k for k in self.candles if k[2] + V.LENGTH[k[1]] > START]

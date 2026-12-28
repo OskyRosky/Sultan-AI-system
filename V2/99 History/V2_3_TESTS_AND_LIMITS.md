@@ -7,7 +7,7 @@ Prepared by Claude (Build) on 2026-12-27. No verdict is given here.
 | File, in `market/` | Tests | What for |
 | --- | --- | --- |
 | `test_signals.py` | 26 OK | The hand-worked [examples](V2_3_EXAMPLES.md), random charts against the frozen reference, the record, the whole way from candles, and since round 6 what is shown while something is in doubt |
-| `test_validation.py` | 28 OK | The 48 hours: a perfect case passes, and each missing or impossible proof fails |
+| `test_validation.py` | 31 OK | The 48 hours: a perfect case passes, and each missing or impossible proof fails, seen at any hour |
 | `test_update.py` | 14 OK | The job, now with the signals in it; one new |
 | `test_structure.py`, `test_indicators.py`, `test_market.py`, `test_condition_after.py`, `test_independent.py` | 20, 15, 9, 5 and 3 OK | Regression |
 | `check_structure.py` | 0 differences | `structure.py` version 3 adds a column. `V2_2_EVIDENCE.md` came out identical, byte by byte |
@@ -133,6 +133,36 @@ What it does not ask for, on purpose: a maximum length for a run, because being 
 data when the window closed, because it looks at the state at the moment of the report. It trusts the times that the database wrote down.
 
 **Not touched:** the four files of the engine and of the job, the same as in `3caaecd`. The 22 earlier tests are the same and pass.
+
+## Correction after round 10
+
+The case of the auditor passed as he said: the ten runs and the 406 candles right, and one more download at the very end whose signals ended well
+without a proof of having read any series. At the first moment allowed it gave PASSED, and three minutes later FAILED.
+
+**The cause was one idea in three places:** a run that started less than 30 minutes ago was not judged. That is right for a run that is still
+working, and wrong for one that has ended. Now:
+
+| | Before | Now |
+| --- | --- | --- |
+| Signals that ended well, and are recent | Their series were not asked for | The 58, at once |
+| Download or signals that failed, or with impossible times, and are recent | Said after 30 minutes | Said at once |
+| Not ended yet, and nothing wrong so far | Not judged | It waits, up to 30 minutes from the start of the download. **While something waits, the verdict cannot be PASSED** |
+
+**Every branch that could leave out a proof was gone through.** These are the ones left, and why they cannot give a false PASSED:
+
+| What is not judged | Why it is safe |
+| --- | --- |
+| Something unfinished within its 30 minutes | It blocks PASSED |
+| A scheduled run whose 30 minutes are not over | PASSED only exists 30 minutes after the window, when all of them are over |
+| Runs before the window, except the one that opens it, and runs after it | They do not count as proof either |
+| Signals by hand, not tied to a download | They have to show their 58 series, and fail if they treated a candle |
+| Candles that closed after the last scheduled run | None in the owner's window: 18:10 is the last run, the window ends at 20:24, and the next close is at 22:00 |
+
+The general property is tested and not only the case: `test_the_verdict_does_not_depend_on_the_hour` puts 56 faults, one by one and every two of
+them, 1,596 cases, and looks at each one 30, 31 and 45 minutes and a day after the window. All fail at the four moments, and the case without
+faults passes at all of them. The case of the auditor is in `test_a_recent_run_proves_its_series_like_any_other`, with 0, 1, 57 and 58 series.
+
+**Not touched:** the four files of the engine and of the job, the same as in `3caaecd`. The 28 earlier tests are the same and pass.
 
 ## Known limits
 
