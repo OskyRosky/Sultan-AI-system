@@ -2,12 +2,14 @@
 
   python3 "V2/02 Data Platform/market/independent.py" prepare    write the frozen input files
   python3 "V2/02 Data Platform/market/independent.py" compare    compare the files that the other author delivers
+  python3 "V2/02 Data Platform/market/independent.py" explain    why the column `condition` differs
 
 The specification is V2/99 History/V2_2_INDEPENDENT_IMPLEMENTATION.md. The other author must not open this
 file nor any code named there.
 """
 import csv
 import hashlib
+import random
 import sys
 import zipfile
 from collections import Counter
@@ -140,6 +142,35 @@ def compare():
     return 0 if ok else 1
 
 
+def explain():
+    """The other author's column `condition` is the one after the close; ours is the one that judges the candle.
+    His program follows both. Compare each with its equal: ours, and the frozen reference cut at that candle."""
+    sys.path[:0] = [str(REPO / "V2/02 Data Platform/independent"), str(REPO / "V2/99 History")]
+    import diagnostic_d2_signal_rules as R
+    import implementation
+    words = {"alza": "rising", "baja": "falling", "lateral": "ranging", "indeterminada": "indeterminate"}
+    rows = judged = moved = seen = after = 0
+    for pair, tf in SERIES:
+        d = pd.read_csv(FOLDER / "input" / f"{pair}_{tf}.csv")
+        trace = []
+        implementation.run(list(d[list(INPUT)].itertuples(index=False, name=None)), trace)
+        mine = ours(pair, tf).condition
+        d["timestamp"] = pd.to_datetime(d.open_time_utc, utc=True)
+        later = [t for t in range(structure.HISTORY, len(d)) if trace[t][0] != trace[t][1]]
+        rows, moved = rows + len(d) - structure.HISTORY, moved + len(later)
+        judged += sum(mine[t] != trace[t][0] for t in range(structure.HISTORY, len(d)))
+        chosen = random.Random(7)
+        for t in chosen.sample(later, 12) + chosen.sample(range(structure.HISTORY, len(d)), 12):
+            state = words[R.structure(R.Series(d.iloc[:t + 1].reset_index(drop=True)), R.CORRECTED)[-1]["state"]]
+            seen += 1
+            if state != trace[t][1]:
+                after += 1
+                print(f"{pair} {tf} {d.open_time_utc[t]}: reference {state}, theirs {trace[t][1]}")
+    print(f"{rows} candles. Condition that judges the candle: {judged} differ. It changes at the close, by a new pivot, in {moved}.")
+    print(f"Condition after the close, against the reference: {after} of {seen} sampled candles differ")
+    return bool(judged)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["prepare"]:
         for name, rows, digest in prepare():
@@ -150,5 +181,7 @@ if __name__ == "__main__":
         sys.exit(bool(wrong))
     elif sys.argv[1:] == ["compare"]:
         sys.exit(compare())
+    elif sys.argv[1:] == ["explain"]:
+        sys.exit(explain())
     else:
         sys.exit(__doc__)

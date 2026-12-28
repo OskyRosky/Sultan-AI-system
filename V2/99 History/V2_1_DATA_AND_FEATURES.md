@@ -265,19 +265,19 @@ is withdrawn. ChatGPT has not reviewed the new text.
 ### Stage B: where each piece of evidence is
 
 Every row above stays Open: the board accepts no Done in Stage B before its formal row. This table says what
-is ready for the auditor, and is no verdict.
+is ready. The last column repeats the verdicts of round 3, commit `18302c0`, which enter the table above with the formal row.
 
-| # | Evidence | State |
-| --- | --- | --- |
-| B1 | [Asset list](V2_1_ASSET_LIST.md) | Ready |
-| B2 | The notice is in the [coverage](../02%20Data%20Platform/candles/COVERAGE.md), [Stage B](V2_1_STAGE_B_EVIDENCE.md) and [V2.2](V2_2_EVIDENCE.md) evidence, and in the scripts that write them | Ready |
-| B4 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md): V1's versions and the ten candles. States of every candle: [database](V2_1_STAGE_B_DATABASE.md) | Ready |
-| B5 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md), counted twice; age and state: [database](V2_1_STAGE_B_DATABASE.md) | Ready |
-| B6, B7 | `punctuality.py`, on 2027-01-03 after 18:40 Costa Rica | Calendar |
-| B8 to B11 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md) | Ready |
-| B12 | [Database](V2_1_STAGE_B_DATABASE.md) | Ready |
-| B13 | V1's logs, runs and SQL: [database](V2_1_STAGE_B_DATABASE.md). Twice and two at once: `test_market.py`, `test_update.py`. "Throughout the evaluation" ends with the seven days | Ready up to today; the rest is calendar |
-| B14 | Search for keys: [database](V2_1_STAGE_B_DATABASE.md). Limits: [operation and scope](V2_2_OPERATION_AND_SCOPE.md) | Ready |
+| # | Evidence | State | ChatGPT, round 3 |
+| --- | --- | --- | --- |
+| B1 | [Asset list](V2_1_ASSET_LIST.md) | Ready | Verified |
+| B2 | The notice is in the [coverage](../02%20Data%20Platform/candles/COVERAGE.md), [Stage B](V2_1_STAGE_B_EVIDENCE.md) and [V2.2](V2_2_EVIDENCE.md) evidence, and in the scripts that write them | Ready | **Rejected**; corrected after it |
+| B4 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md): the ten candles, and the inventory of V1's 171,732 versions one by one. States of every candle: [database](V2_1_STAGE_B_DATABASE.md) | Ready | Not verified; inventory added after it |
+| B5 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md), counted twice; age and state: [database](V2_1_STAGE_B_DATABASE.md) | Ready | Verified |
+| B6, B7 | `punctuality.py`, on 2027-01-03 after 18:40 Costa Rica | Calendar | Waits for the week |
+| B8 to B11 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md) | Ready | Verified, the four |
+| B12 | [Database](V2_1_STAGE_B_DATABASE.md) | Ready | Verified |
+| B13 | V1's logs, runs and SQL: [database](V2_1_STAGE_B_DATABASE.md). Twice and two at once: `test_market.py`, `test_update.py`. "Throughout the evaluation" ends with the seven days | Ready up to today; the rest is calendar | Not verified: complete the week |
+| B14 | Search for keys: [database](V2_1_STAGE_B_DATABASE.md). Limits: [operation and scope](V2_2_OPERATION_AND_SCOPE.md) | Ready | Verified; confirm again at closure |
 
 Commands: `market/stage_b_evidence.py`, offline and repeatable by the auditor. Database part: `market/database_evidence.py`,
 read-only, run by the owner; it writes `V2_1_STAGE_B_DATABASE.md`.
@@ -361,6 +361,8 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | B4, B5, B8 to B11 | `stage_b_evidence.py`, offline: the ten wrong candles of V1 resolved; 127 missing candles, none daily, counted twice; ATR, volume mean and pivots equal to the reference without tolerance; the four fingerprints and the counts 71/192, 82/188, 11/57 and 10/32 on V1's and on V2's candles; 465 and 103 eligible cases, now with the real traded amount; 58 files rebuilt from the raw answers without a difference |
 | 2026-12-27 | B1, B4, B5, B12 to B14 | `database_evidence.py` written and rehearsed on a disposable PostgreSQL. Waits for the owner to run it |
 | 2026-12-27 | B1, B4, B5, B12 to B14 | Oscar ran `database_evidence.py` on `sultan_ai`: 524,647 candles, all equal to the files, `RESULT: OK`. [Database evidence](V2_1_STAGE_B_DATABASE.md) |
+| 2026-12-27 | B2, B4 | After round 3. B2: the V2.2 report says that its results support no claim about D1's universe or the mandate. B4: `stage_b_evidence.py` writes the inventory of V1's 171,732 versions, raw and curated, one row each; every version read after the close equals V2's candle. No download |
+| 2026-12-27 | B6, B7 | First close of the seven-day test, 18:00: the 58 candles, 4h and daily, were final before 18:12, inside the 30 minutes |
 
 ## Risks
 
@@ -379,6 +381,9 @@ document belong to criterion 7 of V2.0.
 | --- | --- | --- | --- | --- |
 | 2026-12-27 | ChatGPT | A2 | Verified | Relayed by Oscar. Documentary criterion only: the seven questions are documented. Written permission for permanent retention remains unconfirmed. |
 | 2026-12-27 | ChatGPT | A1, A4, A5 | Verified | Round 1, commit `d3addd4`, relayed by Oscar. A1: 33,690 4h candles expected, 10 missing, none daily; the holes must not be called exchange-wide. A4: seven days, two reads 61.4 seconds apart, mean 1,776,317,962.47 USDT. A5: the results support the partial conclusion; asks to separate published from demonstrated access |
+
+Round 3, commit `18302c0`: A3 Not verified, "Evidencia parcial válida", waits for the owner's formal approval. The Stage B verdicts
+are in "Stage B: where each piece of evidence is".
 
 Not in the table, because it has only two verdicts. **A3: Not verified.** It is accepted as partial evidence, not
 as a validated reconstruction of D1. **B6 and B7: Objection** to the evaluator, not to the schedule or to the

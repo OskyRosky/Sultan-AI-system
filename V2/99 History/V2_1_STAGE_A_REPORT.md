@@ -145,7 +145,8 @@ documented"**. The first was not reached. The proposal is to close A3 by the sec
 > A3 is closed as partial feasibility evidence. The free plan gave the ranking of 2026-01-04, with 100 assets. It does
 > not give the class of each asset at that date, because its tags are of the day of the request, nor permission in
 > writing to keep the data. Six of the ten filters have no dated evidence for any asset. Therefore 0 of the 20 altcoin
-> places are settled and no monthly list was reconstructed. D1 stays decided and its monthly universe stays paused.
+> places are settled and no monthly list was reconstructed **with the evidence obtained. It was not shown that the
+> reconstruction is impossible.** D1 stays decided and its monthly universe stays paused.
 > P-A, P-B, F-08 and F-09 are deferred until it is resumed. Nothing here supports a claim on past
 > results of the 29 assets, which the owner chose in 2026.
 

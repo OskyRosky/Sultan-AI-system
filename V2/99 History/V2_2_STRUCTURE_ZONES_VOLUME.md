@@ -2,9 +2,8 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: audited twice by ChatGPT on 2026-12-27. Round 2 confirmed the critical corrections in summary and raised
-  F-07, F-10 and F-11, now corrected or prepared for round 3. Its verdict per criterion has not reached this record, so the phase
-  stays Returned. Criterion 5 needs another author. Criterion 8 no longer asks for TradingView, by decision of the owner, and waits for a new verdict
+- Status: third audit by ChatGPT on 2026-12-27: scope and 7 of 9 criteria Verified. Criterion 5, independent implementation, and
+  criterion 6, scheduled run with the new code, Not verified. That run took place at 18:10, after the audit. The phase stays Returned until criterion 5 has another verdict
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen. This block applies it and changes nothing in it
 
@@ -74,6 +73,8 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | 1 to 3 | `check_structure.py` repeated after the change: no difference, evidence file identical |
 | 2026-12-27 | 4 | The owner withdrew the comparison with TradingView from criterion 8. His general approval of the charts, given the same day, is the answer recorded. The verdict of round 1 stays until ChatGPT gives another |
 | 2026-12-27 | 1 to 3 | Oscar ran the update and `verify_structure.py` on `sultan_ai` at 16:54, with the code of round 3: 524,647 definitive candles, 0 waiting, 524,647 rows of structure, no different value; 19,871 reactions, none incomplete. `RESULT: OK` |
+| 2026-12-27 | 1 to 3 | Criterion 5: a separate session of another model wrote the rule from the package. Zones, reactions, volume ratios, distances and the condition that judges each candle: no difference in 114,207 candles. Its isolation cannot be guaranteed, so the criterion is not claimed. A new text is proposed to the owner. Finding F-12: the stored condition is the one that judges the candle, not the one after its close. [Result](V2_2_INDEPENDENT_RESULT.md) |
+| 2026-12-27 | 1 to 3 | Scheduled run of 18:10, alone and with the new order: 58 new candles, confirmed first and calculated afterwards, 29 assets up to date. Criterion 6 delivered |
 
 ## Gates
 
@@ -93,15 +94,15 @@ or Rejected and must match the audit record. All are mandatory.
 
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
-| 1 | The condition of every candle of the 29 assets, on both timeframes, equals the frozen reference, broken trends and their recovery included. Candles with fewer than 150 earlier ones are marked `enough_history = false` and show no condition | [Evidence](V2_2_EVIDENCE.md), corrected after the rejection | Done | Rejected |
+| 1 | The condition of every candle of the 29 assets, on both timeframes, equals the frozen reference, broken trends and their recovery included. Candles with fewer than 150 earlier ones are marked `enough_history = false` and show no condition | [Evidence](V2_2_EVIDENCE.md), corrected after the rejection | Done | Verified |
 | 2 | For every candle, the support and the resistance zone that rule 1.0 would use equal the frozen reference: edges, pivots and touches. No zone is also a stated result | [Evidence](V2_2_EVIDENCE.md) | Done | Verified |
-| 3 | Every reaction is stored with side, condition, zone, volume ratio and distance, and equals the frozen reference. For BTC and ETH before 2026 the research cases are 71/192 and 82/188 on 4h, and 11/57 and 10/32 on 1D | [Evidence](V2_2_EVIDENCE.md); persistence in the execution log | Done | Pending |
+| 3 | Every reaction is stored with side, condition, zone, volume ratio and distance, and equals the frozen reference. For BTC and ETH before 2026 the research cases are 71/192 and 82/188 on 4h, and 11/57 and 10/32 on 1D | [Evidence](V2_2_EVIDENCE.md); persistence in the execution log | Done | Verified |
 | 4 | No later candle is used: at 20 cut-off dates per timeframe, fixed before the test, and candle by candle over 250 candles of every series, everything recomputed without the later candles is identical. The test catches deliberate leaks | [Evidence](V2_2_EVIDENCE.md), extended after the verdict | Done | Verified |
-| 5 | A second implementation, written from the text of rule 1.0 by an author who has seen neither the reference code nor `structure.py`, gives the same conditions, zones and reactions on six assets fixed in advance. Every difference is explained; an unexplained one fails | [Specification](V2_2_INDEPENDENT_IMPLEMENTATION.md) and package ready; no implementation yet | Open | Rejected |
-| 6 | The automatic job adds the new candles by itself and recomputes what a corrected candle changes. Running it twice changes nothing | [Evidence](V2_2_OPERATION_AND_SCOPE.md); waits for the run of 18:10 with the new order | Open | Pending |
-| 7 | One report shows, per asset and timeframe: candles without enough history, first usable date, share of **all** the candles in each condition, reactions with high and ordinary volume, and the labels of little volume and perpetual contract; and the totals with and without the assets of little volume | [Evidence](V2_2_EVIDENCE.md), corrected after the rejection | Done | Rejected |
-| 8 | Visual review: charts of six assets on both timeframes, with dates fixed in advance and without any candle after the one judged. The owner looks at them and his answer is recorded. The comparison with TradingView was withdrawn by the owner on 2026-12-27. A remark never changes a parameter here: that needs a new rule version | [Charts](V2_2_VISUAL_REVIEW.html); the owner's approval is in the execution log | Done | Rejected |
-| 9 | No hit, miss, target reached or return is computed, 2026 included. No order, no paid service, V1 and governance flags unchanged | [Evidence](V2_2_OPERATION_AND_SCOPE.md) | Done | Pending |
+| 5 | A second implementation, written from the text of rule 1.0 by an author who has seen neither the reference code nor `structure.py`, gives the same conditions, zones and reactions on six assets fixed in advance. Every difference is explained; an unexplained one fails | [Specification](V2_2_INDEPENDENT_IMPLEMENTATION.md) and [result](V2_2_INDEPENDENT_RESULT.md) of a separate session whose isolation is not guaranteed: not claimed as met | Open | Rejected |
+| 6 | The automatic job adds the new candles by itself and recomputes what a corrected candle changes. Running it twice changes nothing | [Evidence](V2_2_OPERATION_AND_SCOPE.md), with the scheduled run of 18:10 | Done | Pending |
+| 7 | One report shows, per asset and timeframe: candles without enough history, first usable date, share of **all** the candles in each condition, reactions with high and ordinary volume, and the labels of little volume and perpetual contract; and the totals with and without the assets of little volume | [Evidence](V2_2_EVIDENCE.md), corrected after the rejection | Done | Verified |
+| 8 | Visual review: charts of six assets on both timeframes, with dates fixed in advance and without any candle after the one judged. The owner looks at them and his answer is recorded. The comparison with TradingView was withdrawn by the owner on 2026-12-27. A remark never changes a parameter here: that needs a new rule version | [Charts](V2_2_VISUAL_REVIEW.html); the owner's approval is in the execution log | Done | Verified |
+| 9 | No hit, miss, target reached or return is computed, 2026 included. No order, no paid service, V1 and governance flags unchanged | [Evidence](V2_2_OPERATION_AND_SCOPE.md) | Done | Verified |
 
 ## Audit record
 
@@ -112,14 +113,11 @@ latest row for a criterion applies.
 | --- | --- | --- | --- | --- |
 | 2026-12-27 | ChatGPT | 2, 4 | Verified | Round 1, commit `d3addd4`, relayed by Oscar. Zones, pivots and touches agree and the examples of the rule were worked by hand. The 1,126 recomputations are identical; asks for tests between the cut-off dates |
 | 2026-12-27 | ChatGPT | 1, 5, 7, 8 | Rejected | 1: candles with fewer than 150 earlier ones are not identified. 5: the author knew the reference code. 7: wrong denominator of the shares, and no counts with and without little volume. 8: the comparison with TradingView is not documented |
+| 2026-12-27 | ChatGPT | 1, 2, 3, 4, 7, 8, 9 | Verified | Round 3, commit `18302c0`, relayed by Oscar. 1: minimum history. 3: the owner's run on PostgreSQL and an independent recalculation. 7: reports, conditions and volume. 8: new definition and the approval recorded. 9: to be confirmed again at closure |
 
-Not in the table, because it has only two verdicts: criterion 3 was **Not verified**, since its persistence
-in PostgreSQL could not be checked, and the **scope was Rejected**: warm-up, independence and the test in time
-had to be made precise. Both are corrected above and wait for the second audit. A rejected criterion keeps
-its verdict here until the auditor gives another.
-
-**Round 2**, commit `44dee50`: Oscar relayed a summary, "Las correcciones críticas fueron verificadas", and the new
-findings. A summary is not a verdict on each criterion, so no row was added.
+Not in the table, because it has only two verdicts. Round 1: criterion 3 Not verified and scope Rejected. Round 2,
+commit `44dee50`: only a summary reached this record. **Round 3: scope Verified; F-07 and F-11 Verified; criteria 5 and 6 Not
+verified.** The board has no "Not verified", so criterion 5 goes on showing the rejection of round 1.
 
 ## Owner acceptance
 

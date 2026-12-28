@@ -7,7 +7,7 @@ Prepared by Claude (Build) on 2026-12-27, on the code delivered for round 3. No 
 | What is asked | Evidence | Kind |
 | --- | --- | --- |
 | New candles are added without anybody's help | Scheduled run of 2026-12-27 14:10 Costa Rica: 29 new candles, 29 rows of structure, 29 confirmed, `RESULT: OK` at 14:11:17. Log `logs/market_update.log` of the owner's Mac, outside Git | Real, **with the code before F-07** |
-| The same, with the order confirm, calculate | The run of 18:10 is the first one | **Pending** |
+| The same, with the order confirm, calculate | Scheduled run of 2026-12-27 18:10: 58 new candles, 29 of 4h and 29 daily (18:10:17); 58 confirmed (18:11:16); 58 rows of indicators (18:11:30); 58 of structure (18:11:57); `RESULT: OK, 29 assets up to date` (18:12:02). Same log | Real, with the code delivered |
 | A corrected candle: old values kept, everything that depends on it calculated again | `test_a_correction_is_seen_recorded_and_confirmed_later`, `test_structure_is_stored_and_kept_up_to_date` | Test |
 | While it is corrected, its series is not shown as definitive | `test_a_correction_hides_the_series_until_it_is_confirmed_and_calculated_again`, `test_confirmed_correction_is_not_shown_with_the_old_result` | Test |
 | Twice in a row changes nothing | `test_first_run_then_nothing_new`; and with 524,647 real candles on a disposable database, the second run wrote no row | Test and rehearsal |

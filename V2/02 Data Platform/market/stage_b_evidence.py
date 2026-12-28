@@ -4,6 +4,7 @@
 
 No network and no database. It writes V2/99 History/V2_1_STAGE_B_EVIDENCE.md. Needs pandas, pyarrow, numpy.
 """
+import gzip
 import hashlib
 import json
 import sys
@@ -29,6 +30,7 @@ FROZEN = {("BTCUSDT", "4h"): "4036617ba3f9531e80920322d4142bdd276d4097de9235bad3
           ("ETHUSDT", "4h"): "041cfd7a8a499575672b6d7f92dcb8ddb946a1ae5d39b116bf05f50046e8bfd0",
           ("ETHUSDT", "1d"): "3c7881721e0305fa3b9c95e7e28a51c0e275c7490e23fcacbc0c325fd95d6dda"}
 REQUIRED = {"4h": [71, 192, 82, 188], "1d": [11, 57, 10, 32]}
+INVENTORY = REPO / "data/curated/v2_evidence/v1_candle_versions.csv.gz"
 CORE = ("BTCUSDT", "ETHUSDT")
 SERIES = [(p, m, tf) for p, m in source.ASSETS for tf in ("4h", "1d")]
 
@@ -68,6 +70,36 @@ def versions():
                              f"{after.volume.iloc[-1]:.5f}" if len(after) else "none", f"{final:.5f}",
                              "V1's later version, equal to V2" if len(after) and after.volume.iloc[-1] == final else "V2; V1 never read it after its close" if not len(after) else "DIFFERENT"])
     return rows, summary, agree and len(rows) == 10 and not any(r[-1] == "DIFFERENT" for r in rows)
+
+
+def inventory():
+    """B4: every version of every candle of BTC and ETH that V1 holds, one row each, in a compressed CSV outside Git.
+    Returns its fingerprint, the counts, and the candles whose curated files received an early version."""
+    parts = []
+    for pair in CORE:
+        for tf, length in R.TIMEFRAMES.items():
+            new = v2(pair, tf).set_index("timestamp")[PRICES]
+            for store, files in (("raw", (V1.ROOT / "raw/binance" / pair / tf).rglob("*.parquet")), ("curated", (V1.ROOT / "curated/ohlcv" / pair / tf).glob("*.parquet"))):
+                d = V1.read(files, length)
+                final = new.reindex(d.timestamp).reset_index(drop=True)
+                d["same"] = (d[PRICES].reset_index(drop=True) == final).all(axis=1)
+                parts.append(d.assign(pair=pair, tf=tf, store=store))
+    d = pd.concat(parts, ignore_index=True).sort_values(["pair", "tf", "timestamp", "ingested_at", "store", "file"], kind="stable")
+    d["state"] = np.where(d.early, "early", "read after close")
+    # An early version is never canonical, even when its values turned out to be the final ones
+    d["canonical"] = np.where(d.early, "no", np.where(d.same, "yes, equal to V2's final candle", "DIFFERENT"))
+    d["opens_utc"], d["request_utc"] = d.timestamp.dt.strftime("%Y-%m-%d %H:%M"), d.ingested_at.dt.strftime("%Y-%m-%d %H:%M:%S")
+    names = ["pair", "tf", "opens_utc", *PRICES, "state", "canonical", "request_utc", "store", "run_id", "file"]
+    text = d[names].to_csv(index=False).encode()
+    INVENTORY.parent.mkdir(parents=True, exist_ok=True)
+    INVENTORY.write_bytes(gzip.compress(text, mtime=0))
+    key = ["pair", "tf", "timestamp"]
+    used = d[d.early & (d.store == "curated")].set_index(key).index.unique()      # an early version reached the curated files
+    shown = d.set_index(key).loc[used].reset_index()
+    shown = shown.groupby(["pair", "tf", "opens_utc", "state", "canonical", *PRICES], sort=False).agg(reads=("file", "size"), first=("request_utc", "min"), last=("request_utc", "max")).reset_index()
+    rows = shown[["pair", "tf", "opens_utc", *PRICES, "state", "canonical", "reads", "first", "last"]].values.tolist()
+    counts = d.groupby(["pair", "tf", "store", "state"]).agg(rows=("file", "size"), candles=("timestamp", "nunique")).reset_index().values.tolist()
+    return hashlib.sha256(text).hexdigest(), len(d), counts, rows, not (d.canonical == "DIFFERENT").any()
 
 
 def coverage():
@@ -163,6 +195,8 @@ def rebuild():
 
 def main():
     ten, reads, b4 = versions()
+    listed, versions_total, by_store, several, agreed = inventory()
+    b4 = b4 and agreed
     cover, holes, b5 = coverage()
     first, equal, b8 = formulas()
     prints, counts, eligible, b9 = baseline()
@@ -189,6 +223,22 @@ The ten candles known to be read wrongly by the first diagnostic. The canonical 
 close, and final after a second equal read.
 
 {table(["Pair", "Timeframe", "Opens", "Versions in V1", "Early", "Volume that was used", "Later version in V1", "Volume in V2", "Resolved with"], ten)}
+
+### Inventory of V1's versions, one by one
+
+The file `data/curated/v2_evidence/v1_candle_versions.csv.gz` has one row for each of the {versions_total:,} versions that V1
+holds of BTC and ETH, raw and curated: values, state, whether it is canonical, time of the request, run and file. It is
+outside Git, like all price data; the command at the top writes it again. Fingerprint of the uncompressed text:
+`{listed}`. V1 stores the time at which a run started, not the time of each request, so a version is called early when its
+run started before the close. V1's files grow with its two daily runs, so rows are added and none changes.
+
+{table(["Pair", "Timeframe", "Files", "State", "Versions", "Candles"], by_store)}
+
+V1 also downloads the candle that is still open at each run. Those early versions stay in its raw files; the curated ones,
+which are what gets used, received them only on 10 and 11 May 2026. Here are all the versions of the candles with an early
+version among the curated ones, equal versions together. The other early versions are in the inventory, one by one.
+
+{table(["Pair", "Timeframe", "Opens", "Open", "High", "Low", "Close", "Volume", "State", "Canonical", "Versions", "First run", "Last run"], several)}
 
 ## B5: coverage
 
