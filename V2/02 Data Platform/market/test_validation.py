@@ -12,10 +12,13 @@ MIN = timedelta(minutes=1)
 class Judge(unittest.TestCase):
     def setUp(self):
         """A perfect week-end: first run at 7:10 of the 28th, and all the scheduled ones after it."""
-        self.now = START + V.WINDOW + timedelta(hours=1)
+        self.build(START)
+
+    def build(self, start):
+        self.start, self.now = start, start + V.WINDOW + timedelta(hours=1)
         self.runs, self.work, self.candles, self.live, n = [], [], {}, [], 0
-        before = START - 3 * MIN - timedelta(days=3)
-        for t in [START - 3 * MIN, *V.slots(START, self.now)]:
+        before = start - 3 * MIN - timedelta(days=3)
+        for t in [start - 3 * MIN, *V.slots(start, self.now)]:
             self.runs.append(dict(run_id=n + 1, job="update", for_run=None, started=t, finished=t + 2 * MIN, status="ok"))
             self.runs.append(dict(run_id=n + 2, job="signals", for_run=n + 1, started=t + 2 * MIN, finished=t + 3 * MIN, status="ok"))
             for pair, tf in V.SERIES:
@@ -26,7 +29,7 @@ class Judge(unittest.TestCase):
             n, before = n + 2, t
 
     def verdict(self, **more):
-        a = dict(start=START, now=self.now, runs=self.runs, work=self.work, candles=self.candles, live=self.live, doubts=[]) | more
+        a = dict(start=self.start, now=self.now, runs=self.runs, work=self.work, candles=self.candles, live=self.live, doubts=[]) | more
         return V.judge(**a)
 
     def failed(self, text, **more):
@@ -139,6 +142,53 @@ class Judge(unittest.TestCase):
         runs = copy.deepcopy(self.runs)
         runs[0]["status"] = "failed"
         self.failed("run 1 (update) failed", runs=runs)
+
+    def test_the_first_run_read_every_series(self):
+        """Round 8, case 1: the run that opens the window without a proof that it read the 58 series."""
+        self.failed("run 2 (signals) read 0 of 58 series", work=[w for w in self.work if w["run_id"] != 2])
+        self.failed("run 2 (signals) read 57 of 58 series", work=[w | ({"read": False} if (w["run_id"], w["pair"], w["tf"]) == (2, "ADAUSDT", "4h") else {}) for w in self.work])
+
+    def early(self, i, minutes):
+        """The download of scheduled run i starts `minutes` before its time and ends after it, so it cannot have the last candles."""
+        runs, work, candles = copy.deepcopy(self.runs), copy.deepcopy(self.work), dict(self.candles)
+        slot = V.slots(self.start, self.now)[i - 1]
+        runs[2 * i]["started"] = slot - minutes * MIN
+        closed = max(V.closes("4h", slot - timedelta(hours=5), slot))
+        for w in work:
+            if w["run_id"] == runs[2 * i + 1]["run_id"] and w["through"] + V.LENGTH[w["tf"]] == closed:
+                w["through"] = w["after"]
+        return dict(runs=runs, work=work, candles={k: v for k, v in candles.items() if k[2] + V.LENGTH[k[1]] != closed})
+
+    def test_the_last_candles_are_asked_for_by_schedule(self):
+        """Round 8, case 2: the last run, of 18:10, starts at 17:55. The 58 candles that closed at 18:00 are missing."""
+        self.build(datetime(2026, 12, 27, 20, 24, tzinfo=V.HERE))           # the owner's window
+        self.assertEqual((self.verdict()[0], self.verdict()[2]["candles"], self.verdict()[2]["treated"]), ("PASSED", 406, 406))
+        case = self.early(10, 15)
+        self.assertEqual(len(self.candles) - len(case["candles"]), 58)
+        self.failed("is not final", **case)
+        self.assertEqual(self.verdict(**case)[2]["candles"], 406)
+        self.failed("no good run for 12-29 18:10", **case)
+        self.failed("no good run for 12-29 18:10", runs=case["runs"])       # even if the candles were there
+
+    def test_a_run_that_started_before_the_close_is_not_the_scheduled_one(self):
+        """In the middle of the window, where the next run repairs the data."""
+        runs = copy.deepcopy(self.runs)
+        runs[6]["started"] = V.slots(START, self.now)[2] - 15 * MIN          # 14:10 of the 28th, started at 13:55
+        self.failed("no good run for 12-28 14:10", runs=runs)
+
+    def test_a_candle_final_before_its_close(self):
+        key = next(k for k in self.candles if k[2] + V.LENGTH[k[1]] > START)
+        self.failed("final before it closed", candles=self.candles | {key: key[2] + timedelta(hours=1)})
+
+    def test_no_single_proof_can_be_missing(self):
+        """Each of the 406 candles, and each series of each run, taken away one by one."""
+        needed = [k for k in self.candles if k[2] + V.LENGTH[k[1]] > START]
+        self.assertEqual(len(needed), 406)
+        for k in needed:
+            self.assertEqual(self.verdict(candles={c: v for c, v in self.candles.items() if c != k})[0], "FAILED", k)
+        self.assertEqual(len(self.work), 11 * 58)
+        for i in range(len(self.work)):
+            self.assertEqual(self.verdict(work=self.work[:i] + self.work[i + 1:])[0], "FAILED", self.work[i])
 
     def test_series_not_read(self):
         self.failed("read 57 of 58 series", work=[w | ({"read": False} if (w["run_id"], w["pair"], w["tf"]) == (6, "XMRUSDT", "1d") else {}) for w in self.work])

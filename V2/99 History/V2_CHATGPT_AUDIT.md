@@ -1,7 +1,7 @@
-# V2 — Audit instructions for ChatGPT, round 8: the evaluator of the 48 hours
+# V2 — Audit instructions for ChatGPT, round 9: the evaluator of the 48 hours
 
-- Kept by Claude (Build). Round 8, 2026-12-27. This is the only file you need to open first.
-- Round 7 was on commit `3caaecd`; its verdicts are recorded in `V2_3_SIGNALS.md`. This round has one correction.
+- Kept by Claude (Build). Round 9, 2026-12-27. This is the only file you need to open first.
+- Round 8 was on commit `4c230ff`; its verdicts are recorded in `V2_3_SIGNALS.md`. This round has two corrections, both in the evaluator.
 - You are the independent auditor. Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 
 ## Rules for you
@@ -17,15 +17,14 @@
 
 **Criterion 9, the evaluator.** `market/validation.py`, functions `unsound` and `judge`; tests in `market/test_validation.py`.
 
-| Your case | Now | Test |
+| Your case of round 8 | Now | Test |
 | --- | --- | --- |
-| Signals 22 hours after the window | FAILED | `test_signals_long_after_the_window` |
-| Signals without a time of ending | FAILED | `test_signals_without_an_end` |
-| Signals before their download | FAILED | `test_signals_before_their_download` |
+| First run without proof of its series | FAILED | `test_the_first_run_read_every_series` |
+| 348 of 406 candles, the last run started before the close | FAILED | `test_the_last_candles_are_asked_for_by_schedule` |
 
-It also rejects ends before starts, times in the future, a second run of signals for one download, more than ten minutes between both, and a
-first run that is not sound. One earlier test had an impossible time in its own data and was corrected; it is explained in
-`V2_3_TESTS_AND_LIMITS.md`, "Correction after round 7".
+Added on the way: a run that starts before the candle that it has to bring is not the scheduled one, and a candle cannot be final before it
+closes. `test_no_single_proof_can_be_missing` takes away each candle and each reading, 1,044 cases, and none passes. The details are in
+`V2_3_TESTS_AND_LIMITS.md`, "Correction after round 8".
 
 Is there still a history of runs without the proof that criterion 9 asks for that gives PASSED?
 
@@ -36,7 +35,7 @@ python3 -B "V2/99 History/build_status_board.py" --check
 poetry run python -B "V2/02 Data Platform/market/test_validation.py"
 ```
 
-Expected: 17 OK.
+Expected: 22 OK.
 
 ## What to decide with the evidence, after 2026-12-29 at 20:54 Costa Rica
 

@@ -130,7 +130,7 @@ What it asks for is in `validation.py`. Time alone is never enough. The seven-da
 
 {table(["", ""], [["Signals activated", f"{when(activated)} UTC. It does not change"], ["Versions of signals.py", "; ".join(f"{v} since {when(t)}" for v, t in versions)],
     ["Window", f"{when(facts['start'])} to {when(facts['end'])} UTC, from {chosen}"], ["Scheduled runs in it", facts["scheduled"]],
-    ["Of those, due by now / good", f"{facts['due']} / {len(facts['good'])}"], ["Candles that closed, up to the last good run", facts["candles"]],
+    ["Of those, due by now / good", f"{facts['due']} / {len(facts['good'])}"], ["Candles that closed, up to the last scheduled run due by now", facts["candles"]],
     ["Final, and treated by the run tied to the download that confirmed them", facts["treated"]], ["Live decisions among them", facts["live"]]])}
 
 First run, where the window starts:

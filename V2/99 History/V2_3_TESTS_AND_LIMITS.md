@@ -7,7 +7,7 @@ Prepared by Claude (Build) on 2026-12-27. No verdict is given here.
 | File, in `market/` | Tests | What for |
 | --- | --- | --- |
 | `test_signals.py` | 26 OK | The hand-worked [examples](V2_3_EXAMPLES.md), random charts against the frozen reference, the record, the whole way from candles, and since round 6 what is shown while something is in doubt |
-| `test_validation.py` | 17 OK | The 48 hours: a perfect case passes, and each missing or impossible proof fails |
+| `test_validation.py` | 22 OK | The 48 hours: a perfect case passes, and each missing or impossible proof fails |
 | `test_update.py` | 14 OK | The job, now with the signals in it; one new |
 | `test_structure.py`, `test_indicators.py`, `test_market.py`, `test_condition_after.py`, `test_independent.py` | 20, 15, 9, 5 and 3 OK | Regression |
 | `check_structure.py` | 0 differences | `structure.py` version 3 adds a column. `V2_2_EVIDENCE.md` came out identical, byte by byte |
@@ -86,6 +86,23 @@ the impossible cases. Now it moves only the start of the download. The other ele
 
 **Not touched:** `signals.py`, `signals.sql`, `structure.py` and `update_market.py`, the same files as in commit `3caaecd`. The window of 48 hours
 and the seven-day test go on.
+
+## Correction after round 8
+
+Again the two cases of the auditor were written as tests first, and passed as he said:
+
+| Case | Why it passed | Now | Test |
+| --- | --- | --- | --- |
+| The run that opens the window has no proof of its series | Only later runs were asked for it | The 58 series, in the first run as well | `test_the_first_run_read_every_series` |
+| The last run starts at 17:55, before the close of 18:00: 348 of 406 candles | What was asked for depended on when the last download started | It depends on the schedule. The 406 are asked for, whatever run took place | `test_the_last_candles_are_asked_for_by_schedule`, on the owner's real window |
+
+Two holes of the same kind, found while correcting them: a run that starts before the candle that it has to bring no longer counts as the
+scheduled one, even if a later run repairs the data; and a candle cannot be final before it closes.
+
+To stop finding them one by one, `test_no_single_proof_can_be_missing` takes away each of the 406 candles and each of the 638 readings of a
+series, one at a time: none of the 1,044 cases passes.
+
+**Not touched:** the four files of the engine and of the job, the same as in `3caaecd`. The earlier 17 tests pass without a change in what they ask.
 
 ## Known limits
 

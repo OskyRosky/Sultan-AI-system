@@ -3,13 +3,15 @@
 It asks for proof and not for absence of errors. Passing needs all of this in a window of 48 hours:
 
   runs      each scheduled run (install_job.TIMES, the owner's schedule) started within 30 minutes of its time, or was
-            already going because the Mac had just been switched on, ended well, and has its own run of signals, tied to it by `for_run`, that ended well too
+            already going because the Mac had just been switched on, but never before the candle that it has to bring closed;
+            it ended well, and has its own run of signals, tied to it by `for_run`, that ended well too
   order     each download and its signals follow one another in time: the download starts and ends, the signals start within
             ten minutes and end, all of it recorded, not in the future, and before the window closes. A download that starts
             in the window has until 30 minutes after it to finish with its signals
-  candles   every 4h and daily candle of the 29 assets that closed in the window up to the last scheduled run is final,
+  candles   every 4h and daily candle of the 29 assets that closed in the window up to the time of the last scheduled run,
+            whatever run took place, is final,
             and the run of signals that treated it is the one tied to the download that confirmed it
-  series    each run of signals read the 58 series
+  series    each run of signals read the 58 series, the one that opens the window included
   signals   each live signal was decided by the run that treated its candle
   now       no series is out of date, and nothing recorded is in doubt
 
@@ -113,7 +115,8 @@ def judge(start, now, runs, work, candles, live, doubts):
             problems.append(f"run {r['run_id']} (signals) {'failed' if r['status'] == 'failed' else 'did not end'}")
     good, used = [], set()
     for t in done:
-        found = [r for n, r in updates.items() if n in pairs and n not in used and r["started"] <= t + MARGIN and r["finished"] >= t]
+        closed = max(closes("4h", t - timedelta(hours=5), t))
+        found = [r for n, r in updates.items() if n in pairs and n not in used and closed <= r["started"] <= t + MARGIN and r["finished"] >= t]
         if found:
             good.append((t, found[0]))
             used.add(found[0]["run_id"])
@@ -122,14 +125,15 @@ def judge(start, now, runs, work, candles, live, doubts):
     by_run = {}
     for w in work:
         by_run.setdefault(w["run_id"], []).append(w)
-    for r in inside:
-        if r["job"] == "signals" and r["status"] == "ok":
+    behind = [s for r in inside if r["job"] == "update" for s in tied.get(r["run_id"], [])] + ([initial[1]] if initial else [])
+    for r in {r["run_id"]: r for r in [*inside, *behind]}.values():
+        if r["job"] == "signals" and r["status"] == "ok" and not (going(r) and r["run_id"] not in by_run):
             if r["for_run"] is None and any(w["read"] and w["through"] != w["after"] for w in by_run.get(r["run_id"], [])):
                 problems.append(f"run {r['run_id']} (signals) treated candles and is not tied to a download")      # by hand, and it added something
             read = {(w["pair"], w["tf"]) for w in by_run.get(r["run_id"], []) if w["read"]}
             if read != set(SERIES):
                 problems.append(f"run {r['run_id']} (signals) read {len(read & set(SERIES))} of {len(SERIES)} series")
-    last = max((r["started"] for _, r in good), default=start)
+    last = done[-1] if done else start                       # by the schedule: a late or missing run does not ask for less
     first_treated, treated = {}, 0
     download_of = {s["run_id"]: updates[n] for n in updates for s in tied.get(n, []) if s["status"] == "ok"}
     sound = {s["run_id"] for s in pairs.values()}
@@ -145,6 +149,8 @@ def judge(start, now, runs, work, candles, live, doubts):
         name = f"{pair} {tf} {t:%m-%d %H:%M}"
         if confirmed is None:
             missing.append(f"{name} is not final")
+        elif confirmed < t + LENGTH[tf]:
+            missing.append(f"{name} was final before it closed")
         elif run is None:
             missing.append(f"{name} was not treated by any run of signals")
         else:
