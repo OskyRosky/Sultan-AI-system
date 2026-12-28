@@ -111,6 +111,13 @@ def main():
         s = tied.get(r["run_id"])
         listed.append([r["run_id"], when(r["started"]), f"{slots[r['run_id']]:%m-%d %H:%M}" if r["run_id"] in slots else "not scheduled", r["status"],
                        s["run_id"] if s else "none", s["status"] if s else "—", f"{treated[s['run_id']]:,}" if s else 0])
+    initial = "None found."
+    if facts["initial"]:
+        said = dict(ask(db, "SELECT run_id, message FROM market.runs WHERE run_id = ANY(%s)", [r["run_id"] for r in facts["initial"]]))
+        size = ask(db, "SELECT count(*), sum(candles) FROM market.signal_work WHERE run_id = %s AND read", facts["initial"][1]["run_id"])[0]
+        initial = table(["Run", "Job", "Tied to", "Started, UTC", "Ended, UTC", "Status", "What it said"],
+                        [[r["run_id"], r["job"], r["for_run"] or "—", when(r["started"], True), when(r["finished"], True), r["status"], said[r["run_id"]] or "—"] for r in facts["initial"]])
+        initial += f"\n\nSeries read: {size[0]}. Candles treated: {size[1] or 0:,}."
     ok = {"record as from zero": not wrong, "58 states": sum(s[3] for s in states) == 58, "only grows": blocked == 6, "explained": not incomplete}
     (HERE / "V2_3_OPERATION.md").write_text(f"""# V2.3 evidence: the record and the daily job
 
@@ -125,6 +132,10 @@ What it asks for is in `validation.py`. Time alone is never enough. The seven-da
     ["Window", f"{when(facts['start'])} to {when(facts['end'])} UTC, from {chosen}"], ["Scheduled runs in it", facts["scheduled"]],
     ["Of those, due by now / good", f"{facts['due']} / {len(facts['good'])}"], ["Candles that closed, up to the last good run", facts["candles"]],
     ["Final, and treated by the run tied to the download that confirmed them", facts["treated"]], ["Live decisions among them", facts["live"]]])}
+
+First run, where the window starts:
+
+{initial}
 
 Problems: {"none" if not problems else ""}
 {chr(10).join(f"- {p}" for p in problems)}

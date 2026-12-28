@@ -7,7 +7,7 @@ Prepared by Claude (Build) on 2026-12-27. No verdict is given here.
 | File, in `market/` | Tests | What for |
 | --- | --- | --- |
 | `test_signals.py` | 26 OK | The hand-worked [examples](V2_3_EXAMPLES.md), random charts against the frozen reference, the record, the whole way from candles, and since round 6 what is shown while something is in doubt |
-| `test_validation.py` | 12 OK | The 48 hours: a perfect case passes, and each missing proof fails |
+| `test_validation.py` | 17 OK | The 48 hours: a perfect case passes, and each missing or impossible proof fails |
 | `test_update.py` | 14 OK | The job, now with the signals in it; one new |
 | `test_structure.py`, `test_indicators.py`, `test_market.py`, `test_condition_after.py`, `test_independent.py` | 20, 15, 9, 5 and 3 OK | Regression |
 | `check_structure.py` | 0 differences | `structure.py` version 3 adds a column. `V2_2_EVIDENCE.md` came out identical, byte by byte |
@@ -65,6 +65,27 @@ had is different: the breakdown was added. `structure.py`, `condition_after.py` 
 
 **Found while rehearsing the update** from the version installed on the owner's Mac: the old views could not be replaced, and one query took
 20 seconds. Both corrected, with a test for the first.
+
+## Correction after round 7
+
+`validation.py` trusted the status of a run and the tie between download and signals, and did not look at the times. The three cases of the
+auditor were written as tests first; they passed as he said, and now they fail:
+
+| Case | Said | Says | Test |
+| --- | --- | --- | --- |
+| Signals 22 hours after the window | PASSED | FAILED | `test_signals_long_after_the_window` |
+| Signals without a time of ending | PASSED | FAILED | `test_signals_without_an_end` |
+| Signals before their download, or while it was going | PASSED | FAILED | `test_signals_before_their_download` |
+
+The three are tried on every scheduled run, not on one. Now each pair must have both ends recorded, in order, not in the future, with the
+signals started within ten minutes of the end of the download, one run of signals for each download, and everything ended when the window
+closes. The run that opens the window is judged as well: `test_the_first_run`, `test_other_impossible_times`.
+
+One of the twelve earlier tests changed: the one of the Mac switched on at 7:08 moved the signals to before the end of their download, one of
+the impossible cases. Now it moves only the start of the download. The other eleven are the same.
+
+**Not touched:** `signals.py`, `signals.sql`, `structure.py` and `update_market.py`, the same files as in commit `3caaecd`. The window of 48 hours
+and the seven-day test go on.
 
 ## Known limits
 

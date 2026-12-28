@@ -2,8 +2,8 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: audited by ChatGPT on 2026-12-27, round 6. **Returned:** 6 criteria Verified, 3 Not verified and 6 Rejected. Corrected the same
-  day and waiting for round 7; criteria 3, 6, 8, 9 and 10 also need 48 hours of operation
+- Status: audited by ChatGPT on 2026-12-27, round 7: criterion 11 Verified, 9 Rejected and corrected, the rest of the corrections Not verified
+  until there is evidence from the database. In operation since 20:24 Costa Rica of that day; the 48 hours end on 2026-12-29 at 20:24
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen: section 1, the "Screen" row of section 2 and the labels of section 7
 
@@ -174,6 +174,8 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | 2 | `structure.py` version 3 with `condition_after`; `signals.py`. On 524,618 real candles: 3,129 signals issued and 856 silenced, none different from the frozen reference; BTC and ETH before 2026: 111, 115, 15 and 11. [Evidence](V2_3_EVIDENCE.md) |
 | 2026-12-27 | 3 and 4 | `signals.sql` and last step of `update_market.py`. Rehearsed on a disposable PostgreSQL from the present state of the owner's database: first run 1 second, second run nothing new. Installed in the working copy at 19:04, between two runs. [Tests](V2_3_TESTS_AND_LIMITS.md) |
 | 2026-12-27 | — | Round 6: the six rejected criteria corrected. Views that check the candles at the moment of reading; `signal_validity`; inputs and work of each run; `validation.py` for the 48 hours; breakdown by volume. `signals.py` version 2. The calculation did not change: same signals, same figures. Installed at 20:18, between two runs. The 48 hours count from the first run of version 2; the activation of the signals is not moved. [Tests](V2_3_TESTS_AND_LIMITS.md) |
+| 2026-12-27 | 4 and 5 | First run on the owner's Mac, `update_market.py` by hand, reported by Oscar with its output: started at 20:23:23 and ended at 20:24:17 Costa Rica; 29 assets, 524,705 candles, none new; 3,129 historical issued and 856 silenced; `RESULT: OK`. It opens the window of 48 hours. Run numbers and times of the database: in `V2_3_OPERATION.md` when he runs `signals_evidence.py` |
+| 2026-12-27 | — | Round 7: `validation.py` now checks the order in time of each download and its signals. The signal engine was not touched, so the window goes on. [Tests](V2_3_TESTS_AND_LIMITS.md) |
 
 ## Gates
 
@@ -203,7 +205,7 @@ or Rejected and must match the audit record. All are mandatory.
 | 8 | Each of the 58 series always shows one state: bullish, bearish, both, or no confirmed signal with its reason, among them silenced, ordinary volume, condition that does not allow it, no reaction, not enough history and no definitive candle | Tests ready; waits for the owner's database | Open | Rejected |
 | 9 | Live for at least 48 hours, with proof and not only with time passed: every scheduled run took place and ended well, each run of signals is tied to its download and read the 58 series, every candle that closed is final and was treated by the run tied to the download that confirmed it, no run failed and nothing is out of date. No activity fails. If no signal appears, that is said, and the complete path is shown on a disposable database | 48 hours of operation | Open | Rejected |
 | 10 | The collection is not affected: 29 assets up to date in every run, and a deliberate failure of the new step leaves candles, confirmations and structure as they were and is noticed | Tests ready; waits for the 48 hours | Open | Pending |
-| 11 | One report with the counts per asset, timeframe, side and year: issued, silenced and withdrawn; with and without little volume; Monero apart; and the notice of survivorship bias, without any claim about the mandate | [Evidence](V2_3_EVIDENCE.md) | Done | Rejected |
+| 11 | One report with the counts per asset, timeframe, side and year: issued, silenced and withdrawn; with and without little volume; Monero apart; and the notice of survivorship bias, without any claim about the mandate | [Evidence](V2_3_EVIDENCE.md) | Done | Verified |
 | 12 | No hit, miss, target reached, return or probability is computed, 2026 included. No order, no spending. Rule 1.0, V1 and the governance flags unchanged | [Limits](V2_3_TESTS_AND_LIMITS.md) | Done | Verified |
 | 13 | The condition after the close, with the ATR that includes the candle, equals the frozen reference: on 250 consecutive candles of each of the 58 series and on every candle where the older ATR gives another result. A test fails with the older ATR. The values verified in V2.2 do not change | [Evidence](V2_3_EVIDENCE.md) | Done | Verified |
 | 14 | Daily context: each of the five lines has a test, and also a publication at 00:00 UTC, a daily signal silenced and one withdrawn, a missing day with an older one available, and a day confirmed after the 4h signal. Where lines 1 and 2 do not apply, the label equals `daily_context` and `agreement` of the frozen reference on every 4h signal of the 29 assets | [Evidence](V2_3_EVIDENCE.md), [tests](V2_3_TESTS_AND_LIMITS.md) | Done | Rejected |
@@ -218,8 +220,12 @@ latest row for a criterion applies.
 | --- | --- | --- | --- | --- |
 | 2026-12-27 | ChatGPT | 1, 2, 4, 5, 12, 13 | Verified | Round 6, commit `7b1bc9f`, relayed by Oscar. Reproduced: 524,618 candles, 3,129 issued and 856 silenced, no difference; 561 recomputations; 17,241 conditions after the close; `V2_3_EVIDENCE.md` identical |
 | 2026-12-27 | ChatGPT | 7, 8, 9, 11, 14, 15 | Rejected | 7 and 14: a context and a volume that lost their confirmation kept their labels without a warning. 8 and 15: a signal could look valid between a correction and its calculation. 9: the check could pass by time alone. 11: incomplete breakdown by volume |
+| 2026-12-27 | ChatGPT | 11 | Verified | Round 7, commit `3caaecd`, relayed by Oscar. The 845 lines of the CSV reproduced, all identical |
+| 2026-12-27 | ChatGPT | 9 | Rejected | Round 7. `validation.py` passed with signals 22 hours after the window, without a time of ending, or before their download |
 
-Not in the table, because it has only two verdicts: criteria 3, 6 and 10 are **Not verified**; they lack evidence from the operation.
+Not in the table, because it has only two verdicts. Round 6: criteria 3, 6 and 10 Not verified. **Round 7: criteria 3, 6, 7, 8, 10, 14 and 15
+Not verified**, until there is evidence from PostgreSQL and from the operation. The corrections of 7, 8, 14 and 15 are recognized as made; the board
+has no "Not verified", so those four go on showing the rejection of round 6.
 
 ## Owner acceptance
 

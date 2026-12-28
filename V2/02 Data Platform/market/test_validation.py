@@ -63,8 +63,7 @@ class Judge(unittest.TestCase):
     def test_a_run_already_going_at_its_time_counts(self):
         """The Mac is switched on at 7:08: the run of the login covers 7:10, because launchd does not start two."""
         runs = copy.deepcopy(self.runs)
-        for r in runs[12:14]:
-            r["started"] -= 1.5 * MIN
+        runs[12]["started"] -= 1.5 * MIN
         self.assertEqual(self.verdict(runs=runs)[0], "PASSED")
 
     def test_failed_and_unfinished_runs(self):
@@ -94,6 +93,52 @@ class Judge(unittest.TestCase):
         stale = [w | ({"through": w["after"]} if w["pair"] == "BTCUSDT" and w["tf"] == "4h" and w["run_id"] > 4 else {}) for w in self.work]
         self.failed("was not treated by any run", work=stale)
         self.failed("was not treated by any run", work=[w for w in self.work if w["run_id"] == 2])
+
+    def test_signals_long_after_the_window(self):
+        """Round 7, case 1: signals 22 hours after the end."""
+        for i in range(3, len(self.runs), 2):
+            runs = copy.deepcopy(self.runs)
+            runs[i]["started"] = START + V.WINDOW + timedelta(hours=22)
+            runs[i]["finished"] = runs[i]["started"] + MIN
+            self.failed("after its download ended", runs=runs, now=START + timedelta(days=4))
+
+    def test_signals_without_an_end(self):
+        """Round 7, case 2: marked as good and without a time of ending."""
+        for i in range(1, len(self.runs)):                                  # downloads as well
+            runs = copy.deepcopy(self.runs)
+            runs[i]["finished"] = None
+            self.failed("has no time of ending", runs=runs)
+
+    def test_signals_before_their_download(self):
+        """Round 7, case 3: calculated before the download that they are tied to, or while it was going."""
+        for i in range(3, len(self.runs), 2):
+            for start in (-60 * MIN, -MIN):                                 # its own time is two minutes after the download started
+                runs = copy.deepcopy(self.runs)
+                runs[i]["started"] += start
+                runs[i]["finished"] += start
+                self.failed("before its download ended", runs=runs)
+
+    def test_other_impossible_times(self):
+        def change(i, **values):
+            runs = copy.deepcopy(self.runs)
+            runs[i] |= values
+            return runs
+        good = self.runs[5]
+        self.failed("ends before it starts", runs=change(5, finished=good["started"] - MIN))
+        self.failed("ends before it starts", runs=change(4, finished=self.runs[4]["started"] - MIN))
+        self.failed("is in the future", runs=change(5, finished=self.now + MIN))
+        self.failed("after its download ended", runs=change(5, started=good["started"] + 11 * MIN, finished=good["finished"] + 11 * MIN))
+        self.failed("more than one run of signals", runs=[*self.runs, dict(good, run_id=97)])
+        self.failed("before the download", runs=change(5, run_id=2.5))
+        self.assertEqual(self.verdict(runs=change(5, started=self.runs[4]["finished"]))[0], "PASSED")      # just when it ends is right
+
+    def test_the_first_run(self):
+        """The window starts inside a run of signals, and that one has to be sound as well."""
+        self.assertEqual(self.verdict()[2]["initial"], (self.runs[0], self.runs[1]))
+        self.failed("does not start in a run of signals", runs=self.runs[2:])
+        runs = copy.deepcopy(self.runs)
+        runs[0]["status"] = "failed"
+        self.failed("run 1 (update) failed", runs=runs)
 
     def test_series_not_read(self):
         self.failed("read 57 of 58 series", work=[w | ({"read": False} if (w["run_id"], w["pair"], w["tf"]) == (6, "XMRUSDT", "1d") else {}) for w in self.work])
