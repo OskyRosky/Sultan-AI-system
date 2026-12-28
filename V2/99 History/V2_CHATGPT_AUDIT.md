@@ -1,7 +1,7 @@
-# V2 — Audit instructions for ChatGPT, round 4
+# V2 — Audit instructions for ChatGPT, round 5
 
-- Kept by Claude (Build). Round 4, 2026-12-27. This is the only file you need to open first.
-- Round 3 was on commit `18302c0`; its verdicts are recorded. This round is short: four points and one scope.
+- Kept by Claude (Build). Round 5, 2026-12-27. This is the only file you need to open first.
+- Round 4 was on commit `27bc92d`; its verdicts are recorded. This round has two points, and two more if the owner approves.
 - You are the independent auditor. Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 
 ## Rules for you
@@ -10,7 +10,8 @@
 2. Run only the commands below. Never point a test at `sultan_ai`.
 3. Do not look at what price did after a reaction or signal. That belongs to V2.4.
 4. If you cannot check something, answer "Not verified" and say what is missing.
-5. Do not repeat what is already Verified.
+5. Do not repeat what is already Verified. `market/structure.py`, `derived.py`, `schema.sql` and `update_market.py` have not changed since
+   round 4, and `independent/implementation.py` is as its author delivered it.
 
 ## What to decide
 
@@ -18,13 +19,13 @@ Documents are in `V2/99 History/`; code in `V2/02 Data Platform/`.
 
 | # | Point | Where |
 | --- | --- | --- |
-| 1 | **B2.** The V2.2 report now says that its results support no claim about D1's universe or the mandate | `V2_2_EVIDENCE.md`, first paragraph; `market/check_structure.py` |
-| 2 | **B4.** Inventory of V1's versions of BTC and ETH, one row each, with state and canonical version | `V2_1_STAGE_B_EVIDENCE.md`, B4; `market/stage_b_evidence.py`, `inventory()`; file `data/curated/v2_evidence/v1_candle_versions.csv.gz` |
-| 3 | **V2.2 criterion 6.** Scheduled run of 18:10 with the code delivered | `V2_2_OPERATION_AND_SCOPE.md`; `logs/market_update.log` |
-| 4 | **V2.2 criterion 5.** A second implementation agrees, but its isolation is not guaranteed. Judge it only if the owner's approval of the new text is in the decision log. Is the explanation of the 10,134 rows right? | `V2_2_INDEPENDENT_RESULT.md`; `independent/` |
-| 5 | **Finding F-12**, by Build: the stored condition is the one that judges the candle, not the one after its close. Does it change any verdict on criteria 1 to 4? | Same document |
-| 6 | **A3**, only if the owner's approval is in the decision log | `V2_1_STAGE_A_REPORT.md`, "Proposed closure" |
-| 7 | **Scope of V2.3**: does it follow rule 1.0? Are criteria 1 to 12 testable and enough? Decisions S-1 to S-3 | `V2_3_SIGNALS.md` |
+| 1 | **F-12.** You were right: the cause is the ATR. 568 candles of 114,207 differ because the other program leaves the closed candle out; with its same ATR, none. The right calculation equals the frozen reference. It is not in the daily job: storing it belongs to V2.3 | `V2_2_INDEPENDENT_RESULT.md`; `market/condition_after.py`, `market/test_condition_after.py`, `market/independent.py`, `explain()` |
+| 2 | **Scope of V2.3**, second version: the two conditions, the order of the daily context, missing and corrected candles, criteria 4, 6, 7 and 13 to 15, and decision S-4 | `V2_3_SIGNALS.md` |
+| 3 | **V2.2 criterion 5**, only if the owner's approval of the new text is in the decision log | `V2_2_INDEPENDENT_RESULT.md` |
+| 4 | **A3**, only if the owner's approval is in the decision log | `V2_1_STAGE_A_REPORT.md`, "Proposed closure" |
+
+Questions for point 2: is the label of the daily context the same as in section 7 of rule 1.0 wherever the rule is explicit? Is the silence
+after a correction well defined in every case? Is there a situation without an answer?
 
 ## Commands, all offline
 
@@ -32,13 +33,11 @@ Documents are in `V2/99 History/`; code in `V2/02 Data Platform/`.
 git log --oneline -1
 git status --short
 python3 -B "V2/99 History/build_status_board.py" --check
-poetry run python -B "V2/02 Data Platform/market/stage_b_evidence.py"
-poetry run python -B "V2/02 Data Platform/market/independent.py" compare
+poetry run python -B "V2/02 Data Platform/market/test_condition_after.py"
 poetry run python -B "V2/02 Data Platform/market/independent.py" explain
 ```
 
-The second to last ends in `RESULT: DIFFERENT OR INCOMPLETE`, only in the column `condition`; the last one explains it. The fourth
-rewrites `V2_1_STAGE_B_EVIDENCE.md` with the candles of the moment.
+Expected: 5 tests OK; `RESULT: EXPLAINED`, in about half a minute.
 
 ## Format of your answer
 
@@ -52,7 +51,7 @@ Use Verified, Rejected or Not verified. Then new findings, most serious first, w
 | What | Who |
 | --- | --- |
 | Approve or refuse: closure of A3; new text of criterion 5 | Oscar |
-| Accept V2.2, decide S-1 to S-3 and authorize V2.3 | Oscar, after this audit |
+| Accept V2.2, decide S-1 to S-4 and authorize V2.3 | Oscar, after this audit |
 | B6, B7 and the end of B13 | Calendar: 2027-01-03, 18:00 Costa Rica |
 | Finding P-02, a repeated identifier | Oscar |
 | F-08, F-09 | Deferred with D1's universe |

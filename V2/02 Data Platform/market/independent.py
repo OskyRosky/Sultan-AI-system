@@ -143,32 +143,39 @@ def compare():
 
 
 def explain():
-    """The other author's column `condition` is the one after the close; ours is the one that judges the candle.
-    His program follows both. Compare each with its equal: ours, and the frozen reference cut at that candle."""
+    """Why the other author's column `condition` differs. A candle has two conditions: the one that judges it, which is
+    ours, and the one after its close, which is his. He took the ATR without the closed candle for the second."""
     sys.path[:0] = [str(REPO / "V2/02 Data Platform/independent"), str(REPO / "V2/99 History")]
     import diagnostic_d2_signal_rules as R
     import implementation
+    from condition_after import after_close
     words = {"alza": "rising", "baja": "falling", "lateral": "ranging", "indeterminada": "indeterminate"}
-    rows = judged = moved = seen = after = 0
+    n = Counter()
     for pair, tf in SERIES:
         d = pd.read_csv(FOLDER / "input" / f"{pair}_{tf}.csv")
         trace = []
         implementation.run(list(d[list(INPUT)].itertuples(index=False, name=None)), trace)
-        mine = ours(pair, tf).condition
+        judged, good, old = ours(pair, tf).condition, after_close(d, tf), after_close(d, tf, updated_atr=False)
         d["timestamp"] = pd.to_datetime(d.open_time_utc, utc=True)
-        later = [t for t in range(structure.HISTORY, len(d)) if trace[t][0] != trace[t][1]]
-        rows, moved = rows + len(d) - structure.HISTORY, moved + len(later)
-        judged += sum(mine[t] != trace[t][0] for t in range(structure.HISTORY, len(d)))
-        chosen = random.Random(7)
-        for t in chosen.sample(later, 12) + chosen.sample(range(structure.HISTORY, len(d)), 12):
-            state = words[R.structure(R.Series(d.iloc[:t + 1].reset_index(drop=True)), R.CORRECTED)[-1]["state"]]
-            seen += 1
-            if state != trace[t][1]:
-                after += 1
-                print(f"{pair} {tf} {d.open_time_utc[t]}: reference {state}, theirs {trace[t][1]}")
-    print(f"{rows} candles. Condition that judges the candle: {judged} differ. It changes at the close, by a new pivot, in {moved}.")
-    print(f"Condition after the close, against the reference: {after} of {seen} sampled candles differ")
-    return bool(judged)
+        every = range(structure.HISTORY, len(d))
+        by_atr = [t for t in every if good[t] != trace[t][1]]
+        n["candles"] += len(every)
+        n["judged"] += sum(judged[t] != trace[t][0] for t in every)
+        n["his moments"] += sum(trace[t][0] != trace[t][1] for t in every)
+        n["moments"] += sum(judged[t] != good[t] for t in every)
+        n["old atr"] += sum(old[t] != trace[t][1] for t in every)
+        n["by atr"] += len(by_atr)
+        for t in {*by_atr, *random.Random(11).sample(every, 30)}:
+            state = R.structure(R.Series(d.iloc[:t + 1].reset_index(drop=True)), R.CORRECTED)[-1]["state"]
+            n["checked"] += 1
+            n["reference"] += words[state] != good[t]
+    print(f"{n['candles']} candles. Condition that judges the candle: {n['judged']} differ.")
+    print(f"His condition after the close is not the one that judges in {n['his moments']}; with the right ATR they would be {n['moments']}.")
+    print(f"After the close, his against ours: {n['by atr']} differ with the ATR that includes the candle, {n['old atr']} with the one that does not.")
+    print(f"Ours against the frozen reference, those {n['by atr']} and 30 more of each series: {n['reference']} of {n['checked']} differ.")
+    ok = not (n["judged"] or n["old atr"] or n["reference"])
+    print("RESULT:", "EXPLAINED" if ok else "NOT EXPLAINED")
+    return not ok
 
 
 if __name__ == "__main__":

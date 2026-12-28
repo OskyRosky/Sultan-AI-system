@@ -265,13 +265,13 @@ is withdrawn. ChatGPT has not reviewed the new text.
 ### Stage B: where each piece of evidence is
 
 Every row above stays Open: the board accepts no Done in Stage B before its formal row. This table says what
-is ready. The last column repeats the verdicts of round 3, commit `18302c0`, which enter the table above with the formal row.
+is ready. The last column repeats the verdicts of round 3, commit `18302c0`, and round 4, commit `27bc92d`, which enter the table above with the formal row.
 
-| # | Evidence | State | ChatGPT, round 3 |
+| # | Evidence | State | ChatGPT |
 | --- | --- | --- | --- |
 | B1 | [Asset list](V2_1_ASSET_LIST.md) | Ready | Verified |
-| B2 | The notice is in the [coverage](../02%20Data%20Platform/candles/COVERAGE.md), [Stage B](V2_1_STAGE_B_EVIDENCE.md) and [V2.2](V2_2_EVIDENCE.md) evidence, and in the scripts that write them | Ready | **Rejected**; corrected after it |
-| B4 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md): the ten candles, and the inventory of V1's 171,732 versions one by one. States of every candle: [database](V2_1_STAGE_B_DATABASE.md) | Ready | Not verified; inventory added after it |
+| B2 | The notice is in the [coverage](../02%20Data%20Platform/candles/COVERAGE.md), [Stage B](V2_1_STAGE_B_EVIDENCE.md) and [V2.2](V2_2_EVIDENCE.md) evidence, and in the scripts that write them | Ready | Verified, round 4 |
+| B4 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md): the ten candles, and the inventory of V1's 171,732 versions one by one. States of every candle: [database](V2_1_STAGE_B_DATABASE.md) | Ready | Verified, round 4 |
 | B5 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md), counted twice; age and state: [database](V2_1_STAGE_B_DATABASE.md) | Ready | Verified |
 | B6, B7 | `punctuality.py`, on 2027-01-03 after 18:40 Costa Rica | Calendar | Waits for the week |
 | B8 to B11 | [Stage B evidence](V2_1_STAGE_B_EVIDENCE.md) | Ready | Verified, the four |
@@ -383,7 +383,8 @@ document belong to criterion 7 of V2.0.
 | 2026-12-27 | ChatGPT | A1, A4, A5 | Verified | Round 1, commit `d3addd4`, relayed by Oscar. A1: 33,690 4h candles expected, 10 missing, none daily; the holes must not be called exchange-wide. A4: seven days, two reads 61.4 seconds apart, mean 1,776,317,962.47 USDT. A5: the results support the partial conclusion; asks to separate published from demonstrated access |
 
 Round 3, commit `18302c0`: A3 Not verified, "Evidencia parcial válida", waits for the owner's formal approval. The Stage B verdicts
-are in "Stage B: where each piece of evidence is".
+are in "Stage B: where each piece of evidence is". Round 4, commit `27bc92d`: B2 Verified; B4 Verified, with the 171,732 versions intact and
+32 more, added by V1's own run of 18:05; A3 Not verified, its corrected text is adequate and waits for the owner.
 
 Not in the table, because it has only two verdicts. **A3: Not verified.** It is accepted as partial evidence, not
 as a validated reconstruction of D1. **B6 and B7: Objection** to the evaluator, not to the schedule or to the
