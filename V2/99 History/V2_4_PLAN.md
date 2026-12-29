@@ -145,5 +145,5 @@ Expected result and test are in [the scope](V2_4_EVALUATION.md), "How each crite
 | 13 | Open | `test_database.py` | The examples of E-5, states, classes, sums and corrections, on PostgreSQL with the real tables of the engine | Yes, invented | The design, round 14. Not the code | Its audit; to be connected to the daily job |
 | 14 | Open | `V2_4_RUNS.csv` | The same bytes from another process. A correction keeps the original | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | The real run |
 
-**Nothing is accepted: 0 of 14.** Steps 1, 2 and 6 of the scope are built, and step 3 waits for the audit. The code is in an isolated workspace, `Trading/sultan-evaluation-v2`, and not in this repository. Its audit begins with
-`workspace/V2/99 History/V2_4_REGISTRATION_HANDOFF.md` of that folder, which answers ChatGPT's audit of version 1. Version 1 stays in `Trading/sultan-evaluation`.
+**Nothing is accepted: 0 of 14.** Steps 1, 2 and 6 of the scope are built, and step 3 waits for the audit. The code is in an isolated workspace, `_local/archive/sultan-evaluation-v2`, which Git ignores. Its audit begins with
+`workspace/V2/99 History/V2_4_REGISTRATION_HANDOFF.md` of that folder, which answers ChatGPT's audit of version 1. Version 1 stays in `_local/archive/sultan-evaluation-v1`.

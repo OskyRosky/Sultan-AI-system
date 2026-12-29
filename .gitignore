@@ -45,3 +45,6 @@ V1/02 Data Platform/logs/ohlcv_reconciliation/*
 secrets/
 *.pem
 *.key
+
+# Local area: orchestrator, workspaces, evidence and archive
+/_local/
