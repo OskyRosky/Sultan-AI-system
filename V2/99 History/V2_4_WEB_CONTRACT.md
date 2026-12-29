@@ -25,6 +25,10 @@ It is apart from `market`. Nobody has permission on it but its owner and, to rea
 | `followup` | Each version of each new signal | `signal_id`, P, I, end of the window, D, `state`, `class`, `outcome`, `outcome_revised`, `marks`, `at`, `run`, `reason` |
 | `limits` | Each limit that has to be read with the results | `version`, `order`, `text` |
 
+**Every row of `comparisons`, `shares`, `sensitivity`, `limits` and `followup` has its `version`**, which has to exist in `versions`, and every answer of a function gives it. `followup` has its own versions: a new signal is not part of the evaluation of the past.
+
+**`readings` has two, `development_version` and `reserve_version`.** It is given only if both are published and neither is withdrawn nor replaced. If one is withdrawn, the whole reading disappears at that moment, and not only its half. The sentence, the bands and the numbers of 2026 inside it follow the same rule, and `web.results()` answers as if 2026 had not been calculated.
+
 - `verdict`: favorable, unfavorable or inconclusive. For 2026 it is always empty: it has a reading and not a verdict.
 - `estimate`, `low` and `high`: points, with all their decimals. The page shows one.
 - `hit + miss + unresolved = cases`, and `issued = open + excluded + complete`: the table refuses a row where they do not close.
@@ -67,4 +71,4 @@ Functions of the schema `web`, with the permissions of V2.7. All of them read pu
 
 ## How it is tested
 
-Each state and each empty value, with invented results; a sum that does not close; a version that is not published, asked for by each function and directly as the user of the web. They belong to criteria 9, 11, 12 and 13 of V2.4 and to 8 and 9 of V2.7.
+Each state and each empty value, with invented results; a sum that does not close; a version that is not published, asked for by each function and directly as the user of the web. For a reading, the nine combinations of the two versions: not published, published and withdrawn; only one of them gives it. A row without version, or with one that does not exist, is refused by the table. They belong to criteria 9, 11, 12 and 13 of V2.4 and to 8 and 9 of V2.7.

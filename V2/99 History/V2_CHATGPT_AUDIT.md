@@ -56,16 +56,18 @@ Verdicts of the follow-up audit of round 14, passed on by the owner on 2026-12-2
 | Assets | Chosen in 2026: no result can speak of the past universe |
 | Reserve | Technical barriers against accidents, not against somebody with the prices |
 
-### Prepared afterwards, not audited
+### The preparation of V2.4, reviewed at commit `3e73b73`
 
-The owner approved E-1 to E-7, W-1 to W-5, H-1 and the automatic evidence on 2026-12-29, and authorized the preparation of V2.4. **You can audit these four now, or together with the registration.** There is no code in them.
+The owner approved E-1 to E-7, W-1 to W-5, H-1 and the automatic evidence on 2026-12-29, and authorized the preparation of V2.4. Your review, passed on by him the same day:
 
-| File | What to look for |
+| What | Your verdict |
 | --- | --- |
-| [V2_4_EXAMPLES.md](V2_4_EXAMPLES.md) and its CSV | **The most useful one:** is any expected result not what the rule says? They were written before the code |
-| [V2_4_PLAN.md](V2_4_PLAN.md) | Is there a way to reach a real price without going through the lock? Does a test miss one of the 14 criteria? |
-| [V2_4_WEB_CONTRACT.md](V2_4_WEB_CONTRACT.md) | Can a result that is not published be seen, or be guessed? |
-| [V2_OPERATIONS_PLAN.md](V2_OPERATIONS_PLAN.md) | Can the new job disturb the daily one, or fail without anybody knowing? |
+| The 30 invented examples | **Verified:** reproduced apart, 30 of 30 |
+| The weighted estimate of the examples, 13.9058472392 points | **Verified:** reproduced apart |
+| Status Board; rule 1.0 and engine unchanged | **Verified** |
+| Plan, protection of the results, contract for the web, automation | Correct as a design, with four controls for the implementation. Nothing is built, so no criterion is Verified |
+
+The four controls are written where they will be built, and no other round of documents is needed: C-1 and C-2 in `V2_4_PLAN.md`, part 3; the versions in `V2_4_WEB_CONTRACT.md`, Tables; the job that starts later in `V2_OPERATIONS_PLAN.md`, part 3. **They are audited with the code.**
 
 ## 2. If you want to repeat the diagnostics of the scopes
 
@@ -101,14 +103,13 @@ Use Verified, Rejected or Not verified. Then new findings, most serious first, w
 
 ## Decisions of the owner
 
-E-1 to E-7, W-1 to W-5, H-1 and the automatic evidence are approved: `V2_DECISION_LOG.md`, 2026-12-29. **One detail of H-1 waits for him:** 9:05 in the place of 7:10, instead of only taking it away ([V2_OPERATIONS_PLAN.md](V2_OPERATIONS_PLAN.md), part 2).
+E-1 to E-7, W-1 to W-5, H-1 and the automatic evidence are approved: `V2_DECISION_LOG.md`, 2026-12-29. The run of 7:10 moves to 9:05 when both tests have ended ([V2_OPERATIONS_PLAN.md](V2_OPERATIONS_PLAN.md), part 2).
 
 ## Still open, by who has to act
 
 | What | Who |
 | --- | --- |
 | The 48 hours end on 2026-12-30 at 9:09 Costa Rica; `signals_evidence.py --from 10` after 9:40 | Calendar and Oscar |
-| The 9:05 of H-1 | Oscar |
 | B6, B7 and the end of B13 | Calendar: 2027-01-03, 18:00 Costa Rica |
 | Acceptance of V2.3, which starts the implementation of V2.4; authorization of V2.7 | Oscar |
 | Finding P-02, a repeated identifier | Oscar |

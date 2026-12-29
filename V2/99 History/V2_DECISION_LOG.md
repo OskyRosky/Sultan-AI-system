@@ -43,6 +43,7 @@ written down; if a row is retrospective, say so in the row.
 | 2026-12-29 | W-1 to W-5 are approved "for the future Web implementation". | The scope of V2.7 is ready. | "The Web implementation remains a separate authorization." |
 | 2026-12-29 | H-1: the hours of the daily job are adjusted "after both existing validation windows have ended". Automatic evidence from 2027-01-03, "subject to the operational safeguards below". | The Mac is on from about 9:00 to 20:00, and the owner does not want to run the evidence by hand. | Plan in `V2_OPERATIONS_PLAN.md`. Nothing changes before both tests have ended and their evidence is saved. |
 | 2026-12-29 | V2.4: preparation is authorized now, and the implementation on a condition. His words: "Begin Block 4 preparation immediately. Implementation may proceed once Block 3 passes its final audit and I formally accept it." It does not wait for the seven-day test. | To advance without lowering the controls. | It stops at the audit of the registration. "No real historical outcome calculations are authorized before that gate." Development and 2026 need, each one, another authorization. |
+| 2026-12-29 | The run of 7:10 moves to 9:05, instead of being removed. His words: "I approve moving the 07:10 collection to 09:05, only after the existing validation windows have ended and their evidence has been saved." | If the Mac slept, the missed 7:10 is what brings the night candles when it wakes up. | Hours: 9:05, 9:30, 10:10, 14:10 and 18:10. Nothing changes before 2027-01-03 at 18:40. |
 
 ## Open decisions
 

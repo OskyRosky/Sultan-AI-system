@@ -61,13 +61,41 @@ A line is added **before** calculating and another when it ends, so an interrupt
 
 `previous_sha` is the fingerprint of the line before: to delete or change an old line breaks the chain, and `gate.py` stops. The invented runs go to another file.
 
+### Controls asked for by ChatGPT, to be built with the code
+
+From its review of commit `3e73b73`. They add to the plan and change no criterion.
+
+**C-1. What a permit verifies,** each time and all of it:
+
+| Check | Exactly |
+| --- | --- |
+| Period | Publication and end of the window of each case, against both limits of its period. One second outside is a refusal |
+| Case | It is one of the registered list, by asset, timeframe, side and candle, with the same levels. Another one is refused although its dates are right |
+| Fingerprints | Code, snapshot, list, versions of the libraries |
+| Audit | `V2_4_REGISTRATION_AUDIT.md` committed: ChatGPT's verdict, its date and **the commit that it audited, which has to be the registered one** |
+| Authorization | The owner's words and date in the decision log, committed, for that period and that registration. An audit does not replace it, nor the other way round |
+
+**C-2. The register of runs:**
+
+| Risk | Protection |
+| --- | --- |
+| Two runs at once | A lock on a file from before the first line until after the last one. The second one leaves without calculating |
+| The same run twice | One `development` and one `opening` for each registration. Another one is refused: only `reproduce` is left, which has to give the same bytes |
+| A line changed or removed in the middle | `previous_sha` |
+| **The last lines removed.** The chain does not notice it: what is left is still a good chain | `V2_4_RUNS.head`, with the number of lines and the last fingerprint. And what is committed has to be the beginning of what is on disk |
+| A run interrupted | "Started" without "ended". The next one is refused until it is closed as failed, with its reason |
+
+Limit: whoever deletes the lines and the head before any commit leaves no trace. That is why the owner commits after each run.
+
+**Tests:** each check of C-1 failing alone, with all the others right; two processes at once; a repeated run; a line removed at the beginning, in the middle and at the end; a wrong head; a process killed in the middle.
+
 ## 4. Package of the registration
 
 | Piece | State |
 | --- | --- |
 | Snapshot, list of cases and counts | Ready, and verified by ChatGPT in round 13 |
 | Decisions E-1 to E-7, approved by the owner | Ready: decision log, 2026-12-29 |
-| Examples dated before the code | Ready, not audited |
+| Examples dated before the code | Ready. The 30 of the CSV and the estimate of 13.9058472392 points reproduced by ChatGPT |
 | Code and tests | After the acceptance of V2.3 |
 | Result of E-6 with seed 20270202 | After the code |
 | Second calculation equal to the first, on invented data | After the code |
@@ -89,7 +117,7 @@ Invented data, but for the reproduction of the registered list.
 | Two calculations | 100,000 invented windows, `outcomes.py` against `second.py` | 2 |
 | Reference | 1,000 invented histories against `compare()`: three bands, two, one, and lost draws | 5 |
 | E-6 | As it is fixed in the scope | 6 |
-| Lock | Each function that asks for a real window, called directly: without registration, not committed, with a changed file, another fingerprint, a repeated opening, an altered register, and a window one hour later than allowed | 7, 8 |
+| Lock | Each function that asks for a real window, called directly: without registration, not committed, with a changed file, another fingerprint, a repeated opening, an altered register, and a window one hour later than allowed. Those of C-1 and C-2 | 7, 8 |
 | Invalid data | Repeated or disordered candles, close of zero, negative or empty, invalidation on the wrong side, unknown side or timeframe: an error, never an outcome | 2, 3 |
 | Combined | Missing and unconfirmed; withdrawn and delayed; revised levels and a corrected candle; two of them in one window | 3, 13 |
 | Repetition | Twice, the same bytes | 14 |
@@ -103,10 +131,10 @@ Expected result and test are in [the scope](V2_4_EVALUATION.md), "How each crite
 | # | Delivery | Evidence, when it exists | Actual result | Tested by Claude | ChatGPT | What is missing |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Open | `V2_4_REGISTRATION.md` | List and counts exist; the product does not reproduce them yet | List only | The 8,434 cases, fingerprints and counts, round 13 | Code |
-| 2 | Open | `V2_4_EXAMPLES.md`, tests | 30 examples written | Examples only, two ways | Not verified | Code; real cases, after stage 4 |
+| 2 | Open | `V2_4_EXAMPLES.md`, tests | 30 examples written | Examples only, two ways | The 30 examples, reproduced apart. Not the code | Code; real cases, after stage 4 |
 | 3 | Open | Tests | None | No | The design of the states of E-5, round 14 | Code |
 | 4 | Open | Tests | None | No | Not verified | Code |
-| 5 | Open | Tests | None | No | Not verified | Code; real cases, after stage 4 |
+| 5 | Open | Tests | None | No | The invented estimate of the examples. Not the code | Code; real cases, after stage 4 |
 | 6 | Open | `V2_4_SIMULATION.md` | Planning simulation only, with another seed | Planning only | The reference `T`; not the rates | Code and run |
 | 7 | Open | `V2_4_REGISTRATION.md`, Git | None | No | Not verified | Stage 4 |
 | 8 | Open | Tests, `V2_4_RUNS.csv`, `V2_4_OPENING.md` | None | No | Not verified | Code; opening, 2027 |
