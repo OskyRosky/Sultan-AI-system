@@ -2,8 +2,8 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: audited by ChatGPT on 2026-12-27, round 10: the evaluator of criterion 9 Rejected for a last exception, and corrected; seven of
-  15 criteria Verified. The next audit is the final one, with the evidence of the 48 hours, to be generated on 2026-12-30 in the morning
+- Status: ChatGPT's round 11 found nothing more to correct in the evaluator. Seven of 15 criteria Verified; the others wait for the evidence of the
+  48 hours. The first window failed and the owner approved another, which ends on 2026-12-30 at 9:09 Costa Rica
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen: section 1, the "Screen" row of section 2 and the labels of section 7
 
@@ -179,6 +179,8 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | — | Round 8: `validation.py` asks for the 58 series of the first run, and for the candles by the schedule and not by the start of the last download. Only the evaluator, its tests and one label of its report changed; the window goes on. [Tests](V2_3_TESTS_AND_LIMITS.md) |
 | 2026-12-27 | — | Round 9: in `validation.py` only what started in the window counts, with the run that opens it. All its conditions and limits of time reviewed, and three more holes closed. Only the evaluator and its tests changed; the window goes on. [Review](V2_3_TESTS_AND_LIMITS.md) |
 | 2026-12-27 | — | Round 10: in `validation.py` nothing that has ended is excused for being recent, and the verdict cannot be PASSED while something is unfinished. Only the evaluator and its tests changed; the window goes on. [Tests](V2_3_TESTS_AND_LIMITS.md) |
+| 2026-12-29 | 5 | **The first window of 48 hours failed.** It opened on 2026-12-27 at 20:24. The run of 7:10 of the 28th did not take place: the first one of that day started at 09:07:54, when the Mac was on, 88 minutes beyond the limit. Its data was recovered whole, 87 candles, and no error was recorded. The owner approved another window from run 10, 2026-12-28 09:09:49, to 2026-12-30 09:09:49. At 8:20 of the 29th: 5 scheduled runs of 5 good, 203 candles of 203 treated, 3,985 decisions and none different from zero |
+| 2026-12-29 | 5 | Two runs took 22 and 33 minutes instead of two: 18:11 of the 28th and 7:19 of the 29th, with pauses in the middle. Probably the Mac went to sleep during them; it was not proved. Nothing was lost |
 
 ## Gates
 
@@ -232,7 +234,9 @@ latest row for a criterion applies.
 Not in the table, because it has only two verdicts. Round 6: criteria 3, 6 and 10 Not verified. **Round 7: criteria 3, 6, 7, 8, 10, 14 and 15
 Not verified**, until there is evidence from PostgreSQL and from the operation. The corrections of 7, 8, 14 and 15 are recognized as made; the board
 has no "Not verified", so those four go on showing the rejection of round 6. Round 8: the engine has no change since it was audited, and the evidence of the
-first run is consistent; the 48 hours and criterion 15 Not verified, the second until its tests are run on a disposable PostgreSQL. Rounds 9 and 10: the same.
+first run is consistent; the 48 hours and criterion 15 Not verified, the second until its tests are run on a disposable PostgreSQL. Rounds 9 and 10: the same. **Round 11, commit `0c0e99d`:** the 31 tests
+pass, with 6,384 combined evaluations, and no further correction was identified. Oscar relayed that conclusion and not a table of verdicts; criterion 9
+is closed with the evidence of the operation.
 
 ## Owner acceptance
 

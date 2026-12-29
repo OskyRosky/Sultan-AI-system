@@ -356,6 +356,7 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | B1, B4, B5, B12 to B14 | Oscar ran `database_evidence.py` on `sultan_ai`: 524,647 candles, all equal to the files, `RESULT: OK`. [Database evidence](V2_1_STAGE_B_DATABASE.md) |
 | 2026-12-27 | B2, B4 | After round 3. B2: the V2.2 report says that its results support no claim about D1's universe or the mandate. B4: `stage_b_evidence.py` writes the inventory of V1's 171,732 versions, raw and curated, one row each; every version read after the close equals V2's candle. No download |
 | 2026-12-27 | B6, B7 | First close of the seven-day test, 18:00: the 58 candles, 4h and daily, were final before 18:12, inside the 30 minutes |
+| 2026-12-29 | B6, B7 | Third day of the seven-day test, `punctuality.py` run by Oscar: 116 of 116 daytime candles, 174 of 174 at night and 58 of 58 daily on time; none late, missing or invalid. The runs of 7:10 of the 28th came at 9:07 and count, because nights are measured from when the Mac is on |
 
 ## Risks
 

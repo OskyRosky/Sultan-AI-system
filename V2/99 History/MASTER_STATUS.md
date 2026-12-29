@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.34
+- Document revision: 0.35
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -355,11 +355,11 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: finding P-02. ChatGPT: audit of criterion 5 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
 | V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | B6, B7 and B13: seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Accepted | Nothing | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
-| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | 48 hours of operation, until 2026-12-29 20:24 Costa Rica; then ChatGPT's final audit | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
-| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Not started | V2.3 | — |
+| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | 48 hours of operation, second window, until 2026-12-30 9:09 Costa Rica; then ChatGPT's final audit | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
+| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Scoped | Review of the scope; decisions E-1 to E-5; acceptance of V2.3; authorization | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
-| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | None on fixtures; real views need Build | Not started | Scope and owner authorization | — |
+| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | Scoped | Review of the scope; decisions W-1 to W-4; authorization | [V2_7_WEB.md](V2_7_WEB.md) |
 
 `Outside` means outside the first delivery and not committed: such a block
 cannot be authorized. The technical dependency column is not authorization.
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.35 | 2026-12-29 | V2.4 and V2.7 scoped, not authorized. V2.3: first window of 48 hours failed, another approved by the owner; round 11 of ChatGPT without further corrections. New hours of the owner's Mac. |
 | 0.34 | 2026-12-27 | Round 10 of ChatGPT on V2.3, commit `1c5c6af`: one exception left in the evaluator of criterion 9, corrected. Final evidence on 2026-12-30 in the morning. |
 | 0.33 | 2026-12-27 | Round 9 of ChatGPT on V2.3, commit `1ea4695`: evaluator of criterion 9 rejected for one more case, corrected after a review of all its conditions. The next audit is the final one. |
 | 0.32 | 2026-12-27 | Round 8 of ChatGPT on V2.3, commit `4c230ff`: engine without changes and first run consistent; evaluator of criterion 9 rejected for two more cases, corrected. |
