@@ -2,7 +2,7 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: decisions approved by the owner on 2026-12-29. **Implementation authorized on a condition: that he accepts V2.3.** Until then, only preparation. Nothing is built and no outcome has been calculated
+- Status: decisions approved by the owner on 2026-12-29. **Blind implementation authorized the same day,** in an isolated workspace and with invented prices. It stops at the audit of the registration. No real outcome has been calculated
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen: sections 2 to 5 and 7. This document adds only what the rule leaves open
 - Preparation: [examples](V2_4_EXAMPLES.md), [construction plan and state of each criterion](V2_4_PLAN.md), [contract for the web](V2_4_WEB_CONTRACT.md)
@@ -317,7 +317,7 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | Gate | Date | By | Statement |
 | --- | --- | --- | --- |
 | Scoped | 2026-12-29 | Claude (Build) | Drafted at the owner's request. Corrected the same day after round 12; reviewed in rounds 12 to 14 |
-| Authorized | — | — | Given on a condition on 2026-12-29, which has not been met yet: ChatGPT's final audit of V2.3 and the owner's acceptance. Preparation is authorized since that day. Real outcomes need another authorization, after the audit of the registration |
+| Authorized | 2026-12-29 | Owner | "Authorize Block 4 blind implementation in an isolated workspace while the existing operational validations continue in parallel." Steps 1 to 3. Real outcomes need another authorization, after the audit of the registration |
 | Delivered | — | — | Not given |
 | Accepted | — | — | Not given |
 

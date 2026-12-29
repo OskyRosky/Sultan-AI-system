@@ -1,13 +1,13 @@
 # V2.4 — Construction plan, before the code
 
-- Prepared on 2026-12-29 with the owner's authorization to prepare. **No code of the evaluation exists.** It starts when the owner accepts V2.3.
+- Prepared on 2026-12-29 with the owner's authorization to prepare. The implementation was authorized the same day, in an isolated workspace, without waiting for the acceptance of V2.3.
 - What has to be built is in [V2_4_EVALUATION.md](V2_4_EVALUATION.md), and that document decides. This one says how, in which order and with which proof.
 
 ## 1. Stages
 
 | Stage | Deliverable | Stop at the end |
 | --- | --- | --- |
-| 1 | Methodology and examples: scope, [examples](V2_4_EXAMPLES.md), this plan, [contract for the web](V2_4_WEB_CONTRACT.md) | Acceptance of V2.3 |
+| 1 | Methodology and examples: scope, [examples](V2_4_EXAMPLES.md), this plan, [contract for the web](V2_4_WEB_CONTRACT.md) | — |
 | 2 | Engine of outcomes, with invented prices only | — |
 | 3 | Statistical engine and the simulation of E-6 | — |
 | 4 | Registration and package for the audit | **ChatGPT's audit, the owner's commit and his authorization** |
@@ -44,8 +44,8 @@ Every real close goes through one door, `snapshot.window(case, permit)`. A permi
 | Permit | What it needs |
 | --- | --- |
 | Invented prices | Nothing. That data does not come from `snapshot.py` |
-| Development | `V2_4_REGISTRATION.md` committed, with the owner's authorization; the code on disk equal to the committed and registered one; the 58 fingerprints; the window ends by 2026-01-01 00:00 UTC |
-| 2026 | All of that, and `V2_4_OPENING.md` committed with the fingerprints of code, second snapshot, list and development result; the window ends by 2027-01-01 00:00 UTC |
+| Development | `V2_4_REGISTRATION.json` committed, with the owner's authorization; the code on disk equal to the committed and registered one; the 58 fingerprints; the window ends by 2026-01-01 00:00 UTC |
+| 2026 | All of that, and `V2_4_OPENING.json` committed with the fingerprints of code, second snapshot, list and development result; the window ends by 2027-01-01 00:00 UTC |
 
 - **Until stage 4 is authorized, development is closed too,** and not only 2026.
 - Whatever is missing, repeated or cannot be read closes. There is no option, variable nor argument that skips it.
@@ -72,7 +72,7 @@ From its review of commit `3e73b73`. They add to the plan and change no criterio
 | Period | Publication and end of the window of each case, against both limits of its period. One second outside is a refusal |
 | Case | It is one of the registered list, by asset, timeframe, side and candle, with the same levels. Another one is refused although its dates are right |
 | Fingerprints | Code, snapshot, list, versions of the libraries |
-| Audit | `V2_4_REGISTRATION_AUDIT.md` committed: ChatGPT's verdict, its date and **the commit that it audited, which has to be the registered one** |
+| Audit | `V2_4_REGISTRATION_AUDIT.json` committed: ChatGPT's verdict, its date and **the commit that it audited, which has to be the registered one** |
 | Authorization | The owner's words and date in the decision log, committed, for that period and that registration. An audit does not replace it, nor the other way round |
 
 **C-2. The register of runs:**
@@ -100,7 +100,7 @@ Limit: whoever deletes the lines and the head before any commit leaves no trace.
 | Result of E-6 with seed 20270202 | After the code |
 | Second calculation equal to the first, on invented data | After the code |
 | Tests of the lock | After the code |
-| `V2_4_REGISTRATION.md`: fingerprints of each file, versions, command, empty register | After the tests |
+| `V2_4_REGISTRATION.json`: fingerprints of each file, versions, command, empty register | After the tests |
 | `V2_4_REPORT.md` with every table empty | Before the first run, so that the form of the report is not chosen after seeing the results |
 | Instructions for ChatGPT, with commands that do not touch real prices | At the end of stage 3 |
 
@@ -130,19 +130,20 @@ Expected result and test are in [the scope](V2_4_EVALUATION.md), "How each crite
 
 | # | Delivery | Evidence, when it exists | Actual result | Tested by Claude | ChatGPT | What is missing |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Open | `V2_4_REGISTRATION.md` | List and counts exist; the product does not reproduce them yet | List only | The 8,434 cases, fingerprints and counts, round 13 | Code |
-| 2 | Open | `V2_4_EXAMPLES.md`, tests | 30 examples written | Examples only, two ways | The 30 examples, reproduced apart. Not the code | Code; real cases, after stage 4 |
-| 3 | Open | Tests | None | No | The design of the states of E-5, round 14 | Code |
-| 4 | Open | Tests | None | No | Not verified | Code |
-| 5 | Open | Tests | None | No | The invented estimate of the examples. Not the code | Code; real cases, after stage 4 |
-| 6 | Open | `V2_4_SIMULATION.md` | Planning simulation only, with another seed | Planning only | The reference `T`; not the rates | Code and run |
-| 7 | Open | `V2_4_REGISTRATION.md`, Git | None | No | Not verified | Stage 4 |
-| 8 | Open | Tests, `V2_4_RUNS.csv`, `V2_4_OPENING.md` | None | No | Not verified | Code; opening, 2027 |
-| 9 | Open | Tests, `V2_4_REPORT.md` | None | No | Not verified | Stages 5 and 6 |
-| 10 | Open | `V2_4_REPORT.md` | None | No | Not verified | Stage 5. Four checks, with E-7 |
-| 11 | Open | `V2_4_REPORT.md` | None | No | Not verified | Stage 5 |
-| 12 | Open | `V2_4_REPORT.md`, tests | Sizes of the cells counted | Sizes only | Not verified | Stage 5 |
-| 13 | Open | Tests, record of the runs | Rules and examples written | No | The design, round 14 | Stage 7 |
-| 14 | Open | Fingerprints | None | No | Not verified | Stage 4 onwards |
+| 1 | Open | `V2_4_REGISTRATION.json` | The product makes the 8,434 cases again, with 0 differences from the audited list | Yes | The audited list, round 13. Not the code | Its audit |
+| 2 | Open | `test_evaluation.py` | The 30 examples and 100,000 invented windows, by two calculations | Yes, invented | The 30 examples, apart. Not the code | Its audit; real cases |
+| 3 | Open | `test_evaluation.py` | A candle outside the window is refused; the states of the 30 examples | Yes, invented | The design, round 14 | Its audit; real cases |
+| 4 | Open | `test_evaluation.py` | Each limit of E-1; later data changes nothing | Yes | Not verified | Its audit |
+| 5 | Open | `V2_4_SIMULATION.md` | 0 differences from `compare()` in 1,599 invented histories; 11.5 points | Yes, invented | Not verified | Its audit; real comparisons |
+| 6 | Open | `V2_4_SIMULATION.md` | Accepted. Coverage 98.05% to 98.65%, false verdicts up to 0.90%, no label | Yes | `T` and `C`. Not the rates | Its audit |
+| 7 | Open | `V2_4_REGISTRATION.json`, Git | A draft | — | — | Audit, commit and authorization |
+| 8 | Open | `test_evaluation.py`, `V2_4_RUNS.csv` | 25 conditions, each one missing alone, close it. Asked for real: refused | Yes, in an invented repository | Not verified | Its audit; opening, 2027 |
+| 9 | Open | `V2_4_REPORT.md` | The table of E-3 tested; the report, empty | Yes, invented | Not verified | Steps 4 and 5 |
+| 10 | Open | `V2_4_REPORT.md` | The checks are made, and only them | Yes, invented | Not verified | Step 4 |
+| 11 | Open | `V2_4_REPORT.md` | The limits are in its fixed form | Yes, invented | Not verified | Step 4 |
+| 12 | Open | `test_evaluation.py` | 29 and 30 signals, 11 and 12 months | Yes, invented | Not verified | Step 4 |
+| 13 | Open | `test_evaluation.py` | Only states and classes | In part | The design, round 14 | Step 6 |
+| 14 | Open | `V2_4_RUNS.csv` | The same bytes from another process, with invented prices | Yes, invented | Not verified | The real run |
 
-**Nothing is delivered: 0 of 14.** What exists is preparation.
+**Nothing is delivered: 0 of 14.** Steps 1 and 2 of the scope are built, and step 3 waits for the audit. The code is in an isolated workspace, `Trading/sultan-evaluation`, and not in this repository. Its audit begins with
+`V2/99 History/V2_4_REGISTRATION_HANDOFF.md` of that folder.
