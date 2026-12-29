@@ -2,12 +2,13 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: scope corrected after rounds 12, 13 and 14 of ChatGPT. **Not authorized. Nothing is built and no outcome has been calculated**
+- Status: decisions approved by the owner on 2026-12-29. **Implementation authorized on a condition: that he accepts V2.3.** Until then, only preparation. Nothing is built and no outcome has been calculated
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen: sections 2 to 5 and 7. This document adds only what the rule leaves open
+- Preparation: [examples](V2_4_EXAMPLES.md), [construction plan and state of each criterion](V2_4_PLAN.md), [contract for the web](V2_4_WEB_CONTRACT.md)
 - Evidence, both without outcomes: [cases and snapshot](V2_4_COUNTS.md) and [how the method behaves with invented data](V2_4_METHOD.md)
 
-Everything under "Proposed" is a proposal until the owner approves it. Everything counted is linked to the file that counts it.
+E-1 to E-7 are approved, with their words in `V2_DECISION_LOG.md`. Everything counted is linked to the file that counts it.
 
 ## The question
 
@@ -94,7 +95,7 @@ The other groups are in [V2_4_COUNTS.md](V2_4_COUNTS.md).
 
 It is an approximation about the sample. **It says nothing about how the signals did.**
 
-## Proposed decisions
+## Approved decisions, E-1 to E-7
 
 They change the answer, so they are taken before any outcome is seen.
 
@@ -265,7 +266,7 @@ Five things are measured, all with invented outcomes on the real structure of ca
 
 ### E-7. One more check, for distance
 
-**Proposed:** a fourth sensitivity check, fixed now: the four comparisons with only the cases of less than 1.50 ATR. There the distances of both volumes are alike, 0.07 ATR apart at most in the far band, against 0.75 now.
+**Approved:** a fourth sensitivity check, fixed now: the four comparisons with only the cases of less than 1.50 ATR. There the distances of both volumes are alike, 0.07 ATR apart at most in the far band, against 0.75 now.
 
 - It gives estimate and interval, no verdict, and replaces nothing. If it says something else than the result, the report says so in the first page.
 - On 4h it keeps 191 / 775 bullish and 176 / 726 bearish cases. On 1D, 39 / 206 and 26 / 145: it will say little.
@@ -295,13 +296,13 @@ Five things are measured, all with invented outcomes on the real structure of ca
 | Verdicts | Four, with the primary group. No other table uses the words favorable or unfavorable |
 | Descriptions | Share of hits, misses and unresolved, with the interval of E-4, for each group, year and band |
 | Second calculation | The four comparisons are repeated with `compare()` of the frozen reference |
-| Sensitivity, only these three, and that of E-7 if it is approved | Without BTC and ETH. Leaving out one asset of the primary group at a time. Only one case for each candle and side among all assets, the one with the most volume in the seven days of E-1. They give estimate and interval, no verdict, and never replace the result |
+| Sensitivity, only these three and that of E-7 | Without BTC and ETH. Leaving out one asset of the primary group at a time. Only one case for each candle and side among all assets, the one with the most volume in the seven days of E-1. They give estimate and interval, no verdict, and never replace the result |
 
 ## Implementation sequence
 
 | Step | Result | Gate before the next one |
 | --- | --- | --- |
-| 1. Examples | Cases worked by hand: hit, miss, exact on each level, unresolved, last candle, missing candle, between periods | Written before the code |
+| 1. Examples. **Written on 2026-12-29:** [V2_4_EXAMPLES.md](V2_4_EXAMPLES.md) | Cases worked by hand: hit, miss, exact on each level, unresolved, last candle, missing candle, between periods | Written before the code |
 | 2. Code, blind | `outcomes.py` and `evaluation.py`, tested **only with invented prices**. The lock of 2026 and the register of runs. The test of E-6 | All the tests, and the limits of E-6 |
 | 3. Registration | A copy of the snapshot, and the fingerprints of code, candles and cases. ChatGPT audits it and Oscar commits | **No real outcome before that commit** |
 | 4. Development | One run on 2017 to 2025 | ChatGPT's audit |
@@ -315,8 +316,8 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 
 | Gate | Date | By | Statement |
 | --- | --- | --- | --- |
-| Scoped | 2026-12-29 | Claude (Build) | Drafted at the owner's request. Corrected the same day after round 12; pending ChatGPT's next audit and the owner's decisions |
-| Authorized | — | — | Not given |
+| Scoped | 2026-12-29 | Claude (Build) | Drafted at the owner's request. Corrected the same day after round 12; reviewed in rounds 12 to 14 |
+| Authorized | — | — | Given on a condition on 2026-12-29, which has not been met yet: ChatGPT's final audit of V2.3 and the owner's acceptance. Preparation is authorized since that day. Real outcomes need another authorization, after the audit of the registration |
 | Delivered | — | — | Not given |
 | Accepted | — | — | Not given |
 

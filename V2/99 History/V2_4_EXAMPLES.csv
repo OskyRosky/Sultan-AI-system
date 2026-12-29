@@ -1,0 +1,31 @@
+id,timeframe,side,published_utc,close,invalidation,target,closes,missing,unconfirmed,now_utc,state,outcome,decided_utc,why
+A01,4h,bullish,2024-03-04 12:00,100,98,102,3=102.5,,,2024-03-20 00:00,complete,hit,2024-03-05 00:00,Third candle closes beyond the target
+A02,4h,bullish,2024-03-04 12:00,100,98,102,3=102,,,2024-03-20 00:00,complete,hit,2024-03-05 00:00,Exactly on the target is a hit
+A03,4h,bullish,2024-03-04 12:00,100,98,102,3=101.75,,,2024-03-20 00:00,complete,unresolved,2024-03-09 12:00,Just short of the target is nothing
+A04,4h,bullish,2024-03-04 12:00,100,98,102,2=97.75,,,2024-03-20 00:00,complete,miss,2024-03-04 20:00,Beyond the invalidation
+A05,4h,bullish,2024-03-04 12:00,100,98,102,2=98;5=102,,,2024-03-20 00:00,complete,hit,2024-03-05 08:00,Exactly on the invalidation is not a miss and the case goes on
+A06,4h,bullish,2024-03-04 12:00,100,98,102,2=97.75;5=103,,,2024-03-20 00:00,complete,miss,2024-03-04 20:00,The first one decides: a later target changes nothing
+A07,4h,bullish,2024-03-04 12:00,100,98,102,2=102;5=97,,,2024-03-20 00:00,complete,hit,2024-03-04 20:00,The first one decides: a later fall changes nothing
+A08,4h,bullish,2024-03-04 12:00,100,98,102,30=102,,,2024-03-20 00:00,complete,hit,2024-03-09 12:00,The last candle counts: it closes 120 hours after publication
+A09,4h,bullish,2024-03-04 12:00,100,98,102,31=102,,,2024-03-20 00:00,complete,unresolved,2024-03-09 12:00,Candle 31 is outside
+A10,4h,bullish,2024-03-04 12:00,100,98,102,0=103,,,2024-03-20 00:00,complete,unresolved,2024-03-09 12:00,The candle of the signal is not part of its window
+B01,4h,bearish,2024-03-04 12:00,100,102,98,3=97.5,,,2024-03-20 00:00,complete,hit,2024-03-05 00:00,Mirror image of A01
+B02,4h,bearish,2024-03-04 12:00,100,102,98,3=98,,,2024-03-20 00:00,complete,hit,2024-03-05 00:00,Exactly on the target
+B03,4h,bearish,2024-03-04 12:00,100,102,98,2=102.25,,,2024-03-20 00:00,complete,miss,2024-03-04 20:00,Beyond the invalidation is above it
+B04,4h,bearish,2024-03-04 12:00,100,102,98,2=102;5=98,,,2024-03-20 00:00,complete,hit,2024-03-05 08:00,Exactly on the invalidation is not a miss
+B05,4h,bearish,2024-03-04 12:00,100,102,98,3=98.25,,,2024-03-20 00:00,complete,unresolved,2024-03-09 12:00,Just short of the target
+B06,4h,bearish,2024-03-04 12:00,100,102,98,2=103;5=97,,,2024-03-20 00:00,complete,miss,2024-03-04 20:00,The first one decides
+C01,1d,bullish,2024-03-05 00:00,100,98,102,2=102,,,2024-03-20 00:00,complete,hit,2024-03-07 00:00,Daily: the second candle closes two days later
+C02,1d,bullish,2024-03-05 00:00,100,98,102,5=97,,,2024-03-20 00:00,complete,miss,2024-03-10 00:00,Daily: the fifth is the last one
+C03,1d,bullish,2024-03-05 00:00,100,98,102,6=102,,,2024-03-20 00:00,complete,unresolved,2024-03-10 00:00,Daily: the sixth is outside
+C04,1d,bearish,2024-03-05 00:00,100,102,98,1=98,,,2024-03-20 00:00,complete,hit,2024-03-06 00:00,Daily: the first one can decide
+C05,1d,bearish,2024-03-05 00:00,100,102,98,4=102.25,,,2024-03-20 00:00,complete,miss,2024-03-09 00:00,Daily: beyond the invalidation
+D01,4h,bullish,2024-03-04 12:00,100,98,102,3=102,10,,2024-03-20 00:00,excluded,,,A missing candle excludes it although it had already reached the target
+D02,4h,bullish,2024-03-04 12:00,100,98,102,3=102,31,,2024-03-20 00:00,complete,hit,2024-03-05 00:00,A candle missing after the window does not matter
+D03,4h,bullish,2024-03-04 12:00,100,98,102,3=102,,,2024-03-09 11:59,open,,,The window has not ended although it had already reached the target
+D04,4h,bullish,2024-03-04 12:00,100,98,102,3=102,,,2024-03-09 12:00,complete,hit,2024-03-05 00:00,It ends at the close of candle 30 if that candle is already final
+D05,4h,bullish,2024-03-04 12:00,100,98,102,3=102,,30,2024-03-09 12:10,open,,,The last candle waits for its second read
+D06,4h,bullish,2024-03-04 12:00,100,98,102,3=102,10,20,2024-03-20 00:00,open,,,Round 14: one missing and one unconfirmed. Open and not excluded
+D07,4h,bullish,2024-03-04 12:00,100,98,102,3=102,10,,2024-03-20 00:10,excluded,,,The same as D06 once the unconfirmed one is final
+D08,4h,bullish,2024-03-04 12:00,100,98,102,3=102,10,,2024-03-06 00:00,open,,,A missing candle and the window still running: open
+D09,1d,bearish,2024-03-05 00:00,100,102,98,1=98,5,,2024-03-20 00:00,excluded,,,Daily: the missing one is the last

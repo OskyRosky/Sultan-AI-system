@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.39
+- Document revision: 0.40
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -356,10 +356,10 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | B6, B7 and B13: seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Accepted | Nothing | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | 48 hours of operation, second window, until 2026-12-30 9:09 Costa Rica; then ChatGPT's final audit | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
-| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Scoped | Owner: decisions E-1 to E-7; acceptance of V2.3; authorization. The scope has the adjustments of round 14 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
+| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Scoped | Acceptance of V2.3: the owner's authorization to implement depends on it. Prepared: examples, plan and contract for the web | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
-| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | Scoped | Owner: decisions W-1 to W-5; authorization. The scope has the adjustments of round 14 | [V2_7_WEB.md](V2_7_WEB.md) |
+| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | Scoped | Owner: authorization. W-1 to W-5 approved | [V2_7_WEB.md](V2_7_WEB.md) |
 
 `Outside` means outside the first delivery and not committed: such a block
 cannot be authorized. The technical dependency column is not authorization.
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.40 | 2026-12-29 | The owner approves E-1 to E-7, W-1 to W-5, H-1 and the automatic evidence. V2.4: preparation authorized and done, without code; its implementation starts when he accepts V2.3, and stops at the audit of the registration. V2.7 keeps its own authorization. |
 | 0.39 | 2026-12-29 | Follow-up of round 14 recorded: designs of E-5 and of the permissions on sequences Verified, and the estimand too. The 45 checks on PostgreSQL and the rates of the simulation are reported by Claude only. No other round for the scopes. One regression test added to criterion 13 of V2.4. |
 | 0.38 | 2026-12-29 | Round 14 of ChatGPT: two minor adjustments in the scopes, done. New signals with their window still open (V2.4, E-5), and permissions on sequences (V2.7, W-1). What ChatGPT verified and what only Claude reports are written apart. Both blocks wait for the owner; neither is authorized. |
 | 0.37 | 2026-12-29 | Round 13 of ChatGPT: cases, fingerprints and counts of V2.4 reproduced. Its four findings corrected: reference of the simulation, moments of a new signal, permissions of the web and reserve of 2026. One more check of distance proposed, E-7. Neither block is authorized. |

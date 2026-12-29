@@ -2,7 +2,7 @@
 
 - Chat: Web
 - Type: Implementation
-- Status: scope corrected after rounds 12, 13 and 14 of ChatGPT. **Not authorized. Nothing is built**
+- Status: decisions W-1 to W-5 approved by the owner on 2026-12-29. **The implementation is not authorized. Nothing is built**
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Brief of the chat: [V2 Web](chat_prompts/V2_WEB_CHAT_PROMPT.md). Requirements of the owner: `MASTER_STATUS.md` §5
 
@@ -23,7 +23,7 @@ TradingView.
 | Signal | One signal in words: what happened, what confirms it, what would invalidate it, daily context, warnings, and its history if it changed | `market.signals_today`, `market.signals`, `market.signal_events` |
 | Signals | The list, with filters by asset, timeframe, side, volume and origin. Live and historical never mixed | `market.signals_today` |
 | Methodology | The rule in force, its version and why, with its examples | Read from `V2_D2_RULE_1_0.md`, never copied |
-| Results | The four answers of V2.4, with cases, interval and limits. Until then: "probability not yet estimated" | V2.4 |
+| Results | The four answers of V2.4, with cases, interval and limits. Until then: "probability not yet estimated" | [Contract of V2.4](V2_4_WEB_CONTRACT.md) |
 | Data | Last update, missing candles, series that cannot be read now, state of the tests | `market.coverage`, `market.signals_now`, `market.runs` |
 
 The sources are what each page needs to know. The page never reads them directly: see "Access to the data".
@@ -185,9 +185,9 @@ It proves the design, not the owner's database, which has not been touched. His 
 | Not copied | `node_modules`, `.next`, the invented data of `src/fixtures`, and **`public/data/ohlcv`: whatever is in `public` is delivered without passing through any filter** |
 | New | The reading of the database, and every state of this document |
 
-## Decisions for the owner
+## Decisions of the owner, approved on 2026-12-29
 
-| ID | Question | Proposal | Why |
+| ID | Question | Decision | Why |
 | --- | --- | --- | --- |
 | W-1 | How the web reads the data | From PostgreSQL, only the server, with a new user that can only execute the functions of the schema `web` | Always up to date, and it cannot change anything even by mistake |
 | W-2 | Where it runs | On the owner's Mac, only there: `http://localhost`. Phone and home network when he has the Mac Mini, with its own review | No cost and nothing exposed |
@@ -215,7 +215,7 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 
 | Gate | Date | By | Statement |
 | --- | --- | --- | --- |
-| Scoped | 2026-12-29 | Claude (Build) | Drafted at the owner's request. Corrected the same day after round 12; pending ChatGPT's next audit and the owner's decisions |
+| Scoped | 2026-12-29 | Claude (Build) | Drafted at the owner's request. Corrected the same day after round 12; reviewed in rounds 12 to 14 |
 | Authorized | — | — | Not given |
 | Delivered | — | — | Not given |
 | Accepted | — | — | Not given |

@@ -1,7 +1,7 @@
 # V2 — Audit instructions for ChatGPT, round 15: the final audit of the signal engine
 
 - Kept by Claude (Build). This is the only file you need to open first.
-- Round 14 asked for two minor adjustments in the scopes of V2.4 and V2.7. Both are done, and the follow-up audit verified them: part 1. No other round is needed for the scopes, which wait for the owner.
+- Round 14 asked for two minor adjustments in the scopes of V2.4 and V2.7. Both are done, and the follow-up audit verified them: part 1. No other round is needed for the scopes.
 - **What is left for you is part 3**, the final audit of V2.3. It needs `V2_3_OPERATION.md` with the 48 hours: 2026-12-30, after 9:40 Costa Rica.
 - You are the independent auditor. Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 
@@ -56,6 +56,17 @@ Verdicts of the follow-up audit of round 14, passed on by the owner on 2026-12-2
 | Assets | Chosen in 2026: no result can speak of the past universe |
 | Reserve | Technical barriers against accidents, not against somebody with the prices |
 
+### Prepared afterwards, not audited
+
+The owner approved E-1 to E-7, W-1 to W-5, H-1 and the automatic evidence on 2026-12-29, and authorized the preparation of V2.4. **You can audit these four now, or together with the registration.** There is no code in them.
+
+| File | What to look for |
+| --- | --- |
+| [V2_4_EXAMPLES.md](V2_4_EXAMPLES.md) and its CSV | **The most useful one:** is any expected result not what the rule says? They were written before the code |
+| [V2_4_PLAN.md](V2_4_PLAN.md) | Is there a way to reach a real price without going through the lock? Does a test miss one of the 14 criteria? |
+| [V2_4_WEB_CONTRACT.md](V2_4_WEB_CONTRACT.md) | Can a result that is not published be seen, or be guessed? |
+| [V2_OPERATIONS_PLAN.md](V2_OPERATIONS_PLAN.md) | Can the new job disturb the daily one, or fail without anybody knowing? |
+
 ## 2. If you want to repeat the diagnostics of the scopes
 
 Not needed for part 3.
@@ -90,20 +101,16 @@ Use Verified, Rejected or Not verified. Then new findings, most serious first, w
 
 ## Decisions of the owner
 
-| ID | Proposal |
-| --- | --- |
-| E-1 to E-7 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md), Proposed decisions |
-| W-1 to W-5 | [V2_7_WEB.md](V2_7_WEB.md), Decisions for the owner |
-| H-1 | From 2027-01-03 at 18:40, when both tests have ended: the daily job without its run of 7:10, because the Mac is on from 9:00. The other four stay, and the one at login too. **Nothing changes before, nor without his approval.** With the Mac Mini it is looked at again |
+E-1 to E-7, W-1 to W-5, H-1 and the automatic evidence are approved: `V2_DECISION_LOG.md`, 2026-12-29. **One detail of H-1 waits for him:** 9:05 in the place of 7:10, instead of only taking it away ([V2_OPERATIONS_PLAN.md](V2_OPERATIONS_PLAN.md), part 2).
 
 ## Still open, by who has to act
 
 | What | Who |
 | --- | --- |
 | The 48 hours end on 2026-12-30 at 9:09 Costa Rica; `signals_evidence.py --from 10` after 9:40 | Calendar and Oscar |
-| Decisions E-1 to E-7, W-1 to W-5 and H-1 | Oscar |
+| The 9:05 of H-1 | Oscar |
 | B6, B7 and the end of B13 | Calendar: 2027-01-03, 18:00 Costa Rica |
-| Acceptance of V2.3; authorization of V2.4 and of V2.7 | Oscar |
+| Acceptance of V2.3, which starts the implementation of V2.4; authorization of V2.7 | Oscar |
 | Finding P-02, a repeated identifier | Oscar |
 
 ## Matrix of round 13, for the record
@@ -153,4 +160,4 @@ Status: **Corrected** is Claude's word and waits for your verdict. "Checked" say
 | R12-17 | The limits of that protection were not said | Written in both scopes: it is not secrecy, and the reserve is not intact | 4, The limits of the reserve; 7, The reserve of 2026 | V2.4-8, V2.7-8 | Corrected |
 | R12-18 | Local first, and V1 without changes | What is copied and what is not. The `public` folder of the prototype would deliver prices without any filter | 7, What is reused from V1 | V2.7-12 | Corrected |
 | R12-19 | The 12 criteria did not say how they are judged | The same four columns | 7, How each criterion is judged | All | Corrected |
-| R12-20 | The owner's hours have changed | Nothing changed in the job nor in the tests. Proposal H-1, above | Decisions of the owner, above | — | **Owner decides** |
+| R12-20 | The owner's hours have changed | Nothing changed in the job nor in the tests. Proposal H-1, above | Decision log | — | **Owner decides** |

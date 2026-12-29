@@ -1,0 +1,120 @@
+# V2.4 — Construction plan, before the code
+
+- Prepared on 2026-12-29 with the owner's authorization to prepare. **No code of the evaluation exists.** It starts when the owner accepts V2.3.
+- What has to be built is in [V2_4_EVALUATION.md](V2_4_EVALUATION.md), and that document decides. This one says how, in which order and with which proof.
+
+## 1. Stages
+
+| Stage | Deliverable | Stop at the end |
+| --- | --- | --- |
+| 1 | Methodology and examples: scope, [examples](V2_4_EXAMPLES.md), this plan, [contract for the web](V2_4_WEB_CONTRACT.md) | Acceptance of V2.3 |
+| 2 | Engine of outcomes, with invented prices only | — |
+| 3 | Statistical engine and the simulation of E-6 | — |
+| 4 | Registration and package for the audit | **ChatGPT's audit, the owner's commit and his authorization** |
+| 5 | Development, 2017 to 2025: one run | ChatGPT's audit |
+| 6 | 2026: the five steps of E-2, not before 2027-01-01 | ChatGPT's audit |
+| 7 | Results in the database, and follow-up of new signals | 48 hours without affecting the collection |
+| 8 | Report, final audit and acceptance | The owner |
+
+Stages 2 to 4 can be done without the seven-day test. Stage 7 waits for it, because it touches the daily job.
+
+## 2. Pieces
+
+In a new folder, `V2/06 Evaluation`, apart from `V2/02 Data Platform`: the daily job runs whatever is there, and it is not touched.
+
+| File | What it does | What it cannot do |
+| --- | --- | --- |
+| `outcomes.py` | State, outcome and moment of the decision of one case, from its levels and the closes that it is given. Pure: no files, clock or database | Ask for more candles than those of the window |
+| `snapshot.py` | Reads the 58 series and checks the fingerprints and the values against `market.candles`. Delivers the closes of a window | Deliver one without the permission of `gate.py` |
+| `cases.py` | The registered 8,434 cases, with their group and state | Choose cases: it reproduces the list or stops |
+| `statistics.py` | Bands, weights, estimate, interval, verdict, `T` and `C`, shares with their interval | Read prices |
+| `gate.py` | The lock and the register of runs | Open anything: it only reads what is committed |
+| `second.py` | A second calculation of the outcomes, written from the rule by another way: the first index of each level instead of walking the candles. It imports nothing of `outcomes.py` | — |
+| `synthetic.py` | The test of E-6, with the code of the product | Read real prices |
+| `evaluate.py` | The only command: `synthetic`, `register`, `development`, `opening`, `reproduce` | Run a step whose gate is not given |
+| `report.py` | Tables and page for the owner, from the saved results | Calculate |
+| `followup.py`, `results.sql` | Stage 7: E-5, and the tables for the web | Run before stage 7 |
+
+Nothing is imported from the engine of signals to calculate an outcome. The levels come from the registered list.
+
+## 3. The lock
+
+Every real close goes through one door, `snapshot.window(case, permit)`. A permit is given only by `gate.py`, and only if everything in its row is true:
+
+| Permit | What it needs |
+| --- | --- |
+| Invented prices | Nothing. That data does not come from `snapshot.py` |
+| Development | `V2_4_REGISTRATION.md` committed, with the owner's authorization; the code on disk equal to the committed and registered one; the 58 fingerprints; the window ends by 2026-01-01 00:00 UTC |
+| 2026 | All of that, and `V2_4_OPENING.md` committed with the fingerprints of code, second snapshot, list and development result; the window ends by 2027-01-01 00:00 UTC |
+
+- **Until stage 4 is authorized, development is closed too,** and not only 2026.
+- Whatever is missing, repeated or cannot be read closes. There is no option, variable nor argument that skips it.
+- Asking for a window that is not allowed is an error with its reason, not an empty answer.
+- Neither the log nor an error message says a price, a hit nor a miss.
+- **What it cannot do:** stop somebody who reads the CSV files by himself. The scope says it.
+
+### Register of runs, `V2_4_RUNS.csv`
+
+A line is added **before** calculating and another when it ends, so an interrupted run leaves its trace.
+
+`run, event (started / ended / failed), at_utc, purpose (development / opening / reproduction / correction), commit, code_sha, snapshot_sha, cases_sha, registration_sha, opening_sha, python, numpy, pandas, result_sha, note, previous_sha`
+
+`previous_sha` is the fingerprint of the line before: to delete or change an old line breaks the chain, and `gate.py` stops. The invented runs go to another file.
+
+## 4. Package of the registration
+
+| Piece | State |
+| --- | --- |
+| Snapshot, list of cases and counts | Ready, and verified by ChatGPT in round 13 |
+| Decisions E-1 to E-7, approved by the owner | Ready: decision log, 2026-12-29 |
+| Examples dated before the code | Ready, not audited |
+| Code and tests | After the acceptance of V2.3 |
+| Result of E-6 with seed 20270202 | After the code |
+| Second calculation equal to the first, on invented data | After the code |
+| Tests of the lock | After the code |
+| `V2_4_REGISTRATION.md`: fingerprints of each file, versions, command, empty register | After the tests |
+| `V2_4_REPORT.md` with every table empty | Before the first run, so that the form of the report is not chosen after seeing the results |
+| Instructions for ChatGPT, with commands that do not touch real prices | At the end of stage 3 |
+
+## 5. Tests
+
+Invented data, but for the reproduction of the registered list.
+
+| Group | What it covers | Criteria |
+| --- | --- | --- |
+| Examples | The 30 of the CSV, and parts 3 to 8 of the document | 2, 3, 4, 5, 9, 13 |
+| Mirror and scale | Each case and its mirror image give the same; also with prices of 0.00001 and of 100,000 | 2 |
+| Beyond the window | Everything after candle 30 or 5 is changed at random, and nothing changes. Highs and lows too | 3 |
+| Later data | Everything from the day of the case on is changed, and its group does not | 4 |
+| Two calculations | 100,000 invented windows, `outcomes.py` against `second.py` | 2 |
+| Reference | 1,000 invented histories against `compare()`: three bands, two, one, and lost draws | 5 |
+| E-6 | As it is fixed in the scope | 6 |
+| Lock | Each function that asks for a real window, called directly: without registration, not committed, with a changed file, another fingerprint, a repeated opening, an altered register, and a window one hour later than allowed | 7, 8 |
+| Invalid data | Repeated or disordered candles, close of zero, negative or empty, invalidation on the wrong side, unknown side or timeframe: an error, never an outcome | 2, 3 |
+| Combined | Missing and unconfirmed; withdrawn and delayed; revised levels and a corrected candle; two of them in one window | 3, 13 |
+| Repetition | Twice, the same bytes | 14 |
+
+The tests of the signals are not repeated: that code does not change.
+
+## 6. The 14 criteria, one by one
+
+Expected result and test are in [the scope](V2_4_EVALUATION.md), "How each criterion is judged". Here, where each one is.
+
+| # | Delivery | Evidence, when it exists | Actual result | Tested by Claude | ChatGPT | What is missing |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Open | `V2_4_REGISTRATION.md` | List and counts exist; the product does not reproduce them yet | List only | The 8,434 cases, fingerprints and counts, round 13 | Code |
+| 2 | Open | `V2_4_EXAMPLES.md`, tests | 30 examples written | Examples only, two ways | Not verified | Code; real cases, after stage 4 |
+| 3 | Open | Tests | None | No | The design of the states of E-5, round 14 | Code |
+| 4 | Open | Tests | None | No | Not verified | Code |
+| 5 | Open | Tests | None | No | Not verified | Code; real cases, after stage 4 |
+| 6 | Open | `V2_4_SIMULATION.md` | Planning simulation only, with another seed | Planning only | The reference `T`; not the rates | Code and run |
+| 7 | Open | `V2_4_REGISTRATION.md`, Git | None | No | Not verified | Stage 4 |
+| 8 | Open | Tests, `V2_4_RUNS.csv`, `V2_4_OPENING.md` | None | No | Not verified | Code; opening, 2027 |
+| 9 | Open | Tests, `V2_4_REPORT.md` | None | No | Not verified | Stages 5 and 6 |
+| 10 | Open | `V2_4_REPORT.md` | None | No | Not verified | Stage 5. Four checks, with E-7 |
+| 11 | Open | `V2_4_REPORT.md` | None | No | Not verified | Stage 5 |
+| 12 | Open | `V2_4_REPORT.md`, tests | Sizes of the cells counted | Sizes only | Not verified | Stage 5 |
+| 13 | Open | Tests, record of the runs | Rules and examples written | No | The design, round 14 | Stage 7 |
+| 14 | Open | Fingerprints | None | No | Not verified | Stage 4 onwards |
+
+**Nothing is delivered: 0 of 14.** What exists is preparation.
