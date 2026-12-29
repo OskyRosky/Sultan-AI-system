@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.38
+- Document revision: 0.39
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.39 | 2026-12-29 | Follow-up of round 14 recorded: designs of E-5 and of the permissions on sequences Verified, and the estimand too. The 45 checks on PostgreSQL and the rates of the simulation are reported by Claude only. No other round for the scopes. One regression test added to criterion 13 of V2.4. |
 | 0.38 | 2026-12-29 | Round 14 of ChatGPT: two minor adjustments in the scopes, done. New signals with their window still open (V2.4, E-5), and permissions on sequences (V2.7, W-1). What ChatGPT verified and what only Claude reports are written apart. Both blocks wait for the owner; neither is authorized. |
 | 0.37 | 2026-12-29 | Round 13 of ChatGPT: cases, fingerprints and counts of V2.4 reproduced. Its four findings corrected: reference of the simulation, moments of a new signal, permissions of the web and reserve of 2026. One more check of distance proposed, E-7. Neither block is authorized. |
 | 0.36 | 2026-12-29 | Round 12 of ChatGPT on the scopes of V2.4 and V2.7, commit `910f3d6`: 20 points corrected in one pass. Snapshot and cases of V2.4 fixed without outcomes, and its method tried with invented data. Neither block is authorized. |

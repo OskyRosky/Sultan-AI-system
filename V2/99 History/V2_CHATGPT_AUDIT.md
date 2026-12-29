@@ -1,7 +1,7 @@
 # V2 — Audit instructions for ChatGPT, round 15: the final audit of the signal engine
 
 - Kept by Claude (Build). This is the only file you need to open first.
-- Round 14 asked for two minor adjustments in the scopes of V2.4 and V2.7. Both are done: part 1. The scopes wait for the owner.
+- Round 14 asked for two minor adjustments in the scopes of V2.4 and V2.7. Both are done, and the follow-up audit verified them: part 1. No other round is needed for the scopes, which wait for the owner.
 - **What is left for you is part 3**, the final audit of V2.3. It needs `V2_3_OPERATION.md` with the 48 hours: 2026-12-30, after 9:40 Costa Rica.
 - You are the independent auditor. Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 
@@ -24,19 +24,25 @@
 
 ### Who verified what
 
-**Claude received round 14 as the list of adjustments that the owner passed on, and not the verdict of each point.** So this table says only what is written somewhere. ChatGPT corrects it if something is missing.
+Verdicts of the follow-up audit of round 14, passed on by the owner on 2026-12-29, together with those of rounds 12 and 13.
 
-| Evidence | Verified by ChatGPT | Only reported by Claude |
+| Evidence | Verdict of ChatGPT | Source |
 | --- | --- | --- |
-| The 8,434 cases, the fingerprints of the 58 series in both parts, the hashes and the primary counts | **Yes, by running it.** Round 13 | |
-| The detectable differences 12.92, 13.38, 28.95 and 33.17 | **Yes, calculated apart.** Round 12 | |
-| `C`: -0.530118, -0.304008, -0.137392 and -0.240385 | **Yes, calculated apart.** Round 13. Claude's formula gives the same | |
-| Coverage, false verdicts and power of [V2_4_METHOD.md](V2_4_METHOD.md), corrected version | No verdict received | Yes. Same bytes in two runs |
-| Mean distances in the far band, and the counts of E-7 | No verdict received | Yes |
-| Permissions in PostgreSQL | No verdict received. The owner passed on that some tests could not be reproduced for restrictions of its environment, without saying which; Claude supposes that these are among them | Yes: 45 checks on a disposable PostgreSQL 16, sequences included, which are later than round 14 |
-| Definitions of E-1 to E-7 and W-1 to W-5 | Reviewed in rounds 12 to 14; the last one asked only for the two adjustments above | They are proposals, not facts |
+| Classification of E-5, as a design | **Verified** | Follow-up |
+| Permissions on sequences of W-1, design and code of the diagnostic | **Verified** | Follow-up |
+| The 45 checks on PostgreSQL | **Not verified. Reported by Claude only:** its environment restricts the shared memory that PostgreSQL needs | Follow-up |
+| The estimand `T` | **Verified apart:** 36 checks of the target, and four sampled comparisons with the reference | Follow-up |
+| All the rates of the simulation: coverage, false verdicts and power | **Not verified. Reported by Claude only** | Follow-up |
+| Rule 1.0 and signal engine | **Unchanged** | Follow-up |
+| Status Board against its documents, and `git diff` | **Verified** | Follow-up |
+| The 8,434 cases, the fingerprints of the 58 series in both parts, the hashes and the primary counts | **Verified, by running it** | Round 13 |
+| The detectable differences 12.92, 13.38, 28.95 and 33.17 | **Verified apart** | Round 12 |
+| `C`: -0.530118, -0.304008, -0.137392 and -0.240385 | **Verified apart** | Round 13 |
+| Mean distances in the far band, and the counts of E-7 | No verdict received. Reported by Claude only | — |
 
-"Could not be reproduced" is neither Verified nor Rejected. **No acceptance criterion of V2.4 or V2.7 is Verified:** none is built, and their audit records are empty.
+"Not verified" is neither a pass nor a rejection. These are verdicts on a design. **No acceptance criterion of V2.4 or V2.7 is Verified:** none is built, and their audit records are empty. The rates and the 45 checks are judged again with the code of the product, in criterion 6 of V2.4 and criterion 9 of V2.7.
+
+**Asked for when V2.4 is built:** a regression test with a missing candle and an unconfirmed one in the same window. It is in criterion 13 of [V2_4_EVALUATION.md](V2_4_EVALUATION.md).
 
 ### Assumptions and limits that remain
 

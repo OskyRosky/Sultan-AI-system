@@ -265,7 +265,7 @@ or Rejected and must match the audit record. All are mandatory. How each one is 
 | --- | --- | --- | --- |
 | 12 | 2026-12-29 | `910f3d6` | Corrections asked for in access, verification, freshness, levels of the past, the reserve of 2026 and the 12 criteria. All answered here; the matrix is in [V2_CHATGPT_AUDIT.md](V2_CHATGPT_AUDIT.md) |
 | 13 | 2026-12-29 | Files not committed yet, over `910f3d6` | Criterion 9 asked PostgreSQL to refuse something that it always allows, and the reserve could be seen through counts, old states and summaries. Both corrected; the permissions tried in a disposable database |
-| 14 | 2026-12-29 | Not told to Claude; the last commit is `910f3d6` | One minor adjustment here: sequences, in Access to the data and criterion 9. Done, and tried in a disposable database. What was verified by whom is in [V2_CHATGPT_AUDIT.md](V2_CHATGPT_AUDIT.md) |
+| 14 | 2026-12-29 | Not told to Claude; the last commit is `910f3d6` | One minor adjustment here: sequences, in Access to the data and criterion 9. Done, and its design and the code of the diagnostic verified in the follow-up of the same day; its 45 checks are reported by Claude only. No other round is needed for the scope. What was verified by whom is in [V2_CHATGPT_AUDIT.md](V2_CHATGPT_AUDIT.md) |
 
 ## Audit record
 
