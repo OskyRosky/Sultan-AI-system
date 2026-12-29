@@ -18,9 +18,9 @@ It is apart from `market`. Nobody has permission on it but its owner and, to rea
 | --- | --- | --- |
 | `versions` | Each evaluation | `version`, `period` (development / 2026), `rule`, `from_utc`, `to_utc`, `run`, `commit`, `code_sha`, `snapshot_sha`, `cases_sha`, `result_sha`, `calculated_at`, `replaces`, `reason` |
 | `publication` | Each change of state of a version | `version`, `at`, `state`, `by`, `words` |
-| `comparisons` | Each of the four questions, by version | `timeframe`, `side`, `cases_high`, `cases_ordinary`, `estimate`, `low`, `high`, `verdict`, `reason`, `bands`, `weights`, `lost_draws`, `distance_left` (`C`), `label` of E-6 |
-| `readings` | Development with 2026 | `timeframe`, `side`, `reading` of E-3, `sentence` |
-| `shares` | Each cell of a description, and of the similar signals of E-4 | `kind`, `asset`, `timeframe`, `side`, `year`, `volume`, `band`, `group`, `cases`, `months`, `hit`, `miss`, `unresolved` with their intervals, `excluded`, `enough` |
+| `comparisons` | Each of the four questions, by version | `timeframe`, `side`, `cases_high`, `cases_ordinary`, `estimate`, `low`, `high`, `verdict`, `reason`, `bands`, `weights`, `lost_draws`, `distance_left` (`C`), `label` of E-6, `conclusion` |
+| `readings` | Development with 2026 | `development_version`, `reserve_version`, `timeframe`, `side`, `reading` of E-3, `sentence` |
+| `shares` | Each cell of a description, and of the similar signals of E-4 | `kind`, `asset`, `timeframe`, `side`, `year`, `volume`, `band`, `group`, `total`, `open`, `excluded`, `complete`, `months`, first and last date, `hit`, `miss`, `unresolved` with their intervals, `enough` |
 | `sensitivity` | Each check: without BTC and ETH, each asset out, one per candle, below 1.50 ATR | The fields of `comparisons` **without `verdict`** |
 | `followup` | Each version of each new signal | `signal_id`, P, I, end of the window, D, `state`, `class`, `outcome`, `outcome_revised`, `marks`, `at`, `run`, `reason` |
 | `limits` | Each limit that has to be read with the results | `version`, `order`, `text` |
@@ -32,7 +32,8 @@ It is apart from `market`. Nobody has permission on it but its owner and, to rea
 - `verdict`: favorable, unfavorable or inconclusive. For 2026 it is always empty: it has a reading and not a verdict.
 - `estimate`, `low` and `high`: points, with all their decimals. The page shows one.
 - `hit + miss + unresolved = cases`, and `issued = open + excluded + complete`: the table refuses a row where they do not close.
-- `enough = false`: the three shares are empty in the table itself, and not only hidden.
+- `conclusion`: what the page says. It is the verdict, or "none" if the comparison has a label of E-6. The verdict of a comparison with a label is never shown alone.
+- `enough = false`: for the similar signals of E-4, the three shares are empty in the table itself, and not only hidden. In the other descriptions the shares are there, with their count and interval, and the page marks the small ones. Corrected on 2026-12-29, after ChatGPT's audit: the minimum had been applied to all of them.
 
 ## State of a version
 

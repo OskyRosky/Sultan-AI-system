@@ -181,6 +181,7 @@ Kept by Claude (Build). Facts only; it records no verdict.
 | 2026-12-27 | — | Round 10: in `validation.py` nothing that has ended is excused for being recent, and the verdict cannot be PASSED while something is unfinished. Only the evaluator and its tests changed; the window goes on. [Tests](V2_3_TESTS_AND_LIMITS.md) |
 | 2026-12-29 | 5 | **The first window of 48 hours failed.** It opened on 2026-12-27 at 20:24. The run of 7:10 of the 28th did not take place: the first one of that day started at 09:07:54, when the Mac was on, 88 minutes beyond the limit. Its data was recovered whole, 87 candles, and no error was recorded. The owner approved another window from run 10, 2026-12-28 09:09:49, to 2026-12-30 09:09:49. At 8:20 of the 29th: 5 scheduled runs of 5 good, 203 candles of 203 treated, 3,985 decisions and none different from zero |
 | 2026-12-29 | 5 | Two runs took 22 and 33 minutes instead of two: 18:11 of the 28th and 7:19 of the 29th, with pauses in the middle. Probably the Mac went to sleep during them; it was not proved. Nothing was lost |
+| 2026-12-29 | 5 | The owner approves an evaluator for his hours, 9:00 to 20:30. Proposed in `Trading/sultan-validation`, with 43 tests; it waits for ChatGPT's audit and is not in this repository. Four runs of the day are asked for, 7:10 is exempt, and the night has to be recovered within 30 minutes of the start. The second window keeps its rule: it will be written as failed on the 30th, for its run of 7:10 |
 
 ## Gates
 

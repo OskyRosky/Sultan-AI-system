@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.43
+- Document revision: 0.44
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -355,8 +355,8 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: finding P-02. ChatGPT: audit of criterion 5 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
 | V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | B6, B7 and B13: seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Accepted | Nothing | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
-| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | 48 hours of operation, second window, until 2026-12-30 9:09 Costa Rica; then ChatGPT's final audit | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
-| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | ChatGPT's audit of the code and of the registration. Built in an isolated workspace | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
+| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | ChatGPT's audit of the evaluator for the owner's hours, then a third window of 48 hours and the final audit | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
+| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | ChatGPT's audit of version 2 and of the registration. Built in an isolated workspace | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
 | V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | Scoped | Owner: authorization. W-1 to W-5 approved | [V2_7_WEB.md](V2_7_WEB.md) |
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.44 | 2026-12-29 | V2.4, version 2: the findings of ChatGPT's audit corrected, and the follow-up of new signals and the tables of results built and tested on a disposable PostgreSQL. V2.3: evaluator for the hours 9:00 to 20:30 proposed. Both wait for their audit, outside the repository. No real outcome calculated. |
 | 0.43 | 2026-12-29 | V2.4: engines of outcomes and statistics, lock and test of E-6 built in an isolated workspace, with invented prices. E-6 accepted. No real outcome calculated; it waits for the audit of the registration. |
 | 0.42 | 2026-12-29 | Directive of the owner: the work adapts to his hours, 9:00 to 20:30. V2.4 authorized for its blind implementation without waiting for V2.3. The second window of V2.3 will fail for the run of 7:10; its rule and another window wait for him. |
 | 0.41 | 2026-12-29 | ChatGPT reviews the preparation of V2.4, commit `3e73b73`: the 30 examples and the weighted estimate reproduced. Four controls for the implementation written in its plan. The owner approves 9:05 in the place of 7:10, after both tests. |

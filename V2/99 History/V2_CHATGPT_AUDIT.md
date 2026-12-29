@@ -1,15 +1,22 @@
-# V2 — Audit instructions for ChatGPT, round 15: the final audit of the signal engine
+# V2 — Audit instructions for ChatGPT, round 16: three audits that do not wait for the calendar
 
 - Kept by Claude (Build). This is the only file you need to open first.
-- Round 14 asked for two minor adjustments in the scopes of V2.4 and V2.7. Both are done, and the follow-up audit verified them: part 1. No other round is needed for the scopes.
-- **What is left for you is part 3**, the final audit of V2.3. It needs `V2_3_OPERATION.md` with the 48 hours: 2026-12-30, after 9:40 Costa Rica.
+- Three packages, each with its own instructions. They are outside the repository, in `Trading/`:
+
+| Package | Begin with | What your verdict opens |
+| --- | --- | --- |
+| Evaluator of the 48 hours for the owner's hours | `sultan-validation/AUDIT_HANDOFF.md` | The third window of V2.3 |
+| V2.4, version 2, with the answers to your findings | `sultan-evaluation-v2/workspace/V2/99 History/V2_4_REGISTRATION_HANDOFF.md` | The registration. The run of 2017 to 2025 needs also the owner's commit and authorization |
+| Orchestrator, version 2 | `agent-orchestrator/docs/AUDIT_HANDOFF.md` | Nothing by itself: the pilot is the owner's |
+
+- Part 3, the final audit of V2.3, waits for a window that passes. The second one ends on 2026-12-30 and will fail for its run of 7:10.
 - You are the independent auditor. Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 
 ## Rules for you
 
 1. Audit only. Do not edit files, commit or push. Never open a `.env` file nor ask for a key.
-2. Run only the commands below. Never point a test at `sultan_ai`. Do not run `signals.py`, `signals_evidence.py` or `update_market.py`.
-3. **Do not look at what price did after a real signal**, in any period. That belongs to V2.4, which is not authorized.
+2. Run only the commands below and those of the three packages. Never point a test at `sultan_ai`. Do not run `signals.py`, `signals_evidence.py` or `update_market.py`.
+3. **Do not look at what price did after a real signal**, in any period. Not even V2.4 has calculated it: its run is not authorized.
 4. If you cannot check something, answer "Not verified" and say what is missing.
 5. `git diff 910f3d6 -- "V2/02 Data Platform" "V2/99 History/V2_D2_RULE_1_0.md" "V2/99 History/diagnostic_d2_signal_rules.py"` gives nothing: engine, rule and reference are the same.
 
@@ -109,9 +116,11 @@ E-1 to E-7, W-1 to W-5, H-1 and the automatic evidence are approved: `V2_DECISIO
 
 | What | Who |
 | --- | --- |
-| The 48 hours end on 2026-12-30 at 9:09 Costa Rica; `signals_evidence.py --from 10` after 9:40 | Calendar and Oscar |
+| The three audits of the beginning | ChatGPT |
+| The second window ends on 2026-12-30 at 9:09 Costa Rica. `signals_evidence.py --from 10`, after 9:40 and with the present evaluator, saves its failure | Calendar and Oscar |
+| Pilot of the orchestrator, after looking at the extra usage of both accounts | Oscar |
 | B6, B7 and the end of B13 | Calendar: 2027-01-03, 18:00 Costa Rica |
-| Acceptance of V2.3, which starts the implementation of V2.4; authorization of V2.7 | Oscar |
+| Acceptance of V2.3; commit of the registration of V2.4 and authorization of its run; authorization of V2.7 | Oscar |
 | Finding P-02, a repeated identifier | Oscar |
 
 ## Matrix of round 13, for the record

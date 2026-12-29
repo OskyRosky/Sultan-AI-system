@@ -27,13 +27,13 @@ In a new folder, `V2/06 Evaluation`, apart from `V2/02 Data Platform`: the daily
 | `outcomes.py` | State, outcome and moment of the decision of one case, from its levels and the closes that it is given. Pure: no files, clock or database | Ask for more candles than those of the window |
 | `snapshot.py` | Reads the 58 series and checks the fingerprints and the values against `market.candles`. Delivers the closes of a window | Deliver one without the permission of `gate.py` |
 | `cases.py` | The registered 8,434 cases, with their group and state | Choose cases: it reproduces the list or stops |
-| `statistics.py` | Bands, weights, estimate, interval, verdict, `T` and `C`, shares with their interval | Read prices |
+| `volume.py`, `analysis.py` | Bands, weights, estimate, interval, verdict, `T` and `C`, shares with their interval | Read prices |
 | `gate.py` | The lock and the register of runs | Open anything: it only reads what is committed |
 | `second.py` | A second calculation of the outcomes, written from the rule by another way: the first index of each level instead of walking the candles. It imports nothing of `outcomes.py` | — |
 | `synthetic.py` | The test of E-6, with the code of the product | Read real prices |
 | `evaluate.py` | The only command: `synthetic`, `register`, `development`, `opening`, `reproduce` | Run a step whose gate is not given |
 | `report.py` | Tables and page for the owner, from the saved results | Calculate |
-| `followup.py`, `results.sql` | Stage 7: E-5, and the tables for the web | Run before stage 7 |
+| `followup.py`, `results.sql`, `store.py` | Stage 7: E-5, and the tables for the web | Run before stage 7 |
 
 Nothing is imported from the engine of signals to calculate an outcome. The levels come from the registered list.
 
@@ -137,13 +137,13 @@ Expected result and test are in [the scope](V2_4_EVALUATION.md), "How each crite
 | 5 | Open | `V2_4_SIMULATION.md` | 0 differences from `compare()` in 1,599 invented histories; 11.5 points | Yes, invented | Not verified | Its audit; real comparisons |
 | 6 | Open | `V2_4_SIMULATION.md` | Accepted. Coverage 98.05% to 98.65%, false verdicts up to 0.90%, no label | Yes | `T` and `C`. Not the rates | Its audit |
 | 7 | Open | `V2_4_REGISTRATION.json`, Git | A draft | — | — | Audit, commit and authorization |
-| 8 | Open | `test_evaluation.py`, `V2_4_RUNS.csv` | 25 conditions, each one missing alone, close it. Asked for real: refused | Yes, in an invented repository | Not verified | Its audit; opening, 2027 |
-| 9 | Open | `V2_4_REPORT.md` | The table of E-3 tested; the report, empty | Yes, invented | Not verified | Steps 4 and 5 |
+| 8 | Open | `test_evaluation.py`, `V2_4_RUNS.csv` | Each condition missing alone closes it. A valid permit does not open another snapshot nor another list. Asked for real: refused | Yes, in an invented repository | Version 1: correction asked for, done. Version 2 not verified | Its audit; opening, 2027 |
+| 9 | Open | `V2_4_REPORT.md` | The table of E-3 tested; a comparison with a label gives no conclusion; the report, empty | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | Steps 4 and 5 |
 | 10 | Open | `V2_4_REPORT.md` | The checks are made, and only them | Yes, invented | Not verified | Step 4 |
 | 11 | Open | `V2_4_REPORT.md` | The limits are in its fixed form | Yes, invented | Not verified | Step 4 |
-| 12 | Open | `test_evaluation.py` | 29 and 30 signals, 11 and 12 months | Yes, invented | Not verified | Step 4 |
-| 13 | Open | `test_evaluation.py` | Only states and classes | In part | The design, round 14 | Step 6 |
-| 14 | Open | `V2_4_RUNS.csv` | The same bytes from another process, with invented prices | Yes, invented | Not verified | The real run |
+| 12 | Open | `test_evaluation.py` | 29 and 30 signals, 11 and 12 months. The minimum, only for similar signals | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | Step 4 |
+| 13 | Open | `test_database.py` | The examples of E-5, states, classes, sums and corrections, on PostgreSQL with the real tables of the engine | Yes, invented | The design, round 14. Not the code | Its audit; to be connected to the daily job |
+| 14 | Open | `V2_4_RUNS.csv` | The same bytes from another process. A correction keeps the original | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | The real run |
 
-**Nothing is delivered: 0 of 14.** Steps 1 and 2 of the scope are built, and step 3 waits for the audit. The code is in an isolated workspace, `Trading/sultan-evaluation`, and not in this repository. Its audit begins with
-`V2/99 History/V2_4_REGISTRATION_HANDOFF.md` of that folder.
+**Nothing is accepted: 0 of 14.** Steps 1, 2 and 6 of the scope are built, and step 3 waits for the audit. The code is in an isolated workspace, `Trading/sultan-evaluation-v2`, and not in this repository. Its audit begins with
+`workspace/V2/99 History/V2_4_REGISTRATION_HANDOFF.md` of that folder, which answers ChatGPT's audit of version 1. Version 1 stays in `Trading/sultan-evaluation`.
