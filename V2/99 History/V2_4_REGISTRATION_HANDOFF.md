@@ -1,6 +1,6 @@
 # V2.4 — Audit of the registration
 
-> **Since 2026-12-30, 11:20:** begin with [the implementation report](../100%20Final%20Reports/2026-12-30_BLOCK_04_IMPLEMENTATION_02.md). It answers P5 and P10 of round 26 with another design, and takes P7 out of this registration. What follows is the history of rounds 17 to 26; what it says about the row of the decision log is no longer so.
+> **Since 2026-12-30, 11:20:** begin with [the implementation report](2026-12-30_BLOCK_04_IMPLEMENTATION_02.md). It answers P5 and P10 of round 26 with another design, and takes P7 out of this registration. What follows is the history of rounds 17 to 26; what it says about the row of the decision log is no longer so.
 
 - Built by Claude on 2026-12-29; since that evening in `V2/06 Evaluation`. **No real outcome has been calculated.** Version 1 stays as it was in `_local/archive/sultan-evaluation-v1`, outside this material.
 - The audit begins in [V2_CHATGPT_AUDIT.md](V2_CHATGPT_AUDIT.md): this page is its detail for Block 4.
