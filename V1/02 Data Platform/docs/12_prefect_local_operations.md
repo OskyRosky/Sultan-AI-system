@@ -165,21 +165,21 @@ Nota operativa: este deployment ejecuta el modo configurado en `.env`. Para oper
 Resumen OHLCV:
 
 ```bash
-psql "postgresql://sultan_user:sultan_local_password@localhost:5432/sultan_ai" \
+psql "postgresql://sultan_user:$POSTGRES_PASSWORD@localhost:5432/sultan_ai" \
   -c "SELECT * FROM public.v_ohlcv_summary ORDER BY symbol, timeframe;"
 ```
 
 Ultimos runs:
 
 ```bash
-psql "postgresql://sultan_user:sultan_local_password@localhost:5432/sultan_ai" \
+psql "postgresql://sultan_user:$POSTGRES_PASSWORD@localhost:5432/sultan_ai" \
   -c "SELECT run_id, flow_name, source_name, status, rows_fetched, rows_validated, rows_inserted, error_message FROM public.ingestion_runs ORDER BY started_at DESC LIMIT 5;"
 ```
 
 Data quality:
 
 ```bash
-psql "postgresql://sultan_user:sultan_local_password@localhost:5432/sultan_ai" \
+psql "postgresql://sultan_user:$POSTGRES_PASSWORD@localhost:5432/sultan_ai" \
   -c "SELECT run_id, check_status, rows_checked, rows_failed, gaps_found, freshness_lag_seconds, data_quality_score, error_message FROM public.data_quality_checks ORDER BY checked_at DESC LIMIT 5;"
 ```
 

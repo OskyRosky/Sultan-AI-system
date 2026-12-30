@@ -130,14 +130,14 @@ Expected result and test are in [the scope](V2_4_EVALUATION.md), "How each crite
 
 | # | Delivery | Evidence, when it exists | Actual result | Tested by Claude | ChatGPT | What is missing |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Open | `V2_4_REGISTRATION.json` | The product makes the 8,434 cases again, with 0 differences from the audited list | Yes | The audited list, round 13. Not the code | Its audit |
+| 1 | Done | `V2_4_REGISTRATION_EVIDENCE.md`, `V2_4_REPLAY.md` | The product makes the 8,434 cases again, and the audited program too: the same bytes | Yes | The audited list, round 13; equal to the registered one, round 17 | Its audit |
 | 2 | Open | `test_evaluation.py` | The 30 examples and 100,000 invented windows, by two calculations | Yes, invented | The 30 examples, apart. Not the code | Its audit; real cases |
-| 3 | Open | `test_evaluation.py` | A candle outside the window is refused; the states of the 30 examples | Yes, invented | The design, round 14 | Its audit; real cases |
-| 4 | Open | `test_evaluation.py` | Each limit of E-1; later data changes nothing | Yes | Not verified | Its audit |
+| 3 | Done | `test_evaluation.py` | A candle outside the window is refused; the states of the 30 examples and of the 8,434 cases. What has not ended is open, and a close is only read inside its window | Yes | **Verified**, round 18 | — |
+| 4 | Done | `test_evaluation.py` | Each limit of E-1; later data changes nothing | Yes | **Verified**, round 17 | — |
 | 5 | Open | `V2_4_SIMULATION.md` | 0 differences from `compare()` in 1,599 invented histories; 11.5 points | Yes, invented | Not verified | Its audit; real comparisons |
-| 6 | Open | `V2_4_SIMULATION.md` | Accepted. Coverage 98.05% to 98.65%, false verdicts up to 0.90%, no label | Yes | `T` and `C`. Not the rates | Its audit |
-| 7 | Open | `V2_4_REGISTRATION.json`, Git | A draft | — | — | Audit, commit and authorization |
-| 8 | Open | `test_evaluation.py`, `V2_4_RUNS.csv` | Each condition missing alone closes it. A valid permit does not open another snapshot nor another list. Asked for real: refused | Yes, in an invented repository | Version 1: correction asked for, done. Version 2 not verified | Its audit; opening, 2027 |
+| 6 | Done | `V2_4_SIMULATION.md` | Accepted. Coverage 98.05% to 98.65%, false verdicts up to 0.90%, no label. The four values of `C`, and the error of each rate. Made again: the 72 cells, the same | Yes | Round 18: not verified, and one correction, done | Its audit |
+| 7 | Open | `V2_4_REGISTRATION.json`, Git | Made in the repository, not committed | — | — | Audit, commit and authorization |
+| 8 | Open | `test_evaluation.py`, `V2_4_RUNS.csv` | Each condition missing alone closes it, the comparison with `market.candles` among them. A valid permit does not open another snapshot nor another list. Asked for real: refused | Yes, in an invented repository | Version 1: correction asked for, done. Version 2 not verified | Its audit; opening, 2027 |
 | 9 | Open | `V2_4_REPORT.md` | The table of E-3 tested; a comparison with a label gives no conclusion; the report, empty | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | Steps 4 and 5 |
 | 10 | Open | `V2_4_REPORT.md` | The checks are made, and only them | Yes, invented | Not verified | Step 4 |
 | 11 | Open | `V2_4_REPORT.md` | The limits are in its fixed form | Yes, invented | Not verified | Step 4 |
@@ -145,5 +145,11 @@ Expected result and test are in [the scope](V2_4_EVALUATION.md), "How each crite
 | 13 | Open | `test_database.py` | The examples of E-5, states, classes, sums and corrections, on PostgreSQL with the real tables of the engine | Yes, invented | The design, round 14. Not the code | Its audit; to be connected to the daily job |
 | 14 | Open | `V2_4_RUNS.csv` | The same bytes from another process. A correction keeps the original | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | The real run |
 
-**Nothing is accepted: 0 of 14.** Steps 1, 2 and 6 of the scope are built, and step 3 waits for the audit. The code is in an isolated workspace, `_local/archive/sultan-evaluation-v2`, which Git ignores. Its audit begins with
-`workspace/V2/99 History/V2_4_REGISTRATION_HANDOFF.md` of that folder, which answers ChatGPT's audit of version 1. Version 1 stays in `_local/archive/sultan-evaluation-v1`.
+**Nothing is accepted: 0 of 14.** Steps 1, 2 and 6 of the scope are built, and step 3 is being audited. The code is in `V2/06 Evaluation`; nothing runs it, and the daily job does not know it. The former versions stay in `_local/archive`, which Git ignores. The audit begins in [V2_CHATGPT_AUDIT.md](V2_CHATGPT_AUDIT.md).
+
+| Why ten criteria are still open | Criteria |
+| --- | --- |
+| They need the run of 2017 to 2025: audit of the registration, the owner's commit and his authorization | 2, 5, 9, 10, 11, 12, 14 |
+| They need the owner's commit before the first run | 7 |
+| They need the opening of 2026, from 2027-01-01 | 8, and the second half of 9 and 11 |
+| It needs the daily job and 48 hours | 13 |

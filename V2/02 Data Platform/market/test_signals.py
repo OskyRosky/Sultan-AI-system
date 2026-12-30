@@ -6,10 +6,12 @@ import threading
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 import pandas as pd
 import psycopg2
 
+import check_signals
 import load_market as m
 import signals as G
 import structure as S
@@ -179,33 +181,68 @@ class Record(unittest.TestCase):
     def counts(self):
         return self.sql("SELECT (SELECT count(*) FROM market.signals), (SELECT count(*) FROM market.signal_events)")[0]
 
+    def all(self, source="market.signals_today"):
+        """Every field of every signal, as it is shown."""
+        return self.sql(f"SELECT * FROM {source} ORDER BY signal_id")
+
+    def kept(self):
+        """Every decision in force of the record, in all its fields."""
+        return {(r[0], r[1], r[2].astimezone(timezone.utc)): (r[3], tuple(x.astimezone(timezone.utc) if isinstance(x, datetime) else x for x in r[4:]))
+                for r in self.sql(f"SELECT timeframe, side, open_time, state, {', '.join(G.VALUES)} FROM market.signals_recorded('infinity') WHERE state <> 'withdrawn' AND pair = 'AAAUSDT'")}
+
+    def assertAsFromZero(self, later=0):
+        """What is valid in the record is what the rule gives on the candles as they are now, calculated again without looking at the record.
+        later: how many there are after the last candle that can be calculated now. They stay, and nothing says yet whether they are right."""
+        found, days, all_days = {}, {}, set()
+        amounts = {t.astimezone(timezone.utc): float(a) for t, a in self.sql("SELECT open_time, volume_usdt FROM market.candles WHERE timeframe = '1d' AND confirmed_at IS NOT NULL")}
+        for tf in ("1d", "4h"):
+            names = ["open_time", "condition", "volume_ratio", "condition_after", "enough_history"] + [f"{z}_{k}" for z in G.SIDES.values() for k in ("low", "high", "pivots", "touches", "reaction", "distance")]
+            rows = [dict(zip([*names, "close", "volume"], r)) for r in self.sql(f"SELECT {', '.join('s.' + n for n in names)}, c.close::float8, c.volume_base::float8 FROM market.structure s "
+                                                                                "JOIN market.candles c USING (pair, market, timeframe, open_time) WHERE timeframe = %s ORDER BY open_time", tf)]
+            rows = [r | dict(open_time=r["open_time"].astimezone(timezone.utc)) for r in rows]
+            out = G.calculate("spot", tf, rows, amounts, days, all_days)
+            if tf == "1d":
+                days = {r["open_time"]: (r["enough_history"], r["condition_after"], {side for (side, t), (state, _) in out.items() if t == r["open_time"] and state == "issued"}) for r in rows}
+                all_days = set(days)
+            found |= {(tf, *k): (state, tuple(v[x] for x in G.VALUES)) for k, (state, v) in out.items()}
+        kept = self.kept()
+        last = {tf: t.astimezone(timezone.utc) for tf, t in self.sql("SELECT timeframe, max(open_time) FROM market.structure GROUP BY 1")}
+        beyond = {k for k in kept if k[2] > last[k[0]]}
+        self.assertEqual((len(beyond), {k: v for k, v in kept.items() if k not in beyond}), (later, found))
+
     def test_a_b_c(self):
         a, b, c = reaction(0), reaction(60), reaction(124)
         self.data(a, b, c)
         self.update()
         self.assertEqual((self.now(), self.counts()), ({0: "issued", 60: "silenced", 124: "issued"}, (3, 0)))
         moment = self.sql("SELECT clock_timestamp()")[0][0]
+        before, good = self.moment(), self.all()
         self.assertEqual((self.update(), self.counts()), (({}, []), (3, 0)))
         self.data(b, c)
         self.update()
         self.assertEqual((self.now(), self.counts()), ({0: "withdrawn", 60: "issued", 124: "silenced"}, (3, 3)))
+        self.assertAsFromZero()
         self.assertEqual(self.sql("SELECT kind, count(*) FROM market.signal_events GROUP BY 1 ORDER BY 1"), [("issued", 1), ("withdrawn", 2)])
         self.assertIn("silences it", self.now("reason")[124])
         self.assertIn(G.AFTER, self.now("warnings")[60])
         self.assertEqual((self.update(), self.counts()), (({}, []), (3, 3)))
         self.assertEqual({s for s, in self.sql("SELECT open_time FROM market.signals_at(%s) WHERE state = 'issued'", moment)}, {a["open_time"], c["open_time"]})
+        self.assertEqual(self.all(before), good)
         self.data(a, b, c)
         self.update()
         self.assertEqual((self.now(), self.counts()), ({0: "issued", 60: "silenced", 124: "issued"}, (3, 6)))
         self.assertEqual(self.sql("SELECT kind FROM market.signal_events ORDER BY event_id DESC LIMIT 3"), [("reinstated",), ("withdrawn",), ("reinstated",)])
+        self.assertAsFromZero()
         self.data(reaction(0, ratio=1.7), b, c)
         self.assertEqual(self.update()[0], {"historical revised": 1})
         self.assertEqual((self.now("volume_ratio")[0], self.sql("SELECT volume_ratio FROM market.signals WHERE open_time = %s", a["open_time"])), (1.7, [(1.8,)]))
         self.assertIn("volume_ratio", self.now("reason")[0])
+        self.assertAsFromZero()
 
     def test_not_confirmed_adds_nothing(self):
         self.data(reaction(0), reaction(60))
         self.update()
+        before, good = self.moment(), self.all()
         later = MONDAY + 30 * H                                             # between the two
         self.sql("UPDATE market.candles SET confirmed_at = NULL WHERE timeframe = '4h' AND open_time = (SELECT max(open_time) FROM market.candles WHERE timeframe = '4h' AND open_time < %s)", later)
         self.assertEqual(self.update(), ({"series whose verification changed": 1}, ["AAAUSDT 4h"]))
@@ -214,9 +251,18 @@ class Record(unittest.TestCase):
         self.sql("DELETE FROM market.structure WHERE timeframe = '4h' AND open_time >= %s", later - 8 * H)
         self.sql("UPDATE market.calculations SET through = (SELECT max(open_time) FROM market.structure WHERE timeframe = '4h') WHERE timeframe = '4h' AND result = 'structure'")
         self.assertEqual((self.update()[1], self.counts()), ([], (2, 0)))
+        self.assertAsFromZero(later=1)
         self.assertEqual(self.now("recorded_state"), {0: "issued", 60: "silenced"})
         self.assertEqual(self.now(), {0: "issued", 60: "not verified now"})
         self.assertEqual(self.sql("SELECT state FROM market.signals_now WHERE timeframe = '4h'"), [("no definitive reading",)])
+        during, hidden = self.moment(), self.all()
+        self.sql("UPDATE market.candles SET confirmed_at = clock_timestamp() WHERE confirmed_at IS NULL")      # its second read arrives
+        self.sql("INSERT INTO market.structure (pair, market, timeframe, open_time, formulas, enough_history, condition, condition_after) "
+                 "SELECT pair, market, timeframe, open_time, 1, TRUE, 'ranging', 'rising' FROM market.candles WHERE timeframe = '4h' ON CONFLICT DO NOTHING")
+        self.data(reaction(0), reaction(60))
+        self.assertEqual((self.update()[1], self.counts(), self.all()), ([], (2, 0), good))
+        self.assertAsFromZero()
+        self.assertEqual((self.all(before), self.all(during)), (good, hidden))
 
     def test_live_late_and_historical(self):
         self.data(reaction(0), reaction(4, "bearish"))
@@ -230,9 +276,12 @@ class Record(unittest.TestCase):
     def test_new_after_a_correction(self):
         self.data(reaction(124))
         self.update()
+        before, good = self.moment(), self.all()
         self.data(reaction(0), reaction(124))
         self.update()
+        self.assertEqual(self.all(before), good)
         self.assertEqual([G.AFTER in self.now("warnings")[k] for k in (0, 124)], [True, False])
+        self.assertAsFromZero()
 
     def test_daily_context_arrives_later_and_is_not_lost(self):
         self.data(reaction(8))                                              # Monday 08:00: context of Sunday
@@ -247,6 +296,7 @@ class Record(unittest.TestCase):
         self.assertEqual(self.update()[0], {"historical revised": 1})
         self.assertEqual(self.now("daily_context"), {8: "agree"})
         self.assertEqual(self.sql("SELECT daily_context FROM market.signals"), [("unavailable",)])
+        self.assertAsFromZero()
 
     def lose(self, day):
         """The daily candle of that day is corrected and waits for its second read; its structure is calculated up to the day before."""
@@ -308,6 +358,7 @@ class Record(unittest.TestCase):
         def seen():
             return self.now()[0], self.now()[at], self.sql("SELECT state, last_signal, condition_now, signals_in_doubt FROM market.signals_now WHERE timeframe = '4h'")[0]
         self.assertEqual(seen(), ("issued", "issued", ("bullish signal", "bullish", "rising", 0)))
+        before, good = self.moment(), self.all()
         corrected = MONDAY + 20 * H
         self.sql("UPDATE market.candles SET close = 101, saved_at = clock_timestamp(), confirmed_at = NULL WHERE timeframe = '4h' AND open_time = %s", corrected)
         hidden = ("issued", "not verified now", ("no definitive reading", "bullish", None, 1))
@@ -319,6 +370,8 @@ class Record(unittest.TestCase):
         self.assertIn("signals are not calculated", self.sql("SELECT reason FROM market.signals_now WHERE timeframe = '4h'")[0][0])
         self.assertEqual(self.now("recorded_state"), {0: "issued", at: "issued"})
         self.update()
+        self.assertAsFromZero()
+        self.assertEqual(self.all(before), good)
         self.assertEqual(seen(), ("issued", "issued", ("bullish signal", "bullish", "rising", 0)))
         self.sql("UPDATE market.calculations SET formulas = 99 WHERE result = 'structure' AND timeframe = '4h'")
         self.assertEqual(seen(), ("not verified now", "not verified now", ("no definitive reading", None, None, 2)))
@@ -340,9 +393,22 @@ class Record(unittest.TestCase):
         self.data(reaction(8))
         self.update()
         self.assertEqual((self.now("daily_context"), self.now("daily_reason")), ({8: "disagree"}, {8: "bearish signal"}))
+        before, good = self.moment(), self.all()
         self.data(tf="1d")
         self.assertEqual(self.update()[0], {"historical revised": 1, "historical withdrawn": 1})
         self.assertEqual((self.now("daily_context"), self.now("daily_reason")), ({8: "agree"}, {8: "rising, no new signal"}))
+        self.assertAsFromZero()
+        self.assertEqual(self.all(before), good)
+
+    def test_a_silenced_daily_reaction_is_not_the_signal_of_the_day(self):
+        """Its side is against the condition of the day: the context has to be the one of the condition. The day before the silence, the one of the signal."""
+        days = [dict(reaction(0, "bearish"), open_time=MONDAY - n * 24 * H) for n in (3, 1)]
+        self.data(*days, tf="1d")
+        self.data(reaction(-36, "bearish"), reaction(8))                     # published on Saturday, with Friday; and on Monday, with Sunday
+        self.update()
+        self.assertEqual(self.sql("SELECT state FROM market.signals WHERE timeframe = '1d' ORDER BY open_time"), [("issued",), ("silenced",)])
+        self.assertEqual((self.now("daily_context"), self.now("daily_reason")), ({-36: "agree", 8: "agree"}, {-36: "bearish signal", 8: "rising, no new signal"}))
+        self.assertAsFromZero()
 
     def test_the_record_only_grows(self):
         self.data(reaction(0))
@@ -428,6 +494,14 @@ class FromCandles(test_indicators.Stored):
     def shown(self):
         return {(tf, side, t.astimezone(timezone.utc)): d for tf, side, t, d in self.sql("SELECT timeframe, side, open_time, distance FROM market.signals_today WHERE pair = 'AAAUSDT' AND state = 'issued'")}
 
+    def assertAsFromZero(self):
+        """The record, in all the fields of its decisions, against a calculation from the files: structure and signals, without the database."""
+        four, one = (dated(self.d["AAAUSDT", tf]).assign(t=pd.date_range("2024-01-01", periods=len(self.d["AAAUSDT", tf]), freq=f, tz="UTC")) for tf, f in (("4h", "4h"), ("1d", "D")))
+        with mock.patch.object(check_signals, "SPOT", dict([SPOT])):
+            daily, fast = check_signals.signals_of("AAAUSDT", four, one, {t.to_pydatetime(): 1.0 for t in one.t})
+        found = {(tf, *k): (state, tuple(v[x] for x in G.VALUES)) for tf, out in (("1d", daily), ("4h", fast)) for k, (state, v) in out.items()}
+        self.assertEqual(Record.kept(self), found)
+
     def calculate(self):
         S.indicators.update(self.db), S.update(self.db)
         return G.run(self.db)
@@ -440,6 +514,8 @@ class FromCandles(test_indicators.Stored):
         first = self.shown()
         self.assertEqual(first, self.valid())
         self.assertGreater(len(first), 5)
+        self.assertAsFromZero()
+        before, good = Record.moment(self), Record.all(self)
         for at in range(400, 1400, 7):                                       # a correction that matters: other pivots, other trend
             d = walk(1500, seed=1)
             d.loc[at, ["low", "high"]] = d.low[at] * 0.9, d.high[at] * 1.1
@@ -452,11 +528,14 @@ class FromCandles(test_indicators.Stored):
         self.assertEqual((recorded, self.sql("SELECT count(*) FROM market.signal_events")), ([(len(first),)], [(0,)]))
         corrected = min(self.sql("SELECT open_time FROM market.candles WHERE confirmed_at IS NULL"))[0].astimezone(timezone.utc)
         self.assertEqual(set(self.shown()), {k for k in first if k[0] == "1d" or k[2] < corrected})
+        during, hidden = Record.moment(self), Record.all(self)
         self.load()
         self.calculate()
         self.assertNotEqual(self.shown(), first)
         self.assertEqual(self.shown(), self.valid())
+        self.assertAsFromZero()
         self.assertEqual(self.calculate()[0], "nothing new")
+        self.assertEqual((Record.all(self, before), Record.all(self, during)), (good, hidden))
         kinds = dict(self.sql("SELECT kind, count(*) FROM market.signal_events GROUP BY 1"))
         self.assertGreater(kinds.get("withdrawn", 0), 0)
 

@@ -1,0 +1,115 @@
+# V2.4 — Audit of the registration, version 2
+
+- Built by Claude on 2026-12-29; since that evening in `V2/06 Evaluation`. **No real outcome has been calculated.** Version 1 stays as it was in `_local/archive/sultan-evaluation-v1`, outside this material.
+- The audit begins in [V2_CHATGPT_AUDIT.md](V2_CHATGPT_AUDIT.md): this page is its detail for Block 4.
+- You audit; the owner commits and authorizes. Do not change files. Do not calculate what price did after a real case.
+- What decides is `V2_4_EVALUATION.md`, in the repository.
+
+## Answers to your audit of version 1
+
+| # | Your finding | What was done | Where to look | Test |
+| --- | --- | --- | --- | --- |
+| 1 | A valid permit could open another snapshot or a case that is not registered | The permit carries the fingerprint of its snapshot and of its list, and cannot be changed. The snapshot measures its own files and rows, and the door compares both, also in a direct call to `Snapshot.window` | `gate.Permit.allows`, `snapshot.py` | `test_a_valid_permit_does_not_open_other_candles_nor_another_list` |
+| 1b | — | The owner's authorization has to name both fingerprints, for each period | `gate.permit` | Each condition missing alone |
+| 2 | Fingerprints of each period, and originals preserved | The register writes those of the snapshot really used, the second one for 2026. Each result has its own read-only file, named by its fingerprint. A correction needs a new registration that names the result it corrects and why, and another audit and authorization | `gate.run`, `gate.results`, `evaluate.py correct` | `test_the_original_is_never_written_over` |
+| 3 | A comparison with a label of E-6 looked like a conclusion | `verdict` stays written and `conclusion` is "none". The report says "No conclusion". The words tell what was estimated from what is supported | `volume.conclusion`, `report.answer` | `test_a_label_reaches_the_result_and_2026_never_concludes` and the one before it |
+| 4 | The minimum of E-4 was applied to every table | Only to the similar signals. Every other table gives total, open, excluded, complete, first and last date, and shares with their interval | `analysis.cells`, `analysis.similar` | `test_descriptions_give_their_counts_and_only_e4_keeps_silent` |
+
+**The simulation was not repeated.** It is tied now to the code of the calculation only: `synthetic.method`. Versions 1 and 2 give the same fingerprint, `1f1354a893c7b9ff`. In `V2_4_SIMULATION.json`, `calculated_with` has the three files of version 1.
+
+## New in this version: step 6 of the scope
+
+| File | |
+| --- | --- |
+| `results.sql`, `store.py` | Schema `evaluation`, closed to everybody else. It keeps each result with its version, and nothing is shown until the owner publishes it. States only in order; rows are never changed nor deleted. A reading disappears if either of its two versions is withdrawn |
+| `followup.py` | E-5: the new signals from 2027-01-01. A last step of the daily job that writes only in its own table. **Not connected to the job** |
+| `test_database.py` | On a disposable PostgreSQL, with the real `schema.sql` and `signals.sql` |
+
+**Found by those tests and corrected:** the reason of a waiting signal was not refreshed when only the reason changed.
+
+**Corrected when it was brought into the repository,** both found by Claude while writing [the contract of the database](V2_4_DATABASE_CONTRACT.md):
+
+| Defect | Now | Test |
+| --- | --- | --- |
+| With development withdrawn, the numbers of 2026 could still be seen, without their reading | `in_force` gives 2026 only while the development version that it was read with is in force | `test_nothing_is_seen_until_it_is_published_and_a_reading_needs_both` |
+| `followup` did not keep the run nor the rule, which E-5 asks for | It does, and the rule cannot change | `test_revised_levels_keep_the_first_ones`, `test_the_database_refuses_what_contradicts_itself` |
+
+## Answers to round 17
+
+| Id | Your finding | What was done | Test |
+| --- | --- | --- | --- |
+| H1 | No candles, so neither the cases nor their states could be made again | `V2_4_PRESENCE.csv` has the openings of the 58 series, and `v2_4_states.csv` the state of each row: the states can be calculated apart. The candles are still not handed over: they are the outcomes. That the reference makes the 8,434 cases was run by ChatGPT in round 13 | — |
+| H3 | A window without its end taken for a missing candle; every close parsed | `Snapshot.cutoff`, taken from the candles themselves; a close stays as text until its window is asked for | `test_a_snapshot_cut_in_the_middle_leaves_windows_open`, `test_only_the_closes_of_the_window_are_looked_at` |
+| H6 | Two values of `C` not checked; no error nor `d` for each cell; the draws that are lost | `evaluate.py checks`, tied to its own code: the four values by two ways, and 100 invented histories with lost draws against the reference. The page gives `T`, `C`, `d` and the standard error of the 72 cells | `V2_4_SIMULATION_CHECKS.json` |
+| P1 | A row could be changed in place; a file read twice | `rows` gives new copies, the registered ones cannot be written, and each file is read once | `test_the_door_asks_for_each_case`, `test_what_is_calculated_is_what_was_registered` |
+| P2 | Files read again after being checked; 2026 joined with the latest development result | The permit carries the bytes and the fingerprints of what was checked, and the development result of the opening | `test_what_was_checked_is_what_is_used` |
+| P3 | A reading with a label; 2026 beside another development result | "described" if either has a label; 2026 is only shown beside the result that it was read with; the words of the interval, qualified | `test_the_report_says_that_an_interval_with_a_label_is_not_reliable`, `test_2026_is_only_told_beside_the_result_that_it_was_read_with` |
+| P4 | The band lost in the database; exclusions between periods lost | Its own column, and `left_out_shown`. One precision: the key did not collide, because `value` had the band already; there is a test of it | `test_database.py` |
+| P5 | Any phrase of the log; the opening without date nor code; the comparison with the market, optional | One row with the date, the words between quotes, the period and the registration. The opening needs date and code. No window without having compared every candle with `market.candles`, in a reproduction too. The register is checked in every permit | `test_each_condition_missing_alone_closes`, `test_an_altered_register_closes_the_permit_too`, `test_no_window_before_the_comparison_with_market`, `test_each_condition_alone_closes` |
+| P6 | `second.py` accepted invalid positions | It checks positions, order, prices and levels by itself | `test_nothing_outside_the_window_is_accepted`, `test_invalid_data_is_an_error_and_never_an_outcome` |
+| P7 | A missing candle waiting for ever; events without moment; no table without the withdrawn ones; revisions without reason | E-5 as it is written: excluded when the window ends. Each mark with its moment and side of the decision. `followup_sums_without_withdrawn`. `change` in every row | `test_database.py` |
+| P8 | "published" could be the first state | The transition has to be true, and unknown is not | `test_database.py` |
+| P10 | Interruptions between two writes | Register and head can be recovered from either half, and a result file whose end was not written is adopted only if its bytes are the same. A register that was altered is still refused | `test_killed_while_writing_it_can_always_go_on`, `test_what_recovers_does_not_forgive_an_alteration`, `test_another_file_with_the_name_of_the_result_stops_it` |
+
+## Answers to round 18
+
+| Id | Your finding | What was done | Test |
+| --- | --- | --- | --- |
+| H1 | The cases could not be made again without the candles | `evaluation_replay.py` runs now the program that you audited and ran in round 13, without any code of the product, on the 58 files: [the same list, byte by byte](V2_4_REPLAY.md), with the fingerprint, the cases and the differences of each series. The candles are still not handed over | — |
+| H6 | The histories with lost draws were chosen with the answer of the product; Python did not run there | The reference alone chooses them. The 72 cells and the 1,599 comparisons made again, in the same page: all the same | `test_the_draws_that_are_lost_have_their_bands_and_weights_checked` |
+| P1 | The fingerprints of a snapshot could be written over | Nothing of it can be assigned nor deleted | `test_a_valid_permit_does_not_open_other_candles_nor_another_list` |
+| P2 | The code that runs could be another one; a result read twice | The modules of the process have to come from one folder, and their fingerprints be the registered ones. The bytes that are checked are the ones given | `test_the_code_that_runs_is_the_registered_one`, `test_a_result_is_read_once` |
+| P3 | A direction saved beside a label could be shown | The view and the report look at both labels themselves | `test_a_direction_is_not_read_with_a_label_on_either_side`, `test_2026_is_only_told_beside_the_result_that_it_was_read_with` |
+| P4 | The sum of issued cases between periods stops with a `TypeError` | It does not: `issued` is a boolean in the rows that `cases.read` gives, and every complete run of the tests goes through that line. Written more plainly, and its value checked in the result, the report and the database | `test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes`, `test_what_is_stored_is_what_was_recorded` |
+| P5 | A second snapshot with fewer series, or that ends before; fields and second reads not compared; the reference looked at after the outcomes | The registered series, all of them, and until the end of 2026. The seven values, by market, and the second read of each candle in `market.candles`. A comparison that fails takes away the former one. The reference, before anything | `test_the_second_snapshot_is_whole`, `test_no_window_before_the_comparison_with_market`, `test_the_real_database_is_asked_by_market`, `test_the_frozen_reference_is_looked_at_before_any_outcome` |
+| P6 | `second.py` accepted an hour that is not a number | Refused | `test_without_a_moment_nothing_is_classified` |
+| P7 | A correction that changes nothing was not told; levels of a withdrawal taken as issued | Each correction of a candle of the window is a mark, with its moment. Only levels that were issued count | `test_a_correction_that_changes_nothing_is_told_too`, `test_the_levels_of_a_withdrawal_were_never_issued` |
+| P8 | A trigger with the same name in another table | Each one is looked for in its table | `fresh()` creates them in another table before every test of `test_database.py` |
+| P9 | `schema.sql` and `signals.sql` without fingerprint in the raw output | They are there | `V2_4_TEST_RUN.txt` |
+| P10 | An unfinished run closed without a reason; a reproduction of 2026 with another opening | The reason is asked for. Before any window, the fingerprints of registration, opening, code, snapshot and list, and the versions, have to be those of the first run | `test_killed_in_the_middle_it_has_to_be_closed_first`, `test_a_reproduction_goes_in_with_the_same` |
+
+## Results, all reported by Claude
+
+| What | Result |
+| --- | --- |
+| Tests without database | 61 of 61 |
+| Tests with PostgreSQL 16 | 18 of 18 |
+| List of cases against the audited one | 8,434 of 8,434 |
+| `evaluate.py development` and `opening`, asked for real | Refused |
+| Snapshot against `market.candles` of the owner, read-only | 0 candles different in 58 series, their second read included |
+| Cases and simulation, made again | The same |
+
+Raw: [tests](V2_4_TEST_RUN.txt), [registration](V2_4_REGISTRATION_EVIDENCE.md), [cases and simulation made again](V2_4_REPLAY.md).
+
+## What the owner's authorization needs
+
+A row of `V2_DECISION_LOG.md` that begins with its date, has his words between double quotes and names `V2.4 development, registration` and the first 16 figures of the fingerprint of the registration. For 2026, the same with `V2.4 2026`. The opening of 2026 has `date` and `code_sha` too.
+
+## How to repeat it
+
+```bash
+python -B "V2/99 History/block_tests.py"          # all the tests of Blocks 3 and 4, on a PostgreSQL that it makes and removes. About a minute
+cd "V2/06 Evaluation"
+python -B -m unittest test_evaluation             # it needs git, NumPy and pandas
+python -B registration_evidence.py                # it needs the candles, which are not in Git
+```
+
+## What is not done
+
+| | |
+| --- | --- |
+| The commit of the registration | [V2_4_REGISTRATION.json](V2_4_REGISTRATION.json) is made in the repository, on the computer that will run it, with the Python of the project. **Any change of a file of the product makes it again** |
+| Audit and authorization files | They do not exist. The first one names the commit that has this registration and this code |
+| `followup.step` in the daily job, the schema in the owner's database, and the functions of the schema `web` | After the gates of V2.3, and with V2.7 |
+
+## Limits
+
+- `Snapshot._closes` is private by custom and not by force. The lock stops this program and leaves a trace; it does not stop somebody with the candles.
+- Git dates and the audit file are written by people: the audited commit is what ties them.
+
+## Form of your answer
+
+| Point | Verdict | What you checked yourself | Correction needed |
+| --- | --- | --- | --- |
+
+Verified, Rejected or Not verified. All the findings in one round, please.

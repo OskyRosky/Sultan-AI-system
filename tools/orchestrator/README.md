@@ -2,7 +2,7 @@
 
 Claude Code implements, Codex audits, and this program passes the work between them. The owner authorizes at the beginning and accepts at the end.
 
-**State: pilot accepted on 2026-12-29. Version 2 has not passed its security audit yet: `tools/orchestrator/docs/SECURITY_AUDIT.md`. No job of Build runs until it does.** It takes work only from its own `pilot/` and `synthetic/`, and from a workspace of `_local/workspaces` that the owner has connected and whose job he has authorized. No workspace is connected by anybody else.
+**State: development closed on 2026-12-29 by the owner, as it is. Pilot accepted that day. Version 2 has not passed its security audit yet: `tools/orchestrator/docs/SECURITY_AUDIT.md`. No job of Build runs until it does.** It takes work only from its own `pilot/` and `synthetic/`, and from a workspace of `_local/workspaces` that the owner has connected and whose job he has authorized. No workspace is connected by anybody else.
 
 ## Where each thing is
 

@@ -1,29 +1,29 @@
 # V2.3 — 48 hours of operation, adapted to the owner's hours
 
-- Proposed by Claude on 2026-12-29. **Not in the repository and not used yet:** it waits for ChatGPT's audit, and then the owner puts it there.
-- The owner approved adapting the validation to 9:00 to 20:30, Costa Rica, with ChatGPT's conditions.
+- Proposed by Claude on 2026-12-29 and corrected the same day after rounds 17 and 18 of Codex. **Not used yet:** it waits for its audit, and then Claude puts it in the engine.
+- The owner approved adapting the validation to 9:00 to 20:30, Costa Rica, on condition that it is audited first.
 - Windows 1 and 2 stay failed, with their rule and their file. This one judges only from window 3 on.
 
-| Condition | How |
-| --- | --- |
-| Exemptions fixed beforehand | `DEMANDED`: 9:30, 10:10, 14:10 and 18:10. Only 7:10 is exempt. If 9:05 takes its place (H-1), it is not asked for by itself: the night is |
-| The candles of the night, within 30 minutes | Final and treated by their signals within 30 minutes of the boot of that day. If the Mac was on or asleep, from the first run after 6:00. One second more fails |
-| Missing or failed runs of the day | They fail, as before. So does an exempt run that takes place and is not sound |
-| Two nights | A window with fewer than two nights does not pass. It has to start in the run of 10:10, or later that day |
-| The same schedule installed | Only one of the two approved lists of `install_job.py` |
-| Former evidence preserved | Each window has its own file, `V2_3_OPERATION_WINDOW_N.md`, from 3 on. One that has its verdict is not written again |
+| Id | Condition | How |
+| --- | --- | --- |
+| E1 | Exemptions fixed beforehand | Only by the hour: every run of the installed schedule inside 9:00 to 20:30 is asked for. 9:05 too, once it is installed. Today only 7:10 is exempt, and if it takes place and is not sound, it fails |
+| E2 | The candles of the night, within 30 minutes | From the first boot of that day, the earliest of what the run says, with seconds, and `last reboot`, with minutes; if the Mac was on or asleep, from its first run after 6:00. **Nothing gives more time, a later close neither**: with the Mac switched on before 5:30, the candle of 6:00 cannot be in time and the window fails. One second more fails. Without the evidence of the boot, it fails |
+| E3 | Missing, late or failed runs of the day | They fail. A run counts only if a start of launchd in the log ended well and has its same beginning and its same end, within 10 seconds (in the real ones, 2 at most); and at its time, or in the start of the session. The run that opens the window too. A start in the log that failed or has no end makes the window fail, also if the database does not know it. A new beginning is the same start only 60 seconds after it said that it would try again, and twice at most. An error of Python without an hour is a start that died |
+| E4 | Two nights | Whole nights only, whatever the start |
+| E5 | The schedule | The one of `install_job.py` has to be one of the two approved lists, the same as the installed file and the one that launchd has loaded, and the file not changed since before the window. An entry with anything else than hour and minute, or any other change of the installed job, is not approved. Since the last boot, the starts that launchd counts have to be those of the log: installing it again puts that count to zero |
+| E6 | Former evidence | Each window has its page and its counts from 3 on, with the fingerprint of the counts in the page, and in the name of the counts. The page says the run that opens it and is refused for another. The counts are there before the page that names them, so a cut at any point leaves a page with its counts. With its verdict, it is read-only and is not written again. Window 1: `V2_3_OPERATION_WINDOW_1.md` |
+| E7 | Nothing else is easier | See below |
+| E8 | It only reads, and gives `judge` its evidence | `gather`: runs with their boot, log of the job, installed and loaded schedule, starts counted by launchd, boots. The record by origin: decisions, events, what can be verified and counts, [real example](../../../../../V2/99%20History/V2_3_RECORD_BY_ORIGIN.md) |
+| E9 | Tests | 65 of 65, in `V2/99 History/V2_3_TEST_RUN.txt` |
+
+**What changed in the 31 former tests.** Their content and what they expect stay. They needed: the evidence that did not exist, attempts, schedule and boots, made by their own helper; the boot of the runs that begin in the start of the session or before their time; the list of hours, taken from the schedule; and one message, "the schedule of install_job.py is not the approved one that is installed". 34 tests are new. Each condition added after round 18 was taken away on a copy, 18 of them one by one: every time some test failed.
 
 **It is less than before in one thing:** nothing shows that the job works at night, because it does not run then. What it shows is that the night is recovered.
 
-**It depends on the owner in one thing:** switching on after 10:00 loses the run of 9:30, and the window fails.
+**It depends on the owner in two things:** switching on after about 9:28 loses the run of 9:30, and the window fails. And at night the Mac has to be off, or on: asleep, it wakes by itself for a moment and takes longer than 30 minutes to bring the night, as on 2026-12-29, when it took 33.
 
-Tests: 43 of 43. The 31 of rounds 7 to 11 are the same ones, judged with the former hours, but for the line that compares the list; 12 are new.
+**What it cannot prove,** and says so: launchd forgets its count when the Mac is switched off. A start of an exempt hour that died without writing one word, in a day before the last boot, would leave no trace anywhere: the unified log of macOS keeps about one day. A start of an hour that is asked for cannot be lost that way, because its run would be missing. And that a schedule was changed and put back in a day before the last boot is only seen by the date of its file.
 
-```bash
-python run_tests.py ~/Trading/Sultan-AI-system          # NumPy, pandas and psycopg2. No database
-```
+Its tests are run by `V2/99 History/block_tests.py`.
 
 Calendar, if it is approved in time: from the run of 10:10 of 2026-12-30 to 2027-01-01 at about 10:12. The first run can be chosen afterwards, because the job does not change; the rule cannot.
-
-| Point | Verdict | What you checked yourself | Correction needed |
-| --- | --- | --- | --- |

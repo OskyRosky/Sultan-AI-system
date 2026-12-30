@@ -1,5 +1,7 @@
 # Security audits of the orchestrator
 
+**Closed on 2026-12-29 by decision of the owner, as it is.** No other audit nor correction is made. The verdicts below are the final ones: what is Rejected was not verified. The automated execution of Build stays disabled. A fifth round was begun and never finished, tested nor audited: it is not here.
+
 By Codex (`gpt-6.2-sol`), on copies, reading only. Three corrections were allowed and all three were used. **State: not passed.** The findings of the last round are open, and no job of Build may run until they are resolved.
 
 | Round | Verified | Rejected |

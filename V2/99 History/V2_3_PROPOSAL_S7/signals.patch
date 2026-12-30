@@ -1,0 +1,163 @@
+--- a/signals.py
++++ b/signals.py
+@@ -16,7 +16,7 @@
+ 
+ import load_market as market
+ 
+-RULE, VERSION = "1.0", 2                                # the frozen rule; this file
++RULE, VERSION = "1.0", 3                                # the frozen rule; this file
+ SILENCE, LATE, FLOOR = timedelta(hours=120), timedelta(minutes=30), 50e6
+ DAY = timedelta(days=1)
+ LENGTH = {"4h": timedelta(hours=4), "1d": DAY}
+@@ -231,23 +231,8 @@
+ 
+ def note_validity(q, run_id):
+     """A row in market.signal_validity for each series where something recorded became, or stopped being, unverifiable."""
+-    q.execute("""
+-        WITH recorded AS MATERIALIZED (SELECT * FROM market.signals_recorded('infinity')),
+-        checked AS MATERIALIZED (SELECT * FROM market.signal_validity_now),      -- once for each series, not for each signal
+-        doubt AS (
+-            SELECT n.pair, n.market, n.timeframe,
+-                   CASE WHEN bool_or(r.open_time >= n.own_from) THEN n.own_from END AS own_from,
+-                   CASE WHEN bool_or(r.daily_context <> 'unavailable' AND r.daily_open >= n.daily_from) THEN n.daily_from END AS daily_from,
+-                   ARRAY(SELECT d FROM unnest(n.volume_days) d WHERE EXISTS (SELECT 1 FROM recorded x WHERE (x.pair, x.market, x.timeframe) = (n.pair, n.market, n.timeframe)
+-                         AND x.volume_note IN ('little volume', 'enough volume') AND x.open_time >= d + interval '1 day' AND x.open_time < d + interval '8 days') ORDER BY d) AS volume_days
+-            FROM checked n JOIN recorded r ON (r.pair, r.market, r.timeframe) = (n.pair, n.market, n.timeframe)
+-            GROUP BY n.pair, n.market, n.timeframe, n.own_from, n.daily_from, n.volume_days),
+-        last AS (SELECT DISTINCT ON (pair, market, timeframe) * FROM market.signal_validity ORDER BY pair, market, timeframe, validity_id DESC)
+-        INSERT INTO market.signal_validity (at, pair, market, timeframe, own_from, daily_from, volume_days, run_id)
+-        SELECT clock_timestamp(), d.pair, d.market, d.timeframe, d.own_from, d.daily_from, d.volume_days, %s
+-        FROM doubt d LEFT JOIN last l USING (pair, market, timeframe)
+-        WHERE (d.own_from, d.daily_from, d.volume_days) IS DISTINCT FROM (l.own_from, l.daily_from, COALESCE(l.volume_days, '{}'))""", (run_id,))
+-    return q.rowcount
++    q.execute("SELECT market.note_validity(%s)", (run_id,))              # in signals.sql: a correction of a candle asks for it too
++    return q.fetchone()[0]
+ 
+ 
+ def update(db, run_id):
+@@ -261,7 +246,10 @@
+         q.execute("INSERT INTO market.signal_versions VALUES (%s, %s) ON CONFLICT DO NOTHING", (VERSION, now))
+         through = {(r["pair"], r["market"], r["timeframe"]): r for r in rows(q, "SELECT v.pair, v.market, v.timeframe, v.through, c.saved FROM market.valid_results v "
+                    "JOIN market.calculations c USING (pair, market, timeframe, result) WHERE v.result = 'structure'")}
+-        treated = {(r["pair"], r["market"], r["timeframe"]): r["through"] for r in rows(q, "SELECT pair, market, timeframe, through FROM market.calculations WHERE result = 'signals'")}
++        # Up to where each series was ever treated, and not only the last time: after a correction without its second read that can be earlier
++        treated = {(r["pair"], r["market"], r["timeframe"]): r["through"] for r in rows(q, "SELECT pair, market, timeframe, max(through) AS through FROM ("
++                   "SELECT pair, market, timeframe, through FROM market.signal_work WHERE read UNION ALL "
++                   "SELECT pair, market, timeframe, through FROM market.calculations WHERE result = 'signals') x GROUP BY 1, 2, 3")}
+         zone = ", ".join(f"s.{z}_{k}" for z in SIDES.values() for k in ("low", "high", "pivots", "touches", "reaction", "distance"))
+         reactions = grouped(rows(q, f"SELECT s.pair, s.market, s.timeframe, s.open_time, s.condition, s.volume_ratio, {zone}, c.close::float8, c.volume_base::float8 AS volume "
+                                     "FROM market.structure_final s JOIN market.candles c USING (pair, market, timeframe, open_time) "
+--- a/signals.sql
++++ b/signals.sql
+@@ -176,6 +176,71 @@
+ LEFT JOIN market.calculations c ON c.result = 'structure' AND (c.pair, c.market, c.timeframe) = (a.pair, a.market, t.timeframe)
+ LEFT JOIN market.calculations d ON d.result = 'structure' AND (d.pair, d.market, d.timeframe) = (a.pair, a.market, '1d');
+ 
++-- A correction whose validity could not be written down when it was loaded. The next time that it can, it is written with the moment of the load.
++CREATE TABLE IF NOT EXISTS market.signal_validity_missed (
++    missed_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, at TIMESTAMPTZ NOT NULL, run_id BIGINT NOT NULL REFERENCES market.runs, error TEXT NOT NULL, recovered_at TIMESTAMPTZ
++);
++
++-- Writes down what can be verified now, in a row for each series where that changed. Returns how many. First, what could not be written before.
++CREATE OR REPLACE FUNCTION market.note_validity(run BIGINT) RETURNS BIGINT LANGUAGE plpgsql AS $$
++DECLARE written BIGINT; m market.signal_validity_missed;
++BEGIN
++    FOR m IN SELECT * FROM market.signal_validity_missed WHERE recovered_at IS NULL ORDER BY missed_id LOOP      -- from the corrections themselves, that are always kept
++        WITH recorded AS MATERIALIZED (SELECT * FROM market.signals_recorded(m.at)),
++        last AS (SELECT DISTINCT ON (pair, market, timeframe) * FROM market.signal_validity ORDER BY pair, market, timeframe, validity_id DESC),
++        corrected AS (SELECT pair, market, timeframe, open_time FROM market.candle_changes WHERE replaced_by = m.run_id),
++        n AS (
++            SELECT s.pair, s.market, s.timeframe, COALESCE(l.volume_days, '{}') AS former,
++                   LEAST(l.own_from, (SELECT min(c.open_time) FROM corrected c WHERE (c.pair, c.market, c.timeframe) = (s.pair, s.market, s.timeframe))) AS own_from,
++                   CASE WHEN s.timeframe = '4h' THEN LEAST(l.daily_from, (SELECT min(c.open_time) FROM corrected c WHERE (c.pair, c.market, c.timeframe) = (s.pair, s.market, '1d'))) END AS daily_from,
++                   ARRAY(SELECT unnest(COALESCE(l.volume_days, '{}')) UNION SELECT c.open_time FROM corrected c WHERE (c.pair, c.market, c.timeframe) = (s.pair, s.market, '1d') ORDER BY 1) AS volume_days
++            FROM (SELECT DISTINCT pair, market, timeframe FROM recorded) s LEFT JOIN last l USING (pair, market, timeframe)
++            WHERE EXISTS (SELECT 1 FROM corrected c WHERE (c.pair, c.market) = (s.pair, s.market) AND c.timeframe IN (s.timeframe, '1d')))
++        INSERT INTO market.signal_validity (at, pair, market, timeframe, own_from, daily_from, volume_days, run_id)
++        SELECT m.at, pair, market, timeframe, own_from, daily_from, volume_days, m.run_id FROM n;
++        UPDATE market.signal_validity_missed SET recovered_at = clock_timestamp() WHERE missed_id = m.missed_id;
++    END LOOP;
++    WITH recorded AS MATERIALIZED (SELECT * FROM market.signals_recorded('infinity')),
++    checked AS MATERIALIZED (SELECT * FROM market.signal_validity_now),      -- once for each series, not for each signal
++    doubt AS (
++        SELECT n.pair, n.market, n.timeframe,
++               CASE WHEN bool_or(r.open_time >= n.own_from) THEN n.own_from END AS own_from,
++               CASE WHEN bool_or(r.daily_context <> 'unavailable' AND r.daily_open >= n.daily_from) THEN n.daily_from END AS daily_from,
++               ARRAY(SELECT d FROM unnest(n.volume_days) d WHERE EXISTS (SELECT 1 FROM recorded x WHERE (x.pair, x.market, x.timeframe) = (n.pair, n.market, n.timeframe)
++                     AND x.volume_note IN ('little volume', 'enough volume') AND x.open_time >= d + interval '1 day' AND x.open_time < d + interval '8 days') ORDER BY d) AS volume_days
++        FROM checked n JOIN recorded r ON (r.pair, r.market, r.timeframe) = (n.pair, n.market, n.timeframe)
++        GROUP BY n.pair, n.market, n.timeframe, n.own_from, n.daily_from, n.volume_days),
++    last AS (SELECT DISTINCT ON (pair, market, timeframe) * FROM market.signal_validity ORDER BY pair, market, timeframe, validity_id DESC)
++    INSERT INTO market.signal_validity (at, pair, market, timeframe, own_from, daily_from, volume_days, run_id)
++    SELECT clock_timestamp(), d.pair, d.market, d.timeframe, d.own_from, d.daily_from, d.volume_days, run
++    FROM doubt d LEFT JOIN last l USING (pair, market, timeframe)
++    WHERE (d.own_from, d.daily_from, d.volume_days) IS DISTINCT FROM (l.own_from, l.daily_from, COALESCE(l.volume_days, '{}'));
++    GET DIAGNOSTICS written = ROW_COUNT;
++    RETURN written;
++END $$;
++
++-- A correction of Binance hides signals at once, before the signals are calculated again: it is written down at that moment too, once for
++-- each load and when it ends. A fault here never stops the load of the candles: it is kept in signal_validity_missed.
++CREATE OR REPLACE FUNCTION market.correction_noted() RETURNS trigger LANGUAGE plpgsql AS $$
++BEGIN
++    IF COALESCE(current_setting('market.noted', TRUE), '') <> pg_current_xact_id()::text THEN
++        PERFORM set_config('market.noted', pg_current_xact_id()::text, TRUE);
++        BEGIN
++            PERFORM market.note_validity(NEW.replaced_by);
++        EXCEPTION WHEN OTHERS THEN
++            RAISE WARNING 'the validity of the signals was not written down: %', SQLERRM;
++            INSERT INTO market.signal_validity_missed (at, run_id, error) VALUES (clock_timestamp(), NEW.replaced_by, SQLERRM);
++        END;
++    END IF;
++    RETURN NULL;
++END $$;
++DO $$
++BEGIN
++    IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'correction_noted' AND tgrelid = 'market.candle_changes'::regclass) THEN
++        CREATE CONSTRAINT TRIGGER correction_noted AFTER INSERT ON market.candle_changes DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION market.correction_noted();
++    END IF;
++END $$;
++
+ -- 3. SHOWN: the record, with what cannot be verified said so. Nothing recorded is lost: it is in the columns recorded_*.
+ CREATE FUNCTION market.signals_shown(moment TIMESTAMPTZ, live BOOLEAN) RETURNS TABLE (
+     signal_id BIGINT, pair TEXT, market TEXT, timeframe TEXT, side TEXT, open_time TIMESTAMPTZ, rule TEXT, published_at TIMESTAMPTZ, origin TEXT,
+@@ -227,7 +292,7 @@
+ -- THE SOURCE FOR THE WEB (V2.7) AND FOR V2.4. A signal is valid only with state = 'issued'.
+ CREATE VIEW market.signals_today AS SELECT * FROM market.signals_shown('infinity', TRUE);
+ 
+--- What the owner could see at a moment. Between a correction and the next run, a few minutes, the live view knows more than this one.
++-- What the owner could see at a moment, the minutes between a correction and the next run included.
+ CREATE FUNCTION market.signals_at(moment TIMESTAMPTZ) RETURNS SETOF market.signals_today LANGUAGE sql STABLE AS 'SELECT * FROM market.signals_shown(moment, FALSE)';
+ 
+ -- One row per asset and timeframe, always with a state, and never with something that is not verified.
+--- a/update_market.py	2026-12-29 20:19:56
++++ b/update_market.py	2026-12-29 20:19:56
+@@ -87,6 +87,17 @@
+     return run_id, problems
+ 
+ 
++def signals_ready(db):
++    """What writes down a correction has to be there before the candles are loaded, also the first time after signals.sql changed."""
++    try:
++        import signals
++        signals.create(db)
++        return []
++    except (Exception, SystemExit) as e:
++        db.rollback()
++        return [f"signals: {type(e).__name__}: {e}"]
++
++
+ def signals_step(run_id):
+     """The signals, with their own connection and import, so that a fault of theirs stays theirs."""
+     try:
+@@ -109,8 +120,9 @@
+         try:
+             db = market.connect()
+             market.create(db)
++            unready = signals_ready(db)
+             run_id, problems = update(db)
+-            problems += signals_step(run_id)
++            problems += unready + signals_step(run_id)
+         except (Exception, SystemExit) as e:                # PostgreSQL stopped, disk full...
+             problems = [f"{type(e).__name__}: {e}"]
+     for p in problems:

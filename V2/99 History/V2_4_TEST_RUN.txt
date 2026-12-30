@@ -1,0 +1,135 @@
+V2.4. Raw output of block_tests.py, 2026-12-30 02:22 UTC. Made by the program; only the folders of the computer were taken out.
+postgres (PostgreSQL) 16.13 (Homebrew), disposable. Python 3.11.9, NumPy 2.4.4, pandas 3.0.2.
+
+OK  61 tests, 0 skipped, exit code 0, 118 s  Engine, lock and report, without database: test_evaluation
+OK  18 tests, 0 skipped, exit code 0, 11 s  Results, publication and follow-up: test_database
+
+Fingerprints of the files tested:
+cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  V2/02 Data Platform/market/schema.sql
+841244ca39ec274e3a652a2d7766b2624bdf03b0097772c185a59d8de0cc0520  V2/02 Data Platform/market/signals.sql
+fe666646d862217726b55e9f4d848c460a1871c5d34ff9d4e4562f6656cfee8b  V2/06 Evaluation/analysis.py
+019b34115ab68337a79c8d5a69e025f9c999e5c60a879316768144da85148483  V2/06 Evaluation/cases.py
+4c75c75295846dcc783caae3f45b080cd1d44668a3d83af5184031e0ebbb4547  V2/06 Evaluation/evaluate.py
+6376a766501e43824660632e4d7c2e2490c5d697256ba002a692b883373011b7  V2/06 Evaluation/followup.py
+24a860fb6a1c053ba6fa8f72577fc49cbaae93928f58575c8ce7ad786ed5d80d  V2/06 Evaluation/gate.py
+a9485d157fcc375a4705d4ea9dea50c5a7a59687ec301580d3af2f6810ed6430  V2/06 Evaluation/outcomes.py
+2d840addd179a777479680ca7396b0b010479558f049712314edcad7ded3ec01  V2/06 Evaluation/registration_evidence.py
+2c20ed38941250f703acb6c5efcd6fc9f88637410b52f51c003dcc7a535d0a25  V2/06 Evaluation/report.py
+988c133a1536f00ecedf2c511cb2a3e6b296d3dd9aabb01f17ce6099bf555846  V2/06 Evaluation/results.sql
+6ca03543e544478b22f43fa5ac0db9a257f518b699aaff252a569a8e3a470c73  V2/06 Evaluation/second.py
+7bca58974ddc46b2d01df27bfda98bcc4d4b5619356ff35f562cc2c1c3ad4de9  V2/06 Evaluation/snapshot.py
+59738bd98942998b563f644cbdac96093c8f31b8b55970b2ccf45d1066f9f43d  V2/06 Evaluation/store.py
+412558a88fadb56014eb2cdc9fb7dfce3d434214b73ff9cbae6d388a0c1e84bd  V2/06 Evaluation/synthetic.py
+c7b7450420c0aac10777d9f088d41be199aef0ada2eb7b386efcfa55e43d6351  V2/06 Evaluation/test_database.py
+c743922f4f72471f41addcba75280fa289a876d509b82e31ef68b0e33d2d274f  V2/06 Evaluation/test_evaluation.py
+49e3e66be4d62e12dc73b5fbbd49262c1072e1fc94762f2acf89ca3ebee80172  V2/06 Evaluation/volume.py
+b011b458ea33b52ea5b5dc132bc9f9440c416733139cea096b48fdf0f480c30d  V2/99 History/V2_4_EXAMPLES.csv
+
+==================== OK  61 tests, 0 skipped, exit code 0, 118 s  Engine, lock and report, without database: test_evaluation
+test_2026_is_only_told_beside_the_result_that_it_was_read_with (test_evaluation.Corrections.test_2026_is_only_told_beside_the_result_that_it_was_read_with) ... ok
+test_a_label_reaches_the_result_and_2026_never_concludes (test_evaluation.Corrections.test_a_label_reaches_the_result_and_2026_never_concludes) ... ok
+test_descriptions_give_their_counts_and_only_e4_keeps_silent (test_evaluation.Corrections.test_descriptions_give_their_counts_and_only_e4_keeps_silent) ... ok
+test_the_original_is_never_written_over (test_evaluation.Corrections.test_the_original_is_never_written_over) ... ok
+test_the_report_says_that_an_interval_with_a_label_is_not_reliable (test_evaluation.Corrections.test_the_report_says_that_an_interval_with_a_label_is_not_reliable) ... ok
+test_what_e6_disqualifies_supports_nothing (test_evaluation.Corrections.test_what_e6_disqualifies_supports_nothing) ... ok
+test_nothing_from_its_day_on_is_used (test_evaluation.Groups.test_nothing_from_its_day_on_is_used) ... ok
+test_the_limits_of_the_examples (test_evaluation.Groups.test_the_limits_of_the_examples) ... ok
+test_the_periods_of_the_examples (test_evaluation.Groups.test_the_periods_of_the_examples) ... ok
+test_2026_stays_closed (test_evaluation.Lock.test_2026_stays_closed) ... ok
+test_a_snapshot_cut_in_the_middle_leaves_windows_open (test_evaluation.Lock.test_a_snapshot_cut_in_the_middle_leaves_windows_open)
+Codex's: the end of a window that the snapshot has not seen is open, and not a missing candle. ... ok
+test_a_valid_permit_does_not_open_other_candles_nor_another_list (test_evaluation.Lock.test_a_valid_permit_does_not_open_other_candles_nor_another_list)
+The counterexample of ChatGPT: everything of the permit is right, and what it is used on was never registered. ... ok
+test_an_altered_register_closes_the_permit_too (test_evaluation.Lock.test_an_altered_register_closes_the_permit_too) ... ok
+test_each_condition_missing_alone_closes (test_evaluation.Lock.test_each_condition_missing_alone_closes) ... ok
+test_no_window_before_the_comparison_with_market (test_evaluation.Lock.test_no_window_before_the_comparison_with_market) ... ok
+test_only_the_closes_of_the_window_are_looked_at (test_evaluation.Lock.test_only_the_closes_of_the_window_are_looked_at)
+Codex's: an impossible close after the window changes nothing, and inside of it stops. ... ok
+test_other_candles_or_another_list_close (test_evaluation.Lock.test_other_candles_or_another_list_close) ... ok
+test_the_code_that_runs_is_the_registered_one (test_evaluation.Lock.test_the_code_that_runs_is_the_registered_one)
+Codex's: a repository with other code, registered and authorized, and the process running this one. ... ok
+test_the_door_asks_for_each_case (test_evaluation.Lock.test_the_door_asks_for_each_case) ... ok
+test_the_frozen_reference_is_looked_at_before_any_outcome (test_evaluation.Lock.test_the_frozen_reference_is_looked_at_before_any_outcome) ... ok
+test_the_messages_never_say_a_price_nor_a_result (test_evaluation.Lock.test_the_messages_never_say_a_price_nor_a_result) ... ok
+test_the_real_database_is_asked_by_market (test_evaluation.Lock.test_the_real_database_is_asked_by_market) ... ok
+test_two_calculations_that_differ_stop_it (test_evaluation.Lock.test_two_calculations_that_differ_stop_it) ... ok
+test_what_is_calculated_is_what_was_registered (test_evaluation.Lock.test_what_is_calculated_is_what_was_registered)
+Two of Codex's: a row changed in place, and a file changed between its fingerprint and its reading. ... ok
+test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes (test_evaluation.Lock.test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes) ... ok
+test_a_reproduction_goes_in_with_the_same (test_evaluation.Opening.test_a_reproduction_goes_in_with_the_same)
+Codex's: another opening, authorized and right, of the same registration. It stops before any window. ... ok
+test_each_condition_alone_closes (test_evaluation.Opening.test_each_condition_alone_closes) ... ok
+test_it_gives_estimate_and_reading_and_no_verdict (test_evaluation.Opening.test_it_gives_estimate_and_reading_and_no_verdict) ... ok
+test_the_second_snapshot_is_whole (test_evaluation.Opening.test_the_second_snapshot_is_whole)
+Codex's: one that ends in June, and one with a series less, with all their fingerprints right. ... ok
+test_what_was_checked_is_what_is_used (test_evaluation.Opening.test_what_was_checked_is_what_is_used)
+Codex's: the opening replaced after the permit, and a development result that is not the last one. ... ok
+test_invalid_data_is_an_error_and_never_an_outcome (test_evaluation.Outcomes.test_invalid_data_is_an_error_and_never_an_outcome) ... ok
+test_nothing_outside_the_window_is_accepted (test_evaluation.Outcomes.test_nothing_outside_the_window_is_accepted) ... ok
+test_the_30_examples_written_before (test_evaluation.Outcomes.test_the_30_examples_written_before) ... ok
+test_the_classes_of_issuance (test_evaluation.Outcomes.test_the_classes_of_issuance) ... ok
+test_two_calculations_mirror_and_scale_on_100000_windows (test_evaluation.Outcomes.test_two_calculations_mirror_and_scale_on_100000_windows) ... ok
+test_without_a_moment_nothing_is_classified (test_evaluation.Outcomes.test_without_a_moment_nothing_is_classified)
+Codex's: the 30 closes of a window, all right, and an hour that is not a number. ... ok
+test_a_reproduction_with_another_result_is_not_one (test_evaluation.Register.test_a_reproduction_with_another_result_is_not_one) ... ok
+test_a_result_is_read_once (test_evaluation.Register.test_a_result_is_read_once) ... ok
+test_another_file_with_the_name_of_the_result_stops_it (test_evaluation.Register.test_another_file_with_the_name_of_the_result_stops_it) ... ok
+test_every_alteration_is_noticed (test_evaluation.Register.test_every_alteration_is_noticed) ... ok
+test_killed_in_the_middle_it_has_to_be_closed_first (test_evaluation.Register.test_killed_in_the_middle_it_has_to_be_closed_first) ... ok
+test_killed_while_writing_it_can_always_go_on (test_evaluation.Register.test_killed_while_writing_it_can_always_go_on)
+Before and after each of the files that a run writes: register, its head, the result, and register and head again. ... ok
+test_the_report_only_takes_registered_results (test_evaluation.Register.test_the_report_only_takes_registered_results) ... ok
+test_two_at_once (test_evaluation.Register.test_two_at_once) ... ok
+test_what_is_committed_has_to_be_its_beginning (test_evaluation.Register.test_what_is_committed_has_to_be_its_beginning) ... ok
+test_what_recovers_does_not_forgive_an_alteration (test_evaluation.Register.test_what_recovers_does_not_forgive_an_alteration) ... ok
+test_a_registration_opens_nothing_by_itself (test_evaluation.Registration.test_a_registration_opens_nothing_by_itself) ... ok
+test_the_form_of_the_report_is_there_before_the_results (test_evaluation.Registration.test_the_form_of_the_report_is_there_before_the_results) ... ok
+test_the_same_result_from_another_process (test_evaluation.Registration.test_the_same_result_from_another_process) ... ok
+test_a_rate_out_of_its_limit_gives_a_label_and_a_different_calculation_rejects (test_evaluation.Statistics.test_a_rate_out_of_its_limit_gives_a_label_and_a_different_calculation_rejects) ... ok
+test_bands_and_merging_of_the_examples (test_evaluation.Statistics.test_bands_and_merging_of_the_examples) ... ok
+test_lost_draws_at_the_limit (test_evaluation.Statistics.test_lost_draws_at_the_limit) ... ok
+test_similar_signals_need_30_in_12_months (test_evaluation.Statistics.test_similar_signals_need_30_in_12_months) ... ok
+test_the_draws_that_are_lost_have_their_bands_and_weights_checked (test_evaluation.Statistics.test_the_draws_that_are_lost_have_their_bands_and_weights_checked) ... ok
+test_the_estimand_is_not_the_effect_when_bands_are_joined (test_evaluation.Statistics.test_the_estimand_is_not_the_effect_when_bands_are_joined) ... ok
+test_the_estimates_worked_by_hand (test_evaluation.Statistics.test_the_estimates_worked_by_hand) ... ok
+test_the_readings_of_2026 (test_evaluation.Statistics.test_the_readings_of_2026) ... ok
+test_the_same_as_the_reference (test_evaluation.Statistics.test_the_same_as_the_reference) ... ok
+test_the_second_calculation_notices_another_figure (test_evaluation.Statistics.test_the_second_calculation_notices_another_figure) ... ok
+test_the_verdicts_worked_by_hand (test_evaluation.Statistics.test_the_verdicts_worked_by_hand) ... ok
+test_too_few_cases_say_so (test_evaluation.Statistics.test_too_few_cases_say_so) ... ok
+
+----------------------------------------------------------------------
+Ran 61 tests in 117.717s
+
+OK
+
+
+==================== OK  18 tests, 0 skipped, exit code 0, 11 s  Results, publication and follow-up: test_database
+test_a_correction_of_binance_is_another_version_and_the_former_stays (test_database.FollowUp.test_a_correction_of_binance_is_another_version_and_the_former_stays) ... ok
+test_a_correction_that_changes_nothing_is_told_too (test_database.FollowUp.test_a_correction_that_changes_nothing_is_told_too)
+Codex's: from 100 to 101, between the two levels, and with its second read. ... ok
+test_a_failure_stays_here_and_market_does_not_change (test_database.FollowUp.test_a_failure_stays_here_and_market_does_not_change) ... ok
+test_each_withdrawal_keeps_its_moment_and_the_table_without_them (test_database.FollowUp.test_each_withdrawal_keeps_its_moment_and_the_table_without_them) ... ok
+test_issued_only_after_a_correction_or_after_being_silenced (test_database.FollowUp.test_issued_only_after_a_correction_or_after_being_silenced) ... ok
+test_only_live_signals_from_2027_on (test_database.FollowUp.test_only_live_signals_from_2027_on) ... ok
+test_revised_levels_keep_the_first_ones (test_database.FollowUp.test_revised_levels_keep_the_first_ones) ... ok
+test_the_database_refuses_what_contradicts_itself (test_database.FollowUp.test_the_database_refuses_what_contradicts_itself) ... ok
+test_the_five_examples_of_e5 (test_database.FollowUp.test_the_five_examples_of_e5) ... ok
+test_the_last_candle_missing_alone_excludes (test_database.FollowUp.test_the_last_candle_missing_alone_excludes)
+Codex's: the 29 first ones, final, and nothing after. If the last one arrives later, that is another version, with its reason. ... ok
+test_the_levels_of_a_withdrawal_were_never_issued (test_database.FollowUp.test_the_levels_of_a_withdrawal_were_never_issued)
+Codex's: silenced by a correction, with other levels. The last ones issued are what is compared. ... ok
+test_the_states_and_the_regression_of_round_14 (test_database.FollowUp.test_the_states_and_the_regression_of_round_14) ... ok
+test_a_correction_replaces_and_the_original_stays (test_database.Publication.test_a_correction_replaces_and_the_original_stays) ... ok
+test_a_direction_is_not_read_with_a_label_on_either_side (test_database.Publication.test_a_direction_is_not_read_with_a_label_on_either_side)
+Codex's: a direction that was saved, beside a comparison with a label of E-6. ... ok
+test_nothing_is_seen_until_it_is_published_and_a_reading_needs_both (test_database.Publication.test_nothing_is_seen_until_it_is_published_and_a_reading_needs_both) ... ok
+test_only_the_owner_moves_it_and_in_order (test_database.Publication.test_only_the_owner_moves_it_and_in_order) ... ok
+test_the_first_state_can_only_be_calculated (test_database.Publication.test_the_first_state_can_only_be_calculated)
+Codex's: a version without any state cannot begin by being published. ... ok
+test_what_is_stored_is_what_was_recorded (test_database.Publication.test_what_is_stored_is_what_was_recorded) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 10.935s
+
+OK

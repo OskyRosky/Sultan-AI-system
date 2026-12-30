@@ -1,0 +1,550 @@
+V2.3. Raw output of block_tests.py, 2026-12-30 02:22 UTC. Made by the program; only the folders of the computer were taken out.
+postgres (PostgreSQL) 16.13 (Homebrew), disposable. Python 3.11.9, NumPy 2.4.4, pandas 3.0.2.
+
+OK  27 tests, 0 skipped, exit code 0, 7 s  The record of signals, corrections and views: test_signals
+OK  14 tests, 0 skipped, exit code 0, 23 s  The daily job: test_update
+OK  63 tests, 0 skipped, exit code 0, 36 s  Regression of the engine: test_structure test_indicators test_market test_condition_after test_independent test_punctuality
+OK  31 tests, 0 skipped, exit code 0, 12 s  Evaluator of the 48 hours, the one in the engine: test_validation
+OK  73 tests, 0 skipped, exit code 0, 22 s  Evaluator of the 48 hours, proposed for the owner's hours: test_validation
+FAILED  32 tests, 0 skipped, exit code 1, 7 s  Proposal S7: the engine with its patch, every test of the record: test_signals test_proposal
+OK  14 tests, 0 skipped, exit code 0, 24 s  Proposal S7: the daily job with its patch: test_update
+OK  2 tests, 0 skipped, exit code 1, 0 s  Proposal S7: its two tests on the engine without the patch, that HAVE TO FAIL: test_proposal.Proposal.test_a_first_signal_after_a_correction_without_its_second_read test_proposal.Proposal.test_what_was_seen_between_two_corrections
+
+Fingerprints of the files tested:
+51ab850026f39686dfa56f8aad77b7d839114abc713fc12673213da683e25907  V2/02 Data Platform/market/check_signals.py
+0e82985fc1229ae08492b020a5c2425e420640786ffca7176a043ca22e7f624d  V2/02 Data Platform/market/check_structure.py
+e646fbc2b7cfa205cc108ca16d2c03f18f9193160372d974052105a48ed469aa  V2/02 Data Platform/market/condition_after.py
+5829803f7d9c2ed42b87f32af900fef71709f82f2ccd71a838ffd837eea61520  V2/02 Data Platform/market/confirm.py
+58afa1d539ad48c3d3072b5633fcb6080d8d2b0ce5b74dd39f4f8098df8336fb  V2/02 Data Platform/market/database_evidence.py
+d111ce889c426ccfa70de2bd18161f624a0016bf1d49f81a6ced90fe45f7582b  V2/02 Data Platform/market/derived.py
+9dcdfd250a0edf4077e4710ecc2f33bf986155e798fdc68dab9336f64e3dcadf  V2/02 Data Platform/market/independent.py
+f0ce880c484866f9c1ad85ad294ab82a8d553b3cd1236fc37f8e03a21169184f  V2/02 Data Platform/market/indicators.py
+5b1c0c83fde0b3387f7d456d3de17dad2f36f33a912d60d90a91459cdef3708d  V2/02 Data Platform/market/install_job.py
+9b30c20ada0823e6b685b3a4be5fca53fc89119c9d8a2bc609614a8f19452725  V2/02 Data Platform/market/load_market.py
+b5fa65dfbad5f0d07ee4af1b4a6b96bdd2c896d46d2f2b7ee0b363344c9e8a8f  V2/02 Data Platform/market/punctuality.py
+cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  V2/02 Data Platform/market/schema.sql
+92a3f2965d4c7caeeff35e55249647d9886f5ee6ad63b3e3661dc05c3591fd15  V2/02 Data Platform/market/signals.py
+841244ca39ec274e3a652a2d7766b2624bdf03b0097772c185a59d8de0cc0520  V2/02 Data Platform/market/signals.sql
+817adc6978b446b7727723f295ffce435a848c10352b55e1aa9333a8b6275b63  V2/02 Data Platform/market/signals_evidence.py
+53a36bf314f3bde7ac5b0f88bfdfae83b00234574fb902f6e4c32329401f925b  V2/02 Data Platform/market/stage_b_evidence.py
+2bf9e680127dd52206f1216c3e3016130ae0f177c1279ab9488902c788898fab  V2/02 Data Platform/market/structure.py
+2718774b2a5d51d7720b2603358f9c6d2ff14a6b5a6a61eea9ae36b38707cadb  V2/02 Data Platform/market/test_condition_after.py
+4fe41267307f46c7571c6d73cc969789d841ac4e388177c091d11095dd7b7228  V2/02 Data Platform/market/test_independent.py
+cd6e9b76d4e26a770f2b2ba7d0604c0b979a15c130ff3f50bcaac1d8b25cda4d  V2/02 Data Platform/market/test_indicators.py
+b3dc0060ec917c02834e5e4f36d392763516ba96c99bf1d63f2a3ca2fe09e73c  V2/02 Data Platform/market/test_market.py
+baef229c3559a55d94de6b17c2dba17a798e8c8eb119184e100673b2f1c7e528  V2/02 Data Platform/market/test_punctuality.py
+551ab782f42f5f8df65e0ca699494a2afced8a846e289bd130470a9735ed3429  V2/02 Data Platform/market/test_signals.py
+0e4cd891b538a5e482db56370901241503c73bca0f38c7863c910f231e656d04  V2/02 Data Platform/market/test_structure.py
+8bd231f88699d150a8f0182b7c198fcc288344e3ada5b7415b9c8a8e2770924a  V2/02 Data Platform/market/test_update.py
+f5995626b9a137fcdf554cb9fe24fa9a65cf7a44d3e2976931f9af9ebc85b42b  V2/02 Data Platform/market/test_validation.py
+d0b457ce7d545c42318a5e28ce3e56a8683796ff5f2d975ff103acadc43d5430  V2/02 Data Platform/market/update_market.py
+b5821fa361427ddc73a40767922029ebe4b8118f0c1fb2be2b7207762175e8af  V2/02 Data Platform/market/validation.py
+a715994321167ee122accd12eecf65f6411e1ed67edb95cfb56ff4694a4b6dfc  V2/02 Data Platform/market/verify_structure.py
+ef0530decd06e42bc704ea61d85d38e755c2f5d239e40283d5fae9f6006b8278  V2/02 Data Platform/market/visual_review.py
+ee8053180970f7559bc8a21f9ae9d8647537db6a389219ce22e694f5d067e53c  V2/99 History/V2_3_PROPOSAL_S7/signals.patch
+0bda5b9bec6998acff520f0bd8b5e097d8cc8caba757748131c50d2fc589e9ff  V2/99 History/V2_3_PROPOSAL_S7/test_proposal.py
+51ab850026f39686dfa56f8aad77b7d839114abc713fc12673213da683e25907  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/check_signals.py
+0e82985fc1229ae08492b020a5c2425e420640786ffca7176a043ca22e7f624d  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/check_structure.py
+e646fbc2b7cfa205cc108ca16d2c03f18f9193160372d974052105a48ed469aa  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/condition_after.py
+5829803f7d9c2ed42b87f32af900fef71709f82f2ccd71a838ffd837eea61520  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/confirm.py
+58afa1d539ad48c3d3072b5633fcb6080d8d2b0ce5b74dd39f4f8098df8336fb  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/database_evidence.py
+d111ce889c426ccfa70de2bd18161f624a0016bf1d49f81a6ced90fe45f7582b  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/derived.py
+9dcdfd250a0edf4077e4710ecc2f33bf986155e798fdc68dab9336f64e3dcadf  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/independent.py
+f0ce880c484866f9c1ad85ad294ab82a8d553b3cd1236fc37f8e03a21169184f  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/indicators.py
+5b1c0c83fde0b3387f7d456d3de17dad2f36f33a912d60d90a91459cdef3708d  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/install_job.py
+9b30c20ada0823e6b685b3a4be5fca53fc89119c9d8a2bc609614a8f19452725  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/load_market.py
+b5fa65dfbad5f0d07ee4af1b4a6b96bdd2c896d46d2f2b7ee0b363344c9e8a8f  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/punctuality.py
+cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/schema.sql
+92a3f2965d4c7caeeff35e55249647d9886f5ee6ad63b3e3661dc05c3591fd15  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/signals.py
+841244ca39ec274e3a652a2d7766b2624bdf03b0097772c185a59d8de0cc0520  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/signals.sql
+2f33e3540afc7b10fa35ba45211034561fd0dbaadc8ce9f7b9bb6bc3653f0a87  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/signals_evidence.py
+53a36bf314f3bde7ac5b0f88bfdfae83b00234574fb902f6e4c32329401f925b  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/stage_b_evidence.py
+2bf9e680127dd52206f1216c3e3016130ae0f177c1279ab9488902c788898fab  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/structure.py
+2718774b2a5d51d7720b2603358f9c6d2ff14a6b5a6a61eea9ae36b38707cadb  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_condition_after.py
+4fe41267307f46c7571c6d73cc969789d841ac4e388177c091d11095dd7b7228  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_independent.py
+cd6e9b76d4e26a770f2b2ba7d0604c0b979a15c130ff3f50bcaac1d8b25cda4d  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_indicators.py
+b3dc0060ec917c02834e5e4f36d392763516ba96c99bf1d63f2a3ca2fe09e73c  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_market.py
+baef229c3559a55d94de6b17c2dba17a798e8c8eb119184e100673b2f1c7e528  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_punctuality.py
+acb7bd4e8667b489a071bd0c228b446e546099aaff84fdff7295b4046d41a2c5  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_signals.py
+0e4cd891b538a5e482db56370901241503c73bca0f38c7863c910f231e656d04  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_structure.py
+8bd231f88699d150a8f0182b7c198fcc288344e3ada5b7415b9c8a8e2770924a  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_update.py
+74d8efde265ac1700ff84129e9fae002282d1b9710c5aa061fe7b6be6d94645e  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_validation.py
+d0b457ce7d545c42318a5e28ce3e56a8683796ff5f2d975ff103acadc43d5430  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/update_market.py
+44a09fc48f6d04cab879ccbbc701d6f0d2a3a7396625c8574a8ac90847244d89  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/validation.py
+a715994321167ee122accd12eecf65f6411e1ed67edb95cfb56ff4694a4b6dfc  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/verify_structure.py
+ef0530decd06e42bc704ea61d85d38e755c2f5d239e40283d5fae9f6006b8278  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/visual_review.py
+
+==================== OK  27 tests, 0 skipped, exit code 0, 7 s  The record of signals, corrections and views: test_signals
+test_both_sides_of_a_candle (test_signals.Examples.test_both_sides_of_a_candle) ... ok
+test_daily_context (test_signals.Examples.test_daily_context) ... ok
+test_levels (test_signals.Examples.test_levels) ... ok
+test_silence (test_signals.Examples.test_silence) ... ok
+test_the_only_source (test_signals.Examples.test_the_only_source)
+Structure is read from market.structure_final and from nowhere else (F-07). ... ok
+test_volume_note (test_signals.Examples.test_volume_note) ... ok
+test_correction_in_the_past (test_signals.FromCandles.test_correction_in_the_past) ... ok
+test_new_and_corrected_candles (test_signals.FromCandles.test_new_and_corrected_candles) ... ok
+test_new_formulas_recalculate_everything (test_signals.FromCandles.test_new_formulas_recalculate_everything) ... ok
+test_stored_values (test_signals.FromCandles.test_stored_values) ... ok
+test_a_b_c (test_signals.Record.test_a_b_c) ... ok
+test_a_correction_not_calculated_yet_hides_the_signal (test_signals.Record.test_a_correction_not_calculated_yet_hides_the_signal)
+The first finding of round 6: same last candle, corrected data, signals of before. ... ok
+test_a_daily_correction_revises_the_label (test_signals.Record.test_a_daily_correction_revises_the_label) ... ok
+test_a_silenced_daily_reaction_is_not_the_signal_of_the_day (test_signals.Record.test_a_silenced_daily_reaction_is_not_the_signal_of_the_day)
+Its side is against the condition of the day: the context has to be the one of the condition. The day before the silence, the one of the signal. ... ok
+test_context_and_volume_that_lose_their_confirmation (test_signals.Record.test_context_and_volume_that_lose_their_confirmation)
+The case of ChatGPT's round 6: the labels were kept and shown without a warning. ... ok
+test_daily_context_arrives_later_and_is_not_lost (test_signals.Record.test_daily_context_arrives_later_and_is_not_lost) ... ok
+test_every_state (test_signals.Record.test_every_state) ... ok
+test_live_late_and_historical (test_signals.Record.test_live_late_and_historical) ... ok
+test_new_after_a_correction (test_signals.Record.test_new_after_a_correction) ... ok
+test_not_confirmed_adds_nothing (test_signals.Record.test_not_confirmed_adds_nothing) ... ok
+test_only_what_depends_on_the_candle_is_in_doubt (test_signals.Record.test_only_what_depends_on_the_candle_is_in_doubt) ... ok
+test_the_record_only_grows (test_signals.Record.test_the_record_only_grows) ... ok
+test_the_words_say_what_the_fields_say (test_signals.Record.test_the_words_say_what_the_fields_say) ... ok
+test_two_at_once (test_signals.Record.test_two_at_once) ... ok
+test_views_are_replaced_and_the_record_stays (test_signals.Record.test_views_are_replaced_and_the_record_stays) ... ok
+test_work_of_each_run (test_signals.Record.test_work_of_each_run) ... ok
+test_signals_and_context (test_signals.Reference.test_signals_and_context) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 6.382s
+
+OK
+
+
+==================== OK  14 tests, 0 skipped, exit code 0, 23 s  The daily job: test_update
+test_a_correction_is_seen_recorded_and_confirmed_later (test_update.Update.test_a_correction_is_seen_recorded_and_confirmed_later) ... ok
+test_a_fault_of_the_signals_stays_theirs (test_update.Update.test_a_fault_of_the_signals_stays_theirs) ... ok
+test_database_down_is_noticed (test_update.Update.test_database_down_is_noticed) ... ok
+test_every_candle_becomes_final (test_update.Update.test_every_candle_becomes_final) ... ok
+test_first_run_then_nothing_new (test_update.Update.test_first_run_then_nothing_new) ... ok
+test_frozen_source_is_noticed (test_update.Update.test_frozen_source_is_noticed) ... ok
+test_missed_runs_are_recovered (test_update.Update.test_missed_runs_are_recovered) ... ok
+test_no_network_is_a_failure_and_the_next_run_repairs_it (test_update.Update.test_no_network_is_a_failure_and_the_next_run_repairs_it) ... ok
+test_nothing_is_calculated_before_the_second_read (test_update.Update.test_nothing_is_calculated_before_the_second_read) ... ok
+test_one_asset_down_does_not_stop_the_other (test_update.Update.test_one_asset_down_does_not_stop_the_other) ... ok
+test_schedule (test_update.Update.test_schedule) ... ok
+test_second_read_fails_and_the_next_run_repairs_it (test_update.Update.test_second_read_fails_and_the_next_run_repairs_it) ... ok
+test_second_read_waits (test_update.Update.test_second_read_waits) ... ok
+test_short_network_failure_is_retried (test_update.Update.test_short_network_failure_is_retried) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 22.956s
+
+OK
+
+
+==================== OK  63 tests, 0 skipped, exit code 0, 36 s  Regression of the engine: test_structure test_indicators test_market test_condition_after test_independent test_punctuality
+test_new_and_corrected_candles (test_indicators.Stored.test_new_and_corrected_candles) ... ok
+test_new_formulas_recalculate_everything (test_indicators.Stored.test_new_formulas_recalculate_everything) ... ok
+test_stored_values (test_indicators.Stored.test_stored_values) ... ok
+test_charts_of_the_rule_and_their_mirror (test_structure.Rule.test_charts_of_the_rule_and_their_mirror) ... ok
+test_flat_chart_says_nothing (test_structure.Rule.test_flat_chart_says_nothing) ... ok
+test_no_value_uses_a_later_candle (test_structure.Rule.test_no_value_uses_a_later_candle) ... ok
+test_nothing_is_given_before_150_candles_but_the_trend_is_remembered (test_structure.Rule.test_nothing_is_given_before_150_candles_but_the_trend_is_remembered) ... ok
+test_random_charts (test_structure.Rule.test_random_charts) ... ok
+test_seven_days_in_a_row (test_structure.Rule.test_seven_days_in_a_row) ... ok
+test_the_test_of_later_candles_catches_deliberate_leaks (test_structure.Rule.test_the_test_of_later_candles_catches_deliberate_leaks) ... ok
+test_a_correction_hides_the_series_until_it_is_confirmed_and_calculated_again (test_structure.Tables.test_a_correction_hides_the_series_until_it_is_confirmed_and_calculated_again) ... ok
+test_a_new_candle_waits_for_its_second_read (test_structure.Tables.test_a_new_candle_waits_for_its_second_read) ... ok
+test_a_series_never_confirmed_shows_nothing (test_structure.Tables.test_a_series_never_confirmed_shows_nothing) ... ok
+test_confirmed_correction_is_not_shown_with_the_old_result (test_structure.Tables.test_confirmed_correction_is_not_shown_with_the_old_result) ... ok
+test_label_of_volume (test_structure.Tables.test_label_of_volume) ... ok
+test_new_and_corrected_candles (test_structure.Tables.test_new_and_corrected_candles) ... ok
+test_new_formulas_recalculate_everything (test_structure.Tables.test_new_formulas_recalculate_everything) ... ok
+test_perpetual_volume_gets_no_spot_label (test_structure.Tables.test_perpetual_volume_gets_no_spot_label) ... ok
+test_stored_values (test_structure.Tables.test_stored_values) ... ok
+test_structure_is_stored_and_kept_up_to_date (test_structure.Tables.test_structure_is_stored_and_kept_up_to_date) ... ok
+test_inputs_of_rule_1_0 (test_indicators.Formulas.test_inputs_of_rule_1_0) ... ok
+test_no_value_uses_a_later_candle (test_indicators.Formulas.test_no_value_uses_a_later_candle) ... ok
+test_the_27_of_v1 (test_indicators.Formulas.test_the_27_of_v1) ... ok
+test_a_bad_file_saves_nothing (test_market.Market.test_a_bad_file_saves_nothing) ... ok
+test_correction_keeps_the_old_values (test_market.Market.test_correction_keeps_the_old_values) ... ok
+test_coverage (test_market.Market.test_coverage) ... ok
+test_load_and_repeat (test_market.Market.test_load_and_repeat) ... ok
+test_no_permission_is_explained (test_market.Market.test_no_permission_is_explained) ... ok
+test_one_writer_at_a_time_and_interrupted_runs (test_market.Market.test_one_writer_at_a_time_and_interrupted_runs) ... ok
+test_removed_asset_keeps_its_candles (test_market.Market.test_removed_asset_keeps_its_candles) ... ok
+test_values_and_times_are_exact (test_market.Market.test_values_and_times_are_exact) ... ok
+test_verify_sees_a_changed_or_missing_row (test_market.Market.test_verify_sees_a_changed_or_missing_row) ... ok
+test_new_and_corrected_candles (test_indicators.Stored.test_new_and_corrected_candles) ... ok
+test_new_formulas_recalculate_everything (test_indicators.Stored.test_new_formulas_recalculate_everything) ... ok
+test_stored_values (test_indicators.Stored.test_stored_values) ... ok
+test_a_bad_file_saves_nothing (test_market.Market.test_a_bad_file_saves_nothing) ... ok
+test_correction_keeps_the_old_values (test_market.Market.test_correction_keeps_the_old_values) ... ok
+test_coverage (test_market.Market.test_coverage) ... ok
+test_load_and_repeat (test_market.Market.test_load_and_repeat) ... ok
+test_no_permission_is_explained (test_market.Market.test_no_permission_is_explained) ... ok
+test_one_writer_at_a_time_and_interrupted_runs (test_market.Market.test_one_writer_at_a_time_and_interrupted_runs) ... ok
+test_removed_asset_keeps_its_candles (test_market.Market.test_removed_asset_keeps_its_candles) ... ok
+test_values_and_times_are_exact (test_market.Market.test_values_and_times_are_exact) ... ok
+test_verify_sees_a_changed_or_missing_row (test_market.Market.test_verify_sees_a_changed_or_missing_row) ... ok
+test_every_candle_equals_the_reference (test_condition_after.AfterClose.test_every_candle_equals_the_reference) ... ok
+test_example_of_the_rule (test_condition_after.AfterClose.test_example_of_the_rule) ... ok
+test_it_does_not_use_a_later_candle (test_condition_after.AfterClose.test_it_does_not_use_a_later_candle) ... ok
+test_the_pepe_case (test_condition_after.AfterClose.test_the_pepe_case)
+PEPE 4h, 2023-07-30 08:00. Highs 1.38 and 1.36, lows 1.29 and 1.32, in millionths: the lows differ by 0.03. ... ok
+test_the_two_conditions_are_different_things (test_condition_after.AfterClose.test_the_two_conditions_are_different_things) ... ok
+test_changed_or_missing_input_is_not_compared (test_independent.Comparison.test_changed_or_missing_input_is_not_compared) ... ok
+test_differences_are_seen (test_independent.Comparison.test_differences_are_seen) ... ok
+test_equal (test_independent.Comparison.test_equal) ... ok
+test_95_percent_of_the_frozen_number (test_punctuality.Rule.test_95_percent_of_the_frozen_number) ... ok
+test_any_missing_denominator_fails (test_punctuality.Rule.test_any_missing_denominator_fails) ... ok
+test_auditor_day_right_and_no_night_judged (test_punctuality.Rule.test_auditor_day_right_and_no_night_judged) ... ok
+test_auditor_no_assets (test_punctuality.Rule.test_auditor_no_assets) ... ok
+test_documented_unavailability (test_punctuality.Rule.test_documented_unavailability) ... ok
+test_frozen_numbers (test_punctuality.Rule.test_frozen_numbers) ... ok
+test_in_progress (test_punctuality.Rule.test_in_progress) ... ok
+test_night_limit (test_punctuality.Rule.test_night_limit) ... ok
+test_one_arrival_before_its_close_is_not_on_time (test_punctuality.Rule.test_one_arrival_before_its_close_is_not_on_time) ... ok
+test_perfect_week (test_punctuality.Rule.test_perfect_week) ... ok
+test_states (test_punctuality.Rule.test_states) ... ok
+
+----------------------------------------------------------------------
+Ran 63 tests in 35.923s
+
+OK
+
+
+==================== OK  31 tests, 0 skipped, exit code 0, 12 s  Evaluator of the 48 hours, the one in the engine: test_validation
+test_a_candle_final_before_its_close (test_validation.Judge.test_a_candle_final_before_its_close) ... ok
+test_a_download_after_the_window_repairs_nothing (test_validation.Judge.test_a_download_after_the_window_repairs_nothing)
+Round 9: the last 58 candles come in a download that started when the 48 hours were over. ... ok
+test_a_recent_run_proves_its_series_like_any_other (test_validation.Judge.test_a_recent_run_proves_its_series_like_any_other)
+Round 10: a run that starts at the very end, ends well and has no proof of its series, seen at the first moment allowed. ... ok
+test_a_run_already_going_at_its_time_counts (test_validation.Judge.test_a_run_already_going_at_its_time_counts)
+The Mac is switched on at 7:08: the run of the login covers 7:10, because launchd does not start two. ... ok
+test_a_run_out_of_time_does_not_count (test_validation.Judge.test_a_run_out_of_time_does_not_count) ... ok
+test_a_run_that_started_before_the_close_is_not_the_scheduled_one (test_validation.Judge.test_a_run_that_started_before_the_close_is_not_the_scheduled_one)
+In the middle of the window, where the next run repairs the data. ... ok
+test_a_run_that_starts_at_the_very_end_is_judged (test_validation.Judge.test_a_run_that_starts_at_the_very_end_is_judged)
+At the first moment in which the window can pass, that run has had its 30 minutes. ... ok
+test_a_scheduled_run_is_missing (test_validation.Judge.test_a_scheduled_run_is_missing) ... ok
+test_a_signal_decided_by_another_run (test_validation.Judge.test_a_signal_decided_by_another_run) ... ok
+test_before_the_end_it_does_not_pass (test_validation.Judge.test_before_the_end_it_does_not_pass) ... ok
+test_candles_not_final_or_not_treated (test_validation.Judge.test_candles_not_final_or_not_treated) ... ok
+test_each_limit_of_time (test_validation.Judge.test_each_limit_of_time)
+Exactly at the limit it is right; one second beyond, it is not. ... ok
+test_everything_right (test_validation.Judge.test_everything_right) ... ok
+test_failed_and_unfinished_runs (test_validation.Judge.test_failed_and_unfinished_runs) ... ok
+test_no_activity (test_validation.Judge.test_no_activity) ... ok
+test_no_single_proof_can_be_missing (test_validation.Judge.test_no_single_proof_can_be_missing)
+Each of the 406 candles, and each series of each run, taken away one by one. ... ok
+test_other_impossible_times (test_validation.Judge.test_other_impossible_times) ... ok
+test_out_of_date_now (test_validation.Judge.test_out_of_date_now) ... ok
+test_runs_after_the_window_do_not_matter (test_validation.Judge.test_runs_after_the_window_do_not_matter)
+Neither for good nor for bad: a complete window stays complete. ... ok
+test_runs_that_overlap (test_validation.Judge.test_runs_that_overlap)
+With two downloads at once, nobody can say which one brought a candle. ... ok
+test_series_not_read (test_validation.Judge.test_series_not_read) ... ok
+test_signals_before_their_download (test_validation.Judge.test_signals_before_their_download)
+Round 7, case 3: calculated before the download that they are tied to, or while it was going. ... ok
+test_signals_long_after_the_window (test_validation.Judge.test_signals_long_after_the_window)
+Round 7, case 1: signals 22 hours after the end. ... ok
+test_signals_not_tied_to_their_download (test_validation.Judge.test_signals_not_tied_to_their_download) ... ok
+test_signals_without_an_end (test_validation.Judge.test_signals_without_an_end)
+Round 7, case 2: marked as good and without a time of ending. ... ok
+test_the_first_run (test_validation.Judge.test_the_first_run)
+The window starts inside a run of signals, and that one has to be sound as well. ... ok
+test_the_first_run_read_every_series (test_validation.Judge.test_the_first_run_read_every_series)
+Round 8, case 1: the run that opens the window without a proof that it read the 58 series. ... ok
+test_the_last_candles_are_asked_for_by_schedule (test_validation.Judge.test_the_last_candles_are_asked_for_by_schedule)
+Round 8, case 2: the last run, of 18:10, starts at 17:55. The 58 candles that closed at 18:00 are missing. ... ok
+test_the_schedule_is_the_approved_one (test_validation.Judge.test_the_schedule_is_the_approved_one)
+With fewer hours in install_job.py, the window would ask for less. ... ok
+test_the_verdict_does_not_depend_on_the_hour (test_validation.Judge.test_the_verdict_does_not_depend_on_the_hour)
+The same evidence, seen at the first moment allowed and a day later, gives the same verdict: nothing is forgiven for being ... ok
+test_what_is_known_to_be_wrong_is_said_at_once (test_validation.Judge.test_what_is_known_to_be_wrong_is_said_at_once)
+In the middle of the window, one minute after it happened. Only what has not ended yet may wait. ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 12.201s
+
+OK
+
+
+==================== OK  73 tests, 0 skipped, exit code 0, 22 s  Evaluator of the 48 hours, proposed for the owner's hours: test_validation
+test_a_final_verdict_is_not_written_over (test_validation.Evidence.test_a_final_verdict_is_not_written_over) ... ok
+test_a_window_is_not_written_in_the_page_of_another (test_validation.Evidence.test_a_window_is_not_written_in_the_page_of_another)
+Codex's: the page that is not final yet, asked again with another opening run. ... ok
+test_an_error_before_the_first_line_is_a_start_that_died (test_validation.Evidence.test_an_error_before_the_first_line_is_a_start_that_died)
+Codex's: Python stops before the job can say its hour. ... ok
+test_an_opening_run_has_one_window (test_validation.Evidence.test_an_opening_run_has_one_window)
+Codex's: the same run asked for as window 3 and as window 4, or one of the two that failed. ... ok
+test_everything_reaches_the_judge (test_validation.Evidence.test_everything_reaches_the_judge) ... ok
+test_live_and_historical_are_counted_apart (test_validation.Evidence.test_live_and_historical_are_counted_apart)
+Codex's: the same asset, timeframe, side, year, volume and state, one of each origin. ... ok
+test_only_a_real_retry_is_the_same_start (test_validation.Evidence.test_only_a_real_retry_is_the_same_start)
+Codex's: it says that it will try again and dies, and hours later another one begins and ends well. ... ok
+test_stopped_at_any_point_the_page_has_its_counts (test_validation.Evidence.test_stopped_at_any_point_the_page_has_its_counts)
+Codex's: the disk fills up, or the Mac goes off, between the two files. ... ok
+test_the_log (test_validation.Evidence.test_the_log) ... ok
+test_the_page_never_adds_the_two_origins (test_validation.Evidence.test_the_page_never_adds_the_two_origins)
+Codex's: the whole report, with decisions of both, one difference and one doubt of each. Invented answers of the database. ... ok
+test_the_schedule_and_the_boots (test_validation.Evidence.test_the_schedule_and_the_boots) ... ok
+test_two_at_once_leave_the_page_of_one_with_its_counts (test_validation.Evidence.test_two_at_once_leave_the_page_of_one_with_its_counts) ... ok
+test_windows_1_and_2_cannot_be_written (test_validation.Evidence.test_windows_1_and_2_cannot_be_written) ... ok
+test_a_boot_after_its_own_run_is_no_evidence (test_validation.Hours.test_a_boot_after_its_own_run_is_no_evidence) ... ok
+test_a_candle_corrected_after_its_second_read (test_validation.Hours.test_a_candle_corrected_after_its_second_read)
+Codex's: what was final at first is not what is there now. The new values need their own second read, in a sound run that treats them. ... ok
+test_a_day_without_the_mac_fails (test_validation.Hours.test_a_day_without_the_mac_fails) ... ok
+test_a_download_by_hand_is_not_the_run_of_any_time (test_validation.Hours.test_a_download_by_hand_is_not_the_run_of_any_time)
+Codex's: with the Mac already on, one by hand from 9:20 to 9:32, and the run of 9:30 did not take place. ... ok
+test_a_failed_run_of_the_day_fails_even_if_the_next_one_repairs_it (test_validation.Hours.test_a_failed_run_of_the_day_fails_even_if_the_next_one_repairs_it) ... ok
+test_a_missing_run_of_the_day_fails (test_validation.Hours.test_a_missing_run_of_the_day_fails) ... ok
+test_a_start_of_the_job_that_never_reached_the_database (test_validation.Hours.test_a_start_of_the_job_that_never_reached_the_database)
+PostgreSQL stopped: there is no row of any run, and the log says it. Exempt or not. ... ok
+test_a_window_that_starts_inside_a_night_does_not_count_it (test_validation.Hours.test_a_window_that_starts_inside_a_night_does_not_count_it)
+Codex's: a sound opening run that ends at 22:05, after the first close of the night. ... ok
+test_a_window_with_one_night_does_not_pass (test_validation.Hours.test_a_window_with_one_night_does_not_pass) ... ok
+test_an_error_without_an_hour_fails_if_it_can_be_of_the_window (test_validation.Hours.test_an_error_without_an_hour_fails_if_it_can_be_of_the_window) ... ok
+test_he_switches_it_on_too_late (test_validation.Hours.test_he_switches_it_on_too_late) ... ok
+test_his_normal_days_pass_without_the_mac_at_night (test_validation.Hours.test_his_normal_days_pass_without_the_mac_at_night) ... ok
+test_launchd_and_the_log_count_the_same_starts (test_validation.Hours.test_launchd_and_the_log_count_the_same_starts)
+Codex's: a start that dies without a word, or a schedule put and taken away in the middle, that begins the count again. ... ok
+test_on_all_night_is_no_worse (test_validation.Hours.test_on_all_night_is_no_worse) ... ok
+test_switched_on_before_a_close_the_30_minutes_are_the_same (test_validation.Hours.test_switched_on_before_a_close_the_30_minutes_are_the_same)
+The rule as it was written: from the start of the day, and nothing gives more time. With the Mac on since 5:00, the candle of 6:00 cannot be in time. ... ok
+test_switched_on_before_nine (test_validation.Hours.test_switched_on_before_nine)
+At 8:40: the night has until 9:10, and a login that brings nothing is not saved by the run of 9:30. ... ok
+test_the_boot_of_that_morning_whatever_happened_after (test_validation.Hours.test_the_boot_of_that_morning_whatever_happened_after) ... ok
+test_the_exempt_runs_are_fixed_and_only_those_out_of_his_hours (test_validation.Hours.test_the_exempt_runs_are_fixed_and_only_those_out_of_his_hours) ... ok
+test_the_former_windows_do_not_pass_by_this_rule_either (test_validation.Hours.test_the_former_windows_do_not_pass_by_this_rule_either)
+The first window of the owner, with its 7:10 missing and nothing else, stays failed: it is judged by its own rule, in its own file. ... ok
+test_the_night_has_30_minutes (test_validation.Hours.test_the_night_has_30_minutes) ... ok
+test_the_run_of_9_05_is_asked_for_when_it_is_installed (test_validation.Hours.test_the_run_of_9_05_is_asked_for_when_it_is_installed)
+Codex's: it is inside the owner's hours, so the night brought in time does not replace it. ... ok
+test_the_run_that_opens_the_window_is_in_time (test_validation.Hours.test_the_run_that_opens_the_window_is_in_time)
+Codex's: the one of 10:10 did not take place, and another of launchd at 10:45 opens the window. ... ok
+test_the_run_that_opens_the_window_is_of_launchd_too (test_validation.Hours.test_the_run_that_opens_the_window_is_of_launchd_too) ... ok
+test_the_start_of_the_log_has_the_same_limit (test_validation.Hours.test_the_start_of_the_log_has_the_same_limit)
+Codex's: the database says 14:40:00 and the log 14:40:01. ... ok
+test_the_thirty_minutes_count_from_the_boot_and_not_from_the_run (test_validation.Hours.test_the_thirty_minutes_count_from_the_boot_and_not_from_the_run)
+Switched on at 9:01 and the first run at 9:25, slow: the run alone would look punctual. ... ok
+test_what_is_judged_is_the_schedule_that_launchd_has (test_validation.Hours.test_what_is_judged_is_the_schedule_that_launchd_has) ... ok
+test_what_the_log_says_has_to_be_in_the_database (test_validation.Hours.test_what_the_log_says_has_to_be_in_the_database)
+Codex's: a start of 7:10 that ended well or found another one working, by its log, and nothing of it in the database. ... ok
+test_with_the_mac_on_an_exempt_time_leaves_a_word (test_validation.Hours.test_with_the_mac_on_an_exempt_time_leaves_a_word)
+Codex's: a start of 7:10 that dies without writing, and the Mac is switched off before anybody looks. ... ok
+test_without_evidence_of_the_boot_nothing_is_supposed (test_validation.Hours.test_without_evidence_of_the_boot_nothing_is_supposed) ... ok
+test_a_candle_final_before_its_close (test_validation.Judge.test_a_candle_final_before_its_close) ... ok
+test_a_download_after_the_window_repairs_nothing (test_validation.Judge.test_a_download_after_the_window_repairs_nothing)
+Round 9: the last 58 candles come in a download that started when the 48 hours were over. ... ok
+test_a_recent_run_proves_its_series_like_any_other (test_validation.Judge.test_a_recent_run_proves_its_series_like_any_other)
+Round 10: a run that starts at the very end, ends well and has no proof of its series, seen at the first moment allowed. ... ok
+test_a_run_already_going_at_its_time_counts (test_validation.Judge.test_a_run_already_going_at_its_time_counts)
+The Mac is switched on at 7:08: the run of the login covers 7:10, because launchd does not start two. ... ok
+test_a_run_out_of_time_does_not_count (test_validation.Judge.test_a_run_out_of_time_does_not_count) ... ok
+test_a_run_that_started_before_the_close_is_not_the_scheduled_one (test_validation.Judge.test_a_run_that_started_before_the_close_is_not_the_scheduled_one)
+In the middle of the window, where the next run repairs the data. ... ok
+test_a_run_that_starts_at_the_very_end_is_judged (test_validation.Judge.test_a_run_that_starts_at_the_very_end_is_judged)
+At the first moment in which the window can pass, that run has had its 30 minutes. ... ok
+test_a_scheduled_run_is_missing (test_validation.Judge.test_a_scheduled_run_is_missing) ... ok
+test_a_signal_decided_by_another_run (test_validation.Judge.test_a_signal_decided_by_another_run) ... ok
+test_before_the_end_it_does_not_pass (test_validation.Judge.test_before_the_end_it_does_not_pass) ... ok
+test_candles_not_final_or_not_treated (test_validation.Judge.test_candles_not_final_or_not_treated) ... ok
+test_each_limit_of_time (test_validation.Judge.test_each_limit_of_time)
+Exactly at the limit it is right; one second beyond, it is not. ... ok
+test_everything_right (test_validation.Judge.test_everything_right) ... ok
+test_failed_and_unfinished_runs (test_validation.Judge.test_failed_and_unfinished_runs) ... ok
+test_no_activity (test_validation.Judge.test_no_activity) ... ok
+test_no_single_proof_can_be_missing (test_validation.Judge.test_no_single_proof_can_be_missing)
+Each of the 406 candles, and each series of each run, taken away one by one. ... ok
+test_other_impossible_times (test_validation.Judge.test_other_impossible_times) ... ok
+test_out_of_date_now (test_validation.Judge.test_out_of_date_now) ... ok
+test_runs_after_the_window_do_not_matter (test_validation.Judge.test_runs_after_the_window_do_not_matter)
+Neither for good nor for bad: a complete window stays complete. ... ok
+test_runs_that_overlap (test_validation.Judge.test_runs_that_overlap)
+With two downloads at once, nobody can say which one brought a candle. ... ok
+test_series_not_read (test_validation.Judge.test_series_not_read) ... ok
+test_signals_before_their_download (test_validation.Judge.test_signals_before_their_download)
+Round 7, case 3: calculated before the download that they are tied to, or while it was going. ... ok
+test_signals_long_after_the_window (test_validation.Judge.test_signals_long_after_the_window)
+Round 7, case 1: signals 22 hours after the end. ... ok
+test_signals_not_tied_to_their_download (test_validation.Judge.test_signals_not_tied_to_their_download) ... ok
+test_signals_without_an_end (test_validation.Judge.test_signals_without_an_end)
+Round 7, case 2: marked as good and without a time of ending. ... ok
+test_the_first_run (test_validation.Judge.test_the_first_run)
+The window starts inside a run of signals, and that one has to be sound as well. ... ok
+test_the_first_run_read_every_series (test_validation.Judge.test_the_first_run_read_every_series)
+Round 8, case 1: the run that opens the window without a proof that it read the 58 series. ... ok
+test_the_last_candles_are_asked_for_by_schedule (test_validation.Judge.test_the_last_candles_are_asked_for_by_schedule)
+Round 8, case 2: the last run, of 18:10, starts at 17:55. The 58 candles that closed at 18:00 are missing. ... ok
+test_the_schedule_is_the_approved_one (test_validation.Judge.test_the_schedule_is_the_approved_one)
+With fewer hours in install_job.py, the window would ask for less. ... ok
+test_the_verdict_does_not_depend_on_the_hour (test_validation.Judge.test_the_verdict_does_not_depend_on_the_hour)
+The same evidence, seen at the first moment allowed and a day later, gives the same verdict: nothing is forgiven for being ... ok
+test_what_is_known_to_be_wrong_is_said_at_once (test_validation.Judge.test_what_is_known_to_be_wrong_is_said_at_once)
+In the middle of the window, one minute after it happened. Only what has not ended yet may wait. ... ok
+
+----------------------------------------------------------------------
+Ran 73 tests in 22.029s
+
+OK
+
+
+==================== FAILED  32 tests, 0 skipped, exit code 1, 7 s  Proposal S7: the engine with its patch, every test of the record: test_signals test_proposal
+test_both_sides_of_a_candle (test_signals.Examples.test_both_sides_of_a_candle) ... ok
+test_daily_context (test_signals.Examples.test_daily_context) ... ok
+test_levels (test_signals.Examples.test_levels) ... ok
+test_silence (test_signals.Examples.test_silence) ... ok
+test_the_only_source (test_signals.Examples.test_the_only_source)
+Structure is read from market.structure_final and from nowhere else (F-07). ... ok
+test_volume_note (test_signals.Examples.test_volume_note) ... ok
+test_correction_in_the_past (test_signals.FromCandles.test_correction_in_the_past) ... ok
+test_new_and_corrected_candles (test_signals.FromCandles.test_new_and_corrected_candles) ... ok
+test_new_formulas_recalculate_everything (test_signals.FromCandles.test_new_formulas_recalculate_everything) ... ok
+test_stored_values (test_signals.FromCandles.test_stored_values) ... ok
+test_a_b_c (test_signals.Record.test_a_b_c) ... ok
+test_a_correction_not_calculated_yet_hides_the_signal (test_signals.Record.test_a_correction_not_calculated_yet_hides_the_signal)
+The first finding of round 6: same last candle, corrected data, signals of before. ... ok
+test_a_daily_correction_revises_the_label (test_signals.Record.test_a_daily_correction_revises_the_label) ... ok
+test_a_silenced_daily_reaction_is_not_the_signal_of_the_day (test_signals.Record.test_a_silenced_daily_reaction_is_not_the_signal_of_the_day)
+Its side is against the condition of the day: the context has to be the one of the condition. The day before the silence, the one of the signal. ... ok
+test_context_and_volume_that_lose_their_confirmation (test_signals.Record.test_context_and_volume_that_lose_their_confirmation)
+The case of ChatGPT's round 6: the labels were kept and shown without a warning. ... ok
+test_daily_context_arrives_later_and_is_not_lost (test_signals.Record.test_daily_context_arrives_later_and_is_not_lost) ... ok
+test_every_state (test_signals.Record.test_every_state) ... ok
+test_live_late_and_historical (test_signals.Record.test_live_late_and_historical) ... ok
+test_new_after_a_correction (test_signals.Record.test_new_after_a_correction) ... ok
+test_not_confirmed_adds_nothing (test_signals.Record.test_not_confirmed_adds_nothing) ... ok
+test_only_what_depends_on_the_candle_is_in_doubt (test_signals.Record.test_only_what_depends_on_the_candle_is_in_doubt) ... ok
+test_the_record_only_grows (test_signals.Record.test_the_record_only_grows) ... ok
+test_the_words_say_what_the_fields_say (test_signals.Record.test_the_words_say_what_the_fields_say) ... ok
+test_two_at_once (test_signals.Record.test_two_at_once) ... ok
+test_views_are_replaced_and_the_record_stays (test_signals.Record.test_views_are_replaced_and_the_record_stays) ... ok
+test_work_of_each_run (test_signals.Record.test_work_of_each_run) ... ok
+test_signals_and_context (test_signals.Reference.test_signals_and_context) ... ok
+test_a_fault_there_does_not_stop_the_candles_and_is_recovered (test_proposal.Proposal.test_a_fault_there_does_not_stop_the_candles_and_is_recovered)
+Codex's: the record of the validity fails in three loads, and what was shown after each one is known in the end. ... ERROR
+test_a_fault_when_it_is_put_there_stays_its_own (test_proposal.Proposal.test_a_fault_when_it_is_put_there_stays_its_own) ... ok
+test_a_first_signal_after_a_correction_without_its_second_read (test_proposal.Proposal.test_a_first_signal_after_a_correction_without_its_second_read) ... ok
+test_on_the_database_of_the_version_in_use (test_proposal.Proposal.test_on_the_database_of_the_version_in_use)
+Codex's: the first load after the change comes before the signals are calculated. The job puts the new SQL there before it loads. ... ok
+test_what_was_seen_between_two_corrections (test_proposal.Proposal.test_what_was_seen_between_two_corrections) ... ok
+
+======================================================================
+ERROR: test_a_fault_there_does_not_stop_the_candles_and_is_recovered (test_proposal.Proposal.test_a_fault_there_does_not_stop_the_candles_and_is_recovered)
+Codex's: the record of the validity fails in three loads, and what was shown after each one is known in the end.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temporary> Data Platform/market/test_proposal.py", line 76, in test_a_fault_there_does_not_stop_the_candles_and_is_recovered
+    seen.append((self.moment(), self.picture()))
+                                ^^^^^^^^^^^^^^
+  File "<temporary> Data Platform/market/test_proposal.py", line 50, in picture
+    return self.sql(f"SELECT * FROM {source} ORDER BY signal_id")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<temporary> Data Platform/market/test_signals.py", line 154, in sql
+    q.execute(text, args or None)
+psycopg2.errors.UndefinedTable: relation "market.signal_validity" does not exist
+LINE 6:                        FROM market.signal_validity l WHERE N...
+                                    ^
+QUERY:  
+    WITH validity AS MATERIALIZED (
+        SELECT n.pair, n.market, n.timeframe, n.own_from, n.daily_from, n.volume_days FROM market.signal_validity_now n WHERE live
+        UNION ALL
+        SELECT * FROM (SELECT DISTINCT ON (l.pair, l.market, l.timeframe) l.pair, l.market, l.timeframe, l.own_from, l.daily_from, l.volume_days
+                       FROM market.signal_validity l WHERE NOT live AND l.at <= moment ORDER BY l.pair, l.market, l.timeframe, l.validity_id DESC) x
+    ), checked AS (
+        SELECT r.*, (v.own_from IS NULL OR r.open_time < v.own_from) AS own_ok,
+               (r.timeframe = '1d' OR r.daily_context = 'unavailable' OR v.daily_from IS NULL OR r.daily_open < v.daily_from) AS context_ok,
+               (r.volume_note IN ('unverified', 'perpetual contract') OR NOT EXISTS (
+                    SELECT 1 FROM unnest(v.volume_days) AS b(day) WHERE b.day < date_trunc('day', r.open_time AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
+                      AND b.day >= date_trunc('day', r.open_time AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' - interval '7 days')) AS volume_ok
+        FROM market.signals_recorded(moment) r LEFT JOIN validity v ON (v.pair, v.market, v.timeframe) = (r.pair, r.market, r.timeframe)
+    ), now_known AS (
+        SELECT c.*, CASE WHEN c.context_ok THEN c.daily_context ELSE 'unavailable' END AS context_now, CASE WHEN c.volume_ok THEN c.volume_note ELSE 'unverified' END AS note_now,
+               concat_ws('; ', CASE WHEN NOT c.own_ok THEN 'its candles were corrected or lost their second read, and it has not been calculated again' END,
+                               CASE WHEN NOT c.context_ok THEN 'its daily context rests on daily candles in that situation' END,
+                               CASE WHEN NOT c.volume_ok THEN 'its volume warning rests on daily candles in that situation' END) AS doubt
+        FROM checked c
+    ), worded AS (
+        SELECT k.*, concat_ws('; ', CASE WHEN NOT k.own_ok AND k.state <> 'withdrawn' THEN 'NOT VERIFIED NOW' END,
+                   CASE k.note_now WHEN 'little volume' THEN 'little volume: below USD 50M a day' WHEN 'unverified' THEN 'volume unverified: seven final days are not available'
+                                   WHEN 'perpetual contract' THEN 'perpetual contract: its volume is not spot volume' END,
+                   CASE WHEN k.both_sides THEN 'both sides: this candle also gives the opposite signal' END,
+                   CASE WHEN k.context_now = 'unavailable' THEN 'daily context unavailable' END,
+                   CASE WHEN k.warnings LIKE '%issued late%' THEN 'issued late: more than 30 minutes after the close' END,
+                   CASE WHEN k.warnings LIKE '%issued after a correction%' THEN 'issued after a correction of the candles' END) AS warnings_now
+        FROM now_known k
+    )
+    SELECT w.signal_id, w.pair, w.market, w.timeframe, w.side, w.open_time, w.rule, w.published_at, w.origin,
+           CASE WHEN w.own_ok OR w.state = 'withdrawn' THEN w.state ELSE 'not verified now' END,
+           CASE WHEN NOT w.own_ok THEN 'not verified now' WHEN w.doubt <> '' THEN 'verified in part' ELSE 'verified' END, NULLIF(w.doubt, ''),
+           w.issued_at, w.decided_at, w.changes, w.reason, w.condition, w.zone_low, w.zone_high, w.zone_pivots, w.zone_touches, w.close, w.volume, w.volume_mean,
+           w.volume_ratio, w.distance, w.invalidation, w.target, w.silenced_by, w.both_sides, w.daily_open, w.context_now,
+           CASE WHEN w.context_ok THEN w.daily_reason ELSE 'daily candles not verified now' END, w.note_now, w.warnings_now,
+           CASE WHEN w.doubt = '' THEN w.explanation ELSE 'NOT VERIFIED NOW: ' || w.doubt || '. What was recorded: ' || w.explanation END,
+           w.probability, w.state, w.daily_context, w.daily_reason, w.volume_note, w.warnings
+    FROM worded w
+
+CONTEXT:  SQL function "signals_shown" during inlining
+
+
+----------------------------------------------------------------------
+Ran 32 tests in 6.746s
+
+FAILED (errors=1)
+
+
+==================== OK  14 tests, 0 skipped, exit code 0, 24 s  Proposal S7: the daily job with its patch: test_update
+test_a_correction_is_seen_recorded_and_confirmed_later (test_update.Update.test_a_correction_is_seen_recorded_and_confirmed_later) ... ok
+test_a_fault_of_the_signals_stays_theirs (test_update.Update.test_a_fault_of_the_signals_stays_theirs) ... ok
+test_database_down_is_noticed (test_update.Update.test_database_down_is_noticed) ... ok
+test_every_candle_becomes_final (test_update.Update.test_every_candle_becomes_final) ... ok
+test_first_run_then_nothing_new (test_update.Update.test_first_run_then_nothing_new) ... ok
+test_frozen_source_is_noticed (test_update.Update.test_frozen_source_is_noticed) ... ok
+test_missed_runs_are_recovered (test_update.Update.test_missed_runs_are_recovered) ... ok
+test_no_network_is_a_failure_and_the_next_run_repairs_it (test_update.Update.test_no_network_is_a_failure_and_the_next_run_repairs_it) ... ok
+test_nothing_is_calculated_before_the_second_read (test_update.Update.test_nothing_is_calculated_before_the_second_read) ... ok
+test_one_asset_down_does_not_stop_the_other (test_update.Update.test_one_asset_down_does_not_stop_the_other) ... ok
+test_schedule (test_update.Update.test_schedule) ... ok
+test_second_read_fails_and_the_next_run_repairs_it (test_update.Update.test_second_read_fails_and_the_next_run_repairs_it) ... ok
+test_second_read_waits (test_update.Update.test_second_read_waits) ... ok
+test_short_network_failure_is_retried (test_update.Update.test_short_network_failure_is_retried) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 23.314s
+
+OK
+
+
+==================== OK  2 tests, 0 skipped, exit code 1, 0 s  Proposal S7: its two tests on the engine without the patch, that HAVE TO FAIL: test_proposal.Proposal.test_a_first_signal_after_a_correction_without_its_second_read test_proposal.Proposal.test_what_was_seen_between_two_corrections
+test_a_first_signal_after_a_correction_without_its_second_read (test_proposal.Proposal.test_a_first_signal_after_a_correction_without_its_second_read) ... FAIL
+test_what_was_seen_between_two_corrections (test_proposal.Proposal.test_what_was_seen_between_two_corrections) ... FAIL
+
+======================================================================
+FAIL: test_a_first_signal_after_a_correction_without_its_second_read (test_proposal.Proposal.test_a_first_signal_after_a_correction_without_its_second_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temporary> Data Platform/market/test_proposal.py", line 34, in test_a_first_signal_after_a_correction_without_its_second_read
+    self.assertEqual([G.AFTER in self.now("warnings")[k] for k in (0, 124)], [False, True])
+AssertionError: Lists differ: [False, False] != [False, True]
+
+First differing element 1:
+False
+True
+
+- [False, False]
++ [False, True]
+
+======================================================================
+FAIL: test_what_was_seen_between_two_corrections (test_proposal.Proposal.test_what_was_seen_between_two_corrections)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temporary> Data Platform/market/test_proposal.py", line 65, in test_what_was_seen_between_two_corrections
+    self.assertEqual([p == self.picture(t) for t, p in seen], [True] * 5)
+AssertionError: Lists differ: [True, False, False, False, True] != [True, True, True, True, True]
+
+First differing element 1:
+False
+True
+
+- [True, False, False, False, True]
++ [True, True, True, True, True]
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.133s
+
+FAILED (failures=2)

@@ -2,10 +2,10 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: decisions approved by the owner on 2026-12-29. **Blind implementation authorized the same day,** in an isolated workspace and with invented prices. It stops at the audit of the registration. No real outcome has been calculated
+- Status: blind implementation built, in `V2/06 Evaluation`, with invented prices. Four criteria delivered; the other ten have their code and their tests, and need a real run, a commit or 48 hours. **No real outcome has been calculated.** It stops at the audit of the registration and the owner's authorization
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen: sections 2 to 5 and 7. This document adds only what the rule leaves open
-- Preparation: [examples](V2_4_EXAMPLES.md), [construction plan and state of each criterion](V2_4_PLAN.md), [contract for the web](V2_4_WEB_CONTRACT.md)
+- Preparation: [examples](V2_4_EXAMPLES.md), [construction plan and state of each criterion](V2_4_PLAN.md), [contract for the web](V2_4_WEB_CONTRACT.md), [contract of the database as built](V2_4_DATABASE_CONTRACT.md)
 - Evidence, both without outcomes: [cases and snapshot](V2_4_COUNTS.md) and [how the method behaves with invented data](V2_4_METHOD.md)
 
 E-1 to E-7 are approved, with their words in `V2_DECISION_LOG.md`. Everything counted is linked to the file that counts it.
@@ -328,12 +328,12 @@ or Rejected and must match the audit record. All are mandatory. How each one is 
 
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
-| 1 | The cases are those of the frozen reference and of the registered snapshot | — | Open | Pending |
+| 1 | The cases are those of the frozen reference and of the registered snapshot | [registration](V2_4_REGISTRATION_EVIDENCE.md), [made again](V2_4_REPLAY.md) | Done | Pending |
 | 2 | Each case has the outcome that section 3 of the rule gives | — | Open | Pending |
-| 3 | Only complete cases are counted, each in one state, and nothing outside the window is read | — | Open | Pending |
-| 4 | The group of each case uses only what was known at its moment | — | Open | Pending |
+| 3 | Only complete cases are counted, each in one state, and nothing outside the window is read | [registration](V2_4_REGISTRATION_EVIDENCE.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
+| 4 | The group of each case uses only what was known at its moment | [registration](V2_4_REGISTRATION_EVIDENCE.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
 | 5 | The four comparisons are calculated as the frozen reference does | — | Open | Pending |
-| 6 | Implementation, reference, coverage, false verdicts and power are measured apart, against `T`, within the limits of E-6 | — | Open | Pending |
+| 6 | Implementation, reference, coverage, false verdicts and power are measured apart, against `T`, within the limits of E-6 | [simulation](V2_4_SIMULATION.md), [made again](V2_4_REPLAY.md), [tests](V2_4_TEST_RUN.txt) | Done | Rejected |
 | 7 | Everything was registered, audited and committed before the first real outcome | — | Open | Pending |
 | 8 | 2026 stays closed until its opening, which happens once and is recorded | — | Open | Pending |
 | 9 | Four verdicts and no more, read as E-3 says | — | Open | Pending |
@@ -379,6 +379,11 @@ latest row for a criterion applies.
 
 | Date | Auditor | Criteria | Verdict | Notes |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | ChatGPT | 4 | Verified | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 17, on the files not committed yet. The group of the 9,577 rows calculated apart, all equal |
+| 2026-12-29 | ChatGPT | 3, 6 | Rejected | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 17, on the files not committed yet. 3: a window that had not ended could be taken for one with a missing candle, and every close was read. 6: two of the four values of C were not checked in the product, nor its error given |
+| 2026-12-29 | ChatGPT | 3 | Verified | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 18, on the files not committed yet. Criteria 1 and 6, Not verified: it could not make the cases nor the simulation again in its environment |
+
+Not in the table, because it has only two verdicts: criterion 1, round 17, Not verified. It compared the 8,434 cases and the 58 fingerprints, all equal, and did not have the candles.
 
 ## Owner acceptance
 

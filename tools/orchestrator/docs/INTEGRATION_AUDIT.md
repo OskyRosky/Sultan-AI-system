@@ -1,5 +1,7 @@
 # Audits of the integration in Git
 
+**Closed on 2026-12-29 by decision of the owner, as it is.** No other audit nor correction is made. The verdicts below are the final ones: what is Rejected was not verified. The automated execution of Build stays disabled.
+
 By Codex (`gpt-6.2-sol`), reading only. Three corrections were allowed and all three were used. **State: 4 of 7 verified.** What is open is below.
 
 | Round | Verified | Rejected |

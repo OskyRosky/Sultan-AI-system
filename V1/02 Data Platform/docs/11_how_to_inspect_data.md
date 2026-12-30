@@ -21,7 +21,7 @@ Desde la raiz del proyecto:
 
 ```bash
 cd "/Users/sultan/Trading/Sultan-AI-system"
-psql "postgresql://sultan_user:sultan_local_password@localhost:5432/sultan_ai" \
+psql "postgresql://sultan_user:$POSTGRES_PASSWORD@localhost:5432/sultan_ai" \
   -f "02 Data Platform/sql/002_operational_views.sql"
 ```
 

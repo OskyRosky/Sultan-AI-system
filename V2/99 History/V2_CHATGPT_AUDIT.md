@@ -1,26 +1,93 @@
-# V2 — Audit instructions for ChatGPT, round 16: three audits that do not wait for the calendar
+# V2 — One audit of Blocks 3 and 4, round 19
 
-- Kept by Claude (Build). This is the only file you need to open first.
-- Three packages, each with its own instructions. They are in `_local/`, which Git ignores:
+- Kept by Claude (Build), who implements. **You are the independent auditor, Codex, in the place of ChatGPT.** Oscar is the owner: he alone accepts, authorizes, commits and pushes.
+- This is the only file to open first. What was built and what was audited are written apart: "Done" is the word of Claude, and "Verified" is only yours.
 
-| Package | Begin with | What your verdict opens |
-| --- | --- | --- |
-| Evaluator of the 48 hours for the owner's hours | `_local/archive/sultan-validation/AUDIT_HANDOFF.md` | The third window of V2.3 |
-| V2.4, version 2, with the answers to your findings | `_local/archive/sultan-evaluation-v2/workspace/V2/99 History/V2_4_REGISTRATION_HANDOFF.md` | The registration. The run of 2017 to 2025 needs also the owner's commit and authorization |
-| Orchestrator | `tools/orchestrator/docs/SECURITY_AUDIT.md` (in Git) | Nothing by itself: the pilot is the owner's |
-
-- Part 3, the final audit of V2.3, waits for a window that passes. The second one ends on 2026-12-30 and will fail for its run of 7:10.
-- You are the independent auditor. Oscar is the owner: he alone accepts, authorizes, commits and pushes.
+| Block | Delivered by Claude | Verified before this round | To be judged now |
+| --- | --- | --- | --- |
+| 3, signals (V2.3) | 13 of 15 | 10 of 15: 1, 2, 3, 4, 5, 8, 11, 12, 13 and 14 | S6, the proposal Q7, and the evaluator: E1, E2, E3, E5, E6, E8 and E9 |
+| 4, historical evaluation (V2.4) | 4 of 14 | 2 of 14: 3 and 4 | H1, H6, and the registration, P1 to P10 |
 
 ## Rules for you
 
 1. Audit only. Do not edit files, commit or push. Never open a `.env` file nor ask for a key.
-2. Run only the commands below and those of the three packages. Never point a test at `sultan_ai`. Do not run `signals.py`, `signals_evidence.py` or `update_market.py`.
-3. **Do not look at what price did after a real signal**, in any period. Not even V2.4 has calculated it: its run is not authorized.
-4. If you cannot check something, answer "Not verified" and say what is missing.
-5. `git diff 910f3d6 -- "V2/02 Data Platform" "V2/99 History/V2_D2_RULE_1_0.md" "V2/99 History/diagnostic_d2_signal_rules.py"` gives nothing: engine, rule and reference are the same.
+2. **Do not calculate, look up nor guess what price did after a real signal,** in any period. The candles are not in your material, on purpose. `data/v2_3_reconciliation.csv` has the candle of each signal, as you asked: judge each row by itself, and never one with the prices of a later one.
+3. If you cannot check something, answer "Not verified" and say what is missing. It is neither a pass nor a rejection.
+4. Give all the findings in one round, with file, place and how to reproduce them. Do not reject for style, nor for what no criterion asks for.
+5. PostgreSQL cannot be started in your environment. The raw output of its tests was written by `block_tests.py`, which you can read: it makes its own server, runs every test and writes what came out, with the fingerprints of the files tested. Compare them with the files that you have, and judge whether each test proves what it says.
 
-## 1. Round 14
+## 1. Block 3
+
+The text of each criterion is in [V2_3_SIGNALS.md](V2_3_SIGNALS.md), "Acceptance criteria". The engine is in `V2/02 Data Platform/market` and **has not changed since round 7;** its tests have.
+
+| Id | Criterion | What you found in round 18 | Now |
+| --- | --- | --- | --- |
+| S6 | 6 | Events and verification still added both origins | `apart` and `by_origin`, in the proposed `signals_evidence.py`: every count of signals has its origin. [What it writes with the owner's database, today](V2_3_RECORD_BY_ORIGIN.md). Judge it with that file: it replaces the one of the engine when E1 to E9 pass, and until then criterion 6 is not closed |
+| Q7 | 7 and 15, the proposal | 7: right. 15: what was shown between two corrections in a row cannot be read afterwards | You were right on 15, and it is of the engine as well. The same proposal corrects both now: [what it is](V2_3_PROPOSAL_S7/README.md), `signals.patch` and `test_proposal.py`. Verified means that it corrects the two defects and breaks nothing else |
+
+**Not to be judged now: 7, 9, 10 and 15.** 7 and 15 stay Rejected until the owner authorizes the change of the engine: it is a change of production. The rest of your finding on 15 is done: every correction case of `test_signals.py` compares all the fields with a calculation from zero, the one of the whole way from the files themselves, and what was shown before with `signals_at`, field by field. 9 and 10 need a window of 48 hours that passes.
+
+### The evaluator for the owner's hours
+
+The proposal is in `tools/orchestrator/jobs/v2_3_evaluator/source`: [its handoff](../../tools/orchestrator/jobs/v2_3_evaluator/source/AUDIT_HANDOFF.md), with what it cannot prove, and `validation.py`, `signals_evidence.py` and `test_validation.py` in its `V2/02 Data Platform/market`. It judges the evaluator and not criterion 9. E4 and E7 were Verified in round 18; if something that changed breaks them, say it in E9.
+
+| Id | Criterion |
+| --- | --- |
+| E1 | The runs that are exempt are fixed in the code beforehand and are only those outside 9:00 to 20:30 Costa Rica: 9:05 is asked for once it is installed. Nothing lets anybody choose an exemption after the window. An exempt run that takes place and is not sound still fails. |
+| E2 | Each candle of the night has to be final and treated by its signals within 30 minutes of the start of that day. Exactly 30 minutes passes and one second more fails. The start is the boot or, if the Mac was on or asleep, the first run after 6:00, and no combination of boot, sleep and runs lets a late night pass. |
+| E3 | A run of 9:30, 10:10, 14:10 or 18:10 that is missing, late or failed makes the window fail. |
+| E5 | Only the two approved lists of `install_job.py` are accepted as the installed schedule. |
+| E6 | Windows 1 and 2 stay failed with their files. Each later window has its own page and its own counts, and one that has its verdict cannot be written over. |
+| E8 | `signals_evidence.py` only reads the database, gives `validation.judge` the data that it needs, `boot_at` included, and writes no price, hit nor miss after a signal. |
+| E9 | `V2_3_TEST_RUN.txt` shows the 65 tests of the proposal ending well, and each new condition has a test that would fail without it |
+
+## 2. Block 4
+
+What decides is [V2_4_EVALUATION.md](V2_4_EVALUATION.md), with E-1 to E-7 and "How each criterion is judged", and [rule 1.0](V2_D2_RULE_1_0.md). The code is in `V2/06 Evaluation`. **The answer to each finding of rounds 17 and 18, with its test, is in [V2_4_REGISTRATION_HANDOFF.md](V2_4_REGISTRATION_HANDOFF.md).**
+
+| Id | Criterion of the scope | Evidence |
+| --- | --- | --- |
+| H1 | 1 | [The cases made again today](V2_4_REPLAY.md) from the 58 files by `diagnostic_v2_4_cases.py`, that you audited and ran in round 13: the same list, byte by byte. [Registration](V2_4_REGISTRATION_EVIDENCE.md); `v2_4_cases.csv`, `v2_4_levels.csv` and `v2_4_states.csv` in `data/`; [the openings](V2_4_PRESENCE.csv). The candles are not handed over: they are the outcomes. If that is not enough for you, answer Not verified, and say what else would be, that is not the candles |
+| H6 | 6 | [Simulation](V2_4_SIMULATION.md), its `.json`, `V2_4_SIMULATION_CHECKS.json`, and [the 72 cells made again](V2_4_REPLAY.md); `synthetic.py`, `volume.py` |
+
+The other criteria are **open and not to be judged**: they need the real run, the owner's commit, the opening of 2026 or 48 hours of the daily job ([why each one](V2_4_PLAN.md), part 6). Their code is judged here, before anything real is calculated:
+
+| Id | The registration |
+| --- | --- |
+| P1 | A permit opens only its own snapshot, its own registered list and its own period, also by a direct call to Snapshot.window |
+| P2 | The register keeps the fingerprints really used in each period; a correction never writes over a former result |
+| P3 | A comparison with a label of E-6 supports no conclusion in the result, in the tables for the web nor in the report |
+| P4 | The minimum of E-4 is applied to similar signals and to nothing else; the other tables give counts, exclusions, dates and intervals |
+| P5 | No condition of the lock fails open: each one missing alone closes it |
+| P6 | outcomes.py and second.py follow section 3 of the rule, and share no code |
+| P7 | followup.py follows E-5: window from the close of the candle, issuance apart, open before excluded |
+| P8 | results.sql shows nothing that is not published, and a reading needs both of its versions published |
+| P9 | `V2_4_TEST_RUN.txt` shows its 79 tests ending well, over files with the fingerprints of the ones delivered, and `V2_4_REGISTRATION.json` has the fingerprints of the product as it is |
+| P10 | The controls C-1 and C-2 of `V2_4_PLAN.md`, part 3, are in the code, and each one has a test that fails without it |
+
+- [Contract of the database, as built](V2_4_DATABASE_CONTRACT.md); [design for the web](V2_4_WEB_CONTRACT.md).
+- **A favorable verdict opens nothing by itself.** Then come the owner's commit, `V2_4_REGISTRATION_AUDIT.json` with your verdict and that commit, and his authorization of 2017 to 2025. 2026 needs its own opening.
+- The simulation made again gives the same, and the fingerprint of its calculation, `1f1354a893c7b9ff`, has not changed. A correction that touched it would need the owner.
+
+## Still open, by who has to act
+
+| What | Who |
+| --- | --- |
+| This audit | Codex |
+| The second window ends on 2026-12-30 at 9:09 Costa Rica. `signals_evidence.py --from 10`, after 9:40 and with the present evaluator, saves its failure | Calendar and Claude |
+| The third window: from the run of 10:10 of 2026-12-30, if E1 to E9 pass | Calendar |
+| The correction of the engine for criteria 7 and 15, if Q7 passes | Oscar authorizes; Claude applies it, outside a window |
+| B6, B7 and the end of B13 | Calendar: 2027-01-03, 18:00 Costa Rica |
+| Acceptance of V2.3; commit of the registration of V2.4 and authorization of its run; authorization of V2.7 | Oscar |
+| Finding P-02, a repeated identifier | Oscar |
+
+The orchestrator is closed by the owner, with its audits not passed, and is not part of this round.
+
+---
+
+# For the record: rounds 12 to 14 and the decisions
+
+## Round 14
 
 ### The two adjustments
 
@@ -76,9 +143,9 @@ The owner approved E-1 to E-7, W-1 to W-5, H-1 and the automatic evidence on 202
 
 The four controls are written where they will be built, and no other round of documents is needed: C-1 and C-2 in `V2_4_PLAN.md`, part 3; the versions in `V2_4_WEB_CONTRACT.md`, Tables; the job that starts later in `V2_OPERATIONS_PLAN.md`, part 3. **They are audited with the code.**
 
-## 2. If you want to repeat the diagnostics of the scopes
+## The diagnostics of the scopes
 
-Not needed for part 3.
+Not needed for this audit.
 
 ```
 python3 -B "V2/99 History/diagnostic_v2_4_method.py"        one to three minutes; only invented outcomes
@@ -87,41 +154,9 @@ SULTAN_TEST_DSN="..." python3 -B "V2/99 History/diagnostic_v2_7_permissions.py" 
 
 **Never point the second at the owner's server:** it creates and drops roles. If your environment has no PostgreSQL, answer "Not verified"; it can be read line by line instead.
 
-## 3. Final audit of V2.3
-
-Do not repeat what is Verified: 1, 2, 4, 5, 11, 12 and 13. Round 11 closed the evaluator of criterion 9, at commit `0c0e99d`.
-
-`V2_3_OPERATION.md`, written by `signals_evidence.py` on the owner's Mac. **If it says NOT COMPLETE, answer Not verified.**
-
-| Criteria | What to look at |
-| --- | --- |
-| 9 | The window: the first one failed, and the owner approved another from run 10; see the execution log of `V2_3_SIGNALS.md` and the decision log. Verdict, the ten scheduled runs, the first run, and 406 of 406 candles |
-| 3, 6 | The record against a calculation from zero, and the protection of its tables |
-| 7, 8, 14 | What can be verified now, and the state of the 58 series |
-| 10 | Every download ended well with the signals behind it |
-| 15 | Only tests: Binance has not corrected any candle yet. They need a disposable PostgreSQL: `SULTAN_TEST_DSN`, with a database whose name contains `test`, and `test_signals.py`, 26 OK. The tests drop its schema `market` |
-
-## Format of your answer
-
-| Point | Verdict | What you checked yourself | Correction needed |
-| --- | --- | --- | --- |
-
-Use Verified, Rejected or Not verified. Then new findings, most serious first, with file, section and how to reproduce it. **Please give them all in one round.**
-
 ## Decisions of the owner
 
 E-1 to E-7, W-1 to W-5, H-1 and the automatic evidence are approved: `V2_DECISION_LOG.md`, 2026-12-29. The run of 7:10 moves to 9:05 when both tests have ended ([V2_OPERATIONS_PLAN.md](V2_OPERATIONS_PLAN.md), part 2).
-
-## Still open, by who has to act
-
-| What | Who |
-| --- | --- |
-| The three audits of the beginning | ChatGPT |
-| The second window ends on 2026-12-30 at 9:09 Costa Rica. `signals_evidence.py --from 10`, after 9:40 and with the present evaluator, saves its failure | Calendar and Oscar |
-| Pilot of the orchestrator, after looking at the extra usage of both accounts | Oscar |
-| B6, B7 and the end of B13 | Calendar: 2027-01-03, 18:00 Costa Rica |
-| Acceptance of V2.3; commit of the registration of V2.4 and authorization of its run; authorization of V2.7 | Oscar |
-| Finding P-02, a repeated identifier | Oscar |
 
 ## Matrix of round 13, for the record
 

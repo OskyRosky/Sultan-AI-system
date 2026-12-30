@@ -1,0 +1,757 @@
+{
+ "accepted": true,
+ "calculated_with": {
+  "analysis.py": "a1d5e5405a5b15e543d62a6d7835670aa2c0e4dad78990f448561f1af6f2b0f1",
+  "synthetic.py": "0eacd6e24409a971882dc61374e36fc664cb77b7fdf5165282be96c3bb242cfe",
+  "volume.py": "91d8ada6369acd0c3cb43e7542e3ccb5d66034bb58d3150eb9d5f87b777d9fda"
+ },
+ "cells": [
+  {
+   "aim": 0,
+   "comparison": "4h bullish",
+   "contains": 9833,
+   "favorable": 41,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 5582
+  },
+  {
+   "aim": 0,
+   "comparison": "4h bullish",
+   "contains": 9842,
+   "favorable": 44,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 5446
+  },
+  {
+   "aim": 0,
+   "comparison": "4h bullish",
+   "contains": 9847,
+   "favorable": 38,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 5285
+  },
+  {
+   "aim": 5,
+   "comparison": "4h bullish",
+   "contains": 9853,
+   "favorable": 833,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 1277
+  },
+  {
+   "aim": 5,
+   "comparison": "4h bullish",
+   "contains": 9829,
+   "favorable": 958,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 1202
+  },
+  {
+   "aim": 5,
+   "comparison": "4h bullish",
+   "contains": 9830,
+   "favorable": 929,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 1203
+  },
+  {
+   "aim": 10,
+   "comparison": "4h bullish",
+   "contains": 9833,
+   "favorable": 4918,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 83
+  },
+  {
+   "aim": 10,
+   "comparison": "4h bullish",
+   "contains": 9832,
+   "favorable": 4822,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 77
+  },
+  {
+   "aim": 10,
+   "comparison": "4h bullish",
+   "contains": 9848,
+   "favorable": 4766,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 62
+  },
+  {
+   "aim": 15,
+   "comparison": "4h bullish",
+   "contains": 9838,
+   "favorable": 8909,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 1
+  },
+  {
+   "aim": 15,
+   "comparison": "4h bullish",
+   "contains": 9832,
+   "favorable": 8943,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 1
+  },
+  {
+   "aim": 15,
+   "comparison": "4h bullish",
+   "contains": 9827,
+   "favorable": 8821,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 1
+  },
+  {
+   "aim": 20,
+   "comparison": "4h bullish",
+   "contains": 9838,
+   "favorable": 9947,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 20,
+   "comparison": "4h bullish",
+   "contains": 9838,
+   "favorable": 9943,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 20,
+   "comparison": "4h bullish",
+   "contains": 9815,
+   "favorable": 9941,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 30,
+   "comparison": "4h bullish",
+   "contains": 9846,
+   "favorable": 10000,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 30,
+   "comparison": "4h bullish",
+   "contains": 9856,
+   "favorable": 10000,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 30,
+   "comparison": "4h bullish",
+   "contains": 9837,
+   "favorable": 10000,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 0,
+   "comparison": "4h bearish",
+   "contains": 9856,
+   "favorable": 41,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 5212
+  },
+  {
+   "aim": 0,
+   "comparison": "4h bearish",
+   "contains": 9850,
+   "favorable": 40,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 5131
+  },
+  {
+   "aim": 0,
+   "comparison": "4h bearish",
+   "contains": 9848,
+   "favorable": 58,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 5173
+  },
+  {
+   "aim": 5,
+   "comparison": "4h bearish",
+   "contains": 9861,
+   "favorable": 903,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 1168
+  },
+  {
+   "aim": 5,
+   "comparison": "4h bearish",
+   "contains": 9854,
+   "favorable": 968,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 1142
+  },
+  {
+   "aim": 5,
+   "comparison": "4h bearish",
+   "contains": 9855,
+   "favorable": 924,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 1161
+  },
+  {
+   "aim": 10,
+   "comparison": "4h bearish",
+   "contains": 9848,
+   "favorable": 4649,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 78
+  },
+  {
+   "aim": 10,
+   "comparison": "4h bearish",
+   "contains": 9852,
+   "favorable": 4684,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 71
+  },
+  {
+   "aim": 10,
+   "comparison": "4h bearish",
+   "contains": 9862,
+   "favorable": 4760,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 66
+  },
+  {
+   "aim": 15,
+   "comparison": "4h bearish",
+   "contains": 9835,
+   "favorable": 8724,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 2
+  },
+  {
+   "aim": 15,
+   "comparison": "4h bearish",
+   "contains": 9832,
+   "favorable": 8820,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 2
+  },
+  {
+   "aim": 15,
+   "comparison": "4h bearish",
+   "contains": 9836,
+   "favorable": 8816,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 20,
+   "comparison": "4h bearish",
+   "contains": 9846,
+   "favorable": 9932,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 20,
+   "comparison": "4h bearish",
+   "contains": 9840,
+   "favorable": 9932,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 20,
+   "comparison": "4h bearish",
+   "contains": 9840,
+   "favorable": 9922,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 30,
+   "comparison": "4h bearish",
+   "contains": 9853,
+   "favorable": 10000,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 30,
+   "comparison": "4h bearish",
+   "contains": 9844,
+   "favorable": 10000,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 30,
+   "comparison": "4h bearish",
+   "contains": 9855,
+   "favorable": 10000,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 0,
+   "comparison": "1d bullish",
+   "contains": 9842,
+   "favorable": 75,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 975
+  },
+  {
+   "aim": 0,
+   "comparison": "1d bullish",
+   "contains": 9843,
+   "favorable": 80,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 978
+  },
+  {
+   "aim": 0,
+   "comparison": "1d bullish",
+   "contains": 9830,
+   "favorable": 84,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 912
+  },
+  {
+   "aim": 5,
+   "comparison": "1d bullish",
+   "contains": 9839,
+   "favorable": 332,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 335
+  },
+  {
+   "aim": 5,
+   "comparison": "1d bullish",
+   "contains": 9839,
+   "favorable": 291,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 306
+  },
+  {
+   "aim": 5,
+   "comparison": "1d bullish",
+   "contains": 9836,
+   "favorable": 304,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 293
+  },
+  {
+   "aim": 10,
+   "comparison": "1d bullish",
+   "contains": 9831,
+   "favorable": 1035,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 90
+  },
+  {
+   "aim": 10,
+   "comparison": "1d bullish",
+   "contains": 9836,
+   "favorable": 940,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 81
+  },
+  {
+   "aim": 10,
+   "comparison": "1d bullish",
+   "contains": 9844,
+   "favorable": 896,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 74
+  },
+  {
+   "aim": 15,
+   "comparison": "1d bullish",
+   "contains": 9856,
+   "favorable": 2386,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 10
+  },
+  {
+   "aim": 15,
+   "comparison": "1d bullish",
+   "contains": 9831,
+   "favorable": 2357,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 14
+  },
+  {
+   "aim": 15,
+   "comparison": "1d bullish",
+   "contains": 9810,
+   "favorable": 2179,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 22
+  },
+  {
+   "aim": 20,
+   "comparison": "1d bullish",
+   "contains": 9817,
+   "favorable": 4505,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 1
+  },
+  {
+   "aim": 20,
+   "comparison": "1d bullish",
+   "contains": 9805,
+   "favorable": 4181,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 2
+  },
+  {
+   "aim": 20,
+   "comparison": "1d bullish",
+   "contains": 9830,
+   "favorable": 4088,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 5
+  },
+  {
+   "aim": 30,
+   "comparison": "1d bullish",
+   "contains": 9815,
+   "favorable": 8615,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 30,
+   "comparison": "1d bullish",
+   "contains": 9818,
+   "favorable": 8457,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 30,
+   "comparison": "1d bullish",
+   "contains": 9828,
+   "favorable": 8244,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 0,
+   "comparison": "1d bearish",
+   "contains": 9855,
+   "favorable": 79,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 694
+  },
+  {
+   "aim": 0,
+   "comparison": "1d bearish",
+   "contains": 9815,
+   "favorable": 87,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 765
+  },
+  {
+   "aim": 0,
+   "comparison": "1d bearish",
+   "contains": 9841,
+   "favorable": 87,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 706
+  },
+  {
+   "aim": 5,
+   "comparison": "1d bearish",
+   "contains": 9830,
+   "favorable": 267,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 295
+  },
+  {
+   "aim": 5,
+   "comparison": "1d bearish",
+   "contains": 9825,
+   "favorable": 308,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 251
+  },
+  {
+   "aim": 5,
+   "comparison": "1d bearish",
+   "contains": 9846,
+   "favorable": 284,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 237
+  },
+  {
+   "aim": 10,
+   "comparison": "1d bearish",
+   "contains": 9843,
+   "favorable": 788,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 74
+  },
+  {
+   "aim": 10,
+   "comparison": "1d bearish",
+   "contains": 9831,
+   "favorable": 766,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 78
+  },
+  {
+   "aim": 10,
+   "comparison": "1d bearish",
+   "contains": 9829,
+   "favorable": 774,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 74
+  },
+  {
+   "aim": 15,
+   "comparison": "1d bearish",
+   "contains": 9849,
+   "favorable": 1775,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 18
+  },
+  {
+   "aim": 15,
+   "comparison": "1d bearish",
+   "contains": 9865,
+   "favorable": 1737,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 14
+  },
+  {
+   "aim": 15,
+   "comparison": "1d bearish",
+   "contains": 9821,
+   "favorable": 1739,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 17
+  },
+  {
+   "aim": 20,
+   "comparison": "1d bearish",
+   "contains": 9835,
+   "favorable": 3298,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 20,
+   "comparison": "1d bearish",
+   "contains": 9852,
+   "favorable": 3266,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 2
+  },
+  {
+   "aim": 20,
+   "comparison": "1d bearish",
+   "contains": 9833,
+   "favorable": 3246,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 3
+  },
+  {
+   "aim": 30,
+   "comparison": "1d bearish",
+   "contains": 9832,
+   "favorable": 7401,
+   "histories": 10000,
+   "luck": "independent",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 30,
+   "comparison": "1d bearish",
+   "contains": 9830,
+   "favorable": 7283,
+   "histories": 10000,
+   "luck": "linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  },
+  {
+   "aim": 30,
+   "comparison": "1d bearish",
+   "contains": 9842,
+   "favorable": 7287,
+   "histories": 10000,
+   "luck": "strongly linked",
+   "out_of_limit": [],
+   "unfavorable": 0
+  }
+ ],
+ "compared": 1599,
+ "different": [],
+ "labels": {},
+ "method": "1f1354a893c7b9ff6f5af9173ede65defbdace9f64c28699c53cb1a30130b5ae",
+ "reference": {
+  "1d bearish": {
+   "by_formula": 6.695991847826086,
+   "case_by_case": 6.695991847826092,
+   "mixing": -0.30400815217391375
+  },
+  "1d bullish": {
+   "by_formula": 6.46988196988197,
+   "case_by_case": 6.469881969881963,
+   "mixing": -0.53011803011803
+  },
+  "4h bearish": {
+   "by_formula": 7.0,
+   "case_by_case": 7.0000000000000115,
+   "mixing": 0.0
+  },
+  "4h bullish": {
+   "by_formula": 7.0,
+   "case_by_case": 7.000000000000006,
+   "mixing": 0.0
+  }
+ },
+ "seed": 20270202
+}

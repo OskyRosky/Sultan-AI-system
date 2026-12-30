@@ -3,14 +3,46 @@
 `Judge` are the tests of rounds 7 to 11, unchanged, with the five runs that were asked for then: everything that did not change still holds.
 `Hours` are those of the owner's hours: four runs of the day, and the night brought in 30 minutes."""
 import copy
+import hashlib
+import inspect
+import multiprocessing
+import plistlib
+import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
+from io import StringIO
+from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
+import install_job
+import signals_evidence as S
+import update_market
 import validation as V
 
 START = datetime(2026, 12, 28, 7, 13, tzinfo=V.HERE)
+DEMANDED = V.demanded(V.INSTALLED[0])
 MIN, SECOND = timedelta(minutes=1), timedelta(seconds=1)
+
+
+def attempts_of(runs):
+    """What the log would say, if launchd had made all these downloads."""
+    out = []
+    for r in (r for r in runs if r["job"] == "update"):
+        both = [r, *(s for s in runs if s["job"] == "signals" and s["for_run"] == r["run_id"])]
+        states = {x["status"] for x in both}
+        ends = [x["finished"] for x in both if x["finished"]]
+        out.append(dict(started=r["started"], ended=max(ends) if ends and "running" not in states else None, result=None if "running" in states or len(both) == 1 else "ok" if states == {"ok"} else "failed"))
+    return out
+
+
+def together(page, name):
+    """For two processes at once."""
+    try:
+        S.save(Path(page), f"- Verdict: FAILED, final\n- Opening run: 13\n{name}\n{{COUNTS}} {{COUNTS_SHA}}\n", f"counts of {name}\n", True, 13)
+    except SystemExit:
+        pass
 
 
 class Judge(unittest.TestCase):
@@ -29,7 +61,7 @@ class Judge(unittest.TestCase):
         self.runs, self.work, self.candles, self.live, n = [], [], {}, [], 0
         before = start - 3 * MIN - timedelta(days=3)
         for t in [start - 3 * MIN, *V.slots(start, self.now)]:
-            self.runs.append(dict(run_id=n + 1, job="update", for_run=None, started=t, finished=t + 2 * MIN, status="ok"))
+            self.runs.append(dict(run_id=n + 1, job="update", for_run=None, started=t, finished=t + 2 * MIN, status="ok", boot=start - timedelta(days=3)))
             self.runs.append(dict(run_id=n + 2, job="signals", for_run=n + 1, started=t + 2 * MIN, finished=t + 3 * MIN, status="ok"))
             for pair, tf in V.SERIES:
                 a, b = (max((c for c in V.closes(tf, u - timedelta(days=2), u)), default=None) - V.LENGTH[tf] for u in (before, t))
@@ -39,7 +71,13 @@ class Judge(unittest.TestCase):
             n, before = n + 2, t
 
     def verdict(self, **more):
-        a = dict(start=self.start, now=self.now, runs=self.runs, work=self.work, candles=self.candles, live=self.live, doubts=[]) | more
+        long_ago = self.start - timedelta(days=3)
+        a = dict(start=self.start, now=self.now, runs=self.runs, work=self.work, candles=self.candles, live=self.live, doubts=[], installed={}, again={}) | more
+        a["runs"] = [r if r["job"] != "update" or "boot" in r else r | dict(boot=long_ago) for r in a["runs"]]
+        a = dict(attempts=attempts_of(a["runs"]), boots=[long_ago, *{r["boot"] for r in a["runs"] if r.get("boot")}]) | a
+        a = dict(offs=[b.replace(hour=0, minute=0, second=0) for b in a["boots"]]) | a      # switched off the evening before
+        if a["installed"] is not None:                                 # what is not said, as it should be
+            a["installed"] = dict(times=V.TIMES, loaded=V.TIMES, since=long_ago, alike=True, runs=sum(x.get("until", x["started"]) >= max(a["boots"], default=self.now) for x in a["attempts"])) | a["installed"]
         return V.judge(**a)
 
     def failed(self, text, **more):
@@ -77,6 +115,7 @@ class Judge(unittest.TestCase):
         """The Mac is switched on at 7:08: the run of the login covers 7:10, because launchd does not start two."""
         runs = copy.deepcopy(self.runs)
         runs[12]["started"] -= 1.5 * MIN
+        runs[12]["boot"] = runs[12]["started"] - MIN                         # and the run says so
         self.assertEqual(self.verdict(runs=runs)[0], "PASSED")
 
     def test_failed_and_unfinished_runs(self):
@@ -233,6 +272,8 @@ class Judge(unittest.TestCase):
             for name, (k, field) in dict(a=(0, "started"), b=(0, "finished"), c=(1, "started"), d=(1, "finished")).items():
                 if name in t:
                     runs[2 * i + k][field] = t[name]
+            if "a" in t:
+                runs[2 * i]["boot"] = t["a"] - MIN                          # one that starts before its time is only good if the Mac had just been switched on
             moved = self.candles if "a" not in t else {k: t["a"] + SECOND if self.runs[2 * i]["started"] <= v <= self.runs[2 * i]["finished"] else v for k, v in self.candles.items()}
             return dict(runs=runs, candles=moved)
         close = slot[3].replace(minute=0)                                   # 18:00 of the 28th, for the run of 18:10
@@ -269,7 +310,7 @@ class Judge(unittest.TestCase):
 
     def test_the_schedule_is_the_approved_one(self):
         """With fewer hours in install_job.py, the window would ask for less."""
-        self.assertEqual(V.DEMANDED, ((9, 30), (10, 10), (14, 10), (18, 10)))
+        self.assertEqual(DEMANDED, ((9, 30), (10, 10), (14, 10), (18, 10)))
         self.addCleanup(setattr, V, "TIMES", V.TIMES)
         V.TIMES = V.TIMES[:2]
         self.assertEqual(self.verdict()[2]["scheduled"], 10)
@@ -390,8 +431,8 @@ class Hours(unittest.TestCase):
             d = datetime(2026, 12, 30, tzinfo=V.HERE) + timedelta(days=day - 30)
             boot = d.replace(hour=on[0], minute=on[1]) if day > 30 else d.replace(hour=9, minute=5)
             times.append((boot, boot, took if day > 30 else 3 * MIN))
-            times += [(d.replace(hour=h, minute=m), boot, 3 * MIN) for h, m in V.DEMANDED if d.replace(hour=h, minute=m) > boot + (took if day > 30 else 3 * MIN) and (day, h, m) not in skip]
-        times = sorted(times + [(datetime(2026, 12, 30, tzinfo=V.HERE) + timedelta(days=d - 30, hours=h, minutes=m), None, 3 * MIN) for d, h, m in more], key=lambda x: x[0])
+            times += [(d.replace(hour=h, minute=m), boot, 3 * MIN) for h, m in DEMANDED if d.replace(hour=h, minute=m) > boot + (took if day > 30 else 3 * MIN) and (day, h, m) not in skip]
+        times = sorted(times + [(datetime(2026, 12, 30, tzinfo=V.HERE) + timedelta(days=d - 30, hours=h, minutes=m), datetime(2026, 12, 30, 9, 5, tzinfo=V.HERE), 3 * MIN) for d, h, m in more], key=lambda x: x[0])
         self.runs, self.work, self.candles, self.live, n, before = [], [], {}, [], 0, times[0][0] - timedelta(days=2)
         for t, boot, takes in times:
             self.runs += [dict(run_id=n + 1, job="update", for_run=None, started=t, finished=t + takes - MIN, status="ok", boot=boot), dict(run_id=n + 2, job="signals", for_run=n + 1, started=t + takes - MIN, finished=t + takes, status="ok", boot=None)]
@@ -408,7 +449,7 @@ class Hours(unittest.TestCase):
         self.assertEqual(facts["candles"], 29 * (3 + 3 + 3 + 3 + 2))              # 4h: 10, 14 and 18 of two days and two nights of three; 1d: two
 
     def test_a_missing_run_of_the_day_fails(self):
-        for day, times in ((30, V.DEMANDED[2:]), (31, V.DEMANDED), (32, V.DEMANDED[:2])):
+        for day, times in ((30, DEMANDED[2:]), (31, DEMANDED), (32, DEMANDED[:2])):
             for h, m in times:
                 with self.subTest((day, h, m)):
                     self.build(skip=((day, h, m),))
@@ -461,25 +502,406 @@ class Hours(unittest.TestCase):
     def test_a_window_with_one_night_does_not_pass(self):
         self.START = datetime(2026, 12, 30, 9, 8, tzinfo=V.HERE)
         self.build()
-        self.failed("the window holds 1 nights and 2 are asked for")
+        self.failed("the window holds 1 whole nights and 2 are asked for")
+
+    def test_a_window_that_starts_inside_a_night_does_not_count_it(self):
+        """Codex's: a sound opening run that ends at 22:05, after the first close of the night."""
+        self.build(more=((30, 22, 2),))
+        self.start, self.now = datetime(2026, 12, 30, 22, 5, tzinfo=V.HERE), datetime(2027, 1, 2, 9, tzinfo=V.HERE)
+        self.failed("the window holds 1 whole nights and 2 are asked for")
+        self.assertEqual(len(V.whole_nights(datetime(2026, 12, 30, 21, 59, 59, tzinfo=V.HERE), datetime(2027, 1, 1, 18, 10, tzinfo=V.HERE))), 2)
+        self.assertEqual(len(V.whole_nights(datetime(2026, 12, 30, 22, tzinfo=V.HERE), datetime(2027, 1, 1, 18, 10, tzinfo=V.HERE))), 1)
+
+    def night(self, boot, more=(), took=8 * MIN):
+        """The first run of the 31st at 9:25, that brings the night at 9:33. boot: the one of that run. more: other boots of the list of the system."""
+        self.build(on=(9, 25), took=took)
+        runs = [r | (dict(boot=boot) if r["job"] == "update" and r["started"].day == 31 else {}) for r in self.runs]
+        return dict(runs=runs, boots=[self.START - timedelta(days=3), *more, *{r["boot"] for r in runs if r.get("boot")}])
+
+    def test_the_boot_of_that_morning_whatever_happened_after(self):
+        at = lambda h, m, day=31: datetime(2026, 12, day, h, m, tzinfo=V.HERE)  # noqa: E731
+        for boot, others in ((at(5, 59), ()), (at(0, 0), ()), (at(9, 20), (at(9, 1),)), (at(9, 20), (at(5, 30), at(7, 0)))):       # before 6:00, and a reboot that would hide the first one
+            self.failed("of the night, was not ready", **self.night(boot, others))
+        self.failed("of the night, was not ready", **self.night(datetime(2026, 12, 31, 9, 3, 1, tzinfo=V.HERE), (at(9, 2),)))
+        self.failed("of the night, was not ready", **(self.night(datetime(2026, 12, 31, 9, 3, 1, tzinfo=V.HERE), (at(9, 3),), took=8 * MIN + SECOND)))      # Codex's: the list says 9:03 and the run 9:03:01
+        for boot, others in ((at(9, 3), ()), (at(9, 20), (at(9, 4),)), (at(21, 0, 30), ())):         # exactly 30 minutes; and on or asleep since the day before
+            self.assertEqual(self.verdict(**self.night(boot, others))[:2], ("PASSED", []), (boot, others))
+
+    def test_without_evidence_of_the_boot_nothing_is_supposed(self):
+        early = datetime(2026, 12, 31, 9, 24, tzinfo=V.HERE)
+        self.failed("nothing says when the Mac was switched on", **self.night(None))
+        for boots in ([], [early]):                                         # a list that does not go back to before that day
+            self.failed("nothing says when the Mac was switched on", **(self.night(early) | dict(boots=boots)))
+
+    def test_switched_on_before_a_close_the_30_minutes_are_the_same(self):
+        """The rule as it was written: from the start of the day, and nothing gives more time. With the Mac on since 5:00, the candle of 6:00 cannot be in time."""
+        self.build(on=(9, 5), more=((31, 6, 20),))
+        runs = [r | (dict(boot=r["started"].replace(hour=5, minute=0)) if r["job"] == "update" and r["started"].day == 31 else {}) for r in self.runs]
+        self.failed("of the night, was not ready", runs=runs)      # the one of 22:00 had until 5:30
+        _, problems, _ = self.verdict(runs=runs)
+        self.assertTrue(any("and 82 candles more of the night" in p for p in problems), problems)       # the 87: 29 of 22:00, of 2:00 and of 6:00
 
     def test_a_day_without_the_mac_fails(self):
         gone = {r["run_id"] for r in self.runs if r["started"].day == 31}
         self.failed("no run on the day of 12-31", runs=[r for r in self.runs if r["run_id"] not in gone], work=[w for w in self.work if w["run_id"] not in gone])
 
-    def test_the_exempt_runs_are_fixed_and_only_those_of_the_night(self):
-        for hours in V.INSTALLED:
-            for h in set(hours) - set(V.DEMANDED):
-                self.assertTrue(h < V.OPEN or h == (9, 5), h)
-            self.assertLessEqual(set(V.DEMANDED), set(hours))
-        for times, good in ((V.INSTALLED[0], True), (V.INSTALLED[1], True), (V.DEMANDED, False), (((9, 30),), False)):
-            with mock.patch.object(V, "TIMES", times):
-                self.assertEqual(self.verdict()[0] == "PASSED", good)
+    def test_the_exempt_runs_are_fixed_and_only_those_out_of_his_hours(self):
+        self.assertEqual([set(x) - set(V.demanded(x)) for x in V.INSTALLED], [{(7, 10)}, set()])
+        self.assertEqual(V.demanded(((8, 59), (9, 0), (20, 30), (20, 31))), ((9, 0), (20, 30)))
+
+    def test_the_run_of_9_05_is_asked_for_when_it_is_installed(self):
+        """Codex's: it is inside the owner's hours, so the night brought in time does not replace it."""
+        times = V.INSTALLED[1]
+        with mock.patch.object(V, "TIMES", times):
+            self.build()
+            self.assertEqual(self.verdict()[:2], ("PASSED", []))
+            self.assertEqual(self.verdict()[2]["scheduled"], 10)
+            self.build(on=(9, 36))
+            self.failed("no good run for 12-31 09:05")
+        self.assertEqual(self.verdict()[0], "PASSED")                       # with the schedule of today, the same day is good
+
+    def test_what_is_judged_is_the_schedule_that_launchd_has(self):
+        ok, before = V.TIMES, self.START - timedelta(days=1)
+        self.failed("is not the one of install_job.py", installed=dict(alike=False))
+        self.failed("not an approved one", installed=dict(times=(*ok, (-1, -1)), loaded=(*ok, (-1, -1))))      # one more, of some days only
+        self.assertEqual(self.verdict(installed=dict(times=ok[::-1], loaded=ok, since=self.START))[:2], ("PASSED", []))
+        for what, text in ((None, "is not an approved one"), (dict(times=(), loaded=(), since=before), "is not an approved one"), (dict(times=ok[1:], loaded=ok[1:], since=before), "is not an approved one"),
+                           (dict(times=(*ok, (12, 0)), loaded=(*ok, (12, 0)), since=before), "is not an approved one"), (dict(times=ok, loaded=ok[1:], since=before), "has not loaded"), (dict(times=ok, loaded=(), since=before), "has not loaded"),
+                           (dict(times=ok, loaded=ok, since=self.START + SECOND), "was installed after the window began"), (dict(times=V.INSTALLED[1], loaded=V.INSTALLED[1], since=before), "install_job.py is not the approved one that is installed")):
+            with self.subTest(what):
+                self.failed(text, installed=what)
+
+    def test_a_start_of_the_job_that_never_reached_the_database(self):
+        """PostgreSQL stopped: there is no row of any run, and the log says it. Exempt or not."""
+        for at in (datetime(2026, 12, 31, 7, 10, tzinfo=V.HERE), datetime(2026, 12, 31, 14, 12, tzinfo=V.HERE)):
+            for result, text in (("failed", "failed, says its log"), (None, "did not end, says its log")):
+                self.failed(text, attempts=attempts_of(self.runs) + [dict(started=at, ended=at if result else None, result=result)])
+        for at, result in ((self.start - MIN, "failed"), (self.start + V.WINDOW + SECOND, "failed"), (datetime(2026, 12, 31, 14, 11, tzinfo=V.HERE), "busy")):      # out of the window, or one that found another working
+            self.assertEqual(self.verdict(attempts=attempts_of(self.runs) + [dict(started=at, ended=at, result=result)])[:2], ("PASSED", []))
+
+    def test_a_download_by_hand_is_not_the_run_of_any_time(self):
+        """Codex's: with the Mac already on, one by hand from 9:20 to 9:32, and the run of 9:30 did not take place."""
+        self.build(skip=((31, 9, 30),), more=((31, 9, 28),))
+        hand = datetime(2026, 12, 31, 9, 28, tzinfo=V.HERE)
+        runs = [r | (dict(boot=hand.replace(minute=5)) if r["job"] == "update" and r["started"] == hand else {}) for r in self.runs]
+        log = [a for a in attempts_of(runs) if a["started"] != hand]
+        self.failed("no good run for 12-31 09:30", runs=runs, attempts=log)
+        late = [r | {k: r[k] + 4 * MIN for k in ("started", "finished")} if r["started"].day == 31 and r["started"].hour == 9 and r["started"].minute >= 28 else r for r in runs]      # by hand and after 9:30
+        self.failed("no good run for 12-31 09:30", runs=late, attempts=log)
+        self.assertEqual(self.verdict(runs=runs)[:2], ("PASSED", []))      # the same one, if launchd had made it on switching on
+        two = attempts_of(runs)                                            # Codex's: by hand, beside a start of launchd that found it working, that failed, or that is of another moment
+        mine = next(a for a in two if a["started"] == hand)
+        for false in (dict(result="busy"), dict(result="failed"), dict(result=None, ended=None), dict(started=hand - 11 * SECOND), dict(started=hand + 11 * SECOND), dict(ended=mine["ended"] + 11 * SECOND), dict(ended=mine["ended"] - 11 * SECOND)):
+            with self.subTest(false):
+                self.failed("no good run for 12-31 09:30", runs=runs, attempts=[a | false if a is mine else a for a in two])
+        self.assertEqual(self.verdict(runs=runs, attempts=[a | dict(started=hand + 10 * SECOND, ended=mine["ended"] - 10 * SECOND) if a is mine else a for a in two])[:2], ("PASSED", []))
+        old = [r | (dict(boot=hand - timedelta(minutes=31)) if r["job"] == "update" and r["started"] == hand else {}) for r in self.runs]
+        self.failed("no good run for 12-31 09:30", runs=old)               # and neither one of launchd that has nothing to do with it
+
+    def test_the_run_that_opens_the_window_is_of_launchd_too(self):
+        opens = next(r for r in self.runs if r["job"] == "signals" and r["finished"] >= self.start)
+        n = next(i for i, a in enumerate(attempts_of(self.runs)) if a["ended"] == opens["finished"])
+        for other in ([], [dict(attempts_of(self.runs)[n], result="failed")]):
+            log = attempts_of(self.runs)
+            self.failed("was not started by launchd", attempts=log[:n] + other + log[n + 1:])
+
+    def test_the_run_that_opens_the_window_is_in_time(self):
+        """Codex's: the one of 10:10 did not take place, and another of launchd at 10:45 opens the window."""
+        def opening(at):
+            self.build(skip=((30, 10, 10),), more=((30, *at),))
+            self.start = datetime(2026, 12, 30, *at, tzinfo=V.HERE) + 3 * MIN
+            return self.verdict()[:2]
+        self.assertEqual(opening((10, 40)), ("PASSED", []))
+        verdict, problems = opening((10, 45))
+        self.assertEqual((verdict, [p for p in problems if "is late" in p]), ("FAILED", ["the run that opens the window is late: it is of no scheduled time and of no start of the session"]))
+        self.build(skip=((30, 10, 10),), more=((30, 10, 45),))
+        self.start = datetime(2026, 12, 30, 10, 48, tzinfo=V.HERE)
+        runs = [r | (dict(boot=r["started"] - 30 * MIN) if r["job"] == "update" and r["started"].day == 30 and r["started"].hour == 10 else {}) for r in self.runs]
+        self.assertEqual(self.verdict(runs=runs)[:2], ("PASSED", []))      # the Mac had just been switched on again
+
+    def test_the_start_of_the_log_has_the_same_limit(self):
+        """Codex's: the database says 14:40:00 and the log 14:40:01."""
+        limit = datetime(2026, 12, 31, 14, 40, tzinfo=V.HERE)
+        self.build(skip=((31, 14, 10),), more=((31, 14, 40),))
+        log = attempts_of(self.runs)
+        self.assertEqual(self.verdict()[:2], ("PASSED", []))
+        self.failed("no good run for 12-31 14:10", attempts=[a | (dict(started=limit + SECOND) if a["started"] == limit else {}) for a in log])
+
+    def test_what_the_log_says_has_to_be_in_the_database(self):
+        """Codex's: a start of 7:10 that ended well or found another one working, by its log, and nothing of it in the database."""
+        at = datetime(2026, 12, 31, 7, 10, tzinfo=V.HERE)
+        for a, text in ((dict(started=at, ended=at + MIN, result="ok"), "has no sound run in the database"), (dict(started=at, ended=at, result="busy"), "there is no sound run of that moment")):
+            self.failed(text, attempts=[*attempts_of(self.runs), a])
+        yesterday = [r | (dict(boot=self.START.replace(hour=9, minute=5, second=0)) if r["job"] == "update" else {}) for r in self.runs]
+        self.failed("of the night, was not ready", runs=yesterday, attempts=[*attempts_of(yesterday), dict(started=at, ended=at + MIN, result="ok")])      # and the day began there
+
+    def test_with_the_mac_on_an_exempt_time_leaves_a_word(self):
+        """Codex's: a start of 7:10 that dies without writing, and the Mac is switched off before anybody looks."""
+        day = lambda d, h, m: datetime(2026, 12, 30, h, m, tzinfo=V.HERE) + timedelta(days=d - 30)  # noqa: E731
+        long_ago, usual = self.START - timedelta(days=3), [day(d, 9, 5) for d in (30, 31, 32)]
+        off = dict(boots=[long_ago, *usual], offs=[day(d, 20, 30) for d in (29, 30, 31)])
+        self.assertEqual(self.verdict(**off)[:2], ("PASSED", []))           # off at night: nothing was going to start
+        self.failed("nothing says what happened at 12-31 07:10", **(off | dict(offs=[day(31, 20, 30)])))
+        self.failed("nothing says what happened at 12-31 07:10", **(off | dict(boots=[long_ago, day(31, 5, 0), *usual])))
+        self.build(more=((31, 7, 10), (32, 7, 10)))
+        self.assertEqual(V.without_a_word(self.start, self.start + V.WINDOW, V.TIMES, [long_ago], [], attempts_of(self.runs)), [])
+
+    def test_a_boot_after_its_own_run_is_no_evidence(self):
+        first = datetime(2026, 12, 31, 9, 25, tzinfo=V.HERE)
+        self.failed("nothing says when the Mac was switched on", **self.night(first + SECOND))
+        self.assertEqual(self.verdict(**self.night(first))[:2], ("PASSED", []))
+
+    def test_a_candle_corrected_after_its_second_read(self):
+        """Codex's: what was final at first is not what is there now. The new values need their own second read, in a sound run that treats them."""
+        key = next(k for k, v in self.candles.items() if v.day == 30 and v > self.start)
+        inside, end = next(r for r in self.runs if r["job"] == "update" and r["started"].day == 31), self.start + V.WINDOW
+        self.assertEqual(self.verdict(again={key: inside["started"] + MIN})[:2], ("PASSED", []))
+        self.failed("was corrected, and no sound run confirmed its new values", again={key: inside["started"] - MIN})
+        self.assertEqual(self.verdict(again={key: end + V.MARGIN + SECOND})[:2], ("PASSED", []))      # corrected when the window was over
+
+    def test_launchd_and_the_log_count_the_same_starts(self):
+        """Codex's: a start that dies without a word, or a schedule put and taken away in the middle, that begins the count again."""
+        boot = max(r["boot"] for r in self.runs if r["boot"])
+        told = sum(a["started"] >= boot for a in attempts_of(self.runs))
+        self.assertGreater(told, 1)
+        self.assertEqual(self.verdict(installed=dict(runs=told))[:2], ("PASSED", []))
+        for n in (told + 1, told - 1, 0, None):
+            self.failed(f"launchd counts {n} starts of the job and its log tells {told}", installed=dict(runs=n))
+        later = [self.START - timedelta(days=3), *{r["boot"] for r in self.runs if r["boot"]}, self.start + V.WINDOW + MIN]
+        self.assertEqual(self.verdict(installed=dict(runs=0), boots=later)[:2], ("PASSED", []))      # switched on again after the window: that count is of others
+
+    def test_an_error_without_an_hour_fails_if_it_can_be_of_the_window(self):
+        end = self.start + V.WINDOW
+        for a, b, wanted in ((self.start - MIN, self.start + MIN, "FAILED"), (end - MIN, V.NEVER, "FAILED"), (self.start - 2 * MIN, self.start - MIN, "PASSED"), (end + MIN, V.NEVER, "PASSED")):
+            lost = dict(started=a, until=b, ended=None, result="failed")
+            self.assertEqual(self.verdict(attempts=[*attempts_of(self.runs), lost])[0], wanted, (a, b))
 
     def test_the_former_windows_do_not_pass_by_this_rule_either(self):
         """The first window of the owner, with its 7:10 missing and nothing else, stays failed: it is judged by its own rule, in its own file."""
         with mock.patch.object(V, "SCHEDULE", V.INSTALLED[0]):
             self.failed("no good run for 12-31 07:10")
+
+
+LOG = """[2026-12-31T13:10:04.000+00:00] start, 29 assets, 4h and 1d
+[2026-12-31T13:10:05.000+00:00] BTCUSDT spot 4h: FAILED
+[2026-12-31 07:10:06] 1 downloads failed, trying again in 60 s
+[2026-12-31T13:11:06.000+00:00] start, 29 assets, 4h and 1d
+[2026-12-31 07:12:00] another update is running; nothing to do
+[2026-12-31 07:12:30] RESULT: OK, 29 assets up to date
+[2026-12-31 09:30:03] PROBLEM: OperationalError: connection refused
+[2026-12-31 09:30:04] RESULT: FAILED
+[2026-12-31T16:10:04.000+00:00] start, 29 assets, 4h and 1d
+[2026-12-31 10:11:00] 29 new candles, 0 corrected
+Traceback (most recent call last):
+  File "update_market.py", line 1, in <module>
+KeyboardInterrupt
+[2026-12-31T20:10:04.000+00:00] start, 29 assets, 4h and 1d
+"""
+
+
+class Evidence(unittest.TestCase):
+    """What is read from the Mac, and how it is written. Invented texts, in a temporary folder."""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.page, self.csv = self.folder / "V2_3_OPERATION_WINDOW_3.md", lambda text: self.folder / f"V2_3_OPERATION_WINDOW_3_COUNTS-{hashlib.sha256(text.encode()).hexdigest()[:12]}.csv"
+
+    def test_the_log(self):
+        at = lambda *x: datetime(2026, 12, 31, *x, tzinfo=V.HERE)  # noqa: E731
+        self.assertEqual([(a["started"], a["ended"], a["result"]) for a in V.log_attempts(LOG)],
+                         [(at(7, 10, 4), at(7, 12, 30), "ok"), (at(7, 12), at(7, 12), "busy"), (at(9, 30, 3), at(9, 30, 4), "failed"), (at(10, 10, 4), None, "failed"), (at(14, 10, 4), None, None)])
+        self.assertEqual(V.log_attempts(""), [])
+
+    def test_only_a_real_retry_is_the_same_start(self):
+        """Codex's: it says that it will try again and dies, and hours later another one begins and ends well."""
+        self.assertEqual((V.RETRIES, V.PAUSE), (update_market.TRIES - 1, update_market.PAUSE * SECOND))
+        T0 = datetime(2026, 12, 31, 9, 30, tzinfo=V.HERE)
+
+        def log(*waits):
+            """Beginnings, each so many seconds after the one before said that it would try again; and the last one ends well."""
+            t, out = T0, []
+            for w in waits:
+                out += [f"[{t.astimezone(timezone.utc).isoformat(timespec='milliseconds')}] start, 29 assets, 4h and 1d", f"[{t:%Y-%m-%d %H:%M:%S}] 1 downloads failed, trying again in 60 s"]
+                t += timedelta(seconds=w)
+            return "\n".join([*out, f"[{t.astimezone(timezone.utc).isoformat(timespec='milliseconds')}] start, 29 assets, 4h and 1d", f"[{t:%Y-%m-%d %H:%M:%S}] RESULT: OK, 29 assets up to date"])
+        for waits, wanted in (((60,), ["ok"]), ((70,), ["ok"]), ((60, 61), ["ok"]), ((71,), [None, "ok"]), ((57,), [None, "ok"]), ((16800,), [None, "ok"]), ((60, 60, 60), [None, "ok"]), ((60, 3600), [None, "ok"])):
+            self.assertEqual([a["result"] for a in V.log_attempts(log(*waits))], wanted, waits)
+
+    def test_an_error_before_the_first_line_is_a_start_that_died(self):
+        """Codex's: Python stops before the job can say its hour."""
+        ok = "[2026-12-31 {}] RESULT: OK, 29 assets up to date\n"
+        broken = 'Traceback (most recent call last):\n  File "update_market.py"\nModuleNotFoundError: x\n'
+        at = lambda *x: datetime(2026, 12, 31, *x, tzinfo=V.HERE)  # noqa: E731
+        got = V.log_attempts(ok.format("09:31:00") + broken + ok.format("14:11:00") + broken)
+        self.assertEqual([(a["started"], a.get("until"), a["result"]) for a in got], [(at(9, 31), None, "ok"), (at(9, 31), at(14, 11), "failed"), (at(14, 11), None, "ok"), (at(14, 11), V.NEVER, "failed")])
+        self.assertEqual([a["result"] for a in V.log_attempts(broken + ok.format("14:11:00"))], ["failed", "ok"])
+        self.assertEqual([a["result"] for a in V.log_attempts(broken)], ["failed"])
+
+    def test_the_schedule_and_the_boots(self):
+        self.assertEqual(S.loaded('x = { descriptor = {\n "Minute" => 10\n "Hour" => 7\n }\n } y = { descriptor = { "Hour" => 9 "Minute" => 30 } } z = { descriptor = { "Day" => 1 } } w = { descriptor = { "Weekday" => 1 "Hour" => 9 "Minute" => 30 } }'), [(7, 10), (9, 30), (-1, -1), (-1, -1)])
+        now = datetime(2027, 1, 1, 10, 30, tzinfo=V.HERE)
+        text = "reboot time                                Fri Jan  1 09:01\nshutdown time                              Thu Dec 31 21:19\nreboot time                                Thu Dec 31 08:18\n"
+        self.assertEqual(S.boots(text, now), [datetime(2027, 1, 1, 9, 1, tzinfo=V.HERE), datetime(2026, 12, 31, 8, 18, tzinfo=V.HERE)])
+        plist = self.folder / "job.plist"
+        with mock.patch.object(S, "PLIST", plist):
+            self.assertIsNone(S.installed())
+            for change, times, alike in (({}, list(V.TIMES), True), (dict(StartCalendarInterval=[dict(Hour=7, Minute=10), dict(Hour=9, Minute=30, Weekday=1)]), [(7, 10), (-1, -1)], True), (dict(StartCalendarInterval=dict(Hour=7, Minute=10)), [(7, 10)], True),
+                                         (dict(StartInterval=600), list(V.TIMES), False), (dict(RunAtLoad=False), list(V.TIMES), False), (dict(ProgramArguments=["/usr/bin/caffeinate", "-i", "python", "other.py"]), list(V.TIMES), False),
+                                         (dict(ProgramArguments=["/usr/bin/caffeinate", "-i", "another python", str(install_job.HERE / "update_market.py")]), list(V.TIMES), False),
+                                         (dict(StartCalendarInterval=[dict(Hour=7, Minute=10.9)]), [(-1, -1)], True), (dict(StartCalendarInterval=[dict(Hour=True, Minute=10)]), [(-1, -1)], True)):
+                plist.write_bytes(plistlib.dumps(install_job.plist() | change))
+                with mock.patch.object(S.subprocess, "run", return_value=SimpleNamespace(stdout='\truns = 3\n\tdescriptor = { "Hour" => 7 "Minute" => 10 }')):
+                    got = S.installed()
+                self.assertEqual((got["times"], got["alike"], got["runs"]), (times, alike, 3), change)
+        self.assertEqual((got["loaded"], round(got["since"].timestamp(), 3)), ([(7, 10)], round(plist.stat().st_mtime, 3)))
+
+    def test_everything_reaches_the_judge(self):
+        t, log = datetime(2026, 12, 31, 15, 5, tzinfo=timezone.utc), self.folder / "log"
+        log.write_text(LOG)
+        answers = {"market.runs": [(7, "update", None, t, t, "ok", t - MIN)], "signal_work": [(8, "BTCUSDT", "4h", True, t, t)], "SELECT pair, timeframe, open_time, confirmed_at": [("BTCUSDT", "4h", t, t + MIN)], "market.candles": [("BTCUSDT", "4h", t, t)], "FROM market.signals ": [("BTCUSDT", "4h", "bullish", t, 8)]}
+        ask = lambda db, sql, *a: next(v for k, v in answers.items() if k in sql)  # noqa: E731
+        with mock.patch.object(S, "ask", ask), mock.patch.object(S, "doubts", lambda db: ["a doubt"]), mock.patch.object(S, "installed", lambda: "what launchd has"), mock.patch.object(S, "LOG", log), \
+                mock.patch.object(S.subprocess, "run", return_value=SimpleNamespace(stdout="shutdown time   Thu Dec 31 08:10\nreboot time   Thu Dec 31 08:18\n")):
+            got = S.gather(None, t)
+        self.assertEqual(got["runs"][0], dict(run_id=7, job="update", for_run=None, started=t, finished=t, status="ok", boot=t - MIN))
+        self.assertEqual((len(got["attempts"]), got["installed"], got["doubts"], len(got["live"]), len(got["candles"]), [f"{b:%m-%d %H:%M}" for b in got["boots"]]), (5, "what launchd has", ["a doubt"], 1, 1, ["12-31 08:18"]))
+        self.assertEqual(([f"{b:%H:%M}" for b in got["offs"]], got["again"]), (["08:10"], {("BTCUSDT", "4h", t): t + MIN}))
+        self.assertEqual(set(got) | {"now"}, set(inspect.signature(V.judge).parameters))
+        with mock.patch.object(S, "ask", ask), mock.patch.object(S, "doubts", lambda db: []), mock.patch.object(S, "installed", lambda: None), mock.patch.object(S, "LOG", self.folder / "none"), \
+                mock.patch.object(S.subprocess, "run", return_value=SimpleNamespace(stdout="")):
+            got = S.gather(None, t)
+        self.assertEqual((got["attempts"], got["installed"], got["boots"]), ([], None, []))         # and with nothing of that no window passes
+        self.assertEqual(V.judge(now=t + timedelta(days=3), **got)[0], "FAILED")
+
+    def test_windows_1_and_2_cannot_be_written(self):
+        for args in (["--window", "1"], ["--window", "2"], ["--window", "x"], []):
+            with self.assertRaises(SystemExit):
+                S.target(["x", *args])
+        with mock.patch.object(S, "HERE", self.folder):
+            self.assertEqual(S.target(["x", "--window", "3"]), self.page)
+            self.page.write_text("- Verdict: PASSED, final\n")
+            with self.assertRaises(SystemExit):
+                S.target(["x", "--window", "3"])
+
+    def test_a_final_verdict_is_not_written_over(self):
+        S.save(self.page, "- Verdict: NOT COMPLETE, not final\n- Opening run: 13\n{COUNTS} {COUNTS_SHA}\n", "one\n", False, 13)
+        S.save(self.page, "- Verdict: FAILED, final\n- Opening run: 13\nA run said: NOT COMPLETE\n- Verdict: PASSED, not final\n{COUNTS} {COUNTS_SHA}\n", "two\n", True, 13)       # words of the database do not decide
+        text = self.page.read_text()
+        with self.assertRaises(SystemExit):
+            S.save(self.page, "- Verdict: PASSED, final\n- Opening run: 13\n{COUNTS}\n", "three\n", True, 13)
+        self.assertEqual((self.page.read_text(), self.csv("two\n").read_text()), (text, "two\n"))
+        self.assertIn(hashlib.sha256(b"two\n").hexdigest(), text)
+        self.assertEqual({p.name for p in self.folder.iterdir()}, {self.page.name, self.csv("two\n").name})
+        self.page.chmod(0o644)
+        self.page.write_text("something that is not understood")
+        self.assertTrue(S.final(self.page))
+
+    def test_a_window_is_not_written_in_the_page_of_another(self):
+        """Codex's: the page that is not final yet, asked again with another opening run."""
+        page = "- Verdict: NOT COMPLETE, not final\n- Opening run: {}\n{{COUNTS}}\n"
+        S.save(self.page, page.format(13), "one\n", False, 13)
+        self.assertIsNone(S.refused(self.page, 13))
+        with self.assertRaises(SystemExit):
+            S.save(self.page, page.format(15), "two\n", False, 15)
+        for bad, run in ((page.format(15), 13), ("- Verdict: FAILED, final\n{COUNTS}\n", 13), ("- Opening run: 13\n{COUNTS}\n", 13), (page.format(13).replace("{COUNTS}", ""), 13)):
+            with self.assertRaises(ValueError):
+                S.save(self.page, bad, "two\n", False, run)
+        self.assertTrue(self.csv("one\n").exists() and not self.csv("two\n").exists())
+        self.page.write_text("- Verdict: NOT COMPLETE, not final\n")
+        self.assertIn("unknown", S.refused(self.page, 13))
+
+    def test_an_opening_run_has_one_window(self):
+        """Codex's: the same run asked for as window 3 and as window 4, or one of the two that failed."""
+        page = "- Verdict: FAILED, final\n- Opening run: 13\n{COUNTS}\n"
+        S.save(self.page, page, "one\n", True, 13)
+        other = self.folder / "V2_3_OPERATION_WINDOW_4.md"
+        self.assertIn("opens another window already", S.refused(other, 13))
+        self.assertIsNone(S.refused(other, 15))
+        self.assertEqual([S.refused(other, r)[:22] for r in (8, 10)], ["run 8 opened window 1,", "run 10 opened window 2"])
+        with self.assertRaises(SystemExit):
+            S.save(other, page, "one\n", True, 13)
+        self.assertFalse(other.exists())
+
+    def test_stopped_at_any_point_the_page_has_its_counts(self):
+        """Codex's: the disk fills up, or the Mac goes off, between the two files."""
+        page = "- Verdict: NOT COMPLETE, not final\n- Opening run: 13\n{COUNTS} {COUNTS_SHA}\n"
+        S.save(self.page, page, "one\n", False, 13)
+        real, seen = S.os.replace, set()
+        for n in (1, 2):
+            for after in (False, True):
+                count = [0]
+
+                def stops(a, b, n=n, after=after, count=count):
+                    count[0] += 1
+                    if count[0] == n:
+                        if after:
+                            real(a, b)
+                        raise OSError("no space")
+                    real(a, b)
+                with mock.patch.object(S.os, "replace", stops), self.assertRaises(OSError):
+                    S.save(self.page, page, f"{n} {after}\n", False, 13)
+                name, mark = self.page.read_text().splitlines()[2].split()
+                self.assertEqual(hashlib.sha256((self.folder / name).read_bytes()).hexdigest(), mark)
+                seen.add(name)
+        self.assertEqual(len(seen), 2)                                      # the former one, and the last, when the page was already in its place
+        S.save(self.page, page, "last\n", False, 13)
+        self.assertEqual([p.name for p in self.folder.glob("*.csv")], [self.csv("last\n").name])
+
+    def test_two_at_once_leave_the_page_of_one_with_its_counts(self):
+        for _ in range(5):
+            for p in self.folder.iterdir():
+                p.unlink()
+            both = [multiprocessing.get_context("fork").Process(target=together, args=(str(self.page), n)) for n in ("one", "two")]
+            for p in both:
+                p.start()
+            for p in both:
+                p.join()
+            only, = self.folder.glob("*.csv")
+            text, counts = self.page.read_text(), only.read_text()
+            self.assertIn(hashlib.sha256(counts.encode()).hexdigest(), text)
+            self.assertIn(counts.removeprefix("counts of ").strip(), text)
+
+    def test_the_page_never_adds_the_two_origins(self):
+        """Codex's: the whole report, with decisions of both, one difference and one doubt of each. Invented answers of the database."""
+        t = datetime(2026, 12, 30, 16, 12, tzinfo=timezone.utc)
+        cells = [("BTCUSDT", "4h", "bullish", 2026, "enough volume", "issued", "live", 1), ("BTCUSDT", "4h", "bullish", 2026, "enough volume", "issued", "historical", 4)]
+        values = tuple(f"v{i}" for i in range(len(S.G.VALUES)))
+        answers = [("signal_start", [(t,)]), ("signal_versions", [(S.G.VERSION, t)]), ("job = 'signals' AND started_at", [(13,)]), ("GROUP BY 1, 2, 3, 4 ORDER BY 1 DESC", [("live", "4h", "bullish", "issued", 1), ("historical", "4h", "bullish", "issued", 4)]),
+                   ("e.kind", [("live", "revised", 1), ("historical", "revised", 3)]), ("SELECT origin, verification", [("live", "verified", 1), ("historical", "verified", 4)]), ("verification <> 'verified'", [("historical", "BTCUSDT", "4h", 2), ("live", "BTCUSDT", "4h", 1)]),
+                   ("signal_validity", []), ("t.origin = 'live' ORDER", []), ("regexp_replace", [("4h", "no confirmed signal", "x", 58)]), ("pg_trigger", [(6,)]), ("position('not yet", [(0,)]), ("published_at <= %s", cells[:1]), ("recorded_volume_note", cells),
+                   ("signals_recorded", [("BTCUSDT", "4h", "bullish", t, "issued", *values, "live"), *(("BTCUSDT", "4h", "bearish", t - timedelta(days=n), "issued", *values, "historical") for n in range(1, 5))]), ("signal_inputs", [(p, tf, t) for p in S.SPOT for tf in ("1d", "4h")])]
+        ask = lambda db, sql, *a: next((v for k, v in answers if k in sql), [(0,)] if "count(*) FROM market.candle_changes" in sql else [])  # noqa: E731
+        out = StringIO()
+        with mock.patch.object(S, "ask", ask), mock.patch.object(S.market, "connect", mock.Mock()), mock.patch.object(S, "HERE", self.folder), mock.patch.object(S, "signals_of", lambda *a: ({}, {})), mock.patch.object(S, "candles", mock.Mock()), \
+                mock.patch.object(S, "amounts", mock.Mock()), mock.patch.object(S, "installed", lambda: None), mock.patch.object(S.sys, "argv", ["x", "--window", "3"]), mock.patch.object(S, "LOG", self.folder / "none"), redirect_stdout(out):
+            self.assertEqual(S.main(), 1)
+        page, lines = self.page.read_text(), next(self.folder.glob("*.csv")).read_text().splitlines()
+        for row in ("| live | 1 | 1 | BTCUSDT 4h bullish 2026-12-30 16:12 |", "| historical | 4 | 4 | ", "| live | 1 | 1 revised |", "| historical | 3 | 3 revised |", "| live | 1 | 1 verified |", "| historical | 4 | 4 verified |",
+                    "- 2 historical signals of BTCUSDT 4h are not fully verified", "- 1 live signals of BTCUSDT 4h are not fully verified"):
+            self.assertIn(row, page)
+        self.assertIn("live: 1 decisions, 1 different from zero; historical: 4 decisions, 4 different from zero", out.getvalue())
+        for text in (page.split("## Criteria 3 and 6")[1], out.getvalue()):
+            self.assertNotRegex(text, r"(?<![\d:.-])5(?![\d:.-])")               # the sum of both, nowhere
+        self.assertEqual(lines, ["scope,origin,asset,timeframe,side,year,volume,issued,silenced,withdrawn", "window,live,BTCUSDT,4h,bullish,2026,enough volume,1,0,0", "whole record,live,BTCUSDT,4h,bullish,2026,enough volume,1,0,0",
+                                 "whole record,historical,BTCUSDT,4h,bullish,2026,enough volume,4,0,0"])
+
+    def test_live_and_historical_are_counted_apart(self):
+        """Codex's: the same asset, timeframe, side, year, volume and state, one of each origin."""
+        cell = ("BTCUSDT", "4h", "bullish", 2026, "enough volume", "issued")
+        tables, lines = S.by_origin({(*cell, "live"): 1, (*cell, "historical"): 4})
+        self.assertEqual(lines, "origin,asset,timeframe,side,year,volume,issued,silenced,withdrawn\nlive,BTCUSDT,4h,bullish,2026,enough volume,1,0,0\nhistorical,BTCUSDT,4h,bullish,2026,enough volume,4,0,0\n")
+        self.assertIn("1 / 0 / 0", tables.split("### Historical")[0])
+        self.assertIn("4 / 0 / 0", tables.split("### Historical")[1])
+        self.assertIn("None.", S.by_origin({(*cell, "historical"): 4})[0])
+        with self.assertRaises(ValueError):
+            S.by_origin({(*cell, "other"): 1})
+        rows = S.apart([("live", "withdrawn", 1), ("live", "issued", 2), ("historical", "withdrawn", 5)]).splitlines()      # and so the events and what can be verified
+        self.assertEqual(rows[2:], ["| live | 3 | 1 withdrawn, 2 issued |", "| historical | 5 | 5 withdrawn |"])
+        self.assertIn("| live | 0 | none |", S.apart([("historical", "withdrawn", 5)]))
+        with self.assertRaises(ValueError):
+            S.apart([("other", "withdrawn", 1)])
+
 
 if __name__ == "__main__":
     unittest.main()
