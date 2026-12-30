@@ -2,7 +2,7 @@
 
 Claude Code implements, Codex audits, and this program passes the work between them. The owner authorizes at the beginning and accepts at the end.
 
-**State: pilot accepted on 2026-12-29. Version 2 has not passed its security audit yet: [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md). No job of Build runs until it does.** It takes work only from its own `pilot/` and `synthetic/`, and from a workspace of `_local/workspaces` that the owner has connected and whose job he has authorized. No workspace is connected by anybody else.
+**State: pilot accepted on 2026-12-29. Version 2 has not passed its security audit yet: `tools/orchestrator/docs/SECURITY_AUDIT.md`. No job of Build runs until it does.** It takes work only from its own `pilot/` and `synthetic/`, and from a workspace of `_local/workspaces` that the owner has connected and whose job he has authorized. No workspace is connected by anybody else.
 
 ## Where each thing is
 
@@ -20,14 +20,30 @@ It refuses if a job is running or if the installed one was changed by hand. It n
 | Program, tests, invented data, roles, schemas, protocol | `_local/orchestrator/runs/`: accepted pilot, evidence, connections and authorizations |
 | `jobs/`: the definition, checks and material of each job, and a template | `_local/workspaces/`: the installed jobs |
 | `docs/`: audits without sessions, criteria, log of the tests | `_local/archive/`: former versions and complete sessions |
-| | `.env` and `data/`: never in Git |
+| | The rest of `_local/`: `LEEME.md`, plans and reports. Back up the whole folder; only what `install.py` puts there can be made again |
+| | `.env`, and what `.gitignore` names inside `data/` and `logs/` |
 
-**Another computer:** clone the project, install Claude Code, Codex and the Python of the project, sign in, run `install.py` and `python3 orchestrator.py check`. Bring back `_local/orchestrator/runs/` from the backup or, without it, run and accept the pilot again: nothing can be connected before. If the folder of the Python has another name there, it is the line `PYTHONS` of the program.
+The documents and data inside `jobs/*/source` are of the project: its code, methodology and fingerprints, that are or will be in Git in `V2/`. If a job is running, nothing is changed; while it installs, none can be started. Only the content of the files counts, not their permissions.
+
+**Another Mac**, from nothing:
+
+1. `xcode-select --install` (Git and the Python that watches the agents), Python 3.14 as `python3` (the one that was tried), Python 3.11 with Poetry, [Claude Code](https://code.claude.com/docs) and Codex. The versions that were tried are in `docs/TEST_LOG.txt`.
+2. Clone the project, and in its folder: `poetry install`. Write a new `.env` by hand; it is not in Git.
+3. `poetry env info --path` has to be the folder of the line `PYTHONS` of `orchestrator.py`. If it is another, change that line here, in the source.
+4. Sign in with the subscriptions: `claude` and `codex login`. No API keys. Both have to be in `/opt/homebrew/bin`, `~/.local/bin` or `/usr/local/bin` (the line `PATH` of `orchestrator.py`): `which claude codex` says where they are.
+5. In the folder of the project:
+
+```bash
+python3 tools/orchestrator/install.py
+cd _local/orchestrator && python3 orchestrator.py check
+```
+
+6. Bring back `_local/orchestrator/runs/` from the backup or, without it, run and accept the pilot again: nothing can be connected before. Connections and authorizations are given again, because they name the folder.
 
 ## Use
 
 ```bash
-cd ~/Trading/Sultan-AI-system/_local/orchestrator
+cd _local/orchestrator                                           # from the folder of the project
 python3 orchestrator.py check                                   # versions, sign-in, isolation. It uses no allowance
 python3 orchestrator.py check --live --credits-off                            # and one tiny call to each agent
 python3 orchestrator.py run pilot/job.json --credits-off        # the pilot. The same command goes on after a stop
@@ -51,7 +67,7 @@ What to read at the end: `runs/<name>/REPORT.md`. The work is in the last folder
 | File | |
 | --- | --- |
 | `orchestrator.py` | The program. Standard library only |
-| `install.py` | Takes it to `_local` and compares. It stays here |
+| `install.py`, `test_install.py` | Takes it to `_local` and compares, and its tests. They stay here |
 | [PROTOCOL.md](PROTOCOL.md) | The rules, and what it cannot do |
 | `roles/`, `schemas/` | What each agent is told, and the form of its answers |
 | `pilot/`, `tools/make_pilot.py` | The pilot and how its defects were made |

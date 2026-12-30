@@ -172,3 +172,12 @@ caught      stop everywhere
 caught      group
 caught      narrow git (its test was pointing to a file that is not on this Mac; corrected and repeated alone)
 63 of 63
+
+Integration, 2026-12-29: python3 tools/orchestrator/test_install.py
+............
+----------------------------------------------------------------------
+Ran 12 tests in 2.597s
+
+OK
+
+In a clean clone with these files: installed from nothing, fingerprints equal, tests/all.py: 90 tests. RESULT: OK. Git sees nothing of _local.
