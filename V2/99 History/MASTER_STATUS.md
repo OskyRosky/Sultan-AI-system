@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.53
+- Document revision: 0.55
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -356,7 +356,7 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | B6, B7 and B13: seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Accepted | Nothing | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | Codex's audit of the consolidated delivery, evaluator included; then a third window of 48 hours | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
-| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | Codex's audit of the registration, the owner's commit and his authorization of 2017 to 2025 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
+| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | ChatGPT's audit of the registration, the owner's commit and his authorization of 2017 to 2025 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
 | V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | Scoped | Owner: authorization. W-1 to W-5 approved | [V2_7_WEB.md](V2_7_WEB.md) |
@@ -402,6 +402,8 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.55 | 2026-12-30 | V2.4, by Claude, not audited: the authorization of a run is one structured record; a failure of Git is never an empty register; the follow-up, P7, leaves the registration, that was made again. 3 of 14 Verified, as before. |
+| 0.54 | 2026-12-30 | Round 26 of V2.4, by Codex, one audit and no corrections: P5, P7 and P10 Rejected, for defects that were not those of round 25. 3 of 14 Verified, as before. |
 | 0.53 | 2026-12-30 | Session 01 of V2.4, only of that block: rounds 24 and 25, by Codex. No criterion changes its verdict: 3 of 14 Verified. P9 Verified; P5, P7 and P10 Rejected twice, corrected after each one, and the last correction not audited. The registration was made again. Report of Codex in `V2/100 Final Reports/`. §12 is of the day before. |
 | 0.52 | 2026-12-30 | Build paused by the owner on the evening of 2026-12-29. End of day in §12. Round 23, by Codex: no criterion changes its verdict; P2 of the registration of V2.4 Verified. |
 | 0.51 | 2026-12-29 | Round 22, by Codex: no criterion changes its verdict; the views of the results of V2.4 Verified. Its findings corrected in the evaluator and in the code of V2.4; the moment of a load is told as a limit, measured. Registration made again without outcomes. |

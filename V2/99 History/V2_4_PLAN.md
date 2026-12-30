@@ -73,7 +73,32 @@ From its review of commit `3e73b73`. They add to the plan and change no criterio
 | Case | It is one of the registered list, by asset, timeframe, side and candle, with the same levels. Another one is refused although its dates are right |
 | Fingerprints | Code, snapshot, list, versions of the libraries |
 | Audit | `V2_4_REGISTRATION_AUDIT.json` committed: ChatGPT's verdict, its date and **the commit that it audited, which has to be the registered one** |
-| Authorization | The owner's words and date in the decision log, committed, for that period and that registration. An audit does not replace it, nor the other way round |
+| Authorization | The owner's entry in `V2_4_AUTHORIZATIONS.json`, committed, for that period, that registration and that audited commit. An audit does not replace it, nor the other way round. Until 2026-12-30 it was a row of the decision log |
+
+### The authorization, `V2_4_AUTHORIZATIONS.json`
+
+The only source of an authorization, since 2026-12-30: [decision log](V2_DECISION_LOG.md). **The file does not exist yet, and only the owner orders it to be written.** The whole of it has this form, or nothing in it counts:
+
+| Field | Exactly |
+| --- | --- |
+| `contract` | `V2.4 authorizations, 1` |
+| `authorizations` | A list, with one entry at most for each period and registration |
+| — `period` | `development` or `2026` |
+| — `registration_sha` | Fingerprint of `V2_4_REGISTRATION.json`, 64 characters |
+| — `audited_commit` | The one of the audit, 40 characters |
+| — `snapshot_sha`, `cases_sha` | Fingerprints of the candles and of the list |
+| — `owner`, `date`, `words` | `Oscar`; a day that exists, has come and is not before the audit; his words |
+| — `status` | `authorized` or `revoked` |
+| — `revoked_date`, `revoked_words` | Only in a revoked one, and both |
+
+- **To revoke, one way:** in its entry, `status` is changed to `revoked`, the two fields are added, and it is committed. From the moment it is saved nothing opens, because the file is no longer the committed one.
+- **A revocation does not go back.** The same period needs another registration, with its audit and its own entry. The revoked one stays written.
+- A field missing, one too many, of another kind or said twice, or a second entry of the same period and registration, closes everything.
+- For 2026, the words and the date of `V2_4_OPENING.json` have to be those of its entry.
+
+**The decision log is for people.** Each entry has there a row with the same date, words and beginning of the registration, written in the same commit. The program does not read it. The auditor compares both before a run; if they differ, the record governs and the error is corrected.
+
+**Limit:** the program cannot know who wrote a file. The owner's commit is what makes an entry his, and whoever can commit could write one, or take a revoked one away.
 
 **C-2. The register of runs:**
 
@@ -83,7 +108,11 @@ From its review of commit `3e73b73`. They add to the plan and change no criterio
 | The same run twice | One `development` and one `opening` for each registration. Another one is refused: only `reproduce` is left, which has to give the same bytes |
 | A line changed or removed in the middle | `previous_sha` |
 | **The last lines removed.** The chain does not notice it: what is left is still a good chain | `V2_4_RUNS.head`, with the number of lines and the last fingerprint. And what is committed has to be the beginning of what is on disk |
+| Git fails, or answers something that is not expected | It closes. Only a good answer of Git, that the file is not in the commit nor in its history, is an empty register: `gate.git`, `gate.committed`, `gate.history` |
+| A register taken away or shortened by a later commit; a result without register; a cut history | It closes: every version that was ever committed has to be the beginning of the present one |
 | A run interrupted | "Started" without "ended". The next one is refused until it is closed as failed, with its reason |
+
+The files of the product that are registered are the ten of `gate.PRODUCT`. `followup.py`, `store.py` and `results.sql`, `gate.LATER`, are not: no historical file uses them, and `test_the_historical_run_does_not_need_the_follow_up` looks at it.
 
 Limit: whoever deletes the lines and the head before any commit leaves no trace. That is why the owner commits after each run.
 
@@ -136,13 +165,13 @@ Expected result and test are in [the scope](V2_4_EVALUATION.md), "How each crite
 | 4 | Done | `test_evaluation.py` | Each limit of E-1; later data changes nothing | Yes | **Verified**, round 17 | — |
 | 5 | Open | `V2_4_SIMULATION.md` | 0 differences from `compare()` in 1,599 invented histories; 11.5 points | Yes, invented | Not verified | Its audit; real comparisons |
 | 6 | Done | `V2_4_SIMULATION.md` | Accepted. Coverage 98.05% to 98.65%, false verdicts up to 0.90%, no label. The four values of `C`, and the error of each rate. Made again: the 72 cells and each history, the same | Yes | **Verified**, round 20 | — |
-| 7 | Open | `V2_4_REGISTRATION.json`, Git | Made in the repository, not committed | — | — | Audit, commit and authorization |
+| 7 | Open | `V2_4_REGISTRATION.json`, Git | Made again on 2026-12-30, `e084d97d09c59143`, not committed | — | — | Audit, commit and authorization |
 | 8 | Open | `test_evaluation.py`, `V2_4_RUNS.csv` | Each condition missing alone closes it, the comparison with `market.candles` among them. A valid permit does not open another snapshot nor another list. Asked for real: refused | Yes, in an invented repository | Version 1: correction asked for, done. Version 2 not verified | Its audit; opening, 2027 |
 | 9 | Open | `V2_4_REPORT.md` | The table of E-3 tested; a comparison with a label gives no conclusion; the report, empty | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | Steps 4 and 5 |
 | 10 | Open | `V2_4_REPORT.md` | The checks are made, and only them | Yes, invented | Not verified | Step 4 |
 | 11 | Open | `V2_4_REPORT.md` | The limits are in its fixed form | Yes, invented | Not verified | Step 4 |
 | 12 | Open | `test_evaluation.py` | 29 and 30 signals, 11 and 12 months. The minimum, only for similar signals | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | Step 4 |
-| 13 | Open | `test_database.py` | The examples of E-5, states, classes, sums and corrections, on PostgreSQL with the real tables of the engine | Yes, invented | The design, round 14. Not the code | Its audit; to be connected to the daily job |
+| 13 | Open | `test_database.py` | The examples of E-5, states, classes, sums and corrections, on PostgreSQL with the real tables of the engine | Yes, invented | The design, round 14. Not the code | **P7, two findings of round 26 not corrected.** Its audit, in its own stage; to be connected to the daily job |
 | 14 | Open | `V2_4_RUNS.csv` | The same bytes from another process. A correction keeps the original | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | The real run |
 
 **Nothing is accepted: 0 of 14.** Steps 1, 2 and 6 of the scope are built, and step 3 is being audited. The code is in `V2/06 Evaluation`; nothing runs it, and the daily job does not know it. The former versions stay in `_local/archive`, which Git ignores. The audit begins in [V2_CHATGPT_AUDIT.md](V2_CHATGPT_AUDIT.md).

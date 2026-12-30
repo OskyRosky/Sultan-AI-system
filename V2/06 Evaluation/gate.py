@@ -1,7 +1,8 @@
 """V2.4: the lock and the register of runs. No real close leaves snapshot.py without a permit of this file.
 
-A permit needs, all of it committed and equal on disk: the registration, ChatGPT's audit of that same commit, and the owner's words for
-that period and that registration. Whatever is missing, repeated or cannot be read closes. There is no option that skips it.
+A permit needs, all of it committed and equal on disk: the registration, ChatGPT's audit of that same commit, and the owner's authorization
+of that period and that registration, in V2_4_AUTHORIZATIONS.json and nowhere else. Whatever is missing, repeated or cannot be read closes,
+and so does Git when it fails: only its answer that a file is not there means that it is not there. There is no option that skips it.
 It does not stop somebody who reads the candles by himself: it stops this program, and it leaves a trace of each run.
 """
 import csv
@@ -26,9 +27,10 @@ import pandas
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE, DOCS = "V2/06 Evaluation", "V2/99 History"
-PRODUCT = ("outcomes.py", "second.py", "volume.py", "gate.py", "snapshot.py", "cases.py", "analysis.py", "synthetic.py", "evaluate.py", "report.py", "store.py", "followup.py", "results.sql")
+PRODUCT = ("outcomes.py", "second.py", "volume.py", "gate.py", "snapshot.py", "cases.py", "analysis.py", "synthetic.py", "evaluate.py", "report.py")      # all that can change a historical result, its lock or its report
+LATER = ("followup.py", "store.py", "results.sql")                     # of the later stage, criterion 13: nothing of PRODUCT uses them, and a test looks at it. They are audited with that stage
 REGISTRATION, AUDIT, AUTHORIZATION, OPENING, DEVELOPMENT_AUDIT, SECOND = (f"{DOCS}/V2_4_{n}.json" for n in ("REGISTRATION", "REGISTRATION_AUDIT", "AUTHORIZATIONS", "OPENING", "DEVELOPMENT_AUDIT", "SECOND_SNAPSHOT"))
-LOG, RUNS, HEAD = f"{DOCS}/V2_DECISION_LOG.md", f"{DOCS}/V2_4_RUNS.csv", f"{DOCS}/V2_4_RUNS.head"
+RUNS, HEAD = f"{DOCS}/V2_4_RUNS.csv", f"{DOCS}/V2_4_RUNS.head"
 RESULTS = f"{DOCS}/V2_4_RESULTS"                                       # one file for each result, named by its fingerprint: a correction never replaces one
 UTC = timezone.utc
 # Publication from the first moment on, and end of the window up to the second, that one included
@@ -91,18 +93,35 @@ def versions():
     return dict(python=platform.python_version(), numpy=numpy.__version__, pandas=pandas.__version__)
 
 
-def git(root, *args):
-    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
-    return r.stdout if r.returncode == 0 else None
+def git(root, *args, codes=(0,)):
+    """(exit code, output). Any code that is not one of the expected answers is a failure of Git, and closes: it never means "it is not there"."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")} | {"GIT_OPTIONAL_LOCKS": "0", "GIT_NO_REPLACE_OBJECTS": "1"}      # no variable can point to another repository
+    try:
+        r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, env=env)
+    except OSError:
+        raise Closed("Git cannot be run") from None
+    if r.returncode not in codes:
+        raise Closed(f"Git failed ({args[0]}): what is committed cannot be known")
+    return r.returncode, r.stdout
 
 
 def committed(root, name, commit="HEAD"):
-    return git(root, "show", f"{commit}:{name}")
+    """The bytes of a file in a commit, or None only if Git read that commit well and the file is not in it. Anything else closes."""
+    listed = git(root, "ls-tree", "-z", "--full-tree", commit, "--", name)[1]
+    if not listed:
+        return None
+    found = re.fullmatch(rb"(100644|100755) blob ([0-9a-f]{40}|[0-9a-f]{64})\t([^\0]+)\0", listed)
+    if not found or found[3] != name.encode():
+        raise Closed(f"{name} is not one ordinary file in the commit")
+    data = git(root, "cat-file", "blob", found[2].decode())[1]
+    if hashlib.new("sha1" if len(found[2]) == 40 else "sha256", b"blob %d\0" % len(data) + data).hexdigest().encode() != found[2]:
+        raise Closed(f"{name} was not read whole from the commit")
+    return data
 
 
 def head_commit(root):
     """The commit of now, with its forty characters. A run looks at this one from its first condition to its last line, wherever HEAD goes in the meantime."""
-    commit = (git(root, "rev-parse", "HEAD") or b"").decode().strip()
+    commit = git(root, "rev-parse", "HEAD")[1].decode("ascii", "replace").strip()
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise Closed("the commit of now cannot be known")
     return commit
@@ -147,16 +166,6 @@ def code(root, commit=None):
     return out
 
 
-def reference(period, mark):
-    """How a row of the decision log authorizes: this period, of this registration, with this word. A refusal cannot be written so."""
-    return f"V2.4 {period}, registration {mark[:16]}: AUTHORIZED"
-
-
-def decision(period, mark, words):
-    """The whole cell of the decision, letter by letter. Nothing is looked for in the rest of the row."""
-    return f'{reference(period, mark)}. "{words}"'
-
-
 def is_date(text):
     """A day that exists, written YYYY-MM-DD, and that has already come."""
     try:
@@ -165,38 +174,45 @@ def is_date(text):
         return False
 
 
-TABLE = ["| Date | Decision | Rationale | Impact |", "| --- | --- | --- | --- |"]
+CONTRACT, OWNER = "V2.4 authorizations, 1", "Oscar"
+FIELDS = {"period", "registration_sha", "audited_commit", "snapshot_sha", "cases_sha", "owner", "date", "words", "status"}
+REVOKED = FIELDS | {"revoked_date", "revoked_words"}
 
 
-def decisions(text):
-    """The cells of each row of the table of decisions, the one that is seen when the file is read: from its header to the first line that is not of it.
-    With a block of code or anything of HTML before it nobody knows whether it is seen, and then there are none; a row with HTML, or written in another way, leaves none either.
-    Right under another line it could be a row of another table. A row with an escaped bar has other cells than it seems: it is given whole, as one."""
-    lines, tag = text.split("\n"), re.compile(r"<[A-Za-z/!?]")
-    if lines.count(TABLE[0]) != 1:
-        return []
-    i = lines.index(TABLE[0])
-    if lines[i + 1:i + 2] != TABLE[1:] or i and lines[i - 1] or any("```" in x or "~~~" in x or tag.search(x) for x in lines[:i]):
-        return []
-    out = []
-    for line in lines[i + 2:]:
-        if not line.strip():
-            break
-        if not line.startswith("| ") or tag.search(line):              # it can be a row all the same, and say the contrary: then no row counts
-            return []
-        out.append([line] if "\\|" in line else [x.strip() for x in line.split("|")])
-    return out
+def authorizations(value):
+    """The whole file, or it closes: one entry that is not written exactly so leaves none. It is the only source of an authorization.
+
+    An entry is "authorized" or "revoked", and there is one for each period and registration. To revoke is to write "revoked" in its
+    status, with the date and the words. It has effect when the file is saved, because it is no longer the committed one, and for good
+    with its commit: a period that was revoked needs another registration."""
+    text = lambda x: isinstance(x, str) and len(x.strip()) >= 15  # noqa: E731
+    mark = lambda x, n=64: isinstance(x, str) and bool(re.fullmatch(rf"[0-9a-f]{{{n}}}", x))  # noqa: E731
+    if set(value) != {"contract", "authorizations"} or value["contract"] != CONTRACT or not isinstance(value["authorizations"], list):
+        raise Closed("the authorizations do not follow their contract")
+    seen = set()
+    for a in value["authorizations"]:
+        if not isinstance(a, dict) or a.get("status") not in ("authorized", "revoked") or set(a) != (FIELDS if a["status"] == "authorized" else REVOKED):
+            raise Closed("an authorization does not follow its contract")
+        if not (isinstance(a["period"], str) and a["period"] in PERIODS and all(mark(a[k]) for k in ("registration_sha", "snapshot_sha", "cases_sha")) and mark(a["audited_commit"], 40) and a["owner"] == OWNER and is_date(a["date"]) and text(a["words"])):
+            raise Closed("an authorization does not follow its contract")
+        if a["status"] == "revoked" and not (is_date(a["revoked_date"]) and a["revoked_date"] >= a["date"] and text(a["revoked_words"])):
+            raise Closed("a revocation does not follow its contract")
+        if (a["period"], a["registration_sha"]) in seen:
+            raise Closed("two authorizations of the same period and registration")
+        seen.add((a["period"], a["registration_sha"]))
+    return value["authorizations"]
 
 
-def words_in_log(root, given, period, mark, commit):
-    """One row of the decision log, and only one, has to have the date, the owner's words, the period and the registration."""
-    words, date = given.get("words"), given.get("date")
-    if not isinstance(words, str) or len(words.strip()) < 15 or not is_date(date):
-        raise Closed("the authorization has no words or no date")
-    text = sealed(root, LOG, commit).decode()
-    rows = [c for c in decisions(text) if any(reference(period, mark).split(":")[0] in x for x in c)]      # everything that is said of this period and registration: two rows, whatever they say, are a doubt
-    if " ".join(text.split()).count(reference(period, mark).split(":")[0]) != 1 or len(rows) != 1 or len(rows[0]) != 6 or rows[0][1] != date or rows[0][2] != decision(period, mark, words) or rows[0][4] != "Owner":
-        raise Closed("the decision log has no row with that date, those words, this period and this registration")
+def authorized(value, period, mark, commit):
+    """The entry in force of this period and registration."""
+    given = next((a for a in authorizations(value) if (a["period"], a["registration_sha"]) == (period, mark)), None)
+    if given is None:
+        raise Closed(f"the owner has not authorized {period} for this registration")
+    if given["status"] != "authorized":
+        raise Closed(f"the owner revoked {period} for this registration")
+    if given["audited_commit"] != commit:
+        raise Closed("the authorization is of another audited commit")
+    return given
 
 
 RUNNING = []                                                           # the permit of the run in progress: only run() writes here
@@ -256,18 +272,15 @@ def permit(root, period, reproduce=False):
     commit = str(audit.get("commit") or "")
     if not re.fullmatch(r"[0-9a-f]{40}", commit):                       # a name, or the beginning of one, can be of another commit tomorrow
         raise Closed("the audit does not name one commit, with its forty characters")
-    if git(root, "merge-base", "--is-ancestor", commit, now) is None:
+    if git(root, "merge-base", "--is-ancestor", commit, now, codes=(0, 1))[0]:
         raise Closed("the audited commit is not in this history")
     if sha(committed(root, REGISTRATION, commit) or b"") != mark or code(root, commit) != reg["code"]:
         raise Closed("the audited commit does not have this registration and this code")
     if set(reg.get("snapshot") or ()) != SERIES:
         raise Closed("the registration does not have the 58 series")
     marks, listed, opening, opening_sha, development = reg.get("snapshot"), reg.get("levels_sha"), None, "", None
-    given = [a for a in sealed_json(root, AUTHORIZATION, now)[0].get("authorizations", []) if a.get("period") == period and a.get("registration_sha") == mark]
-    if len(given) != 1 or given[0].get("by") != "Owner" or not given[0].get("date"):
-        raise Closed(f"the owner has not authorized {period} for this registration")
-    words_in_log(root, given[0], period, mark, now)
-    if given[0]["date"] < audit["date"]:
+    given = authorized(sealed_json(root, AUTHORIZATION, now)[0], period, mark, commit)
+    if given["date"] < audit["date"]:
         raise Closed("the authorization is from before the audit")
     if period == "2026":
         opening, opening_sha = sealed_json(root, OPENING, now)
@@ -291,12 +304,13 @@ def permit(root, period, reproduce=False):
             raise Closed("the opening needs the second snapshot and its cases")
         if datetime.now(UTC) < PERIODS["2026"][1]:
             raise Closed("2026 has not ended")
-        words_in_log(root, opening, period, mark, now)
+        if opening.get("words") != given["words"] or opening.get("date") != given["date"]:
+            raise Closed("the opening does not have the words and the date of the owner's authorization")
         calculated = datetime.strptime(done["at_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC).astimezone().strftime("%Y-%m-%d")
         second, second_sha = sealed_json(root, SECOND, now)                  # step 2 of E-2, written the day that the snapshot was made
         if opening.get("second_snapshot_sha") != second_sha or any(second.get(k) != v for k, v in dict(registration_sha=mark, snapshot_sha=opening["snapshot_sha"], cases_sha=opening["cases_sha"]).items()) or not is_date(second.get("date")):
             raise Closed("the record of the second snapshot is not of this opening")
-        if not calculated <= judged["date"] <= second["date"] <= min(opening["date"], given[0]["date"]):      # the order of E-2, by the days that are written
+        if not calculated <= judged["date"] <= second["date"] <= given["date"]:      # the order of E-2, by the days that are written
             raise Closed("the result, its audit, the second snapshot and the opening are not in this order")
         if second["date"] < PERIODS["2026"][1].strftime("%Y-%m-%d"):
             raise Closed("the second snapshot is from before the end of 2026")
@@ -305,7 +319,7 @@ def permit(root, period, reproduce=False):
             raise Closed("the second snapshot is not the one of the opening")
         if set(marks) != set(reg["snapshot"]):
             raise Closed("the second snapshot does not have the registered series")
-    if not marks or not listed or given[0].get("snapshot_sha") != sha(dump(marks)) or given[0].get("cases_sha") != listed:
+    if not marks or not listed or given["snapshot_sha"] != sha(dump(marks)) or given["cases_sha"] != listed:
         raise Closed(f"the owner's authorization of {period} is not of these candles and this list")
     if unfinished(rows):
         raise Closed("a former run did not end: it has to be closed first, with its reason")
@@ -371,17 +385,25 @@ def recover(root):
         os.replace(part_of(head), head)
 
 
+def history(root, commit):
+    """The register as each commit that touched it left it, None where it was taken away. Empty: Git read the whole history, and it was never committed."""
+    if git(root, "rev-parse", "--is-shallow-repository")[1].strip() != b"false":
+        raise Closed("the history of this repository is cut: what was committed cannot be known")
+    commits = git(root, "rev-list", "--full-history", commit, "--", RUNS)[1].decode().split()
+    return [committed(root, RUNS, c) for c in commits]
+
+
 def register(root, commit="HEAD"):
     """The lines, as dicts, if the chain is whole, its end is where the head says, and what is committed is its beginning."""
     root = Path(root)
     path, head = root / RUNS, root / HEAD
-    kept = committed(root, RUNS, commit)
+    kept = history(root, commit)
     if not path.is_file():
-        if kept is not None or head.is_file():
+        if kept or head.is_file() or any((root / RESULTS).glob("*")):      # empty only if nothing says that there was a run
             raise Closed("the register of runs has disappeared")
         return []
     text = text_of(path)
-    if kept is not None and not text.encode().startswith(kept):
+    if any(x is None or not text.encode().startswith(x) for x in kept):
         raise Closed("the register of runs is not a continuation of the committed one")
     raw = lines_of(text)
     if not raw or raw[0] != ",".join(COLUMNS) or not text.endswith("\n"):

@@ -1,6 +1,7 @@
 """Every test of Blocks 3 and 4, on a disposable PostgreSQL that this file makes and removes.
 
   python -B block_tests.py            runs them and writes V2_3_TEST_RUN.txt and V2_4_TEST_RUN.txt
+  python -B block_tests.py --block 4  only those of one block, and only its file
 
 It needs the Python of the project and the programs of PostgreSQL 16 or later. It never connects to the owner's database: the server
 lives in a temporary folder, listens only on a socket of that folder, and is stopped at the end. The tests drop their own schemas, and
@@ -81,6 +82,10 @@ def one(group, base):
 
 
 def main():
+    only = sys.argv[2] if sys.argv[1:2] == ["--block"] and sys.argv[2:] in (["3"], ["4"]) else "34"
+    if sys.argv[1:] and only == "34":
+        sys.exit(__doc__)
+    chosen = [g for g in GROUPS if g[0] in only]
     complete()
     bin_, env = programs(), {**os.environ, "LC_ALL": "en_US.UTF-8"}
     base = Path(tempfile.mkdtemp(prefix="sq", dir="/tmp"))                 # short: the name of a socket has a limit
@@ -95,16 +100,16 @@ def main():
         server = run(bin_ / "postgres", "--version").strip()
         shutil.copytree(MARKET, base / "sql", ignore=shutil.ignore_patterns("__pycache__", ".*"))      # the follow-up of Block 4 needs the second reads that the patch keeps
         subprocess.run(["patch", "-p1", "-s", "-i", str(FIX / "signals.patch")], cwd=base / "sql", check=True, capture_output=True)
-        with ThreadPoolExecutor(len(GROUPS)) as pool:
-            done = list(pool.map(lambda g: one(g, base), GROUPS))
+        with ThreadPoolExecutor(len(chosen)) as pool:
+            done = list(pool.map(lambda g: one(g, base), chosen))
     finally:
         subprocess.run([str(bin_ / "pg_ctl"), "-D", str(base / "pg"), "-m", "immediate", "stop"], capture_output=True, env=env)
         shutil.rmtree(base, ignore_errors=True)
     import numpy
     import pandas
     failed = False
-    for block in "34":
-        mine, out = [(g, d) for g, d in zip(GROUPS, done) if g[0] == block], []
+    for block in only:
+        mine, out = [(g, d) for g, d in zip(chosen, done) if g[0] == block], []
         for (_, what, where, modules, _), (code, text, seconds) in mine:
             count, skipped = re.search(r"^Ran (\d+) test", text, re.M), re.search(r"skipped=(\d+)", text)
             good = code == 0 and count and not skipped

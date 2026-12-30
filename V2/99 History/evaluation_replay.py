@@ -1,6 +1,8 @@
 """python -B evaluation_replay.py      what V2.4 rests on, made again now. V2_4_REPLAY.md, V2_4_REPLAY_CASES.csv and V2_4_REPLAY_HISTORIES.csv. It writes nothing else.
   evaluation_replay.py --simulation FOLDER [--cells N]    for the auditor: only part 2, from the two lists of cases of that folder, without any candle.
                                                           It writes nothing and compares with the files delivered. N: the first cells only
+  evaluation_replay.py --cases                            for the auditor, on the computer that has the candles: only part 1. It writes nothing, compares
+                                                          with the files delivered and says fingerprints, counts and openings: never an outcome nor a price
 
 1. The cases. The program that ChatGPT audited and ran in round 13, diagnostic_v2_4_cases.py, with the frozen reference and without any code of
    the product, reads the 58 files of candles again: the fingerprint of each series, its cases, and how many differ from the list that he
@@ -31,7 +33,7 @@ DOCS, DATA = ROOT / gate.DOCS, ROOT / "data/curated/v2_evaluation"
 sha = lambda x: hashlib.sha256(x).hexdigest()  # noqa: E731
 
 
-def the_cases():
+def the_cases(save=True):
     with Pool() as pool:
         done = pool.map(audited.one, audited.ASSETS, chunksize=1)
     found, text = sorted(c for d in done for c in d[0]), io.StringIO()
@@ -54,9 +56,32 @@ def the_cases():
     listed = {(c["asset"], c["timeframe"], c["side"], f"{c['opens']:%Y-%m-%d %H:%M}") for c in listed if c["case"]}
     kept = {tuple(r) for r in csv.reader(open(DATA / "v2_4_cases.csv", encoding="utf-8"))}
     each = [[*c[:4], sha(",".join(c).encode())[:16], "yes" if tuple(c) in kept else "NO", "yes" if tuple(c[:4]) in listed and tuple(c) not in wrong else "NO"] for c in (tuple(map(str, c)) for c in found)]
-    write("V2_4_REPLAY_CASES.csv", ["asset", "timeframe", "side", "opens_utc", "sha256_of_the_case_now", "in_the_audited_list", "in_the_registered_list"], each)
+    names = ["asset", "timeframe", "side", "opens_utc", "sha256_of_the_case_now", "in_the_audited_list", "in_the_registered_list"]
+    if save:
+        write("V2_4_REPLAY_CASES.csv", names, each)
+    else:
+        with open(DOCS / "V2_4_REPLAY_CASES.csv", encoding="utf-8", newline="") as f:
+            head.append(["Case by case, against `V2_4_REPLAY_CASES.csv`", len(each), "the same" if list(csv.reader(f)) == [names, *each] else "DIFFERENT"])
     good = all(r[5:] == ["yes", "yes"] for r in each) and all(not r[2].startswith("DIFF") for r in head) and not wrong and len(rows) == 58 and all(r[5] == "yes" for r in rows)
     return good, len(found), head, rows
+
+
+def cases_for_the_auditor():
+    """Part 1, and the openings of the 58 series against V2_4_PRESENCE.csv. Of each candle it looks at its hour here, and at nothing else."""
+    import registration_evidence
+    good, n, head, series = the_cases(save=False)
+    openings = registration_evidence.presence(sorted((DATA / "snapshot").glob("*.csv")))
+    with open(DOCS / "V2_4_PRESENCE.csv", encoding="utf-8", newline="") as f:
+        alike = list(csv.reader(f))[1:] == [list(map(str, r)) for r in openings]
+    head.append(["Openings of each series, against `V2_4_PRESENCE.csv`", len(openings), "the same" if alike else "DIFFERENT"])
+    good = good and alike and len(openings) == 58 and all(not str(r[2]).startswith("DIFF") for r in head)
+    for r in series:
+        print(f"{r[0]:<14} candles {r[1]:>6}  {r[2]} to {r[3]}  sha256 {r[4].strip('`')}  registered {r[5]}  cases {r[6]:>4}  different {r[7]}")
+    print()
+    for what, value, result in head:
+        print(f"{what}: {str(value).strip('`')}: {result}")
+    print(f"\nSeries: {len(series)}. Cases: {n:,}. RESULT: {'OK' if good else 'FAILED'}")
+    return 0 if good else 1
 
 
 def write(name, head, rows):
@@ -167,4 +192,8 @@ def main():
 
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if a == ["--cases"]:
+        sys.exit(cases_for_the_auditor())
+    if a and a[0] != "--simulation":
+        sys.exit(__doc__)
     sys.exit(for_the_auditor(a[1], int(a[3]) if a[2:3] == ["--cells"] else 72) if a[:1] == ["--simulation"] else main())

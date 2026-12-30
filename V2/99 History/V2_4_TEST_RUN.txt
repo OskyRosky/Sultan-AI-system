@@ -1,11 +1,11 @@
-V2.4. Raw output of block_tests.py, 2026-12-30 16:25 UTC. Made by the program; only the folders of the computer were taken out.
-postgres (PostgreSQL) 16.13 (Homebrew), disposable. Python 3.11.9, NumPy 2.4.4, pandas 3.0.2.
+V2.4. Raw output of block_tests.py, 2026-12-30 17:14 UTC. Made by the program; only the folders of the computer were taken out.
+postgres (PostgreSQL) 16.16, disposable. Python 3.11.9, NumPy 2.4.4, pandas 3.0.2.
 
-OK  30 tests, 0 skipped, exit code 0, 25 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
-OK  32 tests, 0 skipped, exit code 0, 92 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
-OK  11 tests, 0 skipped, exit code 0, 48 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
-OK  9 tests, 0 skipped, exit code 0, 38 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
-OK  32 tests, 0 skipped, exit code 0, 26 s  Results, publication and follow-up, on the engine with its patch: test_database
+OK  30 tests, 0 skipped, exit code 0, 23 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
+OK  35 tests, 0 skipped, exit code 0, 29 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
+OK  15 tests, 0 skipped, exit code 0, 46 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
+OK  9 tests, 0 skipped, exit code 0, 16 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
+OK  32 tests, 0 skipped, exit code 0, 17 s  Results, publication and follow-up, on the engine with its patch: test_database
 
 Fingerprints of the files tested:
 cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  V2/02 Data Platform/market/schema.sql
@@ -14,7 +14,7 @@ fe666646d862217726b55e9f4d848c460a1871c5d34ff9d4e4562f6656cfee8b  V2/06 Evaluati
 a226b56b6d539079c2076d44f1bed1a73617262479f5cfd099b81390efa61aee  V2/06 Evaluation/cases.py
 b7fbd0360579458ba46cfb49de8804574f695d2cf0e511675f70158253a4df59  V2/06 Evaluation/evaluate.py
 b63708a1f997a7dcc4e8105e132bda0bf24d2c4687aa8839effd88d508d1e2db  V2/06 Evaluation/followup.py
-d4aabe6146dcf7f7bd21afb2b74c65611e3c282b5044e7dccaf89379141c3d53  V2/06 Evaluation/gate.py
+5688d5cfb02ba843e8624af50f7e06267329c6b42773fff07de60958027bc317  V2/06 Evaluation/gate.py
 a9485d157fcc375a4705d4ea9dea50c5a7a59687ec301580d3af2f6810ed6430  V2/06 Evaluation/outcomes.py
 2d840addd179a777479680ca7396b0b010479558f049712314edcad7ded3ec01  V2/06 Evaluation/registration_evidence.py
 2c20ed38941250f703acb6c5efcd6fc9f88637410b52f51c003dcc7a535d0a25  V2/06 Evaluation/report.py
@@ -24,12 +24,12 @@ a7b666bb9234fff726182fff52e82baf57e8358e1d22e4938367bf8f31e645e1  V2/06 Evaluati
 59738bd98942998b563f644cbdac96093c8f31b8b55970b2ccf45d1066f9f43d  V2/06 Evaluation/store.py
 412558a88fadb56014eb2cdc9fb7dfce3d434214b73ff9cbae6d388a0c1e84bd  V2/06 Evaluation/synthetic.py
 e2b1837227feaebe07725166506f0e1b6e083a3960651b273a396fd72c076524  V2/06 Evaluation/test_database.py
-4e67212812063af613dfd8ebd3c40fe2fcf1a397fec8f61ff0d54ddc7517cc8d  V2/06 Evaluation/test_evaluation.py
+5f6677f7c1aa1210e8d7e59c614cd05d988fea2278fb8fa8136c72df78a90d60  V2/06 Evaluation/test_evaluation.py
 49e3e66be4d62e12dc73b5fbbd49262c1072e1fc94762f2acf89ca3ebee80172  V2/06 Evaluation/volume.py
 f1c7e81adbb643d05b00b014d38f86e91074f440d96931b55764d00f2806474a  V2/99 History/V2_3_PROPOSAL_S7/signals.patch
 b011b458ea33b52ea5b5dc132bc9f9440c416733139cea096b48fdf0f480c30d  V2/99 History/V2_4_EXAMPLES.csv
 
-==================== OK  30 tests, 0 skipped, exit code 0, 25 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
+==================== OK  30 tests, 0 skipped, exit code 0, 23 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
 test_invalid_data_is_an_error_and_never_an_outcome (test_evaluation.Outcomes.test_invalid_data_is_an_error_and_never_an_outcome) ... ok
 test_nothing_outside_the_window_is_accepted (test_evaluation.Outcomes.test_nothing_outside_the_window_is_accepted) ... ok
 test_the_30_examples_written_before (test_evaluation.Outcomes.test_the_30_examples_written_before) ... ok
@@ -63,17 +63,19 @@ test_the_form_of_the_report_is_there_before_the_results (test_evaluation.Registr
 test_the_same_result_from_another_process (test_evaluation.Registration.test_the_same_result_from_another_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 25.167s
+Ran 30 tests in 22.365s
 
 OK
 
 
-==================== OK  32 tests, 0 skipped, exit code 0, 92 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
+==================== OK  35 tests, 0 skipped, exit code 0, 29 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
 test_2026_stays_closed (test_evaluation.Lock.test_2026_stays_closed) ... ok
 test_a_moment_is_never_cut (test_evaluation.Lock.test_a_moment_is_never_cut)
 Codex's: one second outside the period in the list, and one second away in a candle. ... ok
 test_a_permit_by_itself_looks_at_the_runs_too (test_evaluation.Lock.test_a_permit_by_itself_looks_at_the_runs_too)
 Codex's: the permit was given after the run had ended, and while another had not. ... ok
+test_a_revocation_closes_at_once_and_for_good (test_evaluation.Lock.test_a_revocation_closes_at_once_and_for_good) ... ok
+test_a_revoked_run_is_not_reproduced_either (test_evaluation.Lock.test_a_revoked_run_is_not_reproduced_either) ... ok
 test_a_run_that_ended_opens_and_writes_nothing (test_evaluation.Lock.test_a_run_that_ended_opens_and_writes_nothing)
 Codex's: a window after `finish`, and `finish` called when its run had failed. ... ok
 test_a_snapshot_cut_in_the_middle_leaves_windows_open (test_evaluation.Lock.test_a_snapshot_cut_in_the_middle_leaves_windows_open)
@@ -87,11 +89,9 @@ Codex's: only the header is left, so no window is ever asked for. Everything els
 test_each_condition_missing_alone_closes (test_evaluation.Lock.test_each_condition_missing_alone_closes) ... ok
 test_each_version_and_each_date_alone (test_evaluation.Lock.test_each_version_and_each_date_alone)
 Codex's: everything else is right, the audit and the authorization of that registration too. ... ok
+test_no_text_for_people_authorizes_nor_revokes (test_evaluation.Lock.test_no_text_for_people_authorizes_nor_revokes)
+The decision log is history. The lock does not read it, and nothing written there opens or closes. ... ok
 test_no_window_before_the_comparison_with_market (test_evaluation.Lock.test_no_window_before_the_comparison_with_market) ... ok
-test_only_a_row_that_authorizes_authorizes (test_evaluation.Lock.test_only_a_row_that_authorizes_authorizes)
-Codex's: a refusal with the same words, the period and the registration somewhere in the row. ... ok
-test_only_a_row_that_is_seen_in_the_table_authorizes (test_evaluation.Lock.test_only_a_row_that_is_seen_in_the_table_authorizes)
-Codex's: the very row, inside a block of code or a comment. ... ok
 test_only_the_closes_of_the_window_are_looked_at (test_evaluation.Lock.test_only_the_closes_of_the_window_are_looked_at)
 Codex's: an impossible close after the window changes nothing, and inside of it stops. ... ok
 test_only_the_committed_code_is_another (test_evaluation.Lock.test_only_the_committed_code_is_another)
@@ -105,10 +105,14 @@ test_the_code_that_runs_is_the_registered_one (test_evaluation.Lock.test_the_cod
 Codex's: a repository with other code, registered and authorized, and the process running this one. ... ok
 test_the_commit_of_a_run_is_the_one_that_was_looked_at (test_evaluation.Lock.test_the_commit_of_a_run_is_the_one_that_was_looked_at)
 Codex's: HEAD is another one when the line is written, or cannot be known. ... ok
+test_the_contract_of_the_authorizations_whole_or_nothing (test_evaluation.Lock.test_the_contract_of_the_authorizations_whole_or_nothing)
+Each field taken away, of another kind or with another value; and an entry too many, that is wrong, beside a right one. ... ok
 test_the_door_asks_for_each_case (test_evaluation.Lock.test_the_door_asks_for_each_case) ... ok
 test_the_frozen_reference_is_looked_at_before_any_outcome (test_evaluation.Lock.test_the_frozen_reference_is_looked_at_before_any_outcome) ... ok
 test_the_head_is_written_in_one_way (test_evaluation.Lock.test_the_head_is_written_in_one_way)
 Codex's: the same figure twice, the last one right. Neither in the head nor in the one prepared beside it. ... ok
+test_the_historical_run_does_not_need_the_follow_up (test_evaluation.Lock.test_the_historical_run_does_not_need_the_follow_up)
+By what each file names and by what is loaded: the later stage is not there, and the run goes from its beginning to its end. ... ok
 test_the_messages_never_say_a_price_nor_a_result (test_evaluation.Lock.test_the_messages_never_say_a_price_nor_a_result) ... ok
 test_the_real_database_is_asked_by_market (test_evaluation.Lock.test_the_real_database_is_asked_by_market) ... ok
 test_the_reference_that_is_executed_is_the_one_that_was_looked_at (test_evaluation.Lock.test_the_reference_that_is_executed_is_the_one_that_was_looked_at) ... ok
@@ -121,12 +125,17 @@ test_what_is_loaded_after_the_permit_counts_too (test_evaluation.Lock.test_what_
 test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes (test_evaluation.Lock.test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 91.351s
+Ran 35 tests in 28.807s
 
 OK
 
 
-==================== OK  11 tests, 0 skipped, exit code 0, 48 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
+==================== OK  15 tests, 0 skipped, exit code 0, 46 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
+test_a_cut_history_closes (test_evaluation.Register.test_a_cut_history_closes) ... ok
+test_a_failure_of_git_is_never_an_empty_register (test_evaluation.Register.test_a_failure_of_git_is_never_an_empty_register)
+Every question to Git, one by one and with each way of failing, at the beginning and with a run already made. Codex's was one of them. ... ok
+test_a_register_that_was_ever_committed_does_not_begin_again (test_evaluation.Register.test_a_register_that_was_ever_committed_does_not_begin_again)
+Taken away with a commit, or shortened with another; and with only a trace of a run. ... ok
 test_a_reproduction_with_another_result_is_not_one (test_evaluation.Register.test_a_reproduction_with_another_result_is_not_one) ... ok
 test_a_result_is_read_once (test_evaluation.Register.test_a_result_is_read_once) ... ok
 test_another_end_of_line_is_another_register (test_evaluation.Register.test_another_end_of_line_is_another_register)
@@ -138,16 +147,18 @@ test_killed_while_writing_it_can_always_go_on (test_evaluation.Register.test_kil
 Before and after each of the files that a run writes: register, its head, the result, and register and head again. ... ok
 test_the_report_only_takes_registered_results (test_evaluation.Register.test_the_report_only_takes_registered_results) ... ok
 test_two_at_once (test_evaluation.Register.test_two_at_once) ... ok
+test_what_git_answers_is_looked_at (test_evaluation.Register.test_what_git_answers_is_looked_at)
+The three answers: it is not there, it is there, and it cannot be known. ... ok
 test_what_is_committed_has_to_be_its_beginning (test_evaluation.Register.test_what_is_committed_has_to_be_its_beginning) ... ok
 test_what_recovers_does_not_forgive_an_alteration (test_evaluation.Register.test_what_recovers_does_not_forgive_an_alteration) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 47.465s
+Ran 15 tests in 45.353s
 
 OK
 
 
-==================== OK  9 tests, 0 skipped, exit code 0, 38 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
+==================== OK  9 tests, 0 skipped, exit code 0, 16 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
 test_a_reproduction_goes_in_with_the_same (test_evaluation.Opening.test_a_reproduction_goes_in_with_the_same)
 Codex's: another opening, authorized and right, of the same registration. It stops before any window. ... ok
 test_a_short_snapshot_stops_it_without_any_case_of_2026 (test_evaluation.Opening.test_a_short_snapshot_stops_it_without_any_case_of_2026)
@@ -166,12 +177,12 @@ test_what_was_checked_is_what_is_used (test_evaluation.Opening.test_what_was_che
 Codex's: the opening replaced after the permit, and a development result that is not the last one. ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 37.575s
+Ran 9 tests in 15.438s
 
 OK
 
 
-==================== OK  32 tests, 0 skipped, exit code 0, 26 s  Results, publication and follow-up, on the engine with its patch: test_database
+==================== OK  32 tests, 0 skipped, exit code 0, 17 s  Results, publication and follow-up, on the engine with its patch: test_database
 test_a_correction_at_the_very_end_of_the_window (test_database.FollowUp.test_a_correction_at_the_very_end_of_the_window)
 Codex's: the last candle is missing, and another one is corrected just then. Before that instant it was open, and in it, it waits. ... ok
 test_a_correction_counts_from_when_it_can_be_seen (test_database.FollowUp.test_a_correction_counts_from_when_it_can_be_seen)
@@ -224,6 +235,6 @@ Codex's: an opening from before the audit of development, and from before the se
 test_what_is_stored_is_what_was_recorded (test_database.Publication.test_what_is_stored_is_what_was_recorded) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 25.441s
+Ran 32 tests in 16.437s
 
 OK

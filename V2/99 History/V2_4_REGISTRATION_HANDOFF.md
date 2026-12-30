@@ -1,4 +1,6 @@
-# V2.4 — Audit of the registration, version 2
+# V2.4 — Audit of the registration
+
+> **Since 2026-12-30, 11:20:** begin with [the implementation report](../100%20Final%20Reports/2026-12-30_BLOCK_04_IMPLEMENTATION_02.md). It answers P5 and P10 of round 26 with another design, and takes P7 out of this registration. What follows is the history of rounds 17 to 26; what it says about the row of the decision log is no longer so.
 
 - Built by Claude on 2026-12-29; since that evening in `V2/06 Evaluation`. **No real outcome has been calculated.** Version 1 stays as it was in `_local/archive/sultan-evaluation-v1`, outside this material.
 - The audit begins in [V2_CHATGPT_AUDIT.md](V2_CHATGPT_AUDIT.md): this page is its detail for Block 4.
@@ -148,7 +150,7 @@ First audit of the session of 2026-12-30. P9 was Verified. The product changed a
 
 ## Answers to round 25
 
-Second and last audit of the session of 2026-12-30. P9 was Verified; P5, P7 and P10, Rejected. **What follows is corrected and tested, and nobody has audited it.**
+Second and last audit of the session of 2026-12-30. P9 was Verified; P5, P7 and P10, Rejected. What follows was audited in round 26.
 
 | Id | Your finding | What was done | Test |
 | --- | --- | --- | --- |
@@ -157,6 +159,17 @@ Second and last audit of the session of 2026-12-30. P9 was Verified; P5, P7 and 
 | P10 | `finish`, kept and called after the run | Refused before writing anything | The same |
 | P10 | The committed code was not tried alone | Only the commit changes, and it closes | `test_only_the_committed_code_is_another` |
 | P7 | The waiting that begins when the window ends was lost | The end of the window is told too, if something was corrected before it | `test_the_waiting_that_begins_when_the_window_ends` |
+
+## Findings of round 26. P5 and P10 answered on 2026-12-30; P7 not corrected, for its stage
+
+One audit and no corrections, authorized by the owner on 2026-12-30. The defects of round 25 that Codex tried again on the withdrawals, on `finish`, on the end of the window and on the committed code are closed. **P5, P7 and P10 are still Rejected,** for these others:
+
+| Id | Severity | Finding | Correction asked for |
+| --- | --- | --- | --- |
+| P5, P10 | High | `git` returns nothing both when a file is not in the commit and when it could not read it. If it fails while the register is read, and there is no register on the disk, it is taken for an empty one | Tell one thing from the other, and close if it fails |
+| P5, P10 | High | A withdrawal whose period is written `**development**` or `devel&#111;pment` is read as the same word by a person, and not by the count | A strict way of writing the rows, or none counts |
+| P7 | Medium | The last candle waits for its second read when the window ends, and another one is corrected after the end: that waiting is not told | The end of the window, and the second reads, among the instants |
+| P7 | Medium | One load confirms a candle and corrects another. The second read keeps a moment some thousandths before the load is seen, and a complete state that nobody saw is written in between | The changes of one load, at one instant |
 
 ## Results, all reported by Claude
 

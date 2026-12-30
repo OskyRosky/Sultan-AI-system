@@ -2,6 +2,7 @@
 
 Those that need the frozen reference and the 30 examples read them from V2/99 History.
 """
+import ast
 import csv
 import json
 import os
@@ -303,23 +304,15 @@ class World(unittest.TestCase):
         (root / gate.REGISTRATION).write_text(gate.dump(reg))
         mark = gate.sha((root / gate.REGISTRATION).read_bytes())
         shutil.copy(gate.ROOT / cases.REFERENCE, root / cases.REFERENCE)
-        cls.log(root, "development", mark, "I authorize the development run, once.")
         cls.git(root, "init", "-q", "-b", "main")
         commit = cls.commit(root)
         (root / gate.AUDIT).write_text(gate.dump(dict(auditor="ChatGPT", verdict="Verified", date="2026-12-20", commit=commit, registration_sha=mark)))
-        (root / gate.AUTHORIZATION).write_text(gate.dump(dict(authorizations=[dict(period="development", by="Owner", date="2026-12-20", words="I authorize the development run, once.", registration_sha=mark, snapshot_sha=snapshot.fingerprint(reg["snapshot"]), cases_sha=reg["levels_sha"])])))
+        (root / gate.AUTHORIZATION).write_text(gate.dump(dict(contract=gate.CONTRACT, authorizations=[dict(period="development", owner=gate.OWNER, date="2026-12-20", words="I authorize the development run, once.", status="authorized", registration_sha=mark, audited_commit=commit, snapshot_sha=snapshot.fingerprint(reg["snapshot"]), cases_sha=reg["levels_sha"])])))
         cls.commit(root)
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.base)
-
-    @staticmethod
-    def log(root, period, mark, words, date="2026-12-20"):
-        new = not (root / gate.LOG).exists()
-        with open(root / gate.LOG, "a") as f:
-            f.write("# Decisions\n\n" + "\n".join(gate.TABLE) + "\n" if new else "")
-            f.write(f'| {date} | {gate.decision(period, mark, words)} | why | Owner |\n')
 
     @staticmethod
     def git(root, *args):
@@ -354,11 +347,10 @@ class World(unittest.TestCase):
         f = self.root / gate.REGISTRATION
         f.write_text(gate.dump(json.loads(f.read_text()) | changes))
         mark = gate.sha(f.read_bytes())
-        self.log(self.root, "development", mark, "I authorize the development run, once.")
         commit = self.commit(self.root)
         self.edit(gate.AUDIT, commit=commit, registration_sha=mark)
         given = json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"][0]
-        self.edit(gate.AUTHORIZATION, authorizations=[given | dict(registration_sha=mark)])
+        self.edit(gate.AUTHORIZATION, authorizations=[given | dict(registration_sha=mark, audited_commit=commit)])
 
     def edit(self, name, save=True, **changes):
         f = self.root / name
@@ -422,13 +414,9 @@ class Lock(World):
             "rejected": lambda: self.edit(gate.AUDIT, verdict="Rejected"), "not verified": lambda: self.edit(gate.AUDIT, verdict="Not verified"), "audited by Claude": lambda: self.edit(gate.AUDIT, auditor="Claude"), "audit of another": lambda: self.edit(gate.AUDIT, registration_sha=other),
             "audit without commit": lambda: self.edit(gate.AUDIT, commit=""), "audit of an unknown commit": lambda: self.edit(gate.AUDIT, commit="1234567"), "audit without date": lambda: self.edit(gate.AUDIT, date=""), "audit with a date that is not one": lambda: self.edit(gate.AUDIT, date="pending"), "audit of a day that does not exist": lambda: self.edit(gate.AUDIT, date="2026-02-30"),
             "audit of a day to come": lambda: self.edit(gate.AUDIT, date="2999-01-01"), "audit dated with a truth": lambda: self.edit(gate.AUDIT, date=True),
-            "authorized by Claude": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(by="Claude")]), "words not in the log": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(words="I authorize everything, always.")]),
-            "words of another row": lambda: ((self.root / gate.LOG).write_text((self.root / gate.LOG).read_text() + '| 2026-12-20 | Something else. "I like the colour of the page." | why | Owner |\n'), self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(words="I like the colour of the page.")])),
-            "a date that is not in the log": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(date="2027-01-06")]), "a date that is not one": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(date="yesterday")]),
-            "authorized without date": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(date="")]), "part of the words": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(words="authorize the development run")]),
-            "the row of the log is for another registration": lambda: ((self.root / gate.LOG).write_text((self.root / gate.LOG).read_text().replace(auth["registration_sha"][:16], other[:16])), self.commit(self.root)),
-            "the row of the log is for 2026": lambda: ((self.root / gate.LOG).write_text((self.root / gate.LOG).read_text().replace("V2.4 development", "V2.4 2026")), self.commit(self.root)),
-            "the log is not committed": lambda: (self.root / gate.LOG).write_text((self.root / gate.LOG).read_text() + "x\n"),
+            "authorized by Claude": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(owner="Claude")]), "of another audited commit": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(audited_commit="0" * 40)]),
+            "a date that is not one": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(date="yesterday")]), "authorized without date": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(date="")]), "of a day to come": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(date="2999-01-01")]),
+            "no entry": lambda: self.edit(gate.AUTHORIZATION, authorizations=[]), "the authorization is not committed": lambda: self.edit(gate.AUTHORIZATION, False, authorizations=[auth | dict(words="I authorize the development run, twice.")]),
             "empty words": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(words="")]), "authorization of another registration": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(registration_sha=other)]),
             "of another period": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(period="2026")]), "of other candles": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(snapshot_sha=other)]), "of another list": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(cases_sha=other)]), "authorized twice": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth, auth]),
             "code changed": lambda: (self.root / gate.CODE / "volume.py").write_text("x = 1\n"), "code changed and committed": lambda: ((self.root / gate.CODE / "volume.py").write_text("x = 1\n"), self.commit(self.root)),
@@ -460,75 +448,96 @@ class Lock(World):
         self.edit(gate.AUDIT, date="2026-12-21")
         self.closed("from before the audit")
 
-    def test_only_a_row_that_authorizes_authorizes(self):
-        """Codex's: a refusal with the same words, the period and the registration somewhere in the row."""
-        log, good = self.root / gate.LOG, (self.root / gate.LOG).read_text()
-        given = json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"][0]
-        cell, words = gate.decision("development", given["registration_sha"], given["words"]), given["words"]
-        self.assertIn(cell, good)
-        for row in (f'I refuse the run: "{words}" is not true | {gate.reference("development", given["registration_sha"])} | Owner', f"NOT {cell} | why | Owner", f"{cell} But not yet | why | Owner", f"{cell.replace('AUTHORIZED', 'REFUSED')} | why | Owner", f"{cell} | why | Claude",
-                    f"{cell} | why | Owner | refused"):
-            log.write_text(good.replace(f"{cell} | why | Owner", row))
+    def entry(self, **changes):
+        return json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"][0] | changes
+
+    def test_the_contract_of_the_authorizations_whole_or_nothing(self):
+        """Each field taken away, of another kind or with another value; and an entry too many, that is wrong, beside a right one."""
+        good, other = self.entry(), self.entry(registration_sha="1" * 64)
+        wrong = [{k: v for k, v in good.items() if k != out} for out in good] + [good | {k: x} for k in good for x in (None, True, 1, [], {}, "", " ", "x")]
+        wrong += [good | dict(note="one more field"), good | dict(status="AUTHORIZED"), good | dict(status="authorized "), good | dict(status="**authorized**"), good | dict(owner="oscar"), good | dict(period="Development"), good | dict(registration_sha=good["registration_sha"].upper()),
+                  good | dict(registration_sha=good["registration_sha"][:16]), good | dict(audited_commit=good["audited_commit"][:12]), good | dict(revoked_date="2026-12-21"), "authorized", None, [good]]
+        for w in wrong:
+            for listed in ([w], [good, w], [w, good]):
+                with self.assertRaises(gate.Closed):
+                    gate.authorized(dict(contract=gate.CONTRACT, authorizations=listed), "development", good["registration_sha"], good["audited_commit"])
+        ask = lambda **k: gate.authorized(dict(contract=gate.CONTRACT, authorizations=[good]) | k, "development", good["registration_sha"], good["audited_commit"])  # noqa: E731
+        self.assertEqual((ask(), ask(authorizations=[other, good])), (good, good))
+        for k in (dict(contract="V2.4 authorizations, 2"), dict(contract=None), dict(authorizations=good), dict(authorizations=None), dict(note="x")):
+            with self.assertRaises(gate.Closed):
+                ask(**k)
+        for text in ("", "[]", "null", "{", gate.dump(dict(contract=gate.CONTRACT, authorizations=[good])).replace('"status": "authorized"', '"status": "revoked", "status": "authorized"')):
+            (self.root / gate.AUTHORIZATION).write_text(text)
             self.commit(self.root)
-            self.closed("the decision log has no row")
-        log.write_text(good)
+            self.closed()
+
+    def test_a_revocation_closes_at_once_and_for_good(self):
+        good = self.entry()
+        revoked = good | dict(status="revoked", revoked_date="2026-12-21", revoked_words="I revoke the development run.")
+        self.edit(gate.AUTHORIZATION, False, authorizations=[revoked])  # saved and not committed yet
+        self.closed("is not the committed one")
         self.commit(self.root)
+        self.closed("the owner revoked development")
+        self.closed("the owner revoked development", lambda s: s.go())
+        for listed in ([revoked, good], [good, revoked], [good, good | dict(words="These are other words of the owner")]):       # nothing beside it brings it back
+            self.edit(gate.AUTHORIZATION, authorizations=listed)
+            self.closed("two authorizations of the same period and registration")
+        for bad in (dict(revoked_date="2026-12-19"), dict(revoked_date="soon"), dict(revoked_words=""), dict(revoked_words=None)):
+            self.edit(gate.AUTHORIZATION, authorizations=[revoked | bad])
+            self.closed("a revocation does not follow its contract")
+        self.assertFalse((self.root / gate.RUNS).exists())
+        self.edit(gate.AUTHORIZATION, authorizations=[revoked])
+        self.again(note="another registration")                          # it has its own entry, and the revoked one stays written beside it
+        new = self.entry(status="authorized")
+        self.edit(gate.AUTHORIZATION, authorizations=[revoked, {k: v for k, v in new.items() if k in gate.FIELDS}])
         gate.permit(self.root, "development")
 
-    def test_only_a_row_that_is_seen_in_the_table_authorizes(self):
-        """Codex's: the very row, inside a block of code or a comment."""
-        log = self.root / gate.LOG
-        good = log.read_text()
-        *_, row = good.rstrip("\n").split("\n")
-        head, table = "# Decisions\n\n", "\n".join(gate.TABLE) + "\n"
-        self.assertEqual(good, head + table + row + "\n")
-        empty = head + table + "| 2026-12-19 | Another | why | Owner |\n"
-        for text in (f"{empty}\n```\n{row}\n```\n", f"{empty}<!--\n{row}\n-->\n", f"{empty}\n{row}\n", f"{head}```\n{table}{row}\n```\n", f"{head}<!--\n{table}{row}\n-->\n", f"{head}~~~\n{table}{row}\n", f"{empty}    {row}\n", f"{empty}\n{table}{row}\n", f"{head}{row}\n",
-                     f"{empty}| 2026-12-19 | <!-- | why | Owner |\n{row}\n"):
+    def test_a_revoked_run_is_not_reproduced_either(self):
+        self.go()
+        self.edit(gate.AUTHORIZATION, authorizations=[self.entry(status="revoked", revoked_date="2026-12-21", revoked_words="I revoke the development run.")])
+        self.closed("the owner revoked development", lambda s: s.go(reproduce=True))
+
+    def test_no_text_for_people_authorizes_nor_revokes(self):
+        """The decision log is history. The lock does not read it, and nothing written there opens or closes."""
+        log = self.root / gate.DOCS / "V2_DECISION_LOG.md"
+        for text in ("I authorize everything, always.", "V2.4 development: WITHDRAWN"):
             log.write_text(text)
-            self.commit(self.root)
-            self.closed("the decision log has no row")
-        for before in ("<PRE>", "<div hidden>", "<!DOCTYPE x>", "text <span>", "</p>", "<?x", "<table><tr><td>"):       # Codex's: hidden, or as it is written
-            log.write_text(f"{head}{before}\n{table}{row}\n")
-            self.commit(self.root)
-            self.closed("the decision log has no row")
-        cell, mark = row.split(" | ")[1], json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"][0]["registration_sha"]
-        twice = row.replace(cell, gate.decision("development", mark, "These are other words of the owner"))
-        refused = f"| 2026-12-30 | V2.4 development, registration {mark[:16]}: WITHDRAWN | why | Owner |"
-        for text in (head + "| a | b | c | d |\n| --- | --- | --- | --- |\n" + table + row, empty + row.replace("| why | Owner |", "| why \\| Owner | x |"), empty + row.replace("why | Owner |", "why \\| Owner |"),
-                     *(empty + "\n".join(x) for x in ([row, twice], [twice, row], [row, refused], [row, row.replace("why", "why \\| x")], [row, row]))):      # Codex's: another table right above, an escaped bar, and two that do not say the same
-            log.write_text(text + "\n")
-            self.commit(self.root)
-            self.closed("the decision log has no row")
-        for other in (refused.replace("| 2026-12-30", "|2026-12-30", 1), "| 2026-12-29 | a <b>c</b> | y | Owner |\n" + refused, "\n" + refused):      # Codex's: a withdrawal written in another way, after a row with HTML, or outside the table
-            log.write_text(empty + row + "\n" + other + "\n")
-            self.commit(self.root)
-            self.closed("the decision log has no row")
-        for inside in ("| 2026-12-29 | <details> | y | Owner |", "| 2026-12-29 | x </table> | y | Owner |"):       # and inside the table, in a row before it
-            log.write_text(empty + inside + "\n" + row + "\n")
-            self.commit(self.root)
-            self.closed("the decision log has no row")
-        log.write_text(empty + row + "\n\nand more\n")
+            gate.permit(self.root, "development")
+        (self.root / gate.AUTHORIZATION).unlink()
         self.commit(self.root)
-        gate.permit(self.root, "development")
-        real = (gate.ROOT / gate.LOG).read_text()                       # the one of the project has its table there, and nothing hides it
-        self.assertGreater(len(gate.decisions(real)), 40)
-        self.assertTrue(all(len(c) >= 6 and gate.is_date(c[1]) for c in gate.decisions(real)))
+        self.closed("is not committed")
+        self.assertNotIn("DECISION_LOG", (gate.HERE / "gate.py").read_text())
+
+    def test_the_historical_run_does_not_need_the_follow_up(self):
+        """By what each file names and by what is loaded: the later stage is not there, and the run goes from its beginning to its end."""
+        later = {n.split(".")[0] for n in gate.LATER}
+        for n in gate.PRODUCT:
+            tree = ast.parse((gate.HERE / n).read_text(encoding="utf-8"))
+            named = {a.name.split(".")[0] for x in ast.walk(tree) if isinstance(x, ast.Import) for a in x.names} | {x.module.split(".")[0] for x in ast.walk(tree) if isinstance(x, ast.ImportFrom) and x.module}
+            self.assertFalse(named & later, n)
+            mine = {f"{m}.py" for m in named if (gate.HERE / f"{m}.py").is_file()}
+            self.assertLessEqual(mine, set(gate.PRODUCT), n)             # what it uses of this folder has its fingerprint
+        self.assertFalse(set(gate.PRODUCT) & set(gate.LATER))
+        self.assertFalse(any((self.root / gate.CODE / n).exists() for n in gate.LATER))
+        r = self.process(f"evaluate.main(['development'], root); there = {{getattr(m, '__file__', None) or '' for m in list(sys.modules.values())}}\nprint(sorted(os.path.basename(f) for f in there if os.path.dirname(f) == str(gate.HERE)))")
+        self.assertIn("Ended.", r.stdout, r.stderr)
+        loaded = set(ast.literal_eval(r.stdout.strip().splitlines()[-1]))
+        self.assertEqual(loaded - {"test_evaluation.py"}, set(gate.PRODUCT))
 
     def test_the_commit_of_a_run_is_the_one_that_was_looked_at(self):
         """Codex's: HEAD is another one when the line is written, or cannot be known."""
         good, real, asked = self.git(self.root, "rev-parse", "HEAD"), gate.git, []
 
-        def moves(root, *args):
-            if args[0] == "rev-parse":
+        def moves(root, *args, **k):
+            if args == ("rev-parse", "HEAD"):
                 asked.append(args)
-                return good.encode() if len(asked) == 1 else b"f" * 40
-            return real(root, *args)
+                return 0, good.encode() if len(asked) == 1 else b"f" * 40
+            return real(root, *args, **k)
         with mock.patch.object(gate, "git", moves):
             self.go()
         self.assertEqual(([r["commit"] for r in gate.register(self.root)], len(asked)), ([good, good], 1))
-        for answer in (None, b"", b"main"):
-            with mock.patch.object(gate, "git", lambda root, *args: answer if args[0] == "rev-parse" else real(root, *args)):
+        for answer in (b"", b"main", b"\xff"):
+            with mock.patch.object(gate, "git", lambda root, *args, **k: (0, answer) if args == ("rev-parse", "HEAD") else real(root, *args, **k)):
                 self.closed("the commit of now cannot be known", lambda s: s.go(reproduce=True))
         self.assertEqual(len(gate.register(self.root)), 2)
 
@@ -676,10 +685,10 @@ class Lock(World):
         """Codex's: other code is loaded from the same path, and the registered one is put back before anybody looks."""
         folder = self.t / "product"
         shutil.copytree(self.root / gate.CODE, folder)
-        good = {n: (folder / n).read_text() for n in ("volume.py", "gate.py", "evaluate.py", "store.py")}
-        changed = "import gate\nfrom pathlib import Path\nPath({0!r}).write_text(Path({0!r}).read_text() + 'x = 1\\n')\nimport store\nPath({0!r}).write_text(Path({0!r}).read_text()[:-6])\n".format(str(folder / "store.py"))
+        good = {n: (folder / n).read_text() for n in ("volume.py", "gate.py", "evaluate.py", "report.py")}
+        changed = "import gate\nfrom pathlib import Path\nPath({0!r}).write_text(Path({0!r}).read_text() + 'x = 1\\n')\nimport report\nPath({0!r}).write_text(Path({0!r}).read_text()[:-6])\n".format(str(folder / "report.py"))
         back = "from pathlib import Path as _P\n_P(__file__).write_text((_P(__file__).parent / 'good.txt').read_text())\n"      # the file puts the good one in its place while it is executed
-        for name, code, wanted in (("volume.py", "import volume, gate", "volume.py is running from another place"), ("volume.py", "import gate, volume", None), ("store.py", changed, None), ("gate.py", "import gate", "")):
+        for name, code, wanted in (("volume.py", "import volume, gate", "volume.py is running from another place"), ("volume.py", "import gate, volume", None), ("report.py", changed, None), ("gate.py", "import gate", "")):
             (folder / "good.txt").write_text(good[name])
             (folder / name).write_text(good[name] if code == changed else back + good[name])
             r = subprocess.run([sys.executable, "-B", "-c", f"{code}\nimport gate\nprint(gate.running() == {{n: gate.sha((gate.HERE / n).read_bytes()) for n in gate.PRODUCT}})"], cwd=folder, capture_output=True, text=True)
@@ -951,9 +960,93 @@ class Register(World):
         for n in (gate.RUNS, gate.HEAD):
             (self.root / n).unlink()
         self.closed("disappeared", lambda s: gate.register(s.root))
-        with mock.patch.object(gate, "committed", return_value=None):   # begins again from nothing, with a good chain
+        with mock.patch.object(gate, "history", return_value=[]):   # begins again from nothing, with a good chain
+            (self.root / gate.RESULTS).rename(self.t / "results")
             gate.add(self.root, event="started", run="1")
         self.closed("continuation", lambda s: gate.register(s.root))
+
+    def test_a_failure_of_git_is_never_an_empty_register(self):
+        """Every question to Git, one by one and with each way of failing, at the beginning and with a run already made. Codex's was one of them."""
+        real, asked = gate.git, []
+
+        def listen(root, *args, **k):
+            asked.append(args[0] + (" " + args[1] if args[0] == "rev-parse" else ""))
+            return real(root, *args, **k)
+        for made in (False, True):
+            if made:
+                self.go()
+                self.commit(self.root)
+            asked.clear()
+            with mock.patch.object(gate, "git", listen):
+                self.assertEqual(len(gate.register(self.root)), 2 * made)
+                gate.permit(self.root, "development", made)
+            total = len(asked)
+            self.assertEqual(set(asked), {"rev-parse HEAD", "rev-parse --is-shallow-repository", "rev-list", "ls-tree", "cat-file", "merge-base"})
+            before = {n: (self.root / n).read_bytes() for n in (gate.RUNS, gate.HEAD) if (self.root / n).exists()}
+            for how in (128, 1, -9, OSError()):
+                for n in range(total):
+                    count, run = [], subprocess.run
+
+                    def fails(command, **k):
+                        count.append(1)
+                        if len(count) - 1 != n:
+                            return run(command, **k)
+                        if isinstance(how, OSError):
+                            raise how
+                        return subprocess.CompletedProcess(command, how, b"", b"")
+                    with mock.patch.object(gate.subprocess, "run", fails):
+                        self.closed("", lambda s: (gate.register(s.root), gate.permit(s.root, "development", made)))
+            self.assertEqual({n: (self.root / n).read_bytes() for n in before}, before)
+            self.assertEqual((self.root / gate.RUNS).exists(), made)
+
+    def test_what_git_answers_is_looked_at(self):
+        """The three answers: it is not there, it is there, and it cannot be known."""
+        self.assertIsNone(gate.committed(self.root, gate.RUNS))
+        self.assertEqual(gate.committed(self.root, gate.REGISTRATION), (self.root / gate.REGISTRATION).read_bytes())
+        self.closed("Git failed", lambda s: gate.committed(s.root, gate.RUNS, "0" * 40))
+        self.closed("Git failed", lambda s: gate.committed(s.t, gate.RUNS))
+        self.closed("not one ordinary file", lambda s: gate.committed(s.root, gate.DOCS))
+        real = gate.git
+        for wrong in (b"", b"half of it", (self.root / gate.REGISTRATION).read_bytes()[:-1]):
+            with mock.patch.object(gate, "git", lambda root, *a, **k: (0, wrong) if a[0] == "cat-file" else real(root, *a, **k)):
+                self.closed("was not read whole", lambda s: gate.committed(s.root, gate.REGISTRATION))
+        with mock.patch.dict(os.environ, GIT_DIR=str(self.t / "nothing"), GIT_WORK_TREE=str(self.t)):      # it asks this repository, and not the one of a variable
+            gate.permit(self.root, "development")
+        oid = self.git(self.root, "rev-parse", f"HEAD:{gate.REGISTRATION}")
+        stored = self.root / ".git/objects" / oid[:2] / oid[2:]
+        stored.unlink()                                                 # the commit names it, and it cannot be read
+        self.closed("Git failed", lambda s: gate.committed(s.root, gate.REGISTRATION))
+
+    def test_a_register_that_was_ever_committed_does_not_begin_again(self):
+        """Taken away with a commit, or shortened with another; and with only a trace of a run."""
+        self.go()
+        kept = self.commit(self.root)
+        saved = {n: (self.root / n).read_bytes() for n in (gate.RUNS, gate.HEAD)}
+        for n in saved:
+            (self.root / n).unlink()
+        shutil.rmtree(self.root / gate.RESULTS)
+        self.commit(self.root)
+        self.closed("disappeared", lambda s: gate.register(s.root))
+        self.closed("disappeared", lambda s: s.go())
+        self.git(self.root, "checkout", "-q", kept, "--", gate.RUNS, gate.HEAD, gate.RESULTS)
+        self.closed("continuation", lambda s: gate.register(s.root))     # its history says that it was taken away once
+        self.git(self.root, "reset", "-q", "--hard", kept)
+        self.assertEqual(len(gate.register(self.root)), 2)
+        self.go(reproduce=True)
+        self.commit(self.root)
+        for n, data in saved.items():
+            (self.root / n).write_bytes(data)
+        self.commit(self.root)
+        self.closed("continuation", lambda s: gate.register(s.root))     # a good chain, shorter than the one that was committed before
+        self.setUp()
+        (self.root / gate.RESULTS).mkdir()
+        (self.root / gate.RESULTS / "development-0000000000000000.json").write_text("{}")
+        self.closed("disappeared", lambda s: gate.register(s.root))
+
+    def test_a_cut_history_closes(self):
+        self.commit(self.root)
+        self.git(self.t, "clone", "-q", "--depth", "1", f"file://{self.root}", "short")
+        self.closed("is cut", lambda s: gate.register(s.t / "short"))
 
     def test_two_at_once(self):
         with gate.alone(self.root):
@@ -1027,6 +1120,8 @@ evaluate.main(["development"], root)""")
         first = self.go()
         shutil.rmtree(self.root)
         shutil.copytree(self.base / "good", self.root)
+        with self.assertRaises(gate.Closed), gate.run(self.root, "development"):       # a run that failed: with a file and no register at all it closes before
+            pass
         f = gate.result_file(self.root, "development", first)
         f.parent.mkdir()
         f.write_text("{}")
@@ -1181,13 +1276,10 @@ class Opening(World):
         levels = getattr(self, "levels", evaluate.LEVELS)
         text = (self.root / levels).read_text()
         prints = snapshot.prints(folder)
-        log = self.root / gate.LOG
-        log.write_text("".join(x for x in log.read_text().splitlines(keepends=True) if "V2.4 2026," not in x))      # one decision for each period and registration
-        self.log(self.root, "2026", mark, words, date)
         (self.root / gate.SECOND).write_text(gate.dump(dict(date=made or min(date, "2027-01-03"), registration_sha=mark, snapshot_sha=snapshot.fingerprint(prints), cases_sha=gate.sha(text))))
         self.market(folder)
         given = [a for a in json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"] if a["period"] == "development"]
-        (self.root / gate.AUTHORIZATION).write_text(gate.dump(dict(authorizations=given + [given[0] | dict(period="2026", date=date, words=words, snapshot_sha=snapshot.fingerprint(prints), cases_sha=gate.sha(text))])))
+        (self.root / gate.AUTHORIZATION).write_text(gate.dump(dict(contract=gate.CONTRACT, authorizations=given + [given[0] | dict(period="2026", date=date, words=words, snapshot_sha=snapshot.fingerprint(prints), cases_sha=gate.sha(text))])))
         (self.root / gate.OPENING).write_text(gate.dump(dict(registration_sha=mark, development_result_sha=gate.sha(self.file().read_bytes()), development_audit_sha=self.judge(), second_snapshot_sha=gate.sha((self.root / gate.SECOND).read_bytes()), snapshot=prints, snapshot_sha=snapshot.fingerprint(prints),
                                                              cases_sha=gate.sha(text), levels=levels, words=words, date=date, code_sha=gate.sha(gate.dump(gate.code(self.root))))))
         self.commit(self.root)
@@ -1307,7 +1399,7 @@ class Opening(World):
         shutil.copytree(before, self.root)
         given = json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"]
         self.edit(gate.OPENING, date="2027-01-06")
-        self.closed("no row", lambda s: evaluate.evaluate(s.root, "2026"))
+        self.closed("words and the date", lambda s: evaluate.evaluate(s.root, "2026"))
         shutil.rmtree(self.root)
         shutil.copytree(before, self.root)
         self.edit(gate.AUTHORIZATION, authorizations=[given[0], given[1] | dict(snapshot_sha=given[0]["snapshot_sha"])])      # the owner's words were for the first candles
