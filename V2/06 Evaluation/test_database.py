@@ -5,6 +5,8 @@
 """
 import json
 import os
+import threading
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -40,6 +42,9 @@ def fresh():
     store.create(db)
     store.create(db)                                                   # safe to run again
     return db
+
+
+US = timedelta(microseconds=1)
 
 
 @unittest.skipUnless(READY, "needs a disposable PostgreSQL")
@@ -220,8 +225,8 @@ class FollowUp(unittest.TestCase):
         rows = [tuple(followup.utc(v) for v in r) for r in self.sql("SELECT known_at, state, result, decided_at, class, marks FROM evaluation.followup WHERE signal_id = %s ORDER BY n", s)]
         first, second, third = (f"candle of {t} corrected {self.LATE + h * HOUR:%Y-%m-%d %H:%M:%S}" for t, h in (("2027-01-04 20:00", 1), ("2027-01-04 20:00", 5), ("2027-01-07 16:00", 9)))
         decided = P + 12 * HOUR
-        self.assertEqual(rows, [(self.LATE, "complete", "hit", decided, "on time", ""), (self.LATE + 5 * HOUR, "complete", "miss", decided, "on time", first),
-                                (self.LATE + 9 * HOUR, "complete", "hit", decided, "on time", f"{first}; {second}"), (self.LATE + 12 * HOUR, "complete", "hit", decided, "on time", f"{first}; {second}; {third}")])
+        self.assertEqual(rows, [(self.LATE, "complete", "hit", decided, "on time", ""), (self.LATE + 5 * HOUR - US, "complete", "miss", decided, "on time", first),
+                                (self.LATE + 9 * HOUR - US, "complete", "hit", decided, "on time", f"{first}; {second}"), (self.LATE + 12 * HOUR, "complete", "hit", decided, "on time", f"{first}; {second}; {third}")])
         self.assertIn("result: hit -> miss", self.sql("SELECT change FROM evaluation.followup ORDER BY n")[1][0])
         self.sums()
 
@@ -236,6 +241,91 @@ class FollowUp(unittest.TestCase):
         self.corrected(20, 98.5, self.LATE + 6 * HOUR)                  # just before it, the 103 had no second read yet
         followup.update(self.db, self.LATE + 12 * HOUR)
         self.assertEqual(self.sql("SELECT state, waiting, result FROM evaluation.followup ORDER BY n"), [("complete", False, "hit"), ("open", True, None), ("open", True, None), ("complete", False, "hit")])
+
+    def test_each_revision_has_its_outcome(self):
+        """Codex's: from 102 to 103 and back to 102 before anybody looks. With 103, it was not resolved."""
+        self.candles({3: 102})
+        s = self.signal()
+        self.event(s, "revised", "issued", P + 2 * HOUR, 100, 98, 103)
+        self.event(s, "revised", "issued", P + 3 * HOUR, 100, 98, 102)
+        followup.update(self.db, self.LATE)
+        r = self.now(s)
+        self.assertEqual((r["result"], r["revised_result"], r["revisions"]), ("hit", None, "2027-01-04 14:00:00: unresolved; 2027-01-04 15:00:00: hit"))
+
+    def test_nothing_of_after_now(self):
+        """Codex's: a second read, a candle, a correction and a decision that come later than the moment that is told."""
+        self.candles({3: 102})
+        s, now, late = self.signal(), self.LATE, self.LATE + HOUR
+        t = P + 29 * 4 * HOUR
+        self.sql("UPDATE market.candles SET confirmed_at = %s WHERE open_time = %s", late, t)
+        self.event(s, "withdrawn", "withdrawn", late)
+        followup.update(self.db, now)
+        self.assertEqual([self.now(s)[k] for k in ("state", "waiting", "result", "withdrawn", "marks")], ["open", True, None, False, ""])
+        self.sql("UPDATE market.candles SET confirmed_at = saved_at, saved_at = %s WHERE open_time = %s", late, t)
+        followup.update(self.db, now)
+        self.assertEqual(self.now(s)["state"], "excluded")              # it was not there yet
+        self.sql("UPDATE market.candles SET confirmed_at = %s, saved_at = open_time WHERE open_time = %s", now, t)
+        self.corrected(3, 97, late)
+        followup.update(self.db, now)
+        self.assertEqual([self.now(s)[k] for k in ("state", "result", "marks")], ["complete", "hit", ""])
+        followup.update(self.db, late + HOUR)
+        self.assertEqual([self.now(s)[k] for k in ("result", "withdrawn")], ["miss", True])
+
+    def test_a_correction_counts_from_when_it_can_be_seen(self):
+        """Codex's: its load begins before the moment that is told, and ends after it."""
+        self.candles({3: 102})
+        s, began, seen = self.signal(), self.LATE - 2 * HOUR, self.LATE + HOUR
+        self.sql("UPDATE market.candles SET confirmed_at = open_time + interval '5 hours', saved_at = open_time + interval '4 hours 5 minutes'")
+        self.sql("INSERT INTO market.candle_loads VALUES (1, %s, %s)", began, seen)
+        self.corrected(3, 97, began, confirmed=4 * HOUR)
+        followup.update(self.db, self.LATE)
+        self.assertEqual([self.now(s)[k] for k in ("state", "waiting", "result", "marks")], ["complete", False, "hit", ""])
+        followup.update(self.db, self.LATE + 5 * HOUR)
+        self.assertEqual(self.sql("SELECT known_at, state, result FROM evaluation.followup ORDER BY n"), [(self.LATE, "complete", "hit"), (self.LATE + 5 * HOUR, "complete", "miss")])
+        self.corrected(3, 102, began + 10 * HOUR)
+        self.sql("INSERT INTO market.candle_loads VALUES (1, %s, %s)", began + 10 * HOUR, began + 11 * HOUR)
+        followup.update(self.db, self.LATE + 20 * HOUR)
+        self.assertEqual(self.now(s)["result"], "hit")
+
+    def test_a_correction_at_the_very_end_of_the_window(self):
+        """Codex's: the last candle is missing, and another one is corrected just then. Before that instant it was open, and in it, it waits."""
+        self.candles({3: 100.5}, until=29)
+        self.sql("UPDATE market.candles SET saved_at = open_time + interval '4 hours', confirmed_at = open_time + interval '4 hours 2 minutes'")
+        s, end = self.signal(), P + 120 * HOUR
+        self.corrected(3, 100.4, end, confirmed=HOUR)
+        followup.update(self.db, end)
+        self.assertEqual(self.sql("SELECT known_at, state, waiting FROM evaluation.followup ORDER BY n"), [(end - US, "open", False), (end, "open", True)])
+        followup.update(self.db, end + 2 * HOUR)
+        self.assertEqual((self.now(s)["state"], self.sql("SELECT count(*) FROM evaluation.followup")), ("excluded", [(3,)]))
+
+    def test_an_older_moment_is_not_written_over_a_later_one(self):
+        """Codex's: it had ended, and it is asked for with a moment from before the end."""
+        self.candles({3: 102})
+        s = self.signal()
+        followup.update(self.db, self.LATE)
+        good = self.now(s)
+        self.assertEqual((followup.update(self.db, P + 119 * HOUR), followup.update(self.db, self.LATE - US), self.now(s)), (0, 0, good))
+
+    def test_now_is_between_two_loads(self):
+        """Codex's: a load is written down before `now` and ends after it. It is waited for, and then it is before both."""
+        other, answers = psycopg2.connect(DSN), []
+        self.addCleanup(other.close)
+        self.candles({3: 102}, start=P)
+        with other.cursor() as q:
+            q.execute("INSERT INTO market.candle_loads VALUES (1, now(), clock_timestamp())")
+        mine = psycopg2.connect(DSN)
+        self.addCleanup(mine.close)
+        worker = threading.Thread(target=lambda: answers.append(followup.update(mine)))
+        worker.start()
+        for _ in range(200):
+            waits = self.sql("SELECT count(*) FROM pg_locks WHERE NOT granted AND relation = 'market.candle_loads'::regclass")[0][0]
+            if waits:
+                break
+            time.sleep(0.02)
+        self.assertEqual((waits, answers), (1, []))
+        other.commit()
+        worker.join(20)
+        self.assertEqual(answers, [0])
 
     def test_the_candles_as_they_were(self):
         t, at = P, lambda h: P + h * HOUR
@@ -279,7 +369,7 @@ class FollowUp(unittest.TestCase):
         s = self.signal()
         self.candles({3: 102})
         followup.update(self.db, self.LATE)
-        copy = "INSERT INTO evaluation.followup (known_at, run, rule, signal_id, pair, timeframe, side, published_at, issued_at, window_end, close, invalidation, target, state, waiting, result, decided_at, class, marks, reason, withdrawn, change) SELECT known_at, run, {}, signal_id, pair, timeframe, side, {} FROM evaluation.followup"
+        copy = "INSERT INTO evaluation.followup (known_at, run, rule, signal_id, pair, timeframe, side, published_at, issued_at, window_end, close, invalidation, target, state, waiting, result, decided_at, class, marks, reason, withdrawn, change, revisions) SELECT known_at, run, {}, signal_id, pair, timeframe, side, {}, '' FROM evaluation.followup"
         for bad, why in (("published_at + interval '4 hours', issued_at + interval '4 hours', window_end + interval '4 hours', close, invalidation, target, state, waiting, result, decided_at, class, '', '', withdrawn, change", "cannot change its publication"),
                          ("published_at, issued_at + interval '1 day', window_end, close, invalidation, target, state, waiting, result, decided_at, class, '', '', withdrawn, change", "cannot change its publication"),
                          ("published_at, issued_at, window_end + interval '1 day', close, invalidation, target, state, waiting, result, decided_at, class, '', '', withdrawn, change", "check constraint"),
@@ -295,7 +385,10 @@ class FollowUp(unittest.TestCase):
         self.signal()
         self.candles({3: 102})
         before = [self.sql(f"SELECT md5(string_agg(x::text, '|' ORDER BY x::text)) FROM market.{t} x") for t in ("candles", "signals", "runs")]
-        text, problems = followup.step(lambda: psycopg2.connect(DSN))
+        self.assertEqual(followup.step(lambda: psycopg2.connect(DSN)), ("follow-up: 0 changes", []))      # these candles are of the future: nothing of them is told today
+        real = followup.update
+        with mock.patch.object(followup, "update", lambda db: real(db, self.LATE)):
+            text, problems = followup.step(lambda: psycopg2.connect(DSN))
         self.assertEqual((text, problems), ("follow-up: 1 changes", []))
         with mock.patch.object(followup, "update", side_effect=RuntimeError("close 123.45")):
             text, problems = followup.step(lambda: psycopg2.connect(DSN))
@@ -422,9 +515,10 @@ class Publication(Opening):
         self.assertGreater(len(views), 8)
         for v in views:                                                # no view at all says its reason
             self.assertNotIn("another hour", str(self.sql(f"SELECT * FROM evaluation.{v}")), v)
-        for state in ("audited", "published"):
+        for state, wanted in (("audited", (b, None, None)), ("published", (b, a, "a close was read in another hour")), ("withdrawn", (b, None, None))):      # Codex's: and withdrawn afterwards
             store.move(self.db, a, state, "words of the owner")
-        self.assertEqual(self.sql("SELECT DISTINCT version, replaces, correction FROM evaluation.results_shown"), [(b, a, "a close was read in another hour")])
+            self.assertEqual(self.sql("SELECT DISTINCT version, replaces, correction FROM evaluation.results_shown"), [wanted])
+            self.assertEqual(self.sql("SELECT version, replaces, reason FROM evaluation.in_force"), [wanted])
 
     def test_what_is_stored_is_what_was_recorded(self):
         v, = store.load(self.db, self.root)

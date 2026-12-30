@@ -33,6 +33,7 @@ import volume as V
 from outcomes import LENGTH, WINDOW, Candle, expected, issuance, outcome
 
 UTC, DOCS = timezone.utc, gate.ROOT / gate.DOCS
+REAL_SERIES, gate.SERIES = gate.SERIES, frozenset({"AAAUSDT_4h", "AAAUSDT_1d", "BBBUSDT_4h", "BBBUSDT_1d"})      # those of the invented repository
 T = lambda s: datetime.fromisoformat(s).replace(tzinfo=UTC)  # noqa: E731
 LATE = T("2030-01-01")
 REAL_MARKET = snapshot.market                                        # each test of the lock puts another one in its place
@@ -315,8 +316,10 @@ class World(unittest.TestCase):
 
     @staticmethod
     def log(root, period, mark, words, date="2026-12-20"):
+        new = not (root / gate.LOG).exists()
         with open(root / gate.LOG, "a") as f:
-            f.write(f'| {date} | {gate.reference(period, mark)}. "{words}" | why | Owner |\n')
+            f.write("# Decisions\n\n" + "\n".join(gate.TABLE) + "\n" if new else "")
+            f.write(f'| {date} | {gate.decision(period, mark, words)} | why | Owner |\n')
 
     @staticmethod
     def git(root, *args):
@@ -343,7 +346,7 @@ class World(unittest.TestCase):
 
     def process(self, code):
         """The same, in another process, with the same invented database."""
-        code = f"import os, sys, evaluate, gate, snapshot, test_evaluation as t; snapshot.market = t.invented({str(self.source)!r}); root = {str(self.root)!r}\n{code}"
+        code = f"import os, sys, gate, evaluate, snapshot, test_evaluation as t; snapshot.market = t.invented({str(self.source)!r}); root = {str(self.root)!r}\n{code}"
         return subprocess.run([sys.executable, "-B", "-c", code], cwd=Path(__file__).parent, capture_output=True, text=True, env={**os.environ, "PYTHONHASHSEED": "7"})
 
     def again(self, **changes):
@@ -447,6 +450,93 @@ class Lock(World):
             self.edit(gate.AUDIT, date=date)
             self.closed("no favorable audit of ChatGPT")
 
+    def test_an_authorization_from_before_the_audit(self):
+        self.edit(gate.AUDIT, date="2026-12-21")
+        self.closed("from before the audit")
+
+    def test_only_a_row_that_authorizes_authorizes(self):
+        """Codex's: a refusal with the same words, the period and the registration somewhere in the row."""
+        log, good = self.root / gate.LOG, (self.root / gate.LOG).read_text()
+        given = json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"][0]
+        cell, words = gate.decision("development", given["registration_sha"], given["words"]), given["words"]
+        self.assertIn(cell, good)
+        for row in (f'I refuse the run: "{words}" is not true | {gate.reference("development", given["registration_sha"])} | Owner', f"NOT {cell} | why | Owner", f"{cell} But not yet | why | Owner", f"{cell.replace('AUTHORIZED', 'REFUSED')} | why | Owner", f"{cell} | why | Claude",
+                    f"{cell} | why | Owner | refused"):
+            log.write_text(good.replace(f"{cell} | why | Owner", row))
+            self.commit(self.root)
+            self.closed("the decision log has no row")
+        log.write_text(good)
+        self.commit(self.root)
+        gate.permit(self.root, "development")
+
+    def test_only_a_row_that_is_seen_in_the_table_authorizes(self):
+        """Codex's: the very row, inside a block of code or a comment."""
+        log = self.root / gate.LOG
+        good = log.read_text()
+        *_, row = good.rstrip("\n").split("\n")
+        head, table = "# Decisions\n\n", "\n".join(gate.TABLE) + "\n"
+        self.assertEqual(good, head + table + row + "\n")
+        empty = head + table + "| 2026-12-19 | Another | why | Owner |\n"
+        for text in (f"{empty}\n```\n{row}\n```\n", f"{empty}<!--\n{row}\n-->\n", f"{empty}\n{row}\n", f"{head}```\n{table}{row}\n```\n", f"{head}<!--\n{table}{row}\n-->\n", f"{head}~~~\n{table}{row}\n", f"{empty}    {row}\n", f"{empty}\n{table}{row}\n", f"{head}{row}\n",
+                     f"{empty}| 2026-12-19 | <!-- | why | Owner |\n{row}\n"):
+            log.write_text(text)
+            self.commit(self.root)
+            self.closed("the decision log has no row")
+        for before in ("<PRE>", "<div hidden>", "<!DOCTYPE x>", "text <span>", "</p>", "<?x", "<table><tr><td>"):       # Codex's: hidden, or as it is written
+            log.write_text(f"{head}{before}\n{table}{row}\n")
+            self.commit(self.root)
+            self.closed("the decision log has no row")
+        log.write_text(empty + row + "\n\nand more\n")
+        self.commit(self.root)
+        gate.permit(self.root, "development")
+        real = (gate.ROOT / gate.LOG).read_text()                       # the one of the project has its table there, and nothing hides it
+        self.assertGreater(len(gate.decisions(real)), 40)
+        self.assertTrue(all(len(c) >= 6 and gate.is_date(c[1]) for c in gate.decisions(real)))
+
+    def test_the_commit_of_a_run_is_the_one_that_was_looked_at(self):
+        """Codex's: HEAD is another one when the line is written, or cannot be known."""
+        good, real, asked = self.git(self.root, "rev-parse", "HEAD"), gate.git, []
+
+        def moves(root, *args):
+            if args[0] == "rev-parse":
+                asked.append(args)
+                return good.encode() if len(asked) == 1 else b"f" * 40
+            return real(root, *args)
+        with mock.patch.object(gate, "git", moves):
+            self.go()
+        self.assertEqual(([r["commit"] for r in gate.register(self.root)], len(asked)), ([good, good], 1))
+        for answer in (None, b"", b"main"):
+            with mock.patch.object(gate, "git", lambda root, *args: answer if args[0] == "rev-parse" else real(root, *args)):
+                self.closed("the commit of now cannot be known", lambda s: s.go(reproduce=True))
+        self.assertEqual(len(gate.register(self.root)), 2)
+
+    def test_the_audit_names_one_commit_and_it_has_what_was_audited(self):
+        """Codex's: a branch, that moves; and real commits of this history, one with another registration and one with other code."""
+        commit = json.loads((self.root / gate.AUDIT).read_text())["commit"]
+        for name in ("refs/heads/main", "HEAD", "main", commit[:12], commit.upper(), commit + " "):
+            self.edit(gate.AUDIT, commit=name)
+            self.closed("does not name one commit")
+        reg, code = self.root / gate.REGISTRATION, self.root / gate.CODE / "volume.py"
+        for path in (reg, code):
+            good = path.read_text()
+            path.write_text(good + "\n")
+            other = self.commit(self.root)
+            path.write_text(good)
+            self.edit(gate.AUDIT, commit=other)
+            self.closed("the audited commit does not have this registration and this code")
+        self.edit(gate.AUDIT, commit=commit)
+        gate.permit(self.root, "development")
+
+    def test_the_58_series_and_no_others(self):
+        """Codex's: a registration with a series less, and right in everything else."""
+        self.assertEqual((len(REAL_SERIES), REAL_SERIES), (58, frozenset(json.loads((DOCS / "V2_4_REGISTRATION.json").read_text())["snapshot"])))
+        marks = json.loads((self.root / gate.REGISTRATION).read_text())["snapshot"]
+        for other in ({k: v for k, v in marks.items() if k != "BBBUSDT_1d"}, marks | {"CCCUSDT_1d": "0" * 64}, {}):
+            self.again(snapshot=other)
+            given = json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"][0]
+            self.edit(gate.AUTHORIZATION, authorizations=[given | dict(snapshot_sha=snapshot.fingerprint(other))])
+            self.closed("does not have the 58 series")
+
     def test_an_altered_register_closes_the_permit_too(self):
         self.go()
         gate.permit(self.root, "development")
@@ -485,7 +575,9 @@ class Lock(World):
         db = mock.MagicMock(cursor=Query)
         with mock.patch.dict(sys.modules, load_market=mock.Mock(connect=lambda: db, source=mock.Mock(ASSETS=[("XMRUSDT", "perpetual")]))), REAL_MARKET() as read:
             self.assertEqual(read("XMRUSDT", "4h", LATE), {T("2024-01-01"): ((Decimal(1),) * 7, False)})
-        db.set_session.assert_called_once_with(readonly=True)
+            read("XMRUSDT", "1d", LATE)
+        db.set_session.assert_called_once_with(isolation_level="REPEATABLE READ", readonly=True)
+        self.assertEqual((db.commit.call_count, db.__exit__.call_count), (0, 0))        # Codex's: one picture for all the series, that nothing ends in the middle
         self.assertEqual(said[0][1], ("XMRUSDT", "perpetual", "4h", LATE))
         self.assertIn("trades", said[0][0])
 
@@ -511,18 +603,30 @@ class Lock(World):
         good = {n: (folder / n).read_text() for n in ("volume.py", "gate.py", "evaluate.py", "store.py")}
         changed = "import gate\nfrom pathlib import Path\nPath({0!r}).write_text(Path({0!r}).read_text() + 'x = 1\\n')\nimport store\nPath({0!r}).write_text(Path({0!r}).read_text()[:-6])\n".format(str(folder / "store.py"))
         back = "from pathlib import Path as _P\n_P(__file__).write_text((_P(__file__).parent / 'good.txt').read_text())\n"      # the file puts the good one in its place while it is executed
-        for name, code, wanted in (("volume.py", "import volume, gate", "volume.py is running from another place"), ("volume.py", "import gate, volume", None), ("store.py", changed, None), ("gate.py", "import gate", "gate.py is not the code that is running")):
+        for name, code, wanted in (("volume.py", "import volume, gate", "volume.py is running from another place"), ("volume.py", "import gate, volume", None), ("store.py", changed, None), ("gate.py", "import gate", "")):
             (folder / "good.txt").write_text(good[name])
             (folder / name).write_text(good[name] if code == changed else back + good[name])
             r = subprocess.run([sys.executable, "-B", "-c", f"{code}\nimport gate\nprint(gate.running() == {{n: gate.sha((gate.HERE / n).read_bytes()) for n in gate.PRODUCT}})"], cwd=folder, capture_output=True, text=True)
             with self.subTest(name + ": " + code[:20]):
-                if wanted:
+                if name == "gate.py":                                  # the copy that Python read is thrown away: the one that stays is of the bytes that have the fingerprint
+                    self.assertEqual((r.stdout, r.stderr), ("True\n", ""))
+                elif wanted:
                     self.assertIn(wanted, r.stderr)
                 else:
                     self.assertEqual(r.stdout, "False\n", r.stderr)       # it says the fingerprint of what was executed, that is not the one on disk
             (folder / name).write_text(good[name])
-        r = subprocess.run([sys.executable, "-B", "-c", "import evaluate, gate; print(gate.running() == {n: gate.sha((gate.HERE / n).read_bytes()) for n in gate.PRODUCT})"], cwd=folder, capture_output=True, text=True)
+        r = subprocess.run([sys.executable, "-B", "-c", "import gate, evaluate; print(gate.running() == {n: gate.sha((gate.HERE / n).read_bytes()) for n in gate.PRODUCT})"], cwd=folder, capture_output=True, text=True)
         self.assertEqual((r.stdout, r.stderr), ("True\n", ""))
+        for n in ("gate.py", "evaluate.py"):                            # Codex's: only a comment is other when Python reads it, and the file is put back
+            (folder / "good.txt").write_text(good[n])
+            (folder / n).write_text("# a comment\n" + good[n])
+        text = "import gate, sys\nfrom pathlib import Path\nfor n in ('gate.py', 'evaluate.py'):\n    assert gate.LOADED.get(n, ('',))[0] in ('', gate.sha((gate.HERE / n).read_bytes()))\n    (gate.HERE / n).write_text((gate.HERE / n).read_text()[12:])\nimport evaluate\nprint([gate.running()[n] == gate.sha((gate.HERE / n).read_bytes()) for n in ('gate.py', 'evaluate.py')])"
+        r = subprocess.run([sys.executable, "-B", "-c", text], cwd=folder, capture_output=True, text=True)
+        self.assertEqual((r.stdout, r.stderr), ("[False, True]\n", ""))      # each one says what was executed
+        r = subprocess.run([sys.executable, "-B", "evaluate.py", "status"], cwd=folder, capture_output=True, text=True)
+        self.assertEqual((r.stdout.count("closed."), r.stderr), (2, ""))
+        r = subprocess.run([sys.executable, "-B", "-c", "import evaluate, gate; gate.running()"], cwd=folder, capture_output=True, text=True)
+        self.assertIn("evaluate.py is running from another place, or was loaded before the lock", r.stderr)
 
     def test_the_reference_that_is_executed_is_the_one_that_was_looked_at(self):
         path, real = self.root / cases.REFERENCE, Path.read_bytes
@@ -544,8 +648,8 @@ class Lock(World):
         for f in (gate.RUNS, gate.HEAD):
             (self.root / f).unlink()
         between = [c for c in cases.read(good, gate.sha(good)) if c["period"] == "between periods"]
-        for text in (good.splitlines(keepends=True)[0], cases.write(between), good):
-            path.write_text(text)
+        for text in (good.splitlines(keepends=True)[0], cases.write(between), good.replace("\n", "\r\n"), good):       # and with only another end of line
+            path.write_bytes(text.encode())
             if text == good:
                 self.assertEqual((self.go(), self.go(reproduce=True)), (first, first))
                 continue
@@ -592,7 +696,7 @@ class Lock(World):
         folder.mkdir()
         for f in self.source.glob("*.csv"):
             lines, step = f.read_text().splitlines(keepends=True), LENGTH[f.stem.rsplit("_", 1)[1]]
-            (folder / f.name).write_text("".join(lines[:1] + [x for x in lines[1:] if snapshot.when(x) + step <= cut]))
+            (folder / f.name).write_text("".join(lines[:1] + [x for x in lines[1:] if snapshot.when(x[:16]) + step <= cut]))
         rows = [c for c in self.material()[1] if c["published"] <= cut]
         text, prints = cases.write(rows), snapshot.prints(folder)
         snap, given = snapshot.Snapshot(folder, prints, text), gate.Permit(gate._KEY, "development", {}, None, prints, gate.sha(text))
@@ -653,6 +757,8 @@ class Lock(World):
         given.allows(*mine, P, limit)
         self.closed("not of the period", lambda s: given.allows(*mine, P, limit + timedelta(seconds=1)))
         self.closed("not of the period", lambda s: given.allows(*mine[:2], "2026", P, limit))
+        given.allows(*mine, T("2017-01-01"), T("2017-01-01") + WINDOW)      # and the other end: the whole door, with one case one second before
+        self.closed("not of the period", lambda s: given.allows(*mine, T("2017-01-01") - timedelta(seconds=1), T("2017-01-01") - timedelta(seconds=1) + WINDOW))
         late = gate.Permit(gate._KEY, "2026", {}, None, {}, "")
         A, Z, second_ = T("2026-01-01"), T("2027-01-01"), timedelta(seconds=1)
         late.allows(late.snapshot_sha, "", "2026", A, A + WINDOW)
@@ -661,6 +767,21 @@ class Lock(World):
             self.closed("not of the period", lambda s, x=x, y=y: late.allows(late.snapshot_sha, "", "2026", x, y))
         for k in ("period", "snapshot_sha", "cases_sha", "_key"):
             self.closed("cannot be changed", lambda s, k=k: setattr(given, k, "2026"))
+
+    def test_a_moment_is_never_cut(self):
+        """Codex's: one second outside the period in the list, and one second away in a candle."""
+        for text in ("2025-12-27 00:00:01", "2025-12-27 00:00:00", "2025-12-27T00:00", "2025-12-27", "2025-12-27 00:00 ", "2025-13-27 00:00", "", None):
+            self.closed("a moment", lambda s, x=text: snapshot.when(x))
+        rows, folder = (self.root / evaluate.LEVELS).read_text(), self.root / snapshot.FOLDER["development"]
+        first = next(c for c in cases.read(rows, gate.sha(rows)) if c["period"] == "development")
+        for name in ("opens", "published"):
+            other = rows.replace(f"{first[name]:%Y-%m-%d %H:%M}", f"{first[name]:%Y-%m-%d %H:%M}:01", 1)
+            self.assertNotEqual(other, rows)
+            self.closed("a moment", lambda s, x=other: cases.read(x, gate.sha(x)))
+        f = next(folder.glob("*4h.csv"))
+        files = {f.stem: f.read_bytes().replace(b"00:00,", b"00:00:01,", 1)}
+        with snapshot.market() as read:
+            self.closed("a moment", lambda s: snapshot.differences(files, read))
 
     def test_a_valid_permit_does_not_open_other_candles_nor_another_list(self):
         """The counterexample of ChatGPT: everything of the permit is right, and what it is used on was never registered."""
@@ -725,6 +846,22 @@ class Register(World):
             with self.subTest(name):
                 (self.root / gate.HEAD).unlink() if text is None else (self.root / gate.HEAD).write_text(text)
                 self.closed("", lambda s: gate.register(s.root))
+
+    def test_another_end_of_line_is_another_register(self):
+        """Codex's: the same text with other bytes, committed or not."""
+        self.go()
+        path = self.root / gate.RUNS
+        good = path.read_bytes()
+        for kept in (False, True):
+            if kept:
+                self.commit(self.root)
+            for data in (good.replace(b"\n", b"\r\n"), good.replace(b"\n", b"\r\n", 1), good[:-1] + b"\r\n", good + b"\r\n", good.replace(b"\n", b"\r")):
+                path.write_bytes(data)
+                self.closed("register", lambda s: gate.register(s.root))
+                self.closed("", lambda s: s.go(reproduce=True))
+                self.assertEqual(path.read_bytes(), data)
+            path.write_bytes(good)
+            self.assertEqual(len(gate.register(self.root)), 2)
 
     def test_what_is_committed_has_to_be_its_beginning(self):
         self.go()
@@ -942,6 +1079,10 @@ class Corrections(World):
 class Opening(World):
     def setUp(self):
         super().setUp()
+        clock = mock.patch.object(gate, "datetime", wraps=datetime)
+        self.clock = clock.start()
+        self.addCleanup(clock.stop)
+        self.clock.now.side_effect = lambda tz=None: T("2026-12-22T18:00")
         self.go()
         folder = self.root / snapshot.FOLDER["2026"]
         shutil.copytree(self.root / snapshot.FOLDER["development"], folder)
@@ -951,30 +1092,27 @@ class Opening(World):
                 more.append(f"{t:%Y-%m-%d %H:%M},50,50,50,50,1,60000000,1\n")
                 t += step
             f.write_text(f.read_text() + "".join(more))
-        self.authorize("I open the year 2026, once.")
-        clock = mock.patch.object(gate, "datetime", wraps=datetime)
-        self.clock = clock.start()
         self.clock.now.side_effect = lambda tz=None: T("2027-01-10")
-        self.addCleanup(clock.stop)
+        self.authorize("I open the year 2026, once.")
 
-    def authorize(self, words):
+    def authorize(self, words, date="2027-01-05"):
         """Opening and authorization of the second snapshot as it is now, right in all but in what the snapshot is."""
         folder, mark = self.root / snapshot.FOLDER["2026"], gate.sha((self.root / gate.REGISTRATION).read_bytes())
         levels = getattr(self, "levels", evaluate.LEVELS)
         text = (self.root / levels).read_text()
         prints = snapshot.prints(folder)
-        self.log(self.root, "2026", mark, words)
+        self.log(self.root, "2026", mark, words, date)
         self.market(folder)
         given = [a for a in json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"] if a["period"] == "development"]
-        (self.root / gate.AUTHORIZATION).write_text(gate.dump(dict(authorizations=given + [given[0] | dict(period="2026", words=words, snapshot_sha=snapshot.fingerprint(prints), cases_sha=gate.sha(text))])))
+        (self.root / gate.AUTHORIZATION).write_text(gate.dump(dict(authorizations=given + [given[0] | dict(period="2026", date=date, words=words, snapshot_sha=snapshot.fingerprint(prints), cases_sha=gate.sha(text))])))
         (self.root / gate.OPENING).write_text(gate.dump(dict(registration_sha=mark, development_result_sha=gate.sha(self.file().read_bytes()), development_audit_sha=self.judge(), snapshot=prints, snapshot_sha=snapshot.fingerprint(prints),
-                                                             cases_sha=gate.sha(text), levels=levels, words=words, date="2026-12-20", code_sha=gate.sha(gate.dump(gate.code(self.root))))))
+                                                             cases_sha=gate.sha(text), levels=levels, words=words, date=date, code_sha=gate.sha(gate.dump(gate.code(self.root))))))
         self.commit(self.root)
 
     def judge(self, **changes):
         """The audit of development, and its fingerprint in the opening."""
         done = gate.sha(self.file().read_bytes())
-        (self.root / gate.DEVELOPMENT_AUDIT).write_text(gate.dump(dict(auditor="ChatGPT", verdict="Verified", date="2026-12-21", registration_sha=gate.sha((self.root / gate.REGISTRATION).read_bytes()), development_result_sha=done) | changes))
+        (self.root / gate.DEVELOPMENT_AUDIT).write_text(gate.dump(dict(auditor="ChatGPT", verdict="Verified", date="2026-12-23", registration_sha=gate.sha((self.root / gate.REGISTRATION).read_bytes()), development_result_sha=done) | changes))
         return gate.sha((self.root / gate.DEVELOPMENT_AUDIT).read_bytes())
 
     def test_the_audit_of_development_is_a_record_of_that_result(self):
@@ -989,6 +1127,17 @@ class Opening(World):
         (self.root / gate.DEVELOPMENT_AUDIT).unlink()
         self.commit(self.root)
         self.closed("is not committed", lambda s: gate.permit(s.root, "2026"))
+
+    def test_the_steps_have_their_order(self):
+        """Codex's: an opening from before the audit of development, and from before the second snapshot could be there."""
+        self.edit(gate.OPENING, development_audit_sha=self.judge(date="2026-12-22"))      # the same day of the result
+        gate.permit(self.root, "2026")
+        for date in ("2026-12-21", "2027-01-06"):
+            self.edit(gate.OPENING, development_audit_sha=self.judge(date=date))
+            self.closed("not in this order", lambda s: gate.permit(s.root, "2026"))
+        for n, (date, wanted) in enumerate((("2026-12-22", "not in this order"), ("2026-12-31", "before the end of 2026"), ("2027-01-01", None))):
+            self.authorize(f"I open the year 2026, another day, {n}.", date)
+            self.closed(wanted, lambda s: gate.permit(s.root, "2026")) if wanted else gate.permit(self.root, "2026")
 
     def test_a_short_snapshot_stops_it_without_any_case_of_2026(self):
         """Codex's: no window is asked for, and it could give an empty result."""

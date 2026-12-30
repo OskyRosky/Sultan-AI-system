@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.49
+- Document revision: 0.51
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -402,6 +402,8 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.51 | 2026-12-29 | Round 22, by Codex: no criterion changes its verdict; the views of the results of V2.4 Verified. Its findings corrected in the evaluator and in the code of V2.4; the moment of a load is told as a limit, measured. Registration made again without outcomes. |
+| 0.50 | 2026-12-29 | Round 21, by Codex: the proposal for criterion 6 of V2.3 is right; the criterion is written as Verified when it is put in place. Its other findings corrected in the evaluator, in the proposal for the engine and in the code of V2.4; registration made again without outcomes. |
 | 0.49 | 2026-12-29 | Round 20, by Codex: criterion 6 of V2.4 Verified, with the simulation made again by itself. Its findings corrected in the evaluator, in the proposal for the engine and in the code of V2.4; registration made again without outcomes. The proposal has now also what criterion 6 of V2.3 and the follow-up of V2.4 need. |
 | 0.48 | 2026-12-29 | Round 19, by Codex: no criterion changes its verdict; criterion 6 of V2.3 Rejected again, and 1 and 6 of V2.4 not verified. Four of the ten points of the registration of V2.4 Verified. Its findings corrected in the evaluator, in the proposal for the engine and in the code of V2.4; registration made again without outcomes. The auditor has now a Python that repeats the simulation. |
 | 0.47 | 2026-12-29 | Round 18, by Codex: criteria 3 and 14 of V2.3 and 3 of V2.4 Verified. Its findings corrected in the evaluator, in the tests and in the code of V2.4; registration, cases and simulation made again without outcomes. A second gap of the signal engine, on corrections in a row, goes in the same proposal, that waits for the owner. |

@@ -70,10 +70,11 @@ def from_zero(db):
 
 
 def doubts(db):
-    """What is out of date at this moment, in sentences."""
-    out = [f"{p} {tf}: {reason}" for p, tf, reason in ask(db, "SELECT pair, timeframe, reason FROM market.signals_now WHERE state = 'no definitive reading' ORDER BY 1, 2")]
-    out += [f"{p} {tf}: its last candle is not the last one that closed" for p, tf in ask(db, "SELECT pair, timeframe FROM market.signals_now WHERE state <> 'no definitive reading' AND NOT up_to_date ORDER BY 1, 2")]
-    return out + [f"{n} {o} signals of {p} {tf} are not fully verified" for o, p, tf, n in ask(db, "SELECT origin, pair, timeframe, count(*) FROM market.signals_today WHERE verification <> 'verified' GROUP BY 1, 2, 3 ORDER BY 1, 2, 3")]
+    """What is out of date at this moment: (pair, timeframe, sentence)."""
+    out = [(p, tf, reason) for p, tf, reason in ask(db, "SELECT pair, timeframe, reason FROM market.signals_now WHERE state = 'no definitive reading' ORDER BY 1, 2")]
+    out += [(p, tf, "its last candle is not the last one that closed") for p, tf in ask(db, "SELECT pair, timeframe FROM market.signals_now WHERE state <> 'no definitive reading' AND NOT up_to_date ORDER BY 1, 2")]
+    out += [(p, tf, f"{n} {o} signals are not fully verified") for o, p, tf, n in ask(db, "SELECT origin, pair, timeframe, count(*) FROM market.signals_today WHERE verification <> 'verified' GROUP BY 1, 2, 3 ORDER BY 1, 2, 3")]
+    return [(p, tf, f"{p} {tf}: {text}") for p, tf, text in out]
 
 
 def installed():
@@ -86,7 +87,7 @@ def installed():
     for x in (file, mine):                                                 # all the rest of it, the Python of the project included, that is the one running this
         x.pop("StartCalendarInterval", None)
     said = subprocess.run(["launchctl", "print", f"gui/{os.getuid()}/{NAME}"], capture_output=True, text=True, timeout=20).stdout
-    alike = file == mine and same_job(said, mine)
+    alike = file == mine and same_job(said, mine) and re.findall(r"^\tpath = (.+)$", said, re.M) == [str(PLIST)]      # loaded from this very file
     return dict(times=times, since=datetime.fromtimestamp(PLIST.stat().st_mtime, timezone.utc), loaded=loaded(said), alike=alike, runs=next((int(n) for n in re.findall(r"^\s*runs = (\d+)$", said, re.M)), None))
 
 
@@ -100,8 +101,27 @@ def same_job(text, plist):
     """Whether what launchd has loaded, in the words of `launchctl print`, is the job of this plist: program, arguments, folder and log."""
     says = lambda k: re.findall(rf"^\t{k} = (.+)$", text, re.M)  # noqa: E731
     arguments = [[x.strip() for x in block.strip("\n").split("\n")] for block in re.findall(r"^\targuments = \{\n(.*?)^\t\}", text, re.M | re.S)]
-    return (arguments, says("program"), says("working directory"), says("stdout path"), says("stderr path")) == \
+    return only_by_the_calendar(text, plist) and (arguments, says("program"), says("working directory"), says("stdout path"), says("stderr path")) == \
         ([plist["ProgramArguments"]], [plist["ProgramArguments"][0]], [plist["WorkingDirectory"]], [plist["StandardOutPath"]], [plist["StandardErrorPath"]])
+
+
+# All that `launchctl print` says of this job, at rest and while it works. Of what is not here nobody has looked at what it does, so the job is not accepted with it.
+KEYS = set("""active count|path|type|state|program|arguments|working directory|stdout path|stderr path|inherited environment|default environment|environment|domain|asid|minimum runtime|exit timeout|runs|last exit code
+last exit reason|last terminating signal|event triggers|event channels|resource coalition|jetsam coalition|spawn type|jetsam priority|jetsam memory limit (active)|jetsam memory limit (inactive)|jetsamproperties category
+jetsam thread limit|cpumon|properties|pid|immediate reason|forks|execs|initialized|trampolined|started suspended|proxy started suspended|checked allocations|checked allocations reason|checked allocations flags|job state
+exponential throttling grace limit|base minimum runtime""".replace("\n", "|").split("|"))
+PROPERTIES = {"runatload", "inferred program", "system service", "managed LWCR", "has LWCR", "tle system", "exponential throttling", "partial import"}
+VARIABLES = {"environment": {"OSLogRateLimit", "XPC_SERVICE_NAME"}, "default environment": {"PATH"}, "inherited environment": {"SSH_AUTH_SOCK"}}
+
+
+def only_by_the_calendar(text, plist):
+    """Whether what is loaded has nothing else: neither another thing that starts it, like an interval, a file, a port or an event, nor another way of running, like a variable."""
+    streams, keys = re.findall(r"^\s*stream = (.+)$", text, re.M), re.findall(r"^\t([^\s=][^=\n]*?) = ", text, re.M)
+    said = {x.strip() for x in " | ".join(re.findall(r"^\tproperties = (.+)$", text, re.M)).split("|")}
+    around = {k: {x.split(" => ")[0].strip() for x in block.strip("\n").split("\n")} for k, block in re.findall(r"^\t((?:inherited |default )?environment) = \{\n(.*?)^\t\}", text, re.M | re.S)}
+    return (set(keys) <= KEYS and len(keys) == len(set(keys)) and said <= PROPERTIES and ("runatload" in said) == bool(plist.get("RunAtLoad")) and "\tminimum runtime = 10\n" in text
+            and set(streams) == {"com.apple.launchd.calendarinterval"} and len(streams) == len(re.findall(r"descriptor = \{", text)) and not re.search(r"keepalive = (?!0$)", text, re.M)
+            and set(around) == set(VARIABLES) and all(around[k] <= VARIABLES[k] for k in around) and "PATH => /usr/bin:/bin:/usr/sbin:/sbin\n" in text)
 
 
 def loaded(text):
@@ -126,16 +146,16 @@ def boots(text, now, what="reboot"):
 
 
 def as_it_was(rows):
-    """({candle: second read}, {corrected candle: second read of its new values}), as they were when the window ended.
+    """({candle: second read}, {corrected candle: (second read of its new values, first correction, last one)}), as they were when the window ended.
 
-    rows: (pair, timeframe, opening, second read of the values of now, the first one ever, corrected before the end, corrected later). A correction
+    rows: (pair, timeframe, opening, second read of the values of now, the first one ever, first and last correction before the end, corrected later). A correction
     after the end changes nothing of the window, with its second read or still without it. One corrected before and again after is given without its
     second read, because the one of the values in between is not kept: it fails."""
     final, again = {}, {}
-    for pair, tf, t, confirmed, first, before, later in rows:
+    for pair, tf, t, confirmed, first, before, last, later in rows:
         final[pair, tf, t] = None if before and later else first if later or confirmed is not None else None
         if before and not later and confirmed is not None:
-            again[pair, tf, t] = confirmed
+            again[pair, tf, t] = confirmed, before, last
     return final, again
 
 
@@ -145,16 +165,20 @@ def gather(db, start):
     runs = [dict(zip(names, r)) for r in ask(db, "SELECT run_id, job, for_run, started_at, finished_at, status, boot_at FROM market.runs WHERE job IN ('update', 'signals') "
                                                  "AND started_at > %s - interval '1 day' ORDER BY 1", start)]
     work = [dict(zip(("run_id", "pair", "tf", "read", "after", "through"), r)) for r in ask(db, "SELECT run_id, pair, timeframe, read, after_open, through FROM market.signal_work")]
-    corrected = "EXISTS (SELECT 1 FROM market.candle_changes x WHERE (x.pair, x.market, x.timeframe, x.open_time) = (c.pair, c.market, c.timeframe, c.open_time) AND x.replaced_at {} %s)"
+    # When a correction could be seen. The engine of now keeps only when its load began, some seconds before; with the correction proposed for it, candle_loads has it
+    kept = ask(db, "SELECT to_regclass('market.candle_loads') IS NOT NULL")[0][0]
+    seen, loads = ("COALESCE(l.visible_at, x.replaced_at)", "LEFT JOIN market.candle_loads l ON (l.run_id, l.saved_at) = (x.replaced_by, x.replaced_at)") if kept else ("x.replaced_at", "")
+    corrected = f"FROM market.candle_changes x {loads} WHERE (x.pair, x.market, x.timeframe, x.open_time) = (c.pair, c.market, c.timeframe, c.open_time) AND {seen}"
     end = start + validation.WINDOW
-    rows = ask(db, f"SELECT c.pair, c.timeframe, c.open_time, c.confirmed_at, c.first_confirmed_at, {corrected.format('<=')}, {corrected.format('>')} FROM market.candles c "
-                   "WHERE c.open_time > %s - interval '3 days'", end, end, start)
+    rows = ask(db, f"SELECT c.pair, c.timeframe, c.open_time, c.confirmed_at, c.first_confirmed_at, (SELECT min({seen}) {corrected} <= %s), (SELECT max({seen}) {corrected} <= %s), EXISTS (SELECT 1 {corrected} > %s) FROM market.candles c "
+                   "WHERE c.open_time > %s - interval '3 days'", end, end, end, start)
     final, again = as_it_was(rows)
-    others = {r[0] for r in rows if r[6]}                                  # corrected after the end: what is waiting now for that is not of the window
+    touched = {(r[0], tf) for r in rows if r[7] for tf in ((r[1],) if r[1] == "4h" else ("4h", "1d"))}      # a daily candle is also of the context and of the volume of 4h
+    said_now = doubts(db)
     live = ask(db, "SELECT pair, timeframe, side, open_time, run_id FROM market.signals WHERE origin = 'live' AND position('after a correction' IN warnings) = 0")
     text = LOG.read_text(encoding="utf-8", errors="replace") if LOG.is_file() else ""
     said = subprocess.run(["last", "reboot", "shutdown"], capture_output=True, text=True, timeout=20, env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"}).stdout
-    return dict(start=start, runs=runs, work=work, candles=final, live=live, doubts=[d for d in doubts(db) if not any(p in d for p in others)], attempts=validation.log_attempts(text), installed=installed(),
+    return dict(start=start, runs=runs, work=work, candles=final, live=live, doubts=[x for p, tf, x in said_now if (p, tf) not in touched], held=[x for p, tf, x in said_now if (p, tf) in touched], attempts=validation.log_attempts(text), installed=installed(),
                 boots=boots(said, datetime.now(validation.HERE)), offs=boots(said, datetime.now(validation.HERE), "shutdown"), again=again)
 
 
@@ -337,6 +361,9 @@ First run, where the window starts:
 Problems: {"none" if not problems else ""}
 {chr(10).join(f"- {p}" for p in problems)}
 
+Waiting, in a series that Binance corrected after the window; there is no PASSED while there is any: {"none" if not facts["held"] else ""}
+{chr(10).join(f"- {p}" for p in facts["held"])}
+
 {table(["Run", "Started, UTC", "Scheduled for, Costa Rica", "Download", "Run of its signals", "Signals", "Candles treated"], listed)}
 
 ## Criteria 3 and 6: the record
@@ -382,6 +409,8 @@ of the live decisions published in this window, {sum(mine.values())}, and the li
     print(f"48 hours: {verdict}. {facts['due']} runs due, {len(facts['good'])} good; {facts['candles']} candles, {facts['treated']} treated. Ends {facts['end'].astimezone(validation.HERE):%Y-%m-%d %H:%M} Costa Rica.")
     for p in problems:
         print("PROBLEM:", p)
+    for p in facts["held"]:
+        print("WAITING, corrected after the window:", p)
     print("RESULT:", "FAILED" if verdict == "FAILED" or not all(ok.values()) else "OK" if verdict == "PASSED" else "NOT COMPLETE, NOTHING WRONG SO FAR")
     return 0 if verdict == "PASSED" and all(ok.values()) else 1
 

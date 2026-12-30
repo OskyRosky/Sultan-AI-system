@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS evaluation.followup (
     state TEXT NOT NULL CHECK (state IN ('open', 'excluded', 'complete')), waiting BOOLEAN NOT NULL,                -- open with its window ended
     result TEXT CHECK (result IN ('hit', 'miss', 'unresolved')), decided_at TIMESTAMPTZ, class TEXT CHECK (class IN ('on time', 'delayed', 'decided before it was issued')),
     revised_result TEXT CHECK (revised_result IN ('hit', 'miss', 'unresolved')),
+    revisions TEXT NOT NULL,                                                                                       -- each revision that was issued with other levels, with its moment and its own outcome
     withdrawn BOOLEAN NOT NULL,                                                                                    -- now. A reinstated one is not
     marks TEXT NOT NULL,                                                                                           -- each withdrawal, revision and reinstatement, with its moment
     reason TEXT NOT NULL,                                                                                          -- why it waits or is excluded
@@ -123,8 +124,8 @@ WITH last AS (
                      WHERE EXISTS (SELECT 1 FROM evaluation.publication p WHERE p.version = x.version AND p.state = 'published') ORDER BY x.period, x.version DESC) v
     WHERE (SELECT p.state FROM evaluation.publication p WHERE p.version = v.version ORDER BY p.n DESC LIMIT 1) = 'published')
 SELECT l.version, l.period, l.rule, l.first_moment, l.last_moment, l.run, l.commit, l.registration_sha, l.code_sha, l.snapshot_sha, l.cases_sha, l.result_sha, l.calculated_at,
-       CASE WHEN w.seen THEN l.replaces END AS replaces, CASE WHEN w.seen THEN l.reason END AS reason, l.left_out_cases, l.left_out_issued, l.loaded_at      -- what it corrects is told only if that was published some day
-FROM last l CROSS JOIN LATERAL (SELECT EXISTS (SELECT 1 FROM evaluation.publication p WHERE p.version = l.replaces AND p.state = 'published') AS seen) w
+       CASE WHEN w.seen THEN l.replaces END AS replaces, CASE WHEN w.seen THEN l.reason END AS reason, l.left_out_cases, l.left_out_issued, l.loaded_at      -- what it corrects is told only while that is published too
+FROM last l CROSS JOIN LATERAL (SELECT (SELECT p.state FROM evaluation.publication p WHERE p.version = l.replaces ORDER BY p.n DESC LIMIT 1) IS NOT DISTINCT FROM 'published' AS seen) w
 WHERE l.period = 'development' OR EXISTS (SELECT 1 FROM evaluation.readings r JOIN last d ON d.version = r.development_version AND d.period = 'development' WHERE r.reserve_version = l.version);
 
 CREATE OR REPLACE VIEW evaluation.results_shown AS

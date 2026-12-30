@@ -3,13 +3,13 @@
 It reads the signals and the candles, and writes only in evaluation.followup, one row each time that something changes. It changes nothing
 of `market`, and a failure here is only of this step. The window is always counted from the close of the candle of the signal.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from outcomes import LENGTH, WINDOW, Candle, expected, issuance, outcome
 
 START = datetime(2027, 1, 1, tzinfo=timezone.utc)
 LOCK = 20270101
-KEPT = ("state", "waiting", "result", "decided_at", "class", "revised_result", "withdrawn", "marks", "reason")
+KEPT = ("state", "waiting", "result", "decided_at", "class", "revised_result", "revisions", "withdrawn", "marks", "reason")
 
 # Each live signal with its history: first the decision, then its events
 HISTORY = """
@@ -41,6 +41,7 @@ def follow(history, candles, now, corrected=()):
     last = [h for h in history if h["state"] == "issued"][-1]          # the last levels that were issued: a withdrawal by silence brings others, that never were
     levels = lambda h: (h["close"], h["invalidation"], h["target"])  # noqa: E731
     marks, reasons = [], []
+    revisions = [f"{h['decided_at']:%Y-%m-%d %H:%M:%S}: {judge(h).result or judge(h).state}" for h in history[history.index(first) + 1:] if h["kind"] == "revised" and h["state"] == "issued" or h["kind"] == "reinstated" and levels(h) != levels(first)]
     for h in history[history.index(first) + 1:]:
         if h["kind"] in ("withdrawn", "revised", "reinstated"):
             when = "" if h["kind"] != "withdrawn" else ", not decided yet" if got.decided is None else ", before it was decided" if h["decided_at"] < got.decided else ", after it was decided"
@@ -52,7 +53,7 @@ def follow(history, candles, now, corrected=()):
         reasons.append("missing: " + ", ".join(f"{t:%Y-%m-%d %H:%M}" for t in wanted if t not in candles))
     return dict(signal_id=first["signal_id"], rule=first["rule"], pair=first["pair"], timeframe=tf, side=side, published_at=P, issued_at=first["decided_at"], window_end=end, close=first["close"], invalidation=first["invalidation"], target=first["target"], state=got.state,
                 waiting=got.state == "open" and now >= end, result=got.result, decided_at=got.decided, **{"class": issuance(P, first["decided_at"], got.decided) if got.result else None},
-                revised_result=judge(last).result if levels(last) != levels(first) else None, withdrawn=history[-1]["state"] != "issued", marks="; ".join(marks), reason="; ".join(reasons))
+                revised_result=judge(last).result if levels(last) != levels(first) else None, revisions="; ".join(revisions), withdrawn=history[-1]["state"] != "issued", marks="; ".join(marks), reason="; ".join(reasons))
 
 
 def changed(before, row, corrected):
@@ -82,10 +83,26 @@ def as_of(moment, current, former):
 
 def update(db, now=None):
     """Follows all of them. Returns how many rows were added. With several corrections since the last time, what each one replaced is told first, in its order."""
-    now, added = now or datetime.now(timezone.utc), 0
     with db, db.cursor() as q:
         q.execute("SET LOCAL statement_timeout = '30s'")
-        q.execute("SELECT pg_advisory_xact_lock(%s)", (LOCK,))
+        q.execute("SELECT pg_advisory_lock(%s)", (LOCK,))               # before the picture is taken: who waited sees what the other one wrote
+    try:
+        return follow_all(db, now)
+    finally:
+        with db, db.cursor() as q:
+            q.execute("SELECT pg_advisory_unlock(%s)", (LOCK,))
+
+
+def follow_all(db, now):
+    """One picture of the data for everything, and nothing of it from after `now`: neither a candle, nor its second read, a correction or a decision."""
+    added = 0
+    with db, db.cursor() as q:
+        q.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        q.execute("SET LOCAL statement_timeout = '30s'")
+        if now is None:                                            # now, and the picture, both between two loads of candles: none is halfway, seen by some and not by others
+            q.execute("LOCK TABLE market.candle_loads IN SHARE MODE")
+            q.execute("SELECT clock_timestamp()")
+            now = utc(q.fetchone()[0])
         q.execute(HISTORY, (START,))
         names, signals = [c[0] for c in q.description], {}
         for r in q.fetchall():
@@ -101,16 +118,19 @@ def update(db, now=None):
             h = history[0]
             series = (h["pair"], h["market"], h["timeframe"])
             window = (*series, h["published_at"], h["published_at"] + WINDOW)
-            q.execute("SELECT open_time, close, saved_at, confirmed_at FROM market.candles WHERE (pair, market, timeframe) = (%s, %s, %s) AND open_time >= %s AND open_time < %s", window)
+            # saved and replaced: when that load could be seen, that candle_loads keeps, and not when it began
+            q.execute("SELECT c.open_time, c.close, COALESCE(l.visible_at, c.saved_at), c.confirmed_at FROM market.candles c LEFT JOIN market.candle_loads l ON (l.run_id, l.saved_at) = (c.run_id, c.saved_at) "
+                      "WHERE (c.pair, c.market, c.timeframe) = (%s, %s, %s) AND c.open_time >= %s AND c.open_time < %s", window)
             current = [(utc(t), float(c), utc(saved), utc(confirmed)) for t, c, saved, confirmed in q.fetchall()]
-            q.execute("SELECT c.open_time, c.close, c.saved_at, c.replaced_at, c.confirmed_at FROM market.candle_changes c WHERE (c.pair, c.market, c.timeframe) = (%s, %s, %s) AND c.open_time >= %s AND c.open_time < %s ORDER BY 4, 1", window)
+            q.execute("SELECT c.open_time, c.close, COALESCE(l.visible_at, c.saved_at), COALESCE(n.visible_at, c.replaced_at), c.confirmed_at FROM market.candle_changes c "
+                      "LEFT JOIN market.candle_loads l ON (l.run_id, l.saved_at) = (c.run_id, c.saved_at) LEFT JOIN market.candle_loads n ON (n.run_id, n.saved_at) = (c.replaced_by, c.replaced_at) WHERE (c.pair, c.market, c.timeframe) = (%s, %s, %s) AND c.open_time >= %s AND c.open_time < %s ORDER BY 4, 1", window)
             former = [(utc(t), float(c), utc(saved), utc(at), utc(confirmed)) for t, c, saved, at, confirmed in q.fetchall()]
-            corrected = [(t, at) for t, _, _, at, _ in former]
-            for moment in [*sorted({at for _, at in corrected if told.get(s, h["published_at"]) < at < now}), None]:       # just before each correction, and now
-                at = moment or now
-                there = as_of(moment, current, former) if moment else {t: (c, f is not None) for t, c, _, f in current}
-                seen = [x for x in corrected if not moment or x[1] < moment]
-                row = follow([x for x in history if not moment or x["decided_at"] < moment], there, at, seen)
+            corrected, last = [(t, at) for t, _, _, at, _ in former], now + timedelta(microseconds=1)
+            if told.get(s, now) > now:                             # something later is known already: nothing older is written over it
+                continue
+            for moment in [*sorted({at for _, at in corrected if told.get(s, h["published_at"]) < at <= now}), last]:       # just before each correction, and now
+                at, seen = moment - timedelta(microseconds=1), [x for x in corrected if x[1] < moment]      # the clock, the candles and the decisions, all of this very instant
+                row = follow([x for x in history if x["decided_at"] < moment], as_of(moment, current, former), at, seen)
                 if row and known.get(s) != tuple(row[k] for k in KEPT):
                     row |= dict(run=run, known_at=at, change=changed(known.get(s), row, sorted({t for t, _ in seen})))
                     q.execute(f"INSERT INTO evaluation.followup ({', '.join(chr(34) + k + chr(34) for k in row)}) VALUES ({', '.join(['%s'] * len(row))})", list(row.values()))

@@ -22,7 +22,6 @@ from pathlib import Path
 
 import gate                                                            # the first one: it loads the others
 
-gate.itself("evaluate.py", sys._getframe())
 import analysis
 import cases
 import second
@@ -120,7 +119,7 @@ def evaluate(root, period, reproduce=False):
     root = Path(root)
     with gate.run(root, period, reproduce) as (given, finish):
         reference = cases.reference(root)                              # the frozen one, or nothing is calculated
-        text = (root / (LEVELS if period == "development" else given.opening["levels"])).read_text(encoding="utf-8")
+        text = (root / (LEVELS if period == "development" else given.opening["levels"])).read_bytes().decode("utf-8")      # the bytes as they are: another end of line is another list
         snap = snapshot.Snapshot(root / snapshot.FOLDER[period], given.snapshot, text)
         snap.belongs(given)
         snap.reaches(period)
@@ -223,4 +222,6 @@ def main(args, root=gate.ROOT):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    import evaluate as verified                                         # what works is the copy that gate.py loads, from the bytes of its fingerprint
+
+    sys.exit(verified.main(sys.argv[1:]))

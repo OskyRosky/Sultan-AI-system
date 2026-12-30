@@ -6,6 +6,7 @@ of the candles after a case is whether they exist. Before the first window, the 
 import csv
 import io
 import math
+import re
 import sys
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -21,7 +22,13 @@ FOLDER = {"development": "data/curated/v2_evaluation/snapshot", "2026": "data/cu
 
 
 def when(text):
-    return datetime.strptime(text[:16], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+    """A moment as these files write it, to the minute. With anything else, seconds included, it is refused and not cut."""
+    if not isinstance(text, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}", text):
+        raise Closed("a moment is not written as YYYY-MM-DD HH:MM")
+    try:
+        return datetime.strptime(text, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise Closed("a moment does not exist") from None
 
 
 def prints(folder):
@@ -117,14 +124,14 @@ def price(text):
 
 @contextmanager
 def market():
-    """Reads market.candles of the owner, read-only: read(pair, timeframe, last) gives {opening: (values, whether it has its second read)}."""
+    """Reads market.candles of the owner, read-only and in one picture, the same for the 58 series: read(pair, timeframe, last) gives {opening: (values, whether it has its second read)}."""
     sys.path.insert(0, str(ROOT / "V2/02 Data Platform/market"))
     from load_market import connect, source
     markets, db = dict(source.ASSETS), connect()
-    db.set_session(readonly=True)
+    db.set_session(isolation_level="REPEATABLE READ", readonly=True)
 
     def read(pair, tf, last):
-        with db, db.cursor() as q:
+        with db.cursor() as q:                                         # nothing ends the transaction until all are read
             q.execute(f"SELECT open_time, confirmed_at IS NOT NULL, {', '.join(VALUES)} FROM market.candles WHERE pair = %s AND market = %s AND timeframe = %s AND open_time <= %s", (pair, markets.get(pair), tf, last))
             return {r[0].astimezone(timezone.utc): (tuple(map(Decimal, r[2:])), r[1]) for r in q.fetchall()}
     try:

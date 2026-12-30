@@ -49,36 +49,49 @@
                                      "FROM market.structure_final s JOIN market.candles c USING (pair, market, timeframe, open_time) "
 --- a/signals.sql
 +++ b/signals.sql
-@@ -175,7 +175,73 @@
- LEFT JOIN market.signal_inputs i ON (i.pair, i.market, i.timeframe) = (a.pair, a.market, t.timeframe)
+@@ -176,6 +176,89 @@
  LEFT JOIN market.calculations c ON c.result = 'structure' AND (c.pair, c.market, c.timeframe) = (a.pair, a.market, t.timeframe)
  LEFT JOIN market.calculations d ON d.result = 'structure' AND (d.pair, d.market, d.timeframe) = (a.pair, a.market, '1d');
-+
-+-- The loads with corrections whose validity is already written down. The corrections themselves are always kept, in candle_changes.
-+CREATE TABLE IF NOT EXISTS market.corrections_noted (run_id BIGINT PRIMARY KEY REFERENCES market.runs, at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp());
+ 
++-- The loads of candles whose validity is already written down. The loads themselves are always kept, in candle_loads.
++CREATE TABLE IF NOT EXISTS market.loads_noted (run_id BIGINT NOT NULL REFERENCES market.runs, saved_at TIMESTAMPTZ NOT NULL, PRIMARY KEY (run_id, saved_at));
 +
 +-- Writes down what can be verified now, in a row for each series where that changed. Returns how many. First, for the loads whose turn
-+-- failed, or that came before this function was here, what was shown after each one: from its corrections, at the moment of its load.
++-- failed, or that came before this function was here, what was shown after each one: from all that it wrote, corrected or new, at the moment when it could be seen.
 +CREATE OR REPLACE FUNCTION market.note_validity(run BIGINT) RETURNS BIGINT LANGUAGE plpgsql AS $$
 +DECLARE written BIGINT; m RECORD;
 +BEGIN
-+    FOR m IN SELECT c.replaced_by AS run_id, max(c.replaced_at) AS at FROM market.candle_changes c
-+             WHERE c.replaced_by <> run AND NOT EXISTS (SELECT 1 FROM market.corrections_noted n WHERE n.run_id = c.replaced_by)
-+               AND NOT EXISTS (SELECT 1 FROM market.signal_work w JOIN market.runs r USING (run_id) WHERE w.run_id <> run AND r.started_at > c.replaced_at)      -- those were calculated with already
-+             GROUP BY 1 ORDER BY 2, 1 LOOP
++    LOCK TABLE market.loads_noted, market.signal_validity IN ROW EXCLUSIVE MODE;      -- what there is to wait for is waited for now, before any moment is written down
++    FOR m IN SELECT * FROM (SELECT l.run_id, l.saved_at, l.visible_at AS at FROM market.candle_loads l
++                            UNION ALL                      -- corrections of before candle_loads was here: only the beginning of the load is known
++                            SELECT DISTINCT c.replaced_by, c.replaced_at, c.replaced_at FROM market.candle_changes c WHERE NOT EXISTS (SELECT 1 FROM market.candle_loads l WHERE l.run_id = c.replaced_by)) x
++             WHERE x.run_id <> run AND NOT EXISTS (SELECT 1 FROM market.loads_noted n WHERE (n.run_id, n.saved_at) = (x.run_id, x.saved_at))
++               AND NOT EXISTS (SELECT 1 FROM market.signal_work w JOIN market.runs r USING (run_id) WHERE w.run_id <> run AND r.started_at > x.at)      -- those were calculated with already
++             ORDER BY x.at, x.run_id LOOP
 +        WITH recorded AS MATERIALIZED (SELECT * FROM market.signals_recorded(m.at)),
 +        last AS (SELECT DISTINCT ON (pair, market, timeframe) * FROM market.signal_validity ORDER BY pair, market, timeframe, validity_id DESC),
-+        corrected AS (SELECT pair, market, timeframe, open_time FROM market.candle_changes WHERE replaced_by = m.run_id),
++        wrote AS MATERIALIZED (SELECT pair, market, timeframe, open_time FROM market.candles WHERE run_id = m.run_id AND saved_at = m.saved_at
++                               UNION SELECT pair, market, timeframe, open_time FROM market.candle_changes WHERE run_id = m.run_id AND saved_at = m.saved_at),
 +        n AS (
-+            SELECT s.pair, s.market, s.timeframe, COALESCE(l.volume_days, '{}') AS former,
-+                   LEAST(l.own_from, (SELECT min(c.open_time) FROM corrected c WHERE (c.pair, c.market, c.timeframe) = (s.pair, s.market, s.timeframe))) AS own_from,
-+                   CASE WHEN s.timeframe = '4h' THEN LEAST(l.daily_from, (SELECT min(c.open_time) FROM corrected c WHERE (c.pair, c.market, c.timeframe) = (s.pair, s.market, '1d'))) END AS daily_from,
-+                   ARRAY(SELECT unnest(COALESCE(l.volume_days, '{}')) UNION SELECT c.open_time FROM corrected c WHERE (c.pair, c.market, c.timeframe) = (s.pair, s.market, '1d') ORDER BY 1) AS volume_days
-+            FROM (SELECT DISTINCT pair, market, timeframe FROM recorded) s LEFT JOIN last l USING (pair, market, timeframe)
-+            WHERE EXISTS (SELECT 1 FROM corrected c WHERE (c.pair, c.market) = (s.pair, s.market) AND c.timeframe IN (s.timeframe, '1d')))
++            SELECT s.pair, s.market, s.timeframe,
++                   LEAST(l.own_from, (SELECT min(c.open_time) FROM wrote c WHERE (c.pair, c.market, c.timeframe) = (s.pair, s.market, s.timeframe))) AS own_from,
++                   CASE WHEN s.timeframe = '4h' THEN LEAST(l.daily_from, (SELECT min(c.open_time) FROM wrote c WHERE (c.pair, c.market, c.timeframe) = (s.pair, s.market, '1d'))) END AS daily_from,
++                   ARRAY(SELECT unnest(COALESCE(l.volume_days, '{}')) UNION SELECT c.open_time FROM wrote c WHERE (c.pair, c.market, c.timeframe) = (s.pair, s.market, '1d') ORDER BY 1) AS volume_days
++            FROM (SELECT DISTINCT pair, market, timeframe FROM recorded) s LEFT JOIN last l USING (pair, market, timeframe)),
++        doubt AS (                                          -- only what touches something recorded, as below
++            SELECT n.pair, n.market, n.timeframe,
++                   CASE WHEN bool_or(r.open_time >= n.own_from) THEN n.own_from END AS own_from,
++                   CASE WHEN bool_or(r.daily_context <> 'unavailable' AND r.daily_open >= n.daily_from) THEN n.daily_from END AS daily_from,
++                   ARRAY(SELECT d FROM unnest(n.volume_days) d WHERE EXISTS (SELECT 1 FROM recorded x WHERE (x.pair, x.market, x.timeframe) = (n.pair, n.market, n.timeframe)
++                         AND x.volume_note IN ('little volume', 'enough volume') AND x.open_time >= d + interval '1 day' AND x.open_time < d + interval '8 days') ORDER BY d) AS volume_days
++            FROM n JOIN recorded r ON (r.pair, r.market, r.timeframe) = (n.pair, n.market, n.timeframe)
++            GROUP BY n.pair, n.market, n.timeframe, n.own_from, n.daily_from, n.volume_days)
 +        INSERT INTO market.signal_validity (at, pair, market, timeframe, own_from, daily_from, volume_days, run_id)
-+        SELECT m.at, pair, market, timeframe, own_from, daily_from, volume_days, m.run_id FROM n;
++        SELECT m.at, d.pair, d.market, d.timeframe, d.own_from, d.daily_from, d.volume_days, m.run_id
++        FROM doubt d LEFT JOIN last l USING (pair, market, timeframe)
++        WHERE (d.own_from, d.daily_from, d.volume_days) IS DISTINCT FROM (l.own_from, l.daily_from, COALESCE(l.volume_days, '{}'));
 +    END LOOP;
++    INSERT INTO market.loads_noted SELECT run_id, saved_at FROM market.candle_loads UNION SELECT replaced_by, replaced_at FROM market.candle_changes ON CONFLICT DO NOTHING;
 +    WITH recorded AS MATERIALIZED (SELECT * FROM market.signals_recorded('infinity')),
 +    checked AS MATERIALIZED (SELECT * FROM market.signal_validity_now),      -- once for each series, not for each signal
 +    doubt AS (
@@ -95,18 +108,18 @@
 +    FROM doubt d LEFT JOIN last l USING (pair, market, timeframe)
 +    WHERE (d.own_from, d.daily_from, d.volume_days) IS DISTINCT FROM (l.own_from, l.daily_from, COALESCE(l.volume_days, '{}'));
 +    GET DIAGNOSTICS written = ROW_COUNT;
-+    INSERT INTO market.corrections_noted (run_id) SELECT DISTINCT replaced_by FROM market.candle_changes ON CONFLICT DO NOTHING;
 +    RETURN written;
 +END $$;
- 
-+-- A correction of Binance hides signals at once, before the signals are calculated again: it is written down at that moment too, once for
-+-- each load and when it ends. A fault here never stops the load of the candles: nothing says that this load is noted, so the next time it is recovered.
-+CREATE OR REPLACE FUNCTION market.correction_noted() RETURNS trigger LANGUAGE plpgsql AS $$
++
++-- A load can hide signals at once, before they are calculated again: with a correction of Binance, or with a candle that was missing. It is written
++-- down at that moment too, once for each load and when it ends. A fault here never stops the load: nothing says that it is noted, so the next time it is recovered.
++-- In each row it comes after candles_loaded, of schema.sql, by its name.
++CREATE OR REPLACE FUNCTION market.load_noted() RETURNS trigger LANGUAGE plpgsql AS $$
 +BEGIN
 +    IF COALESCE(current_setting('market.noted', TRUE), '') <> pg_current_xact_id()::text THEN
 +        PERFORM set_config('market.noted', pg_current_xact_id()::text, TRUE);
 +        BEGIN
-+            PERFORM market.note_validity(NEW.replaced_by);
++            PERFORM market.note_validity(CASE TG_TABLE_NAME WHEN 'candles' THEN to_jsonb(NEW) ->> 'run_id' ELSE to_jsonb(NEW) ->> 'replaced_by' END::bigint);
 +        EXCEPTION WHEN OTHERS THEN
 +            RAISE WARNING 'the validity of the signals was not written down: %', SQLERRM;
 +        END;
@@ -114,16 +127,19 @@
 +    RETURN NULL;
 +END $$;
 +DO $$
++DECLARE t TEXT;
 +BEGIN
-+    IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'correction_noted' AND tgrelid = 'market.candle_changes'::regclass) THEN
-+        CREATE CONSTRAINT TRIGGER correction_noted AFTER INSERT ON market.candle_changes DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION market.correction_noted();
-+    END IF;
++    FOREACH t IN ARRAY ARRAY['candles', 'candle_changes'] LOOP
++        IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'load_noted' AND tgrelid = ('market.' || t)::regclass) THEN
++            EXECUTE format('CREATE CONSTRAINT TRIGGER load_noted AFTER INSERT ON market.%I DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION market.load_noted()', t);
++        END IF;
++    END LOOP;
 +END $$;
 +
  -- 3. SHOWN: the record, with what cannot be verified said so. Nothing recorded is lost: it is in the columns recorded_*.
  CREATE FUNCTION market.signals_shown(moment TIMESTAMPTZ, live BOOLEAN) RETURNS TABLE (
      signal_id BIGINT, pair TEXT, market TEXT, timeframe TEXT, side TEXT, open_time TIMESTAMPTZ, rule TEXT, published_at TIMESTAMPTZ, origin TEXT,
-@@ -227,7 +293,7 @@
+@@ -227,7 +310,7 @@
  -- THE SOURCE FOR THE WEB (V2.7) AND FOR V2.4. A signal is valid only with state = 'issued'.
  CREATE VIEW market.signals_today AS SELECT * FROM market.signals_shown('infinity', TRUE);
  
@@ -132,7 +148,7 @@
  CREATE FUNCTION market.signals_at(moment TIMESTAMPTZ) RETURNS SETOF market.signals_today LANGUAGE sql STABLE AS 'SELECT * FROM market.signals_shown(moment, FALSE)';
  
  -- One row per asset and timeframe, always with a state, and never with something that is not verified.
-@@ -263,7 +329,9 @@
+@@ -263,7 +346,9 @@
         r.good AND now() < r.calculated + 2 * r.length AS up_to_date,
         l.side AS last_signal, l.published_at AS last_signal_at, l.origin AS last_signal_origin, l.verification AS last_signal_verification,
         l.daily_context AS last_signal_daily_context, l.warnings AS last_signal_warnings,
@@ -143,8 +159,8 @@
  FROM read r
  LEFT JOIN market.structure_final s ON r.good AND (s.pair, s.market, s.timeframe, s.open_time) = (r.pair, r.market, r.timeframe, r.through)
  LEFT JOIN market.candles c ON (c.pair, c.market, c.timeframe, c.open_time) = (r.pair, r.market, r.timeframe, r.through)
---- a/update_market.py	2026-12-29 20:19:56
-+++ b/update_market.py	2026-12-29 20:19:56
+--- a/update_market.py
++++ b/update_market.py
 @@ -87,6 +87,17 @@
      return run_id, problems
  
@@ -174,8 +190,8 @@
          except (Exception, SystemExit) as e:                # PostgreSQL stopped, disk full...
              problems = [f"{type(e).__name__}: {e}"]
      for p in problems:
---- a/load_market.py	2026-12-29 20:48:35
-+++ b/load_market.py	2026-12-29 20:48:35
+--- a/load_market.py
++++ b/load_market.py
 @@ -96,8 +96,8 @@
                   for pair, market, tf, batch in batches for t, *v in batch)
          q.copy_expert(f"COPY incoming ({columns}) FROM STDIN", Lines(lines))
@@ -189,11 +205,38 @@
                    f"FROM incoming i WHERE {same} AND {differ}", (run_id,))
 --- a/schema.sql
 +++ b/schema.sql
-@@ -68,6 +68,7 @@
+@@ -68,7 +68,34 @@
      replaced_by  BIGINT NOT NULL REFERENCES market.runs,
      replaced_at  TIMESTAMPTZ NOT NULL DEFAULT now()
  );
 +ALTER TABLE market.candle_changes ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;    -- the second read that those values had. NULL: they never had it
  
++-- Each load that wrote or corrected candles, and when it could be seen: the last moment before its transaction ends, and not its beginning.
++-- What it wrote are the candles, of now or replaced since, whose saved_at is the one of the load.
++CREATE TABLE IF NOT EXISTS market.candle_loads (
++    run_id     BIGINT NOT NULL REFERENCES market.runs,
++    saved_at   TIMESTAMPTZ NOT NULL,
++    visible_at TIMESTAMPTZ NOT NULL,
++    PRIMARY KEY (run_id, saved_at)
++);
++CREATE OR REPLACE FUNCTION market.candles_loaded() RETURNS trigger LANGUAGE plpgsql AS $$
++BEGIN
++    IF COALESCE(current_setting('market.loaded', TRUE), '') <> pg_current_xact_id()::text THEN      -- once for each load
++        PERFORM set_config('market.loaded', pg_current_xact_id()::text, TRUE);
++        INSERT INTO market.candle_loads VALUES (CASE TG_TABLE_NAME WHEN 'candles' THEN to_jsonb(NEW) ->> 'run_id' ELSE to_jsonb(NEW) ->> 'replaced_by' END::bigint, now(), clock_timestamp());
++    END IF;
++    RETURN NULL;
++END $$;
++DO $$
++DECLARE t TEXT;
++BEGIN
++    FOREACH t IN ARRAY ARRAY['candles', 'candle_changes'] LOOP
++        IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'candles_loaded' AND tgrelid = ('market.' || t)::regclass) THEN
++            EXECUTE format('CREATE CONSTRAINT TRIGGER candles_loaded AFTER INSERT ON market.%I DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION market.candles_loaded()', t);
++        END IF;
++    END LOOP;
++END $$;
++
  -- One row per candle, calculated only with that candle and earlier ones. NULL: not enough history yet.
  -- Lengths count available candles; a missing candle is not filled. Formulas: indicators.py.
+ CREATE TABLE IF NOT EXISTS market.indicators (

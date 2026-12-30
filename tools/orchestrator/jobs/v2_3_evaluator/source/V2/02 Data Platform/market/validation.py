@@ -105,7 +105,10 @@ def switched_on(morning, runs, boots, attempts=()):
     own, midnight = first.get("boot"), morning.replace(hour=0, minute=0)
     if own is None or own > first["started"] or not boots or min(boots) > midnight:
         return None, f"nothing says when the Mac was switched on, the day of {morning:%m-%d}"
-    today = [b for b in (own, *boots) if midnight <= b <= first["started"]]      # the list of the system has minutes, and the run seconds: the earliest of all counts
+    others = list(boots)                                    # the list of the system has minutes, and the run seconds: one entry of its minute is the same boot, and any other counts
+    if own.replace(second=0, microsecond=0) in others:
+        others.remove(own.replace(second=0, microsecond=0))
+    today = [b for b in (own, *others) if midnight <= b <= first["started"]]
     woke = [a["started"] for a in attempts if morning - timedelta(hours=3) <= a["started"] <= first["started"]]
     return min([first["started"], *today, *woke]), None
 
@@ -117,9 +120,9 @@ def without_a_word(start, end, times, boots, offs, attempts):
     for t in slots(start, end, times, all_of_them=True):
         if t in asked:
             continue
-        boot = max((b for b in boots if b <= t), default=None)
-        off = boot is not None and any(boot <= x <= t for x in offs)
-        if not off and not any(t <= a["started"] <= t + MARGIN for a in attempts):
+        known = any(b < t for b in boots)                   # switched off, and not on again before that time. Of two things of the same minute nobody knows which came first
+        off = known and any(x + timedelta(minutes=1) <= t and not any(x <= b < t for b in boots) for x in offs)      # it has minutes only: one of the very minute of the run can be from after it
+        if not off and not any(t <= a["started"] <= t + MARGIN and not any(t <= b <= a["started"] for b in boots) for a in attempts):      # one of a later boot says nothing of what was there before it
             out.append(t)
     return out
 
@@ -211,14 +214,15 @@ def unfinished(download, signals):
     return any(r["status"] == "running" for r in runs) or not signals
 
 
-def judge(start, now, runs, work, candles, live, doubts, attempts, installed, boots, offs, again):
+def judge(start, now, runs, work, candles, live, doubts, attempts, installed, boots, offs, again, held):
     """(verdict, problems, facts). Verdict: PASSED, FAILED or NOT COMPLETE.
 
     runs: dicts run_id, job, for_run, started, finished, status.   work: dicts run_id, pair, tf, read, after, through.
     candles: {(pair, tf, opening): moment of the first second read, or None}.
     live: (pair, tf, side, opening, run that decided).   doubts: sentences on what is out of date now.
     attempts: of log_attempts().   installed: dict times, since, loaded, alike, runs, what launchd has.   boots, offs: every time that the Mac was switched on and off.
-    again: {(pair, tf, opening): moment of the second read of the values of now}, only of the candles that were corrected after their first one."""
+    again: {(pair, tf, opening): (moment of the second read of the values of now, of its first correction, of its last one)}, only of the corrected ones.
+    held: like doubts, of the series with a correction of after the window. They are neither a failure of it nor left out: there is no verdict until they are gone."""
     end, problems = start + WINDOW, []
     times = tuple(sorted(installed["times"])) if installed else ()
     if times not in INSTALLED:
@@ -257,6 +261,7 @@ def judge(start, now, runs, work, candles, live, doubts, attempts, installed, bo
         elif r in inside:
             problems += why
     order = sorted(pairs, key=lambda n: updates[n]["started"])
+    problems += [f"run {n} (update) and its signals took more than 30 minutes" for n in order if pairs[n]["finished"] - updates[n]["started"] > MARGIN]
     for a, b in zip(order, order[1:]):
         if updates[b]["started"] < pairs[a]["finished"]:
             problems.append(f"runs {a} and {b} (update) overlap")
@@ -272,10 +277,10 @@ def judge(start, now, runs, work, candles, live, doubts, attempts, installed, bo
             if a is None:
                 problems.append("the run that opens the window was not started by launchd, or its log does not say that it ended well")
             else:
-                began = max(a["started"], initial[0]["started"])
+                early, began = sorted((a["started"], initial[0]["started"]))      # both, of the log and of the database, have to be of that time
                 boot = initial[0].get("boot")
                 if not (boot is not None and timedelta(0) <= initial[0]["started"] - boot <= MARGIN
-                        or any(t <= began <= t + MARGIN for t in slots(began - timedelta(days=1), began, times, all_of_them=True))):
+                        or any(began <= t + MARGIN for t in slots(began - timedelta(days=1), early, times, all_of_them=True))):
                     problems.append("the run that opens the window is late: it is of no scheduled time and of no start of the session")
     working = [(updates[n], s) for n, s in pairs.items()]
     for a in attempts:
@@ -308,7 +313,7 @@ def judge(start, now, runs, work, candles, live, doubts, attempts, installed, bo
         boot = run.get("boot")
         if max(a["started"], run["started"]) > t + MARGIN:
             return False
-        return run["started"] >= t or a is first_of[a["started"].astimezone(HERE).date()] or boot is not None and timedelta(0) <= run["started"] - boot <= MARGIN
+        return min(a["started"], run["started"]) >= t or a is first_of[a["started"].astimezone(HERE).date()] or boot is not None and timedelta(0) <= run["started"] - boot <= MARGIN
     good, used = [], set()
     for t in done:
         closed = max(closes("4h", t - timedelta(hours=5), t))
@@ -356,7 +361,7 @@ def judge(start, now, runs, work, candles, live, doubts, attempts, installed, bo
             download = download_of[run]
             if not download["started"] <= confirmed <= (download["finished"] or now):
                 wrong.append(f"{name} was confirmed by another run than the one of its signals")
-            elif (pair, tf, t) in again and not any(u["started"] <= again[pair, tf, t] <= u["finished"] and any(w["read"] and w["run_id"] == s["run_id"] for w in ranges.get((pair, tf), [])) for u, s in working):
+            elif (pair, tf, t) in again and not any(u["started"] <= again[pair, tf, t][0] <= u["finished"] and any(w["read"] and w["run_id"] == s["run_id"] and w["through"] >= t for w in ranges.get((pair, tf), [])) for u, s in working):
                 missing.append(f"{name} was corrected, and no sound run confirmed its new values and treated them")
             elif run not in sound:
                 missing.append(f"{name} was treated by run {run}, which is no proof")
@@ -366,6 +371,9 @@ def judge(start, now, runs, work, candles, live, doubts, attempts, installed, bo
                 morning = next((m for m in on if m - timedelta(hours=12, minutes=30) < closed <= m), None)
                 if morning is not None:
                     ready = max(confirmed, tied[download["run_id"]][0]["finished"])
+                    if on[morning] is not None and (pair, tf, t) in again and again[pair, tf, t][1] <= on[morning] + MARGIN:      # corrected before its limit: what counts are the new values
+                        second, _, changed = again[pair, tf, t]
+                        ready = max(ready, next(s["finished"] for u, s in working if u["started"] <= second <= u["finished"])) if changed <= on[morning] + MARGIN else NEVER      # and corrected again later: nobody knows if those of then were ready
                     if on[morning] is None or ready > on[morning] + MARGIN:
                         slow.append(f"{name}, of the night, was not ready 30 minutes after the Mac was switched on")
     problems += missing[:5] + ([f"and {len(missing) - 5} candles more"] if len(missing) > 5 else [])
@@ -380,6 +388,6 @@ def judge(start, now, runs, work, candles, live, doubts, attempts, installed, bo
     problems += doubts
     if now >= end + MARGIN and not (good and treated):
         problems.append("nothing was treated: no activity is not a pass")
-    facts = dict(initial=initial, start=start, end=end, scheduled=len(slots(start, end, times)), due=len(done), good=good, candles=len(expected), treated=treated, nights=len(whole_nights(start, last)),
+    facts = dict(held=held, initial=initial, start=start, end=end, scheduled=len(slots(start, end, times)), due=len(done), good=good, candles=len(expected), treated=treated, nights=len(whole_nights(start, last)),
                  live=sum((pair, tf, t) in first_treated for pair, tf, _, t, _ in live))
-    return "FAILED" if problems else "NOT COMPLETE" if now < end + MARGIN or waiting else "PASSED", problems, facts
+    return "FAILED" if problems else "NOT COMPLETE" if now < end + MARGIN or waiting or held else "PASSED", problems, facts

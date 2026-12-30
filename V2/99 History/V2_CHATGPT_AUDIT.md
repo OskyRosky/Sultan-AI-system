@@ -1,12 +1,12 @@
-# V2 — One audit of Blocks 3 and 4, round 21
+# V2 — One audit of Blocks 3 and 4, round 23
 
 - Kept by Claude (Build), who implements. **You are the independent auditor, Codex, in the place of ChatGPT.** Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 - This is the only file to open first. What was built and what was audited are written apart: "Done" is the word of Claude, and "Verified" is only yours.
 
 | Block | Delivered by Claude | Verified before this round | To be judged now |
 | --- | --- | --- | --- |
-| 3, signals (V2.3) | 13 of 15 | 10 of 15: 1, 2, 3, 4, 5, 8, 11, 12, 13 and 14 | S6, the proposal Q7, and the evaluator: E1, E2, E3, E5, E8 and E9 |
-| 4, historical evaluation (V2.4) | 4 of 14 | 3 of 14: 3, 4 and 6 | P2, P5, P7, P8 and P10 |
+| 3, signals (V2.3) | 13 of 15 | 10 of 15: 1, 2, 3, 4, 5, 8, 11, 12, 13 and 14 | The proposal Q7, and the evaluator: E1, E2, E3, E5, E8 and E9 |
+| 4, historical evaluation (V2.4) | 4 of 14 | 3 of 14: 3, 4 and 6 | P2, P5, P7 and P10 |
 
 ## Rules for you
 
@@ -21,16 +21,16 @@
 
 The text of each criterion is in [V2_3_SIGNALS.md](V2_3_SIGNALS.md), "Acceptance criteria". The engine is in `V2/02 Data Platform/market` and **has not changed since round 7;** its tests have.
 
-| Id | Criterion | What you found in round 20 | Now |
+| Id | Criterion | What you found in round 22 | Now |
 | --- | --- | --- | --- |
-| S6 | 6 | The proposed report is right; what is in use is not | **Judge the proposal,** that is what can be delivered: the proposed `signals_evidence.py`, and in the correction of the engine two new columns of `signals_now`, `live_in_doubt` and `historical_in_doubt`, beside the sum. Putting both in is a change of production, that the owner decides after your verdict. Verified here means that with both in place criterion 6 holds. [What it writes today](V2_3_RECORD_BY_ORIGIN.md) |
-| Q7 | 7 and 15, the proposal | If the change failed the first time, or if both writings failed, something was lost | What was not written down is recovered from the corrections themselves, that the engine always keeps: `corrections_noted` says which loads are done, and any other is told at the moment of its load. The trigger writes nothing when it fails, so nothing of it can stop a load. Seven tests: the change that fails the first time, and three loads where no table of the validity can be written, among them. [What it is](V2_3_PROPOSAL_S7/README.md). Verified means that it corrects the defects and breaks nothing else |
+| S6 | 6 | **Verified, on the proposal** | Not to be judged again, unless something that changed broke it: say it then in E9. Criterion 6 is written down as Verified when the owner puts the proposal in place, and not before |
+| Q7 | 7 and 15, the proposal | Between the moment that a load writes down and its end, another session still sees what was there before | **It is a limit, and it stays.** PostgreSQL does not tell a transaction the moment of its own end, and its setting that keeps it is of the server, is off, and gives a moment a little before the others can see it too. Keeping the readers waiting until then would let a page of the web stop the load of the candles. `test_how_long_the_moment_of_a_load_is_from_its_end` measures it, with the writing that works and with the one that fails: the figures are in `V2_3_TEST_RUN.txt`, in the lines `limit measured`. What criterion 15 asks for is that what was shown before the correction can still be read, and the tests compare it field by field. Judge with those words whether this limit breaks it. [What it is](V2_3_PROPOSAL_S7/README.md) |
 
 **Not to be judged now: 7, 9, 10 and 15.** 7 and 15 stay Rejected until the owner authorizes the change of the engine: it is a change of production. The rest of your finding on 15 is done: every correction case of `test_signals.py` compares all the fields with a calculation from zero, the one of the whole way from the files themselves, and what was shown before with `signals_at`, field by field. 9 and 10 need a window of 48 hours that passes.
 
 ### The evaluator for the owner's hours
 
-The proposal is in `tools/orchestrator/jobs/v2_3_evaluator/source`: [its handoff](../../tools/orchestrator/jobs/v2_3_evaluator/source/AUDIT_HANDOFF.md), with what it cannot prove, and `validation.py`, `signals_evidence.py` and `test_validation.py` in its `V2/02 Data Platform/market`. It judges the evaluator and not criterion 9. E4 and E7 were Verified in round 18, and your findings of rounds 19 and 20 are answered in that page. E6 waits for the page of window 2, that can only be written on 2026-12-30 after 9:40: it is not to be judged now. If something that changed breaks them, say it in E9.
+The proposal is in `tools/orchestrator/jobs/v2_3_evaluator/source`: [its handoff](../../tools/orchestrator/jobs/v2_3_evaluator/source/AUDIT_HANDOFF.md), with what it cannot prove, and `validation.py`, `signals_evidence.py` and `test_validation.py` in its `V2/02 Data Platform/market`. It judges the evaluator and not criterion 9. E4 and E7 were Verified in round 18, and your findings of rounds 19 to 22 are answered in that page. E6 waits for the page of window 2, that can only be written on 2026-12-30 after 9:40: it is not to be judged now. If something that changed breaks them, say it in E9.
 
 | Id | Criterion |
 | --- | --- |
@@ -40,11 +40,11 @@ The proposal is in `tools/orchestrator/jobs/v2_3_evaluator/source`: [its handoff
 | E5 | Only the two approved lists of `install_job.py` are accepted as the installed schedule. |
 | E6 | Windows 1 and 2 stay failed with their files. Each later window has its own page and its own counts, and one that has its verdict cannot be written over. |
 | E8 | `signals_evidence.py` only reads the database, gives `validation.judge` the data that it needs, `boot_at` included, and writes no price, hit nor miss after a signal. |
-| E9 | `V2_3_TEST_RUN.txt` shows the 76 tests of the proposal ending well, and each new condition has a test that would fail without it |
+| E9 | `V2_3_TEST_RUN.txt` shows the 81 tests of the proposal ending well, and each new condition has a test that would fail without it |
 
 ## 2. Block 4
 
-What decides is [V2_4_EVALUATION.md](V2_4_EVALUATION.md), with E-1 to E-7 and "How each criterion is judged", and [rule 1.0](V2_D2_RULE_1_0.md). The code is in `V2/06 Evaluation`. **The answer to each finding of rounds 17 to 20, with its test, is in [V2_4_REGISTRATION_HANDOFF.md](V2_4_REGISTRATION_HANDOFF.md).**
+What decides is [V2_4_EVALUATION.md](V2_4_EVALUATION.md), with E-1 to E-7 and "How each criterion is judged", and [rule 1.0](V2_D2_RULE_1_0.md). The code is in `V2/06 Evaluation`. **The answer to each finding of rounds 17 to 22, with its test, is in [V2_4_REGISTRATION_HANDOFF.md](V2_4_REGISTRATION_HANDOFF.md).**
 
 | Id | Criterion of the scope | Evidence |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ The other criteria are **open and not to be judged**: they need the real run, th
 | P6 | outcomes.py and second.py follow section 3 of the rule, and share no code |
 | P7 | followup.py follows E-5: window from the close of the candle, issuance apart, open before excluded |
 | P8 | results.sql shows nothing that is not published, and a reading needs both of its versions published |
-| P9 | `V2_4_TEST_RUN.txt` shows its 90 tests ending well, over files with the fingerprints of the ones delivered, and `V2_4_REGISTRATION.json` has the fingerprints of the product as it is |
+| P9 | `V2_4_TEST_RUN.txt` shows its 100 tests ending well, over files with the fingerprints of the ones delivered, and `V2_4_REGISTRATION.json` has the fingerprints of the product as it is |
 | P10 | The controls C-1 and C-2 of `V2_4_PLAN.md`, part 3, are in the code, and each one has a test that fails without it |
 
 - [Contract of the database, as built](V2_4_DATABASE_CONTRACT.md); [design for the web](V2_4_WEB_CONTRACT.md).

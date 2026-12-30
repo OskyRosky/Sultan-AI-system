@@ -19,6 +19,7 @@ import sys
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from types import ModuleType
 
 import numpy
 import pandas
@@ -33,6 +34,7 @@ UTC = timezone.utc
 # Publication from the first moment on, and end of the window up to the second, that one included
 PERIODS = {"development": (datetime(2017, 1, 1, tzinfo=UTC), datetime(2026, 1, 1, tzinfo=UTC)), "2026": (datetime(2026, 1, 1, tzinfo=UTC), datetime(2027, 1, 1, tzinfo=UTC))}
 COLUMNS = ("run", "event", "at_utc", "purpose", "period", "commit", "registration_sha", "opening_sha", "code_sha", "snapshot_sha", "cases_sha", "python", "numpy", "pandas", "result_sha", "note", "previous_sha")
+SERIES = frozenset(f"{a}USDT_{tf}" for a in "ADA AVAX BCH BNB BTC DASH DOGE DOT ETC ETH FET FIL HBAR LINK LTC NEAR PEPE RUNE SHIB SOL SUSHI TAO TRX TWT UNI WOO XLM XMR XRP".split() for tf in ("4h", "1d"))      # the 58 of the scope, and not whatever a registration says
 _KEY = object()
 HERE = Path(__file__).resolve().parent
 
@@ -71,14 +73,6 @@ class Source(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         LOADED[path.name] = sha(data), module
 
 
-def itself(name, frame):
-    """For the two files that Python loads by itself, this one and the command. Their fingerprint counts only if the file gives the very code that is being executed."""
-    data = (HERE / name).read_bytes()
-    if compile(data, frame.f_code.co_filename, "exec", dont_inherit=True) != frame.f_code:
-        raise Closed(f"{name} is not the code that is running")
-    LOADED[name] = sha(data), sys.modules[frame.f_globals["__name__"]]
-
-
 def running():
     """The fingerprints of the code of this process. A module of the product that was loaded in any other way closes. What is not loaded is not running: it is said as it is on disk."""
     out = {}
@@ -91,8 +85,6 @@ def running():
     return out
 
 
-itself("gate.py", sys._getframe())
-sys.meta_path.insert(0, Source())
 
 
 def versions():
@@ -108,10 +100,18 @@ def committed(root, name, commit="HEAD"):
     return git(root, "show", f"{commit}:{name}")
 
 
-def sealed(root, name):
-    """The bytes of a file that is committed and has not changed on disk since."""
+def head_commit(root):
+    """The commit of now, with its forty characters. A run looks at this one from its first condition to its last line, wherever HEAD goes in the meantime."""
+    commit = (git(root, "rev-parse", "HEAD") or b"").decode().strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise Closed("the commit of now cannot be known")
+    return commit
+
+
+def sealed(root, name, commit):
+    """The bytes of a file that is committed there and is the same on disk."""
     path = Path(root) / name
-    kept = committed(root, name)
+    kept = committed(root, name, commit)
     if kept is None or not path.is_file():
         raise Closed(f"{name} is not committed")
     if path.read_bytes() != kept:
@@ -119,14 +119,14 @@ def sealed(root, name):
     return kept
 
 
-def sealed_json(root, name):
+def sealed_json(root, name, commit):
     """(value, fingerprint), both of the same bytes: the file is read once."""
     def once(pairs):
         keys = [k for k, _ in pairs]
         if len(keys) != len(set(keys)):
             raise Closed(f"{name} says something twice")
         return dict(pairs)
-    data = sealed(root, name)
+    data = sealed(root, name, commit)
     try:
         value = json.loads(data, object_pairs_hook=once)
     except ValueError:
@@ -148,8 +148,13 @@ def code(root, commit=None):
 
 
 def reference(period, mark):
-    """How a row of the decision log names what it authorizes: this period, of this registration."""
-    return f"V2.4 {period}, registration {mark[:16]}"
+    """How a row of the decision log authorizes: this period, of this registration, with this word. A refusal cannot be written so."""
+    return f"V2.4 {period}, registration {mark[:16]}: AUTHORIZED"
+
+
+def decision(period, mark, words):
+    """The whole cell of the decision, letter by letter. Nothing is looked for in the rest of the row."""
+    return f'{reference(period, mark)}. "{words}"'
 
 
 def is_date(text):
@@ -160,12 +165,32 @@ def is_date(text):
         return False
 
 
-def words_in_log(root, given, period, mark):
+TABLE = ["| Date | Decision | Rationale | Impact |", "| --- | --- | --- | --- |"]
+
+
+def decisions(text):
+    """The cells of each row of the table of decisions, the one that is seen when the file is read: from its header to the first line that is not of it.
+    With a block of code or anything of HTML before it nobody knows whether it is seen, and then there are none."""
+    lines = text.split("\n")
+    if lines.count(TABLE[0]) != 1:
+        return []
+    i = lines.index(TABLE[0])
+    if lines[i + 1:i + 2] != TABLE[1:] or any("```" in x or "~~~" in x or re.search(r"<[A-Za-z/!?]", x) for x in lines[:i]):
+        return []
+    out = []
+    for line in lines[i + 2:]:
+        if not line.startswith("| ") or "<!--" in line:
+            break
+        out.append([x.strip() for x in line.split("|")])
+    return out
+
+
+def words_in_log(root, given, period, mark, commit):
     """One row of the decision log, and only one, has to have the date, the owner's words, the period and the registration."""
     words, date = given.get("words"), given.get("date")
     if not isinstance(words, str) or len(words.strip()) < 15 or not is_date(date):
         raise Closed("the authorization has no words or no date")
-    rows = [r for r in sealed(root, LOG).decode().splitlines() if r.startswith(f"| {date} |") and f'"{words}"' in r and reference(period, mark) in r]
+    rows = [c for c in decisions(sealed(root, LOG, commit).decode()) if len(c) == 6 and c[1] == date and c[2] == decision(period, mark, words) and c[4] == "Owner"]
     if len(rows) != 1:
         raise Closed("the decision log has no row with that date, those words, this period and this registration")
 
@@ -173,12 +198,12 @@ def words_in_log(root, given, period, mark):
 class Permit:
     """Only this file makes one. It is of one period, one snapshot and one list of cases, and cannot be changed afterwards."""
 
-    __slots__ = ("period", "registration", "registration_sha", "opening", "opening_sha", "development", "snapshot", "snapshot_sha", "cases_sha", "_key")
+    __slots__ = ("period", "registration", "registration_sha", "opening", "opening_sha", "development", "snapshot", "snapshot_sha", "cases_sha", "commit", "_key")
 
-    def __init__(self, key, period, registration, opening, marks, cases_sha, registration_sha="", opening_sha="", development=None):
+    def __init__(self, key, period, registration, opening, marks, cases_sha, registration_sha="", opening_sha="", development=None, commit=""):
         if key is not _KEY:
             raise Closed("a permit is only given by gate.py")
-        for k, v in dict(period=period, registration=registration, registration_sha=registration_sha, opening=opening, opening_sha=opening_sha, development=development, snapshot=dict(marks), snapshot_sha=sha(dump(marks)), cases_sha=cases_sha, _key=key).items():
+        for k, v in dict(period=period, registration=registration, registration_sha=registration_sha, opening=opening, opening_sha=opening_sha, development=development, snapshot=dict(marks), snapshot_sha=sha(dump(marks)), cases_sha=cases_sha, commit=commit, _key=key).items():
             object.__setattr__(self, k, v)
 
     def __setattr__(self, *_):
@@ -201,39 +226,46 @@ def permit(root, period):
     root = Path(root)
     if period not in PERIODS:
         raise Closed(f"unknown period: {period}")
-    rows = register(root)                                              # an altered register closes everything, and not only a run
-    reg, mark = sealed_json(root, REGISTRATION)
+    now = head_commit(root)
+    rows = register(root, now)                                         # an altered register closes everything, and not only a run
+    reg, mark = sealed_json(root, REGISTRATION, now)
     if reg.get("code") != code(root):
         raise Closed("the code on disk is not the registered one")
     if reg.get("code") != running():
         raise Closed("the code that is running is not the registered one")
-    if reg.get("code") != code(root, "HEAD"):
+    if reg.get("code") != code(root, now):
         raise Closed("the code committed is not the registered one")
     if reg.get("versions") != versions():
         raise Closed("Python, NumPy or pandas are not the registered ones")
     if reg.get("periods") != {k: [t.isoformat() for t in v] for k, v in PERIODS.items()}:
         raise Closed("the limits of the periods are not the registered ones")
-    audit, _ = sealed_json(root, AUDIT)
+    audit, _ = sealed_json(root, AUDIT, now)
     if audit.get("auditor") != "ChatGPT" or audit.get("verdict") != "Verified" or not is_date(audit.get("date")):
         raise Closed("the registration has no favorable audit of ChatGPT")
     if audit.get("registration_sha") != mark:
         raise Closed("the audit is of another registration")
     commit = str(audit.get("commit") or "")
-    if len(commit) < 7 or git(root, "merge-base", "--is-ancestor", commit, "HEAD") is None:
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):                       # a name, or the beginning of one, can be of another commit tomorrow
+        raise Closed("the audit does not name one commit, with its forty characters")
+    if git(root, "merge-base", "--is-ancestor", commit, now) is None:
         raise Closed("the audited commit is not in this history")
     if sha(committed(root, REGISTRATION, commit) or b"") != mark or code(root, commit) != reg["code"]:
         raise Closed("the audited commit does not have this registration and this code")
+    if set(reg.get("snapshot") or ()) != SERIES:
+        raise Closed("the registration does not have the 58 series")
     marks, listed, opening, opening_sha, development = reg.get("snapshot"), reg.get("levels_sha"), None, "", None
-    given = [a for a in sealed_json(root, AUTHORIZATION)[0].get("authorizations", []) if a.get("period") == period and a.get("registration_sha") == mark]
+    given = [a for a in sealed_json(root, AUTHORIZATION, now)[0].get("authorizations", []) if a.get("period") == period and a.get("registration_sha") == mark]
     if len(given) != 1 or given[0].get("by") != "Owner" or not given[0].get("date"):
         raise Closed(f"the owner has not authorized {period} for this registration")
-    words_in_log(root, given[0], period, mark)
+    words_in_log(root, given[0], period, mark, now)
+    if given[0]["date"] < audit["date"]:
+        raise Closed("the authorization is from before the audit")
     if period == "2026":
-        opening, opening_sha = sealed_json(root, OPENING)
+        opening, opening_sha = sealed_json(root, OPENING, now)
         done = ended(rows, "development", mark)
         if not done:
             raise Closed("development has not been calculated with this registration")
-        kept = sealed(root, f"{RESULTS}/{result_file(root, 'development', done['result_sha']).name}")
+        kept = sealed(root, f"{RESULTS}/{result_file(root, 'development', done['result_sha']).name}", now)
         if opening.get("registration_sha") != mark or opening.get("development_result_sha") != done["result_sha"] or sha(kept) != done["result_sha"]:
             raise Closed("the opening does not match the registration and the development result")
         if results(rows, "development")[-1]["result_sha"] != done["result_sha"]:
@@ -241,7 +273,7 @@ def permit(root, period):
         development = (done["result_sha"], kept)
         if opening.get("code_sha") != sha(dump(reg["code"])):
             raise Closed("the opening is not of this code")
-        judged, judged_sha = sealed_json(root, DEVELOPMENT_AUDIT)       # its own record, of this very result
+        judged, judged_sha = sealed_json(root, DEVELOPMENT_AUDIT, now)       # its own record, of this very result
         if judged.get("auditor") != "ChatGPT" or judged.get("verdict") != "Verified" or not is_date(judged.get("date")):
             raise Closed("the development result has no favorable audit of ChatGPT")
         if judged.get("registration_sha") != mark or judged.get("development_result_sha") != done["result_sha"] or opening.get("development_audit_sha") != judged_sha:
@@ -250,7 +282,12 @@ def permit(root, period):
             raise Closed("the opening needs the second snapshot and its cases")
         if datetime.now(UTC) < PERIODS["2026"][1]:
             raise Closed("2026 has not ended")
-        words_in_log(root, opening, period, mark)
+        words_in_log(root, opening, period, mark, now)
+        calculated = datetime.strptime(done["at_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC).astimezone().strftime("%Y-%m-%d")
+        if not calculated <= judged["date"] <= min(opening["date"], given[0]["date"]):      # the order of E-2, by the days that are written
+            raise Closed("the result, its audit and the opening are not in this order")
+        if min(opening["date"], given[0]["date"]) < PERIODS["2026"][1].strftime("%Y-%m-%d"):
+            raise Closed("the opening is from before the end of 2026: the second snapshot could not be there")
         marks, listed = opening.get("snapshot"), opening["cases_sha"]
         if not isinstance(marks, dict) or sha(dump(marks)) != opening["snapshot_sha"]:
             raise Closed("the second snapshot is not the one of the opening")
@@ -258,12 +295,21 @@ def permit(root, period):
             raise Closed("the second snapshot does not have the registered series")
     if not marks or not listed or given[0].get("snapshot_sha") != sha(dump(marks)) or given[0].get("cases_sha") != listed:
         raise Closed(f"the owner's authorization of {period} is not of these candles and this list")
-    return Permit(_KEY, period, reg, opening, marks, listed, mark, opening_sha, development)
+    return Permit(_KEY, period, reg, opening, marks, listed, mark, opening_sha, development, now)
 
 
 # ------------------------------------------------------------------ register of runs
 def lines_of(text):
-    return text.splitlines()
+    """Its lines, with every character that is not the end that this file writes: another end of line is another line."""
+    return text.removesuffix("\n").split("\n")
+
+
+def text_of(path):
+    """The text of these very bytes, without changing any end of line."""
+    try:
+        return path.read_bytes().decode("utf-8")
+    except UnicodeDecodeError:
+        raise Closed("the register of runs cannot be read") from None
 
 
 def replace(path, content):
@@ -297,29 +343,29 @@ def recover(root):
     path, head = Path(root) / RUNS, Path(root) / HEAD
     if not path.is_file():
         return
-    raw, new, old = lines_of(path.read_text(encoding="utf-8")), head_of(part_of(head)), head_of(head)
+    raw, new, old = lines_of(text_of(path)), head_of(part_of(head)), head_of(head)
     if len(raw) < 2 or new != dict(lines=len(raw) - 1, last=sha(raw[-1])):
         return
     if old == dict(lines=len(raw) - 2, last=sha(raw[-2])) or (len(raw) == 2 and not head.exists()):
         os.replace(part_of(head), head)
 
 
-def register(root):
+def register(root, commit="HEAD"):
     """The lines, as dicts, if the chain is whole, its end is where the head says, and what is committed is its beginning."""
     root = Path(root)
     path, head = root / RUNS, root / HEAD
-    kept = committed(root, RUNS)
+    kept = committed(root, RUNS, commit)
     if not path.is_file():
         if kept is not None or head.is_file():
             raise Closed("the register of runs has disappeared")
         return []
-    text = path.read_text(encoding="utf-8")
+    text = text_of(path)
     if kept is not None and not text.encode().startswith(kept):
         raise Closed("the register of runs is not a continuation of the committed one")
     raw = lines_of(text)
     if not raw or raw[0] != ",".join(COLUMNS) or not text.endswith("\n"):
         raise Closed("the register of runs cannot be read")
-    rows, before = list(csv.DictReader(io.StringIO(text))), sha(raw[0])
+    rows, before = list(csv.DictReader(io.StringIO(text, newline=""))), sha(raw[0])
     if len(rows) != len(raw) - 1:
         raise Closed("the register of runs cannot be read")
     for row, line in zip(rows, raw[1:]):
@@ -364,7 +410,7 @@ def unfinished(rows):
 def add(root, **row):
     """One more line. Only with the lock taken."""
     rows, path = register(root), Path(root) / RUNS
-    text = path.read_text(encoding="utf-8") if path.is_file() else ",".join(COLUMNS) + "\n"
+    text = text_of(path) if path.is_file() else ",".join(COLUMNS) + "\n"
     row = {c: "" for c in COLUMNS} | {k: " ".join(str(v).split()) for k, v in row.items()} | dict(at_utc=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), previous_sha=sha(lines_of(text)[-1]))
     out = io.StringIO()
     csv.DictWriter(out, COLUMNS, lineterminator="\n").writerow(row)
@@ -403,7 +449,8 @@ def run(root, period, reproduce=False):
     """Yields (permit, finish). `finish(text)` records the result; without it, the run has failed."""
     root = Path(root)
     with alone(root):
-        given, rows = permit(root, period), register(root)
+        given = permit(root, period)
+        rows = register(root, given.commit)
         mark = given.registration_sha
         if unfinished(rows):
             raise Closed("a former run did not end: it has to be closed first, with its reason")
@@ -419,7 +466,7 @@ def run(root, period, reproduce=False):
         if before and not reproduce and (reason.get("result_sha") != before[-1]["result_sha"] or len(str(reason.get("reason") or "").strip()) < 15):
             raise Closed("there is a former result: the new registration has to say which one it corrects, and why")
         base = dict(run=str(1 + max((int(r["run"]) for r in rows), default=0)), period=period, purpose="reproduction" if reproduce else "correction" if before else "development" if period == "development" else "opening",
-                    commit=(git(root, "rev-parse", "HEAD") or b"").decode().strip(), registration_sha=mark, opening_sha=given.opening_sha, code_sha=sha(dump(given.registration["code"])),
+                    commit=given.commit, registration_sha=mark, opening_sha=given.opening_sha, code_sha=sha(dump(given.registration["code"])),
                     snapshot_sha=given.snapshot_sha, cases_sha=given.cases_sha, **versions())
         if reproduce and any(former[k] != base[k] for k in ("registration_sha", "opening_sha", "code_sha", "snapshot_sha", "cases_sha", "python", "numpy", "pandas")):
             raise Closed("this is not a reproduction: what goes in is not what went in the first time")
@@ -454,3 +501,15 @@ def run(root, period, reproduce=False):
             if not done:                                             # only the kind of error: its text could carry a price
                 add(root, event="failed", note=str(e) if isinstance(e, Closed) else type(e).__name__, **base)
             raise
+
+
+# ------------------------------------------------------------------ this file too
+if globals().get("OWN"):                                               # the copy that stays: it was executed from the bytes of this fingerprint
+    LOADED["gate.py"] = OWN, sys.modules[__name__]  # noqa: F821
+    sys.meta_path.insert(0, Source())
+else:                                                                  # the copy that Python read by itself, nobody knows from which bytes: it only puts the other one in its place
+    _data = (HERE / "gate.py").read_bytes()
+    _module = ModuleType(__name__)
+    _module.__file__, _module.__spec__, _module.OWN = str(HERE / "gate.py"), __spec__, sha(_data)
+    sys.modules[__name__] = _module
+    exec(compile(_data, _module.__file__, "exec", dont_inherit=True), _module.__dict__)

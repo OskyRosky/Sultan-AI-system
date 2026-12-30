@@ -61,6 +61,7 @@ def one(group, base):
             shutil.copytree(MARKET.parent / beside, folder.parent / beside, ignore=shutil.ignore_patterns("__pycache__", ".*"))
         shutil.copytree(HERE, folder.parents[1] / "99 History", ignore=shutil.ignore_patterns("__pycache__", ".*"))
         shutil.copy(FIX / "test_proposal.py", folder)
+        shutil.copy(PROPOSED / "signals_evidence.py", folder / "proposed_evidence.py")      # its queries, on a real database
         if where.startswith("patched"):
             subprocess.run(["patch", "-p1", "-s", "-b", "-z", ".v2", "-i", str(FIX / "signals.patch")], cwd=folder, check=True, capture_output=True)
         where = folder

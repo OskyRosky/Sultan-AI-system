@@ -94,12 +94,38 @@ H6 and P9 were Verified, and P1, P3, P4 and P6 in round 19. If something that ch
 | P7 | The second read of a replaced candle was taken from the work of the signals, without its moment | The engine did not keep it. The correction proposed for the engine keeps it now, in `candle_changes.confirmed_at`, and the follow-up reads it. **So the follow-up needs that correction before being connected,** and its tests run on the engine with the patch | `test_two_corrections_between_two_follow_ups`, `test_a_value_without_its_second_read_was_never_a_result`, with a second read later than the next correction, and `test_the_candles_as_they_were` |
 | P8 | `in_force` told the unpublished predecessor | It is hidden there, and everything else reads from it. The test looks at every view of the schema | `test_a_correction_never_tells_of_one_that_was_not_published` |
 
+## Answers to round 21
+
+| Id | Your finding | What was done | Test |
+| --- | --- | --- | --- |
+| P2 | The list was read as text, so another end of line gave the same fingerprint | It is read as bytes, and those same bytes are the ones used | `test_another_list_stops_it_also_without_any_row`, with other ends of line |
+| P2 | `gate.py` and `evaluate.py` had the fingerprint of a second read | Python's own copy of `gate.py` only puts in its place another one, executed from the bytes that have the fingerprint; and `evaluate.py` works from the copy that `gate.py` loads. There is no comparison of code any more | `test_what_is_executed_is_what_has_the_fingerprint`, where only a comment changes |
+| P5 | A refusal with the same words opened | The cell of the decision is compared whole, letter by letter, and it ends in AUTHORIZED; date, decision and owner are asked for in their own cells | `test_only_a_row_that_authorizes_authorizes`, six rows that do not |
+| P5, P10 | The audit could name a branch | Forty characters of a commit, and nothing else. And two real commits, one with another registration and one with other code | `test_the_audit_names_one_commit_and_it_has_what_was_audited` |
+| P5 | Any list of series was good | The 58 of the scope are fixed in `gate.py`. The invented repository says its own four, in the test only | `test_the_58_series_and_no_others` |
+| P7 | The outcome of a revision was lost when another one came before the follow-up | `followup.revisions` has each revision that was issued with other levels, its moment and its own outcome | `test_each_revision_has_its_outcome` |
+| P7 | Something of after `now` could be read | One picture of the database for the whole follow-up, and nothing in it from after `now`: candles, second reads, corrections and decisions | `test_nothing_of_after_now` |
+| P8 | A withdrawn predecessor was still told | It is told only while its state of now is published | `test_a_correction_never_tells_of_one_that_was_not_published`, with the withdrawal |
+
+## Answers to round 22
+
+P8 was Verified. If something that changed broke it, say it in P10.
+
+| Id | Your finding | What was done | Test |
+| --- | --- | --- | --- |
+| P2 | HEAD could be another one when the line was written | The commit is asked for once, before the first condition. Everything is looked at in that one, and that one is written. Without forty characters there is no run | `test_the_commit_of_a_run_is_the_one_that_was_looked_at` |
+| P5, P10 | Seconds were cut | A moment that is not written to the minute is refused, in the list, in the snapshot and in the comparison | `test_a_moment_is_never_cut` |
+| P5 | The 58 series were read in 58 transactions | One, of repeatable read: one picture for all | `test_the_real_database_is_asked_by_market` |
+| P5, P10 | A row inside a block of code or a comment opened | Only the rows of the table count, from its header to the first line that is not of it, and nothing before it can hide it | `test_only_a_row_that_is_seen_in_the_table_authorizes`, ten ways of hiding it, and the real log |
+| P7 | A correction counted from the beginning of its load | From when the load can be seen, that `candle_loads` keeps. Limit: the second read and the decisions have the moment when they were written, some thousandths of a second before anybody can see them; the job does one thing after the other, and the follow-up is the last | `test_a_correction_counts_from_when_it_can_be_seen` |
+| P10 | Another end of line in the register was not seen | It is read as bytes, and only the end of line that this code writes is one | `test_another_end_of_line_is_another_register` |
+
 ## Results, all reported by Claude
 
 | What | Result |
 | --- | --- |
-| Tests without database | 68 of 68 |
-| Tests with PostgreSQL 16 | 22 of 22 |
+| Tests without database | 75 of 75 |
+| Tests with PostgreSQL 16 | 25 of 25 |
 | List of cases against the audited one | 8,434 of 8,434 |
 | `evaluate.py development` and `opening`, asked for real | Refused |
 | Snapshot against `market.candles` of the owner, read-only | 0 candles different in 58 series, their second read included |
@@ -109,7 +135,7 @@ Raw: [tests](V2_4_TEST_RUN.txt), [registration](V2_4_REGISTRATION_EVIDENCE.md), 
 
 ## What the owner's authorization needs
 
-A row of `V2_DECISION_LOG.md` that begins with its date, has his words between double quotes and names `V2.4 development, registration` and the first 16 figures of the fingerprint of the registration. For 2026, the same with `V2.4 2026`. The opening of 2026 has `date` and `code_sha` too.
+A row in the table of `V2_DECISION_LOG.md`, right under the others, with its date, the owner in its last cell, and in the cell of the decision exactly `V2.4 development, registration `, the first 16 figures of the fingerprint of the registration, `: AUTHORIZED. ` and his words between double quotes. For 2026, the same with `V2.4 2026`. The opening of 2026 has `date` and `code_sha` too.
 
 ## How to repeat it
 
