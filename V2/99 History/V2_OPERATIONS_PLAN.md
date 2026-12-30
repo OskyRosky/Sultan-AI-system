@@ -1,6 +1,7 @@
 # V2 — Automatic evidence and hours of the daily job
 
 - Prepared on 2026-12-29. Approved by the owner: evidence from 2027-01-03, and H-1. **Nothing is installed nor changed.**
+- **H-1 goes in the shared installation with S7 and the follow-up:** [SHARED_48H](SHARED_48H/README.md). Its steps replace those of part 2.
 - Both start only when the two tests have ended **and their evidence is saved**.
 
 ## 1. Before anything

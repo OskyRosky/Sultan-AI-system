@@ -41,7 +41,7 @@ Tried by Claude without the database: the paths, that it stops before its time, 
 | Each daily run has its follow-up, that ended well; the sums of E-5 close; candles, structure and signals are the same with it as without it | Criterion 13 of Block 4 |
 
 - **In between nothing of the job changes.** The run of 9:05 in the place of 7:10, H-1, is already approved: it goes in step 3 with the rest, or after window 4. Never in the middle.
-- The evaluator only looks at the download and the signals. **The part of the follow-up has no program yet:** it is prepared before step 3, and audited with it.
+- The evaluator only looks at the download and the signals. The part of the follow-up is in `SHARED_48H/judge_window_4.py`, prepared the same day: [its handoff](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION.md).
 - Oscar's normal hours, 9:00 to 20:30. Nothing at night.
 
 ## The five that are missing

@@ -25,6 +25,7 @@ ROOT = HERE.parents[1]
 MARKET, EVALUATION = ROOT / "V2/02 Data Platform/market", ROOT / "V2/06 Evaluation"
 PROPOSED = ROOT / "tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market"
 JOB = HERE / "V2_4_INTEGRATION"                                            # not in the engine either: the follow-up as the last step of the daily job
+SHARED = HERE / "SHARED_48H"
 FIX = HERE / "V2_3_PROPOSAL_S7"                                            # not in the engine: it is tried on a copy of it, and the test has to fail on another copy without it
 # block, what, folder, modules, database
 GROUPS = [("3", "The record of signals, corrections and views", MARKET, ["test_signals"], "a"),
@@ -38,7 +39,11 @@ GROUPS = [("3", "The record of signals, corrections and views", MARKET, ["test_s
           *(("4", f"Engine, lock and report, without database, part {i + 1} of 4", EVALUATION, [f"test_evaluation.{c}" for c in names], None) for i, names in enumerate((["Outcomes", "Statistics", "Groups", "Corrections", "Registration"], ["Lock"], ["Register"], ["Opening"]))),      # the classes, at the same time
           ("4", "Results, publication and follow-up, on the engine with its patch", EVALUATION, ["test_database"], "d"),
           ("4", "The second snapshot and the opening of 2026, in an invented repository", EVALUATION, ["test_second_snapshot"], None),
-          ("4", "The daily job with the follow-up as its last step", "patched with the follow-up", ["test_integration"], "h")]
+          ("4", "The daily job with the follow-up as its last step", "patched with the follow-up", ["test_integration"], "h"),
+          ("4", "The shared window of 48 hours: the evaluator of the follow-up", SHARED, ["test_window_4"], "i"),
+          ("4", "The engine as it would be installed, all of it together, with the run of 9:05", "installed with the follow-up", ["test_signals", "test_integration", "test_market", "test_punctuality"], "j"),
+          ("4", "The same, its evaluator of the 48 hours", "installed, the evaluator", ["test_validation"], None),
+          ("4", "The installation, and the way back, on a copy", SHARED, ["test_install"], "k")]
 
 
 def complete():
@@ -52,7 +57,7 @@ def complete():
 
 def programs():
     for folder in ("/opt/homebrew/opt/postgresql@16/bin", "/opt/homebrew/opt/postgresql@17/bin", os.path.dirname(shutil.which("initdb") or "")):
-        if folder and Path(folder, "initdb").exists() and Path(folder, "pg_ctl").exists():
+        if folder and Path(folder, "initdb").exists() and Path(folder, "pg_ctl").exists() and Path(folder, "pg_dump").exists():
             return Path(folder)
     sys.exit("PostgreSQL is not here: nothing was run")
 
@@ -64,7 +69,9 @@ def clean(text):
 
 def one(group, base):
     _, _, where, modules, database = group
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("PG", "POSTGRES", "SULTAN"))} | {"SULTAN_MARKET": str(Path(base) / "sql")}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PG", "POSTGRES", "SULTAN"))} | {"SULTAN_MARKET": str(Path(base) / "sql"), "PATH": f"{programs()}:{os.environ['PATH']}"}
+    if where == SHARED:
+        env["PYTHONPATH"] = str(EVALUATION)
     if database:
         env["SULTAN_TEST_DSN"] = f"host={base} port=54999 user=tester dbname=sultan_test_{database}"
     if isinstance(where, str):
@@ -76,10 +83,15 @@ def one(group, base):
         shutil.copy(FIX / "test_proposal.py", folder)
         shutil.copy(PROPOSED / "validation.py", folder / "proposed_validation.py")
         shutil.copy(PROPOSED / "signals_evidence.py", folder / "proposed_evidence.py")      # its queries, on a real database
+        if where.startswith("installed"):
+            sys.path.insert(0, str(SHARED))
+            import install
+            install.put(Path(base) / where, install.staged(ROOT))
         if where.startswith("patched"):
             subprocess.run(["patch", "-p1", "-s", "-b", "-z", ".v2", "-i", str(FIX / "signals.patch")], cwd=folder, check=True, capture_output=True)
         if where.endswith("with the follow-up"):
-            subprocess.run(["patch", "-p1", "-s", "-b", "-z", ".v3", "-i", str(JOB / "followup.patch")], cwd=folder, check=True, capture_output=True)
+            if where.startswith("patched"):
+                subprocess.run(["patch", "-p1", "-s", "-b", "-z", ".v3", "-i", str(JOB / "followup.patch")], cwd=folder, check=True, capture_output=True)
             shutil.copy(JOB / "test_integration.py", folder)
             shutil.copytree(EVALUATION, folder.parents[1] / "06 Evaluation", ignore=shutil.ignore_patterns("__pycache__", ".*"))
         where = folder
@@ -102,7 +114,7 @@ def main():
         run(bin_ / "pg_ctl", "-D", base / "pg", "-o", f"-k {base} -c listen_addresses='' -p 54999", "-l", base / "log", "-w", "start")
         sql = lambda *a: run(bin_ / "psql", "-h", base, "-p", 54999, "-U", "tester", "-d", "postgres", "-c", *a)  # noqa: E731
         sql("CREATE ROLE sultan_user")                                    # test_market looks at a role without permission
-        for d in "abcdefgh":
+        for d in "abcdefghijk":
             sql(f"CREATE DATABASE sultan_test_{d}")
         server = run(bin_ / "postgres", "--version").strip()
         shutil.copytree(MARKET, base / "sql", ignore=shutil.ignore_patterns("__pycache__", ".*"))      # the follow-up of Block 4 needs the second reads that the patch keeps

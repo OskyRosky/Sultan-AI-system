@@ -1,5 +1,9 @@
 # V2 — Audit of Blocks 3 and 4
 
+## To be judged now: the shared 48 hours
+
+E-A, the evaluator of the follow-up, and E-B, the installation: your two findings, [corrected](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION_CORRECTIONS.md). [The preparation](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION.md). Nothing of it is installed.
+
 ## Block 3, present state, 2026-12-30: 10 of 15
 
 D-1, the evaluator: **Verified** for window 3. D-2, S7: **approved**, not installed. D-3: **rejected**, 48 hours are asked for after S7, shared with Block 4. [The audit](2026-12-30_BLOCK_03_SESSION_01_AUDIT.md).

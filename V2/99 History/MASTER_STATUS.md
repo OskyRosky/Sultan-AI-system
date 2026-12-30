@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.65
+- Document revision: 0.67
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -402,6 +402,8 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.67 | 2026-12-30 | V2.3 and V2.4: the two findings of ChatGPT on the shared 48 hours corrected: each run is judged by itself, and a return that fails leaves files, database and schedule together, or the job stopped. Not reviewed nor installed. 43 of 56 Verified, as before. |
+| 0.66 | 2026-12-30 | V2.3 and V2.4: the evaluator of the follow-up and one installation of S7, the follow-up and the run of 9:05, with backup and way back, built and tested on copies. Not audited nor installed. 43 of 56 Verified, as before. |
 | 0.65 | 2026-12-30 | V2.3: ChatGPT verifies the evaluator for window 3 and approves S7; one day after S7 is not enough, so one window of 48 hours is planned after it, shared with the follow-up of V2.4. 10 of 15 and 43 of 56 Verified, as before. |
 | 0.64 | 2026-12-30 | V2.3: the two tests that failed corrected, and the answers to round 23 tried one by one and written. 273 of 273. Window 3 of 48 hours in progress. 10 of 15 Verified, as before; nothing of production changes. |
 | 0.63 | 2026-12-30 | V2.4: ChatGPT approves `second_snapshot.py` for 2027-01-01. Block 4 in pause until then, 9 of 14; the owner goes on with Block 3. |

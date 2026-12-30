@@ -1,13 +1,17 @@
-V2.4. Raw output of block_tests.py, 2026-12-30 20:43 UTC. Made by the program; only the folders of the computer were taken out.
-postgres (PostgreSQL) 16.16, disposable. Python 3.11.9, NumPy 2.4.4, pandas 3.0.2.
+V2.4. Raw output of block_tests.py, 2026-12-30 21:34 UTC. Made by the program; only the folders of the computer were taken out.
+postgres (PostgreSQL) 16.15, disposable. Python 3.11.9, NumPy 2.4.4, pandas 3.0.2.
 
-OK  30 tests, 0 skipped, exit code 0, 40 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
-OK  38 tests, 0 skipped, exit code 0, 52 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
-OK  15 tests, 0 skipped, exit code 0, 68 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
-OK  9 tests, 0 skipped, exit code 0, 28 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
-OK  38 tests, 0 skipped, exit code 0, 34 s  Results, publication and follow-up, on the engine with its patch: test_database
-OK  8 tests, 0 skipped, exit code 0, 73 s  The second snapshot and the opening of 2026, in an invented repository: test_second_snapshot
-OK  16 tests, 0 skipped, exit code 0, 47 s  The daily job with the follow-up as its last step: test_integration
+OK  30 tests, 0 skipped, exit code 0, 50 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
+OK  38 tests, 0 skipped, exit code 0, 62 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
+OK  15 tests, 0 skipped, exit code 0, 79 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
+OK  9 tests, 0 skipped, exit code 0, 35 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
+OK  38 tests, 0 skipped, exit code 0, 39 s  Results, publication and follow-up, on the engine with its patch: test_database
+OK  8 tests, 0 skipped, exit code 0, 85 s  The second snapshot and the opening of 2026, in an invented repository: test_second_snapshot
+OK  16 tests, 0 skipped, exit code 0, 57 s  The daily job with the follow-up as its last step: test_integration
+OK  12 tests, 0 skipped, exit code 0, 4 s  The shared window of 48 hours: the evaluator of the follow-up: test_window_4
+OK  63 tests, 0 skipped, exit code 0, 64 s  The engine as it would be installed, all of it together, with the run of 9:05: test_signals test_integration test_market test_punctuality
+OK  83 tests, 0 skipped, exit code 0, 48 s  The same, its evaluator of the 48 hours: test_validation
+OK  8 tests, 0 skipped, exit code 0, 124 s  The installation, and the way back, on a copy: test_install
 
 Fingerprints of the files tested:
 cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  V2/02 Data Platform/market/schema.sql
@@ -30,13 +34,17 @@ d1122a3bdda39f68b69969151bef3abdd8a13fc575686535b002764a7c3f66f5  V2/06 Evaluati
 2a1ab8e0a5a0f227b021c77e3a0a3d538e34c5f09eb6b53f074d94138ead40ec  V2/06 Evaluation/test_evaluation.py
 ad90f8dcafe0911fb523b55fd820c671e75c04a495664727aeb52c80dde55c04  V2/06 Evaluation/test_second_snapshot.py
 49e3e66be4d62e12dc73b5fbbd49262c1072e1fc94762f2acf89ca3ebee80172  V2/06 Evaluation/volume.py
+ae3da0553d13f250041c8983ea4adb020e549f7bfc0d8c91f72ed25084d7219e  V2/99 History/SHARED_48H/install.py
+728c67b04d3981708436c656c7b009751c70da6456706d553c4c47e73905242a  V2/99 History/SHARED_48H/judge_window_4.py
+46c1ebd0b30ca0336b60ad02ed0629cde2a8d90712de6a1d082ca765a363a46a  V2/99 History/SHARED_48H/test_install.py
+4761dcfccff872ec989c8d977989dd163d66308d46d7b4e447bf3a3f2552e64a  V2/99 History/SHARED_48H/test_window_4.py
 f1c7e81adbb643d05b00b014d38f86e91074f440d96931b55764d00f2806474a  V2/99 History/V2_3_PROPOSAL_S7/signals.patch
-df492e1d32ab166ac2fd9f8c82e2a6c0e2ecb87d5e500d16a36270cc4d14acf8  V2/99 History/V2_3_PROPOSAL_S7/test_proposal.py
+31c6b88b0f6d40d9196fe86290a9a120c48b1bbd6d1b0aed6b19141258dd1cf2  V2/99 History/V2_3_PROPOSAL_S7/test_proposal.py
 b011b458ea33b52ea5b5dc132bc9f9440c416733139cea096b48fdf0f480c30d  V2/99 History/V2_4_EXAMPLES.csv
 3b318681ca97fa743b193a21ed95e75d65979fba97386365b55271639c1957de  V2/99 History/V2_4_INTEGRATION/followup.patch
 0b69748ba4bcf7a8d4afda14ee8a19fc01b18a67783497f9eb5bc9e9ef2f880d  V2/99 History/V2_4_INTEGRATION/test_integration.py
 
-==================== OK  30 tests, 0 skipped, exit code 0, 40 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
+==================== OK  30 tests, 0 skipped, exit code 0, 50 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
 test_invalid_data_is_an_error_and_never_an_outcome (test_evaluation.Outcomes.test_invalid_data_is_an_error_and_never_an_outcome) ... ok
 test_nothing_outside_the_window_is_accepted (test_evaluation.Outcomes.test_nothing_outside_the_window_is_accepted) ... ok
 test_the_30_examples_written_before (test_evaluation.Outcomes.test_the_30_examples_written_before) ... ok
@@ -70,12 +78,12 @@ test_the_form_of_the_report_is_there_before_the_results (test_evaluation.Registr
 test_the_same_result_from_another_process (test_evaluation.Registration.test_the_same_result_from_another_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 39.509s
+Ran 30 tests in 49.090s
 
 OK
 
 
-==================== OK  38 tests, 0 skipped, exit code 0, 52 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
+==================== OK  38 tests, 0 skipped, exit code 0, 62 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
 test_2026_stays_closed (test_evaluation.Lock.test_2026_stays_closed) ... ok
 test_a_committed_revocation_stays_whatever_a_later_commit_says (test_evaluation.Lock.test_a_committed_revocation_stays_whatever_a_later_commit_says)
 ChatGPT's: authorized, revoked with a commit, and the first entry put back with another. Also with the entry or the file taken away in between, and with the revocation in a branch. ... ok
@@ -138,12 +146,12 @@ test_what_is_loaded_after_the_permit_counts_too (test_evaluation.Lock.test_what_
 test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes (test_evaluation.Lock.test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes) ... ok
 
 ----------------------------------------------------------------------
-Ran 38 tests in 51.508s
+Ran 38 tests in 61.435s
 
 OK
 
 
-==================== OK  15 tests, 0 skipped, exit code 0, 68 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
+==================== OK  15 tests, 0 skipped, exit code 0, 79 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
 test_a_cut_history_closes (test_evaluation.Register.test_a_cut_history_closes) ... ok
 test_a_failure_of_git_is_never_an_empty_register (test_evaluation.Register.test_a_failure_of_git_is_never_an_empty_register)
 Every question to Git, one by one and with each way of failing, at the beginning and with a run already made. Codex's was one of them. ... ok
@@ -166,12 +174,12 @@ test_what_is_committed_has_to_be_its_beginning (test_evaluation.Register.test_wh
 test_what_recovers_does_not_forgive_an_alteration (test_evaluation.Register.test_what_recovers_does_not_forgive_an_alteration) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 67.513s
+Ran 15 tests in 78.276s
 
 OK
 
 
-==================== OK  9 tests, 0 skipped, exit code 0, 28 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
+==================== OK  9 tests, 0 skipped, exit code 0, 35 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
 test_a_reproduction_goes_in_with_the_same (test_evaluation.Opening.test_a_reproduction_goes_in_with_the_same)
 Codex's: another opening, authorized and right, of the same registration. It stops before any window. ... ok
 test_a_short_snapshot_stops_it_without_any_case_of_2026 (test_evaluation.Opening.test_a_short_snapshot_stops_it_without_any_case_of_2026)
@@ -190,12 +198,12 @@ test_what_was_checked_is_what_is_used (test_evaluation.Opening.test_what_was_che
 Codex's: the opening replaced after the permit, and a development result that is not the last one. ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 27.359s
+Ran 9 tests in 34.158s
 
 OK
 
 
-==================== OK  38 tests, 0 skipped, exit code 0, 34 s  Results, publication and follow-up, on the engine with its patch: test_database
+==================== OK  38 tests, 0 skipped, exit code 0, 39 s  Results, publication and follow-up, on the engine with its patch: test_database
 test_a_correction_at_the_very_end_of_the_window (test_database.FollowUp.test_a_correction_at_the_very_end_of_the_window)
 Codex's: the last candle is missing, and another one is corrected just then. Before that instant it was open, and in it, it waits. ... ok
 test_a_correction_counts_from_when_it_can_be_seen (test_database.FollowUp.test_a_correction_counts_from_when_it_can_be_seen)
@@ -259,12 +267,12 @@ Codex's: an opening from before the audit of development, and from before the se
 test_what_is_stored_is_what_was_recorded (test_database.Publication.test_what_is_stored_is_what_was_recorded) ... ok
 
 ----------------------------------------------------------------------
-Ran 38 tests in 33.356s
+Ran 38 tests in 38.429s
 
 OK
 
 
-==================== OK  8 tests, 0 skipped, exit code 0, 73 s  The second snapshot and the opening of 2026, in an invented repository: test_second_snapshot
+==================== OK  8 tests, 0 skipped, exit code 0, 85 s  The second snapshot and the opening of 2026, in an invented repository: test_second_snapshot
 test_a_manifest_that_was_wrong_in_the_audited_commit (test_second_snapshot.Second.test_a_manifest_that_was_wrong_in_the_audited_commit) ... ok
 test_a_registered_series_that_is_not_in_the_download (test_second_snapshot.Second.test_a_registered_series_that_is_not_in_the_download) ... ok
 test_an_opening_needs_all_that_comes_before (test_second_snapshot.Second.test_an_opening_needs_all_that_comes_before) ... ok
@@ -276,12 +284,12 @@ test_the_assets_and_their_markets_are_the_audited_ones (test_second_snapshot.Sec
 test_what_binance_corrected_is_said_without_its_values (test_second_snapshot.Second.test_what_binance_corrected_is_said_without_its_values) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 72.859s
+Ran 8 tests in 84.535s
 
 OK
 
 
-==================== OK  16 tests, 0 skipped, exit code 0, 47 s  The daily job with the follow-up as its last step: test_integration
+==================== OK  16 tests, 0 skipped, exit code 0, 57 s  The daily job with the follow-up as its last step: test_integration
 test_a_correction_is_seen_recorded_and_confirmed_later (test_integration.Integration.test_a_correction_is_seen_recorded_and_confirmed_later) ... ok
 test_a_failure_of_it_is_noticed_and_stays_there (test_integration.Integration.test_a_failure_of_it_is_noticed_and_stays_there)
 Without its schema, and with its file broken: candles and signals are the same, and their run stays good. ... ok
@@ -301,6 +309,264 @@ test_second_read_waits (test_integration.Integration.test_second_read_waits) ...
 test_short_network_failure_is_retried (test_integration.Integration.test_short_network_failure_is_retried) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 46.725s
+Ran 16 tests in 56.047s
+
+OK
+
+
+==================== OK  12 tests, 0 skipped, exit code 0, 4 s  The shared window of 48 hours: the evaluator of the follow-up: test_window_4
+test_a_candle_corrected_by_binance (test_window_4.Window.test_a_candle_corrected_by_binance) ... ok
+test_a_later_run_does_not_hide_what_one_left_out (test_window_4.Window.test_a_later_run_does_not_hide_what_one_left_out)
+ChatGPT's: a signal is issued in the opening run, its follow-up says 0 changes, and a later run records it. And the same with each thing that is told later. ... ok
+test_by_hand_and_twice (test_window_4.Window.test_by_hand_and_twice) ... ok
+test_each_thing_that_could_be_wrong_in_the_record (test_window_4.Window.test_each_thing_that_could_be_wrong_in_the_record)
+The database refuses most of them, so they are put in what was read of it. ... ok
+test_every_run_with_its_follow_up_and_nothing_new (test_window_4.Window.test_every_run_with_its_follow_up_and_nothing_new) ... ok
+test_it_only_reads (test_window_4.Window.test_it_only_reads) ... ok
+test_missing_failed_and_incomplete (test_window_4.Window.test_missing_failed_and_incomplete) ... ok
+test_the_last_one_may_still_be_working (test_window_4.Window.test_the_last_one_may_still_be_working) ... ok
+test_the_log_and_the_database_say_the_same (test_window_4.Window.test_the_log_and_the_database_say_the_same) ... ok
+test_what_e5_speaks_of (test_window_4.Window.test_what_e5_speaks_of) ... ok
+test_what_the_job_does_each_time_is_enough (test_window_4.Window.test_what_the_job_does_each_time_is_enough)
+The other way: with the real follow-up in every run, none of them is found short. ... ok
+test_what_the_other_evaluator_says_counts (test_window_4.Window.test_what_the_other_evaluator_says_counts)
+A scheduled run that never took place is in no log: that one asks for it. ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 2.996s
+
+OK
+
+
+==================== OK  63 tests, 0 skipped, exit code 0, 64 s  The engine as it would be installed, all of it together, with the run of 9:05: test_signals test_integration test_market test_punctuality
+test_both_sides_of_a_candle (test_signals.Examples.test_both_sides_of_a_candle) ... ok
+test_daily_context (test_signals.Examples.test_daily_context) ... ok
+test_levels (test_signals.Examples.test_levels) ... ok
+test_silence (test_signals.Examples.test_silence) ... ok
+test_the_only_source (test_signals.Examples.test_the_only_source)
+Structure is read from market.structure_final and from nowhere else (F-07). ... ok
+test_volume_note (test_signals.Examples.test_volume_note) ... ok
+test_correction_in_the_past (test_signals.FromCandles.test_correction_in_the_past) ... ok
+test_new_and_corrected_candles (test_signals.FromCandles.test_new_and_corrected_candles) ... ok
+test_new_formulas_recalculate_everything (test_signals.FromCandles.test_new_formulas_recalculate_everything) ... ok
+test_stored_values (test_signals.FromCandles.test_stored_values) ... ok
+test_a_b_c (test_signals.Record.test_a_b_c) ... ok
+test_a_correction_not_calculated_yet_hides_the_signal (test_signals.Record.test_a_correction_not_calculated_yet_hides_the_signal)
+The first finding of round 6: same last candle, corrected data, signals of before. ... ok
+test_a_daily_correction_revises_the_label (test_signals.Record.test_a_daily_correction_revises_the_label) ... ok
+test_a_silenced_daily_reaction_is_not_the_signal_of_the_day (test_signals.Record.test_a_silenced_daily_reaction_is_not_the_signal_of_the_day)
+Its side is against the condition of the day: the context has to be the one of the condition. The day before the silence, the one of the signal. ... ok
+test_context_and_volume_that_lose_their_confirmation (test_signals.Record.test_context_and_volume_that_lose_their_confirmation)
+The case of ChatGPT's round 6: the labels were kept and shown without a warning. ... ok
+test_daily_context_arrives_later_and_is_not_lost (test_signals.Record.test_daily_context_arrives_later_and_is_not_lost) ... ok
+test_every_state (test_signals.Record.test_every_state) ... ok
+test_live_late_and_historical (test_signals.Record.test_live_late_and_historical) ... ok
+test_new_after_a_correction (test_signals.Record.test_new_after_a_correction) ... ok
+test_not_confirmed_adds_nothing (test_signals.Record.test_not_confirmed_adds_nothing) ... ok
+test_only_what_depends_on_the_candle_is_in_doubt (test_signals.Record.test_only_what_depends_on_the_candle_is_in_doubt) ... ok
+test_the_record_only_grows (test_signals.Record.test_the_record_only_grows) ... ok
+test_the_words_say_what_the_fields_say (test_signals.Record.test_the_words_say_what_the_fields_say) ... ok
+test_two_at_once (test_signals.Record.test_two_at_once) ... ok
+test_views_are_replaced_and_the_record_stays (test_signals.Record.test_views_are_replaced_and_the_record_stays) ... ok
+test_work_of_each_run (test_signals.Record.test_work_of_each_run) ... ok
+test_signals_and_context (test_signals.Reference.test_signals_and_context) ... ok
+test_a_correction_is_seen_recorded_and_confirmed_later (test_integration.Integration.test_a_correction_is_seen_recorded_and_confirmed_later) ... ok
+test_a_failure_of_it_is_noticed_and_stays_there (test_integration.Integration.test_a_failure_of_it_is_noticed_and_stays_there)
+Without its schema, and with its file broken: candles and signals are the same, and their run stays good. ... ok
+test_a_fault_of_the_signals_stays_theirs (test_integration.Integration.test_a_fault_of_the_signals_stays_theirs) ... ok
+test_database_down_is_noticed (test_integration.Integration.test_database_down_is_noticed) ... ok
+test_every_candle_becomes_final (test_integration.Integration.test_every_candle_becomes_final) ... ok
+test_first_run_then_nothing_new (test_integration.Integration.test_first_run_then_nothing_new) ... ok
+test_frozen_source_is_noticed (test_integration.Integration.test_frozen_source_is_noticed) ... ok
+test_it_is_the_last_step_and_changes_nothing_of_the_others (test_integration.Integration.test_it_is_the_last_step_and_changes_nothing_of_the_others) ... ok
+test_missed_runs_are_recovered (test_integration.Integration.test_missed_runs_are_recovered) ... ok
+test_no_network_is_a_failure_and_the_next_run_repairs_it (test_integration.Integration.test_no_network_is_a_failure_and_the_next_run_repairs_it) ... ok
+test_nothing_is_calculated_before_the_second_read (test_integration.Integration.test_nothing_is_calculated_before_the_second_read) ... ok
+test_one_asset_down_does_not_stop_the_other (test_integration.Integration.test_one_asset_down_does_not_stop_the_other) ... ok
+test_schedule (test_integration.Integration.test_schedule) ... ok
+test_second_read_fails_and_the_next_run_repairs_it (test_integration.Integration.test_second_read_fails_and_the_next_run_repairs_it) ... ok
+test_second_read_waits (test_integration.Integration.test_second_read_waits) ... ok
+test_short_network_failure_is_retried (test_integration.Integration.test_short_network_failure_is_retried) ... ok
+test_a_bad_file_saves_nothing (test_market.Market.test_a_bad_file_saves_nothing) ... ok
+test_correction_keeps_the_old_values (test_market.Market.test_correction_keeps_the_old_values) ... ok
+test_coverage (test_market.Market.test_coverage) ... ok
+test_load_and_repeat (test_market.Market.test_load_and_repeat) ... ok
+test_no_permission_is_explained (test_market.Market.test_no_permission_is_explained) ... ok
+test_one_writer_at_a_time_and_interrupted_runs (test_market.Market.test_one_writer_at_a_time_and_interrupted_runs) ... ok
+test_removed_asset_keeps_its_candles (test_market.Market.test_removed_asset_keeps_its_candles) ... ok
+test_values_and_times_are_exact (test_market.Market.test_values_and_times_are_exact) ... ok
+test_verify_sees_a_changed_or_missing_row (test_market.Market.test_verify_sees_a_changed_or_missing_row) ... ok
+test_95_percent_of_the_frozen_number (test_punctuality.Rule.test_95_percent_of_the_frozen_number) ... ok
+test_any_missing_denominator_fails (test_punctuality.Rule.test_any_missing_denominator_fails) ... ok
+test_auditor_day_right_and_no_night_judged (test_punctuality.Rule.test_auditor_day_right_and_no_night_judged) ... ok
+test_auditor_no_assets (test_punctuality.Rule.test_auditor_no_assets) ... ok
+test_documented_unavailability (test_punctuality.Rule.test_documented_unavailability) ... ok
+test_frozen_numbers (test_punctuality.Rule.test_frozen_numbers) ... ok
+test_in_progress (test_punctuality.Rule.test_in_progress) ... ok
+test_night_limit (test_punctuality.Rule.test_night_limit) ... ok
+test_one_arrival_before_its_close_is_not_on_time (test_punctuality.Rule.test_one_arrival_before_its_close_is_not_on_time) ... ok
+test_perfect_week (test_punctuality.Rule.test_perfect_week) ... ok
+test_states (test_punctuality.Rule.test_states) ... ok
+
+----------------------------------------------------------------------
+Ran 63 tests in 63.108s
+
+OK
+
+
+==================== OK  83 tests, 0 skipped, exit code 0, 48 s  The same, its evaluator of the 48 hours: test_validation
+test_a_final_verdict_is_not_written_over (test_validation.Evidence.test_a_final_verdict_is_not_written_over) ... ok
+test_a_window_is_not_written_in_the_page_of_another (test_validation.Evidence.test_a_window_is_not_written_in_the_page_of_another)
+Codex's: the page that is not final yet, asked again with another opening run. ... ok
+test_an_error_before_the_first_line_is_a_start_that_died (test_validation.Evidence.test_an_error_before_the_first_line_is_a_start_that_died)
+Codex's: Python stops before the job can say its hour. ... ok
+test_an_opening_run_has_one_window (test_validation.Evidence.test_an_opening_run_has_one_window)
+Codex's: the same run asked for as window 3 and as window 4, or one of the two that failed. ... ok
+test_everything_reaches_the_judge (test_validation.Evidence.test_everything_reaches_the_judge) ... ok
+test_live_and_historical_are_counted_apart (test_validation.Evidence.test_live_and_historical_are_counted_apart)
+Codex's: the same asset, timeframe, side, year, volume and state, one of each origin. ... ok
+test_only_a_real_retry_is_the_same_start (test_validation.Evidence.test_only_a_real_retry_is_the_same_start)
+Codex's: it says that it will try again and dies, and hours later another one begins and ends well. ... ok
+test_stopped_at_any_point_the_page_has_its_counts (test_validation.Evidence.test_stopped_at_any_point_the_page_has_its_counts)
+Codex's: the disk fills up, or the Mac goes off, between the two files. ... ok
+test_the_log (test_validation.Evidence.test_the_log) ... ok
+test_the_page_never_adds_the_two_origins (test_validation.Evidence.test_the_page_never_adds_the_two_origins)
+Codex's: the whole report, with decisions of both, one difference and one doubt of each. Invented answers of the database. ... ok
+test_the_schedule_and_the_boots (test_validation.Evidence.test_the_schedule_and_the_boots) ... ok
+test_two_at_once_leave_the_page_of_one_with_its_counts (test_validation.Evidence.test_two_at_once_leave_the_page_of_one_with_its_counts) ... ok
+test_what_is_out_of_date (test_validation.Evidence.test_what_is_out_of_date) ... ok
+test_windows_1_and_2_cannot_be_written (test_validation.Evidence.test_windows_1_and_2_cannot_be_written) ... ok
+test_a_boot_after_an_earlier_start_does_not_begin_the_day_again (test_validation.Hours.test_a_boot_after_an_earlier_start_does_not_begin_the_day_again)
+Codex's: on since the day before, a start of the log at 6:00:01 whose run says 5:59:55, and switched on again at 7:10. ... ok
+test_a_boot_after_its_own_run_is_no_evidence (test_validation.Hours.test_a_boot_after_its_own_run_is_no_evidence) ... ok
+test_a_candle_corrected_after_its_second_read (test_validation.Hours.test_a_candle_corrected_after_its_second_read)
+Codex's: what was final at first is not what is there now. The new values need their own second read, in a sound run that treats them. ... ok
+test_a_candle_of_the_night_corrected_before_its_limit (test_validation.Hours.test_a_candle_of_the_night_corrected_before_its_limit)
+Codex's: what was ready at 9:08 is corrected before 9:35. The new values have the same limit. ... ok
+test_a_correction_is_of_the_window_or_not (test_validation.Hours.test_a_correction_is_of_the_window_or_not)
+Codex's: one after the end gives the same window without its second read and with it. ... ok
+test_a_day_without_the_mac_fails (test_validation.Hours.test_a_day_without_the_mac_fails) ... ok
+test_a_download_by_hand_is_not_the_run_of_any_time (test_validation.Hours.test_a_download_by_hand_is_not_the_run_of_any_time)
+Codex's: with the Mac already on, one by hand from 9:20 to 9:32, and the run of 9:30 did not take place. ... ok
+test_a_failed_run_of_the_day_fails_even_if_the_next_one_repairs_it (test_validation.Hours.test_a_failed_run_of_the_day_fails_even_if_the_next_one_repairs_it) ... ok
+test_a_missing_run_of_the_day_fails (test_validation.Hours.test_a_missing_run_of_the_day_fails) ... ok
+test_a_run_has_30_minutes_with_its_signals (test_validation.Hours.test_a_run_has_30_minutes_with_its_signals)
+Codex's: it starts at 14:10 and its signals end at 15:00. ... ok
+test_a_series_corrected_after_the_window_waits (test_validation.Hours.test_a_series_corrected_after_the_window_waits)
+Codex's: neither is it a failure of the window nor is it left out, because another fault could be behind it. ... ok
+test_a_start_of_a_later_boot_says_nothing_of_before (test_validation.Hours.test_a_start_of_a_later_boot_says_nothing_of_before)
+Codex's: on all night, the start of 7:10 dies without a word, off at 7:11, and on again at 7:20 with a good run. ... ok
+test_a_start_of_the_job_that_never_reached_the_database (test_validation.Hours.test_a_start_of_the_job_that_never_reached_the_database)
+PostgreSQL stopped: there is no row of any run, and the log says it. Exempt or not. ... ok
+test_a_window_that_starts_inside_a_night_does_not_count_it (test_validation.Hours.test_a_window_that_starts_inside_a_night_does_not_count_it)
+Codex's: a sound opening run that ends at 22:05, after the first close of the night. ... ok
+test_a_window_with_one_night_does_not_pass (test_validation.Hours.test_a_window_with_one_night_does_not_pass) ... ok
+test_an_error_without_an_hour_fails_if_it_can_be_of_the_window (test_validation.Hours.test_an_error_without_an_hour_fails_if_it_can_be_of_the_window) ... ok
+test_he_switches_it_on_too_late (test_validation.Hours.test_he_switches_it_on_too_late) ... ok
+test_his_normal_days_pass_without_the_mac_at_night (test_validation.Hours.test_his_normal_days_pass_without_the_mac_at_night) ... ok
+test_launchd_and_the_log_count_the_same_starts (test_validation.Hours.test_launchd_and_the_log_count_the_same_starts)
+Codex's: a start that dies without a word, or a schedule put and taken away in the middle, that begins the count again. ... ok
+test_on_all_night_is_no_worse (test_validation.Hours.test_on_all_night_is_no_worse) ... ok
+test_on_since_the_day_before (test_validation.Hours.test_on_since_the_day_before)
+On or asleep: the night can be in time, and 7:10 has to have its word all the same. ... ok
+test_switched_on_before_a_close_the_30_minutes_are_the_same (test_validation.Hours.test_switched_on_before_a_close_the_30_minutes_are_the_same)
+The rule as it was written: from the start of the day, and nothing gives more time. With the Mac on since 5:00, the candle of 6:00 cannot be in time. ... ok
+test_switched_on_before_nine (test_validation.Hours.test_switched_on_before_nine)
+At 8:40: the night has until 9:10, and a login that brings nothing is not saved by the run of 9:30. ... ok
+test_the_boot_of_that_morning_whatever_happened_after (test_validation.Hours.test_the_boot_of_that_morning_whatever_happened_after) ... ok
+test_the_exempt_runs_are_fixed_and_only_those_out_of_his_hours (test_validation.Hours.test_the_exempt_runs_are_fixed_and_only_those_out_of_his_hours) ... ok
+test_the_former_windows_do_not_pass_by_this_rule_either (test_validation.Hours.test_the_former_windows_do_not_pass_by_this_rule_either)
+The first window of the owner, with its 7:10 missing and nothing else, stays failed: it is judged by its own rule, in its own file. ... ok
+test_the_night_has_30_minutes (test_validation.Hours.test_the_night_has_30_minutes) ... ok
+test_the_opening_run_has_both_of_its_moments_at_its_time (test_validation.Hours.test_the_opening_run_has_both_of_its_moments_at_its_time)
+Codex's: the log says 10:10:00 and the database 10:09:59, or the other way. ... ok
+test_the_run_of_9_05_is_asked_for_when_it_is_installed (test_validation.Hours.test_the_run_of_9_05_is_asked_for_when_it_is_installed)
+Codex's: it is inside the owner's hours, so the night brought in time does not replace it. ... ok
+test_the_run_that_opens_the_window_is_in_time (test_validation.Hours.test_the_run_that_opens_the_window_is_in_time)
+Codex's: the one of 10:10 did not take place, and another of launchd at 10:45 opens the window. ... ok
+test_the_run_that_opens_the_window_is_of_launchd_too (test_validation.Hours.test_the_run_that_opens_the_window_is_of_launchd_too) ... ok
+test_the_start_of_the_log_has_the_same_limit (test_validation.Hours.test_the_start_of_the_log_has_the_same_limit)
+Codex's: the database says 14:40:00 and the log 14:40:01. ... ok
+test_the_thirty_minutes_count_from_the_boot_and_not_from_the_run (test_validation.Hours.test_the_thirty_minutes_count_from_the_boot_and_not_from_the_run)
+Switched on at 9:01 and the first run at 9:25, slow: the run alone would look punctual. ... ok
+test_what_is_judged_is_the_schedule_that_launchd_has (test_validation.Hours.test_what_is_judged_is_the_schedule_that_launchd_has) ... ok
+test_what_the_log_says_has_to_be_in_the_database (test_validation.Hours.test_what_the_log_says_has_to_be_in_the_database)
+Codex's: a start of 7:10 that ended well or found another one working, by its log, and nothing of it in the database. ... ok
+test_with_the_mac_on_an_exempt_time_leaves_a_word (test_validation.Hours.test_with_the_mac_on_an_exempt_time_leaves_a_word)
+Codex's: a start of 7:10 that dies without writing, and the Mac is switched off before anybody looks. ... ok
+test_without_evidence_of_the_boot_nothing_is_supposed (test_validation.Hours.test_without_evidence_of_the_boot_nothing_is_supposed) ... ok
+test_a_candle_final_before_its_close (test_validation.Judge.test_a_candle_final_before_its_close) ... ok
+test_a_download_after_the_window_repairs_nothing (test_validation.Judge.test_a_download_after_the_window_repairs_nothing)
+Round 9: the last 58 candles come in a download that started when the 48 hours were over. ... ok
+test_a_recent_run_proves_its_series_like_any_other (test_validation.Judge.test_a_recent_run_proves_its_series_like_any_other)
+Round 10: a run that starts at the very end, ends well and has no proof of its series, seen at the first moment allowed. ... ok
+test_a_run_already_going_at_its_time_counts (test_validation.Judge.test_a_run_already_going_at_its_time_counts)
+The Mac is switched on at 7:08: the run of the login covers 7:10, because launchd does not start two. ... ok
+test_a_run_out_of_time_does_not_count (test_validation.Judge.test_a_run_out_of_time_does_not_count) ... ok
+test_a_run_that_started_before_the_close_is_not_the_scheduled_one (test_validation.Judge.test_a_run_that_started_before_the_close_is_not_the_scheduled_one)
+In the middle of the window, where the next run repairs the data. ... ok
+test_a_run_that_starts_at_the_very_end_is_judged (test_validation.Judge.test_a_run_that_starts_at_the_very_end_is_judged)
+At the first moment in which the window can pass, that run has had its 30 minutes. ... ok
+test_a_scheduled_run_is_missing (test_validation.Judge.test_a_scheduled_run_is_missing) ... ok
+test_a_series_corrected_after_the_window_waits (test_validation.Judge.test_a_series_corrected_after_the_window_waits)
+Codex's: neither is it a failure of the window nor is it left out, because another fault could be behind it. ... ok
+test_a_signal_decided_by_another_run (test_validation.Judge.test_a_signal_decided_by_another_run) ... ok
+test_before_the_end_it_does_not_pass (test_validation.Judge.test_before_the_end_it_does_not_pass) ... ok
+test_candles_not_final_or_not_treated (test_validation.Judge.test_candles_not_final_or_not_treated) ... ok
+test_each_limit_of_time (test_validation.Judge.test_each_limit_of_time)
+Exactly at the limit it is right; one second beyond, it is not. ... ok
+test_everything_right (test_validation.Judge.test_everything_right) ... ok
+test_failed_and_unfinished_runs (test_validation.Judge.test_failed_and_unfinished_runs) ... ok
+test_no_activity (test_validation.Judge.test_no_activity) ... ok
+test_no_single_proof_can_be_missing (test_validation.Judge.test_no_single_proof_can_be_missing)
+Each of the 406 candles, and each series of each run, taken away one by one. ... ok
+test_other_impossible_times (test_validation.Judge.test_other_impossible_times) ... ok
+test_out_of_date_now (test_validation.Judge.test_out_of_date_now) ... ok
+test_runs_after_the_window_do_not_matter (test_validation.Judge.test_runs_after_the_window_do_not_matter)
+Neither for good nor for bad: a complete window stays complete. ... ok
+test_runs_that_overlap (test_validation.Judge.test_runs_that_overlap)
+With two downloads at once, nobody can say which one brought a candle. ... ok
+test_series_not_read (test_validation.Judge.test_series_not_read) ... ok
+test_signals_before_their_download (test_validation.Judge.test_signals_before_their_download)
+Round 7, case 3: calculated before the download that they are tied to, or while it was going. ... ok
+test_signals_long_after_the_window (test_validation.Judge.test_signals_long_after_the_window)
+Round 7, case 1: signals 22 hours after the end. ... ok
+test_signals_not_tied_to_their_download (test_validation.Judge.test_signals_not_tied_to_their_download) ... ok
+test_signals_without_an_end (test_validation.Judge.test_signals_without_an_end)
+Round 7, case 2: marked as good and without a time of ending. ... ok
+test_the_first_run (test_validation.Judge.test_the_first_run)
+The window starts inside a run of signals, and that one has to be sound as well. ... ok
+test_the_first_run_read_every_series (test_validation.Judge.test_the_first_run_read_every_series)
+Round 8, case 1: the run that opens the window without a proof that it read the 58 series. ... ok
+test_the_last_candles_are_asked_for_by_schedule (test_validation.Judge.test_the_last_candles_are_asked_for_by_schedule)
+Round 8, case 2: the last run, of 18:10, starts at 17:55. The 58 candles that closed at 18:00 are missing. ... ok
+test_the_schedule_is_the_approved_one (test_validation.Judge.test_the_schedule_is_the_approved_one)
+With fewer hours in install_job.py, the window would ask for less. ... ok
+test_the_verdict_does_not_depend_on_the_hour (test_validation.Judge.test_the_verdict_does_not_depend_on_the_hour)
+The same evidence, seen at the first moment allowed and a day later, gives the same verdict: nothing is forgiven for being ... ok
+test_what_is_known_to_be_wrong_is_said_at_once (test_validation.Judge.test_what_is_known_to_be_wrong_is_said_at_once)
+In the middle of the window, one minute after it happened. Only what has not ended yet may wait. ... ok
+
+----------------------------------------------------------------------
+Ran 83 tests in 46.921s
+
+OK
+
+
+==================== OK  8 tests, 0 skipped, exit code 0, 124 s  The installation, and the way back, on a copy: test_install
+test_a_check_before_its_day_touches_nothing (test_install.Install.test_a_check_before_its_day_touches_nothing)
+Without the key of V1, without the database and with the lock as it was. ... ok
+test_a_failure_in_the_middle_goes_back_by_itself (test_install.Install.test_a_failure_in_the_middle_goes_back_by_itself) ... ok
+test_a_return_that_fails_leaves_files_database_and_schedule_together (test_install.Install.test_a_return_that_fails_leaves_files_database_and_schedule_together)
+ChatGPT's: the database cannot be put back, and the files of before were already there. And the same the other way round. ... ok
+test_an_installation_that_fails_and_cannot_go_back_does_not_start_the_job (test_install.Install.test_an_installation_that_fails_and_cannot_go_back_does_not_start_the_job) ... ok
+test_launchd_does_not_take_the_new_job (test_install.Install.test_launchd_does_not_take_the_new_job) ... ok
+test_there_and_back (test_install.Install.test_there_and_back) ... ok
+test_what_is_needed_before (test_install.Install.test_what_is_needed_before) ... ok
+test_what_is_not_together_is_never_started (test_install.Install.test_what_is_not_together_is_never_started)
+Neither the way back nor the return to what there was can be made: the job stays stopped, also for the next session. Later, it goes back. ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 123.958s
 
 OK
