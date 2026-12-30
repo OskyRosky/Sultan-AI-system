@@ -1,12 +1,13 @@
-# V2 — One audit of Blocks 3 and 4, round 23
+# V2 — Audit of Block 4, round 26
 
 - Kept by Claude (Build), who implements. **You are the independent auditor, Codex, in the place of ChatGPT.** Oscar is the owner: he alone accepts, authorizes, commits and pushes.
+- **Rounds 24 to 26 are only of Block 4.** What is said of Block 3 is of round 23, stays as it was and is not to be judged: its corrections wait for their own session.
 - This is the only file to open first. What was built and what was audited are written apart: "Done" is the word of Claude, and "Verified" is only yours.
 
 | Block | Delivered by Claude | Verified before this round | To be judged now |
 | --- | --- | --- | --- |
 | 3, signals (V2.3) | 13 of 15 | 10 of 15: 1, 2, 3, 4, 5, 8, 11, 12, 13 and 14 | The proposal Q7, and the evaluator: E1, E2, E3, E5, E8 and E9 |
-| 4, historical evaluation (V2.4) | 4 of 14 | 3 of 14: 3, 4 and 6 | P2, P5, P7 and P10 |
+| 4, historical evaluation (V2.4) | 4 of 14 | 3 of 14: 3, 4 and 6 | P5, P7 and P10. H1 was answered in round 24: Not verified |
 
 ## Rules for you
 
@@ -44,7 +45,7 @@ The proposal is in `tools/orchestrator/jobs/v2_3_evaluator/source`: [its handoff
 
 ## 2. Block 4
 
-What decides is [V2_4_EVALUATION.md](V2_4_EVALUATION.md), with E-1 to E-7 and "How each criterion is judged", and [rule 1.0](V2_D2_RULE_1_0.md). The code is in `V2/06 Evaluation`. **The answer to each finding of rounds 17 to 22, with its test, is in [V2_4_REGISTRATION_HANDOFF.md](V2_4_REGISTRATION_HANDOFF.md).**
+What decides is [V2_4_EVALUATION.md](V2_4_EVALUATION.md), with E-1 to E-7 and "How each criterion is judged", and [rule 1.0](V2_D2_RULE_1_0.md). The code is in `V2/06 Evaluation`. **The answer to each finding of rounds 17 to 25, with its test, is in [V2_4_REGISTRATION_HANDOFF.md](V2_4_REGISTRATION_HANDOFF.md).**
 
 | Id | Criterion of the scope | Evidence |
 | --- | --- | --- |
@@ -63,7 +64,7 @@ The other criteria are **open and not to be judged**: they need the real run, th
 | P6 | outcomes.py and second.py follow section 3 of the rule, and share no code |
 | P7 | followup.py follows E-5: window from the close of the candle, issuance apart, open before excluded |
 | P8 | results.sql shows nothing that is not published, and a reading needs both of its versions published |
-| P9 | `V2_4_TEST_RUN.txt` shows its 100 tests ending well, over files with the fingerprints of the ones delivered, and `V2_4_REGISTRATION.json` has the fingerprints of the product as it is |
+| P9 | `V2_4_TEST_RUN.txt` shows its 114 tests ending well, over files with the fingerprints of the ones delivered, and `V2_4_REGISTRATION.json` has the fingerprints of the product as it is |
 | P10 | The controls C-1 and C-2 of `V2_4_PLAN.md`, part 3, are in the code, and each one has a test that fails without it |
 
 - [Contract of the database, as built](V2_4_DATABASE_CONTRACT.md); [design for the web](V2_4_WEB_CONTRACT.md).

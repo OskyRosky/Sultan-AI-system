@@ -9,6 +9,7 @@ from outcomes import LENGTH, WINDOW, Candle, expected, issuance, outcome
 
 START = datetime(2027, 1, 1, tzinfo=timezone.utc)
 LOCK = 20270101
+US = timedelta(microseconds=1)
 KEPT = ("state", "waiting", "result", "decided_at", "class", "revised_result", "revisions", "withdrawn", "marks", "reason")
 
 # Each live signal with its history: first the decision, then its events
@@ -82,7 +83,7 @@ def as_of(moment, current, former):
 
 
 def update(db, now=None):
-    """Follows all of them. Returns how many rows were added. With several corrections since the last time, what each one replaced is told first, in its order."""
+    """Follows all of them. Returns how many rows were added. The job gives no `now`: then it is taken between two loads. A given one is for the tests, that know when each load ended. With several corrections since the last time, what each one replaced is told first, in its order."""
     with db, db.cursor() as q:
         q.execute("SET LOCAL statement_timeout = '30s'")
         q.execute("SELECT pg_advisory_lock(%s)", (LOCK,))               # before the picture is taken: who waited sees what the other one wrote
@@ -125,11 +126,13 @@ def follow_all(db, now):
             q.execute("SELECT c.open_time, c.close, COALESCE(l.visible_at, c.saved_at), COALESCE(n.visible_at, c.replaced_at), c.confirmed_at FROM market.candle_changes c "
                       "LEFT JOIN market.candle_loads l ON (l.run_id, l.saved_at) = (c.run_id, c.saved_at) LEFT JOIN market.candle_loads n ON (n.run_id, n.saved_at) = (c.replaced_by, c.replaced_at) WHERE (c.pair, c.market, c.timeframe) = (%s, %s, %s) AND c.open_time >= %s AND c.open_time < %s ORDER BY 4, 1", window)
             former = [(utc(t), float(c), utc(saved), utc(at), utc(confirmed)) for t, c, saved, at, confirmed in q.fetchall()]
-            corrected, last = [(t, at) for t, _, _, at, _ in former], now + timedelta(microseconds=1)
+            corrected = [(t, at) for t, _, _, at, _ in former]
+            final = {c for t, c in [(r[0], r[3]) for r in current] + [(r[0], r[4]) for r in former] if c and any(x == t and at < c for x, at in corrected)}      # the second reads of what was corrected
+            instants = {at - US for _, at in corrected} | {at for _, at in corrected} | final | {h["published_at"] + WINDOW for _, at in corrected[:1] if at < h["published_at"] + WINDOW}      # just before each correction, with it, with its second read, and when the window ends after it
             if told.get(s, now) > now:                             # something later is known already: nothing older is written over it
                 continue
-            for moment in [*sorted({at for _, at in corrected if told.get(s, h["published_at"]) < at <= now}), last]:       # just before each correction, and now
-                at, seen = moment - timedelta(microseconds=1), [x for x in corrected if x[1] < moment]      # the clock, the candles and the decisions, all of this very instant
+            for at in [*sorted(x for x in instants if told.get(s, h["published_at"]) < x < now), now]:
+                moment, seen = at + US, [x for x in corrected if x[1] <= at]      # the clock, the candles and the decisions, all of this very instant
                 row = follow([x for x in history if x["decided_at"] < moment], as_of(moment, current, former), at, seen)
                 if row and known.get(s) != tuple(row[k] for k in KEPT):
                     row |= dict(run=run, known_at=at, change=changed(known.get(s), row, sorted({t for t, _ in seen})))

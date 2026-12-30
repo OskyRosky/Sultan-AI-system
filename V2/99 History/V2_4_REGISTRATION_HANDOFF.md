@@ -120,12 +120,50 @@ P8 was Verified. If something that changed broke it, say it in P10.
 | P7 | A correction counted from the beginning of its load | From when the load can be seen, that `candle_loads` keeps. Limit: the second read and the decisions have the moment when they were written, some thousandths of a second before anybody can see them; the job does one thing after the other, and the follow-up is the last | `test_a_correction_counts_from_when_it_can_be_seen` |
 | P10 | Another end of line in the register was not seen | It is read as bytes, and only the end of line that this code writes is one | `test_another_end_of_line_is_another_register` |
 
+## Answers to round 23
+
+P2 was Verified. The registration was made again on 2026-12-30, after the last change of the product.
+
+| Id | Your finding | What was done | Test |
+| --- | --- | --- | --- |
+| P5, P10 | A decision table hidden by HTML before it opened | Any tag of HTML or block of code before the table, or in a row before the one looked for, and nothing opens. Three spellings and one row were not in your finding and are refused too | `test_only_a_row_that_is_seen_in_the_table_authorizes` |
+| P5 | The opening of 2026 could be from before the audit of development and before the second snapshot | `gate.permit`: day of the result, audit of development, opening and authorization, in this order, and neither of the last two before 2027-01-01. And no authorization from before the audit of the registration | `test_the_steps_have_their_order`, `test_an_authorization_from_before_the_audit` |
+| P7 | Two states for the same instant, at the end of the window | Each state that is told again is judged one millionth of a second before the correction: clock, candles and decisions, all of that instant | `test_a_correction_at_the_very_end_of_the_window` |
+| P7 | A cutoff from before was written over what was known later | Nothing is written for a signal with something later | `test_an_older_moment_is_not_written_over_a_later_one` |
+| P7 | A load could end between the cutoff and the picture of the database | `follow_all` waits until no load is halfway, takes the moment, and then the picture. The job never gives a moment. **Limits:** a moment given by hand, that only the tests do, has not this; and a correction of the past is told with the moment that its load kept, some thousandths of a second before the others saw it | `test_now_is_between_two_loads` |
+| P10 | The lower end of development without its own test | At 2017-01-01 00:00:00 it is accepted, and one second before it is refused, with everything else right | `test_the_door_asks_for_each_case` |
+
+## Answers to round 24
+
+First audit of the session of 2026-12-30. P9 was Verified. The product changed after it, and the registration was made again.
+
+| Id | Your finding | What was done | Test |
+| --- | --- | --- | --- |
+| P5, P10 | An escaped bar moved the cells; another table right above; two authorizations of the same period and registration | A row with an escaped bar has no cells. The header needs an empty line above. Only one row may name that period and registration, whatever it says: two are a doubt, and a withdrawal closes | `test_only_a_row_that_is_seen_in_the_table_authorizes` |
+| P5, P10 | Nothing said when the second snapshot was made | Step 2 of E-2 has its record, `V2_4_SECOND_SNAPSHOT.json`: day, registration, snapshot and list. The opening names its fingerprint. Order: result, audit of development, second snapshot, opening; and the snapshot not before 2027-01-01 | `test_the_second_snapshot_has_its_day`, `test_the_steps_have_their_order` |
+| P5, P10 | A permit asked for directly, with a run unfinished or already made, opened windows | `gate.permit` looks at both. And **a permit opens a window only while its own run is in progress**, that is, after its line is in the register: asked for by itself it opens none | `test_a_permit_by_itself_looks_at_the_runs_too`, `test_the_door_asks_for_each_case` |
+| P5, P10 | A head with a figure twice | The head, and the one prepared beside it, are compared byte by byte with what `gate.py` writes | `test_the_head_is_written_in_one_way` |
+| P7 | The waiting between a correction and its second read was lost | A state is told just before each correction, with it, and with its second read | `test_the_waiting_between_a_correction_and_its_second_read`, `test_two_corrections_between_two_follow_ups` |
+| H1 | An independent witness of the blind replay | It is of the owner: see [what is asked of him](V2_4_REPLAY.md). Not to be judged again now | — |
+
+## Answers to round 25
+
+Second and last audit of the session of 2026-12-30. P9 was Verified; P5, P7 and P10, Rejected. **What follows is corrected and tested, and nobody has audited it.**
+
+| Id | Your finding | What was done | Test |
+| --- | --- | --- | --- |
+| P5, P10 | A withdrawal written in another way, or after a row with HTML, was not seen | A line of the table that is not written as the others, or that has HTML, leaves no row. The period and the registration can be named only once in the whole log | `test_only_a_row_that_is_seen_in_the_table_authorizes` |
+| P5 | A window after `finish` | With its end written, the permit opens nothing | `test_a_run_that_ended_opens_and_writes_nothing` |
+| P10 | `finish`, kept and called after the run | Refused before writing anything | The same |
+| P10 | The committed code was not tried alone | Only the commit changes, and it closes | `test_only_the_committed_code_is_another` |
+| P7 | The waiting that begins when the window ends was lost | The end of the window is told too, if something was corrected before it | `test_the_waiting_that_begins_when_the_window_ends` |
+
 ## Results, all reported by Claude
 
 | What | Result |
 | --- | --- |
-| Tests without database | 75 of 75 |
-| Tests with PostgreSQL 16 | 25 of 25 |
+| Tests without database | 82 of 82 |
+| Tests with PostgreSQL 16 | 32 of 32 |
 | List of cases against the audited one | 8,434 of 8,434 |
 | `evaluate.py development` and `opening`, asked for real | Refused |
 | Snapshot against `market.candles` of the owner, read-only | 0 candles different in 58 series, their second read included |
@@ -135,7 +173,7 @@ Raw: [tests](V2_4_TEST_RUN.txt), [registration](V2_4_REGISTRATION_EVIDENCE.md), 
 
 ## What the owner's authorization needs
 
-A row in the table of `V2_DECISION_LOG.md`, right under the others, with its date, the owner in its last cell, and in the cell of the decision exactly `V2.4 development, registration `, the first 16 figures of the fingerprint of the registration, `: AUTHORIZED. ` and his words between double quotes. For 2026, the same with `V2.4 2026`. The opening of 2026 has `date` and `code_sha` too.
+A row in the table of `V2_DECISION_LOG.md`, right under the others, with its date, the owner in its last cell, and in the cell of the decision exactly `V2.4 development, registration `, the first 16 figures of the fingerprint of the registration, `: AUTHORIZED. ` and his words between double quotes. For 2026, the same with `V2.4 2026`. The opening of 2026 has `date`, `code_sha` and `second_snapshot_sha` too. Only one row may name each period and registration.
 
 ## How to repeat it
 

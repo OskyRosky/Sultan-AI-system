@@ -366,6 +366,12 @@ class World(unittest.TestCase):
         if save:
             self.commit(self.root)
 
+    def running(self, permit):
+        """As if its run were in progress: a permit asked for by itself opens no window."""
+        gate.RUNNING[:] = [permit]
+        self.addCleanup(gate.RUNNING.clear)
+        return permit
+
     def closed(self, text="", what=lambda s: gate.permit(s.root, "development")):
         with self.assertRaises(gate.Closed) as e:
             what(self)
@@ -486,6 +492,22 @@ class Lock(World):
             log.write_text(f"{head}{before}\n{table}{row}\n")
             self.commit(self.root)
             self.closed("the decision log has no row")
+        cell, mark = row.split(" | ")[1], json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"][0]["registration_sha"]
+        twice = row.replace(cell, gate.decision("development", mark, "These are other words of the owner"))
+        refused = f"| 2026-12-30 | V2.4 development, registration {mark[:16]}: WITHDRAWN | why | Owner |"
+        for text in (head + "| a | b | c | d |\n| --- | --- | --- | --- |\n" + table + row, empty + row.replace("| why | Owner |", "| why \\| Owner | x |"), empty + row.replace("why | Owner |", "why \\| Owner |"),
+                     *(empty + "\n".join(x) for x in ([row, twice], [twice, row], [row, refused], [row, row.replace("why", "why \\| x")], [row, row]))):      # Codex's: another table right above, an escaped bar, and two that do not say the same
+            log.write_text(text + "\n")
+            self.commit(self.root)
+            self.closed("the decision log has no row")
+        for other in (refused.replace("| 2026-12-30", "|2026-12-30", 1), "| 2026-12-29 | a <b>c</b> | y | Owner |\n" + refused, "\n" + refused):      # Codex's: a withdrawal written in another way, after a row with HTML, or outside the table
+            log.write_text(empty + row + "\n" + other + "\n")
+            self.commit(self.root)
+            self.closed("the decision log has no row")
+        for inside in ("| 2026-12-29 | <details> | y | Owner |", "| 2026-12-29 | x </table> | y | Owner |"):       # and inside the table, in a row before it
+            log.write_text(empty + inside + "\n" + row + "\n")
+            self.commit(self.root)
+            self.closed("the decision log has no row")
         log.write_text(empty + row + "\n\nand more\n")
         self.commit(self.root)
         gate.permit(self.root, "development")
@@ -537,15 +559,68 @@ class Lock(World):
             self.edit(gate.AUTHORIZATION, authorizations=[given | dict(snapshot_sha=snapshot.fingerprint(other))])
             self.closed("does not have the 58 series")
 
+    def test_a_permit_by_itself_looks_at_the_runs_too(self):
+        """Codex's: the permit was given after the run had ended, and while another had not."""
+        self.closed("nothing to reproduce", lambda s: gate.permit(s.root, "development", True))
+        with self.assertRaises(gate.Closed), gate.run(self.root, "development") as (given, _):
+            self.assertEqual(gate.RUNNING, [given])
+            self.closed("did not end")
+        self.assertEqual(gate.RUNNING, [])
+        self.go()
+        self.closed("already made")
+        given = gate.permit(self.root, "development", True)
+        self.closed("no run is in progress", lambda s: given.allows(given.snapshot_sha, given.cases_sha, "development", T("2020-01-01"), T("2020-01-06")))
+
+    def test_a_run_that_ended_opens_and_writes_nothing(self):
+        """Codex's: a window after `finish`, and `finish` called when its run had failed."""
+        with gate.run(self.root, "development") as (given, finish):
+            ask = lambda s: given.allows(given.snapshot_sha, given.cases_sha, "development", T("2020-01-01"), T("2020-01-06"))  # noqa: E731
+            ask(self)
+            finish("{}\n")
+            self.closed("no run is in progress", ask)
+        self.setUp()
+        with self.assertRaises(gate.Closed), gate.run(self.root, "development") as (_, late):
+            pass
+        before = (self.root / gate.RUNS).read_text()
+        self.closed("not in progress", lambda s: late("{}\n"))
+        self.assertEqual(((self.root / gate.RUNS).read_text(), (self.root / gate.RESULTS).exists()), (before, False))
+
+    def test_only_the_committed_code_is_another(self):
+        """Codex's: on the disk it is the registered one."""
+        f = self.root / gate.CODE / "cases.py"
+        good = f.read_bytes()
+        f.write_bytes(good + b"# another\n")
+        self.commit(self.root)
+        f.write_bytes(good)
+        self.closed("the code committed is not the registered one")
+
+    def test_the_head_is_written_in_one_way(self):
+        """Codex's: the same figure twice, the last one right. Neither in the head nor in the one prepared beside it."""
+        self.go()
+        head = self.root / gate.HEAD
+        good = head.read_text()
+        value = json.loads(good)
+        for other in (good.replace("{", '{"lines": 99,', 1), json.dumps(value | dict(lines=float(value["lines"]))), json.dumps(value | dict(more=1)), good + " ", "[]"):
+            self.assertNotEqual(other, good)
+            head.write_text(other)
+            self.closed("does not end where it should", lambda s: gate.register(s.root))
+        raw = (self.root / gate.RUNS).read_text().rstrip("\n").split("\n")
+        before = gate.ending(len(raw) - 2, raw[-2]).decode()
+        for prepared, recovers in ((good.replace("{", '{"lines": 99,', 1), False), (good, True)):
+            head.write_text(before)
+            gate.part_of(head).write_text(prepared)
+            gate.recover(self.root)
+            self.assertEqual(head.read_text() == good, recovers)
+
     def test_an_altered_register_closes_the_permit_too(self):
         self.go()
-        gate.permit(self.root, "development")
+        gate.permit(self.root, "development", True)
         (self.root / gate.RUNS).write_text((self.root / gate.RUNS).read_text().replace("development", "another", 1))
         self.closed("altered")
 
     def test_no_window_before_the_comparison_with_market(self):
         snap, rows = self.material(compared=False)
-        given, dev = gate.permit(self.root, "development"), next(c for c in rows if c["period"] == "development")
+        given, dev = self.running(gate.permit(self.root, "development")), next(c for c in rows if c["period"] == "development")
         self.closed("has not been compared", lambda s: snap.window(dev, given))
         folder = self.t / "database"
         shutil.copytree(self.source, folder)
@@ -558,6 +633,7 @@ class Lock(World):
             self.closed("1 candles of 1 series", lambda s: snap.compare_with_market())
             self.closed("has not been compared", lambda s: snap.window(dev, given))
             self.closed("1 candles of 1 series", lambda s: s.go())
+            self.running(given)                                         # that run ended, and took its permit away
         self.assertFalse((self.root / gate.RESULTS).exists())
         f.write_text(good)
         snap.compare_with_market()
@@ -671,7 +747,7 @@ class Lock(World):
 
     def test_what_is_calculated_is_what_was_registered(self):
         """Two of Codex's: a row changed in place, and a file changed between its fingerprint and its reading."""
-        (snap, rows), given = self.material(), gate.permit(self.root, "development")
+        (snap, rows), given = self.material(), self.running(gate.permit(self.root, "development"))
         mine = next(c for c in snap.rows if c["period"] == "development")
         mine["target"] += 1
         self.closed("registered list", lambda s: snap.window(mine, given))
@@ -700,6 +776,7 @@ class Lock(World):
         rows = [c for c in self.material()[1] if c["published"] <= cut]
         text, prints = cases.write(rows), snapshot.prints(folder)
         snap, given = snapshot.Snapshot(folder, prints, text), gate.Permit(gate._KEY, "development", {}, None, prints, gate.sha(text))
+        self.running(given)
         self.market(self.source)
         snap.compare_with_market()
         self.assertEqual(snap.cutoff, cut)
@@ -719,7 +796,7 @@ class Lock(World):
             snap = snapshot.Snapshot(folder, prints, text)
             self.market(folder)
             snap.compare_with_market()
-            given = gate.Permit(gate._KEY, "development", {}, None, prints, gate.sha(text))
+            given = self.running(gate.Permit(gate._KEY, "development", {}, None, prints, gate.sha(text)))
             if closes:
                 self.closed("no price", lambda s: snap.window(case, given))
             else:
@@ -743,6 +820,8 @@ class Lock(World):
         snap, rows = self.material()
         given = gate.permit(self.root, "development")
         dev, later = next(c for c in rows if c["period"] == "development"), [c for c in rows if c["period"] != "development"]
+        self.closed("no run is in progress", lambda s: snap.window(dev, given))      # Codex's: a permit without its run, and so without its line in the register
+        self.running(given)
         self.assertTrue(snap.window(dev, given))
         self.assertEqual({c["period"] for c in later}, {"2026", "between periods"})
         for c in later:
@@ -761,6 +840,7 @@ class Lock(World):
         self.closed("not of the period", lambda s: given.allows(*mine, T("2017-01-01") - timedelta(seconds=1), T("2017-01-01") - timedelta(seconds=1) + WINDOW))
         late = gate.Permit(gate._KEY, "2026", {}, None, {}, "")
         A, Z, second_ = T("2026-01-01"), T("2027-01-01"), timedelta(seconds=1)
+        self.running(late)
         late.allows(late.snapshot_sha, "", "2026", A, A + WINDOW)
         late.allows(late.snapshot_sha, "", "2026", Z - WINDOW, Z)
         for x, y in ((A - second_, A + WINDOW), (Z - WINDOW, Z + second_)):
@@ -785,7 +865,7 @@ class Lock(World):
 
     def test_a_valid_permit_does_not_open_other_candles_nor_another_list(self):
         """The counterexample of ChatGPT: everything of the permit is right, and what it is used on was never registered."""
-        given, (good, rows) = gate.permit(self.root, "development"), self.material()
+        given, (good, rows) = self.running(gate.permit(self.root, "development")), self.material()
         case = next(c for c in rows if c["period"] == "development")
         self.assertTrue(good.window(case, given))
         text, folder = (self.root / evaluate.LEVELS).read_text(), self.t / "others"
@@ -1095,17 +1175,20 @@ class Opening(World):
         self.clock.now.side_effect = lambda tz=None: T("2027-01-10")
         self.authorize("I open the year 2026, once.")
 
-    def authorize(self, words, date="2027-01-05"):
+    def authorize(self, words, date="2027-01-05", made=None):
         """Opening and authorization of the second snapshot as it is now, right in all but in what the snapshot is."""
         folder, mark = self.root / snapshot.FOLDER["2026"], gate.sha((self.root / gate.REGISTRATION).read_bytes())
         levels = getattr(self, "levels", evaluate.LEVELS)
         text = (self.root / levels).read_text()
         prints = snapshot.prints(folder)
+        log = self.root / gate.LOG
+        log.write_text("".join(x for x in log.read_text().splitlines(keepends=True) if "V2.4 2026," not in x))      # one decision for each period and registration
         self.log(self.root, "2026", mark, words, date)
+        (self.root / gate.SECOND).write_text(gate.dump(dict(date=made or min(date, "2027-01-03"), registration_sha=mark, snapshot_sha=snapshot.fingerprint(prints), cases_sha=gate.sha(text))))
         self.market(folder)
         given = [a for a in json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"] if a["period"] == "development"]
         (self.root / gate.AUTHORIZATION).write_text(gate.dump(dict(authorizations=given + [given[0] | dict(period="2026", date=date, words=words, snapshot_sha=snapshot.fingerprint(prints), cases_sha=gate.sha(text))])))
-        (self.root / gate.OPENING).write_text(gate.dump(dict(registration_sha=mark, development_result_sha=gate.sha(self.file().read_bytes()), development_audit_sha=self.judge(), snapshot=prints, snapshot_sha=snapshot.fingerprint(prints),
+        (self.root / gate.OPENING).write_text(gate.dump(dict(registration_sha=mark, development_result_sha=gate.sha(self.file().read_bytes()), development_audit_sha=self.judge(), second_snapshot_sha=gate.sha((self.root / gate.SECOND).read_bytes()), snapshot=prints, snapshot_sha=snapshot.fingerprint(prints),
                                                              cases_sha=gate.sha(text), levels=levels, words=words, date=date, code_sha=gate.sha(gate.dump(gate.code(self.root))))))
         self.commit(self.root)
 
@@ -1138,6 +1221,22 @@ class Opening(World):
         for n, (date, wanted) in enumerate((("2026-12-22", "not in this order"), ("2026-12-31", "before the end of 2026"), ("2027-01-01", None))):
             self.authorize(f"I open the year 2026, another day, {n}.", date)
             self.closed(wanted, lambda s: gate.permit(s.root, "2026")) if wanted else gate.permit(self.root, "2026")
+
+    def test_the_second_snapshot_has_its_day(self):
+        """Codex's: nothing said when it was made. Alone, before the audit of development, before the end of the year and after the opening."""
+        for n, (made, wanted) in enumerate((("2026-12-22", "not in this order"), ("2026-12-31", "before the end of 2026"), ("2027-01-06", "not in this order"), ("pending", "not of this opening"), ("2027-01-05", None))):
+            self.authorize(f"I open the year 2026, snapshot {n}.", made=made)
+            self.closed(wanted, lambda s: gate.permit(s.root, "2026")) if wanted else gate.permit(self.root, "2026")
+        good = json.loads((self.root / gate.SECOND).read_text())
+        for change in (dict(snapshot_sha="0" * 64), dict(cases_sha="0" * 64), dict(registration_sha="0" * 64), dict(note="another")):
+            (self.root / gate.SECOND).write_text(gate.dump(good | change))
+            if "note" not in change:
+                self.edit(gate.OPENING, second_snapshot_sha=gate.sha((self.root / gate.SECOND).read_bytes()))
+            self.commit(self.root)
+            self.closed("not of this opening", lambda s: gate.permit(s.root, "2026"))
+        (self.root / gate.SECOND).unlink()
+        self.commit(self.root)
+        self.closed("is not committed", lambda s: gate.permit(s.root, "2026"))
 
     def test_a_short_snapshot_stops_it_without_any_case_of_2026(self):
         """Codex's: no window is asked for, and it could give an empty result."""

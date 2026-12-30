@@ -27,7 +27,7 @@ import pandas
 ROOT = Path(__file__).resolve().parents[2]
 CODE, DOCS = "V2/06 Evaluation", "V2/99 History"
 PRODUCT = ("outcomes.py", "second.py", "volume.py", "gate.py", "snapshot.py", "cases.py", "analysis.py", "synthetic.py", "evaluate.py", "report.py", "store.py", "followup.py", "results.sql")
-REGISTRATION, AUDIT, AUTHORIZATION, OPENING, DEVELOPMENT_AUDIT = (f"{DOCS}/V2_4_{n}.json" for n in ("REGISTRATION", "REGISTRATION_AUDIT", "AUTHORIZATIONS", "OPENING", "DEVELOPMENT_AUDIT"))
+REGISTRATION, AUDIT, AUTHORIZATION, OPENING, DEVELOPMENT_AUDIT, SECOND = (f"{DOCS}/V2_4_{n}.json" for n in ("REGISTRATION", "REGISTRATION_AUDIT", "AUTHORIZATIONS", "OPENING", "DEVELOPMENT_AUDIT", "SECOND_SNAPSHOT"))
 LOG, RUNS, HEAD = f"{DOCS}/V2_DECISION_LOG.md", f"{DOCS}/V2_4_RUNS.csv", f"{DOCS}/V2_4_RUNS.head"
 RESULTS = f"{DOCS}/V2_4_RESULTS"                                       # one file for each result, named by its fingerprint: a correction never replaces one
 UTC = timezone.utc
@@ -170,18 +170,21 @@ TABLE = ["| Date | Decision | Rationale | Impact |", "| --- | --- | --- | --- |"
 
 def decisions(text):
     """The cells of each row of the table of decisions, the one that is seen when the file is read: from its header to the first line that is not of it.
-    With a block of code or anything of HTML before it nobody knows whether it is seen, and then there are none."""
-    lines = text.split("\n")
+    With a block of code or anything of HTML before it nobody knows whether it is seen, and then there are none; a row with HTML, or written in another way, leaves none either.
+    Right under another line it could be a row of another table. A row with an escaped bar has other cells than it seems: it is given whole, as one."""
+    lines, tag = text.split("\n"), re.compile(r"<[A-Za-z/!?]")
     if lines.count(TABLE[0]) != 1:
         return []
     i = lines.index(TABLE[0])
-    if lines[i + 1:i + 2] != TABLE[1:] or any("```" in x or "~~~" in x or re.search(r"<[A-Za-z/!?]", x) for x in lines[:i]):
+    if lines[i + 1:i + 2] != TABLE[1:] or i and lines[i - 1] or any("```" in x or "~~~" in x or tag.search(x) for x in lines[:i]):
         return []
     out = []
     for line in lines[i + 2:]:
-        if not line.startswith("| ") or "<!--" in line:
+        if not line.strip():
             break
-        out.append([x.strip() for x in line.split("|")])
+        if not line.startswith("| ") or tag.search(line):              # it can be a row all the same, and say the contrary: then no row counts
+            return []
+        out.append([line] if "\\|" in line else [x.strip() for x in line.split("|")])
     return out
 
 
@@ -190,9 +193,13 @@ def words_in_log(root, given, period, mark, commit):
     words, date = given.get("words"), given.get("date")
     if not isinstance(words, str) or len(words.strip()) < 15 or not is_date(date):
         raise Closed("the authorization has no words or no date")
-    rows = [c for c in decisions(sealed(root, LOG, commit).decode()) if len(c) == 6 and c[1] == date and c[2] == decision(period, mark, words) and c[4] == "Owner"]
-    if len(rows) != 1:
+    text = sealed(root, LOG, commit).decode()
+    rows = [c for c in decisions(text) if any(reference(period, mark).split(":")[0] in x for x in c)]      # everything that is said of this period and registration: two rows, whatever they say, are a doubt
+    if " ".join(text.split()).count(reference(period, mark).split(":")[0]) != 1 or len(rows) != 1 or len(rows[0]) != 6 or rows[0][1] != date or rows[0][2] != decision(period, mark, words) or rows[0][4] != "Owner":
         raise Closed("the decision log has no row with that date, those words, this period and this registration")
+
+
+RUNNING = []                                                           # the permit of the run in progress: only run() writes here
 
 
 class Permit:
@@ -218,9 +225,11 @@ class Permit:
         first, last = PERIODS[self.period]
         if period != self.period or not first <= published or not end <= last or published >= end:
             raise Closed(f"a window that is not of the period {self.period}")
+        if not any(self is x for x in RUNNING):                        # the line of the register is written before any window, and a permit asked for by itself opens none
+            raise Closed("no run is in progress with this permit")
 
 
-def permit(root, period):
+def permit(root, period, reproduce=False):
     """All the conditions of C-1 but those of each case, and the comparison with market.candles, which are looked at in snapshot.py.
     What it reads goes with the permit, with its fingerprint: nobody has to read those files again."""
     root = Path(root)
@@ -284,10 +293,13 @@ def permit(root, period):
             raise Closed("2026 has not ended")
         words_in_log(root, opening, period, mark, now)
         calculated = datetime.strptime(done["at_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC).astimezone().strftime("%Y-%m-%d")
-        if not calculated <= judged["date"] <= min(opening["date"], given[0]["date"]):      # the order of E-2, by the days that are written
-            raise Closed("the result, its audit and the opening are not in this order")
-        if min(opening["date"], given[0]["date"]) < PERIODS["2026"][1].strftime("%Y-%m-%d"):
-            raise Closed("the opening is from before the end of 2026: the second snapshot could not be there")
+        second, second_sha = sealed_json(root, SECOND, now)                  # step 2 of E-2, written the day that the snapshot was made
+        if opening.get("second_snapshot_sha") != second_sha or any(second.get(k) != v for k, v in dict(registration_sha=mark, snapshot_sha=opening["snapshot_sha"], cases_sha=opening["cases_sha"]).items()) or not is_date(second.get("date")):
+            raise Closed("the record of the second snapshot is not of this opening")
+        if not calculated <= judged["date"] <= second["date"] <= min(opening["date"], given[0]["date"]):      # the order of E-2, by the days that are written
+            raise Closed("the result, its audit, the second snapshot and the opening are not in this order")
+        if second["date"] < PERIODS["2026"][1].strftime("%Y-%m-%d"):
+            raise Closed("the second snapshot is from before the end of 2026")
         marks, listed = opening.get("snapshot"), opening["cases_sha"]
         if not isinstance(marks, dict) or sha(dump(marks)) != opening["snapshot_sha"]:
             raise Closed("the second snapshot is not the one of the opening")
@@ -295,6 +307,10 @@ def permit(root, period):
             raise Closed("the second snapshot does not have the registered series")
     if not marks or not listed or given[0].get("snapshot_sha") != sha(dump(marks)) or given[0].get("cases_sha") != listed:
         raise Closed(f"the owner's authorization of {period} is not of these candles and this list")
+    if unfinished(rows):
+        raise Closed("a former run did not end: it has to be closed first, with its reason")
+    if bool(ended(rows, period, mark)) != bool(reproduce):
+        raise Closed("there is nothing to reproduce" if reproduce else "this run was already made: it can only be reproduced")
     return Permit(_KEY, period, reg, opening, marks, listed, mark, opening_sha, development, now)
 
 
@@ -331,10 +347,15 @@ def write(path, content):
 
 
 def head_of(path):
+    """Its bytes, to be compared whole with the ones that this file would write: nothing said twice nor in another way is the same."""
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        return path.read_bytes()
+    except OSError:
         return None
+
+
+def ending(lines, last):
+    return dump(dict(lines=lines, last=sha(last))).encode()
 
 
 def recover(root):
@@ -344,9 +365,9 @@ def recover(root):
     if not path.is_file():
         return
     raw, new, old = lines_of(text_of(path)), head_of(part_of(head)), head_of(head)
-    if len(raw) < 2 or new != dict(lines=len(raw) - 1, last=sha(raw[-1])):
+    if len(raw) < 2 or new != ending(len(raw) - 1, raw[-1]):
         return
-    if old == dict(lines=len(raw) - 2, last=sha(raw[-2])) or (len(raw) == 2 and not head.exists()):
+    if old == ending(len(raw) - 2, raw[-2]) or (len(raw) == 2 and not head.exists()):
         os.replace(part_of(head), head)
 
 
@@ -375,7 +396,7 @@ def register(root, commit="HEAD"):
     end = head_of(head)
     if end is None:
         raise Closed("the head of the register is missing")
-    if end != dict(lines=len(rows), last=before):
+    if end != ending(len(rows), raw[-1]):
         raise Closed("the register of runs does not end where it should")
     return rows
 
@@ -449,16 +470,10 @@ def run(root, period, reproduce=False):
     """Yields (permit, finish). `finish(text)` records the result; without it, the run has failed."""
     root = Path(root)
     with alone(root):
-        given = permit(root, period)
+        given = permit(root, period, reproduce)
         rows = register(root, given.commit)
         mark = given.registration_sha
-        if unfinished(rows):
-            raise Closed("a former run did not end: it has to be closed first, with its reason")
         former = ended(rows, period, mark)
-        if former and not reproduce:
-            raise Closed("this run was already made: it can only be reproduced")
-        if reproduce and not former:
-            raise Closed("there is nothing to reproduce")
         before = [r for r in results(rows, period) if r["registration_sha"] != mark]
         for r in results(rows):
             read_result(root, r)                                     # the former ones, whole, before adding another
@@ -476,6 +491,8 @@ def run(root, period, reproduce=False):
         def finish(text):
             if done:
                 raise Closed("a run has one result")
+            if not any(given is x for x in RUNNING):                   # kept, and called when the lock is not taken any more
+                raise Closed("this run is not in progress")
             if running() != given.registration["code"]:                 # also what was loaded after the permit
                 raise Closed("the code that is running is not the registered one")
             mine = sha(text)
@@ -493,6 +510,8 @@ def run(root, period, reproduce=False):
                     raise Closed("there is already another file with that name")
             add(root, event="ended", result_sha=mine, **base)
             done.append(mine)
+            RUNNING.clear()                                            # with its end written, it opens no more windows
+        RUNNING.append(given)
         try:
             yield given, finish
             if not done:
@@ -501,6 +520,8 @@ def run(root, period, reproduce=False):
             if not done:                                             # only the kind of error: its text could carry a price
                 add(root, event="failed", note=str(e) if isinstance(e, Closed) else type(e).__name__, **base)
             raise
+        finally:
+            RUNNING.clear()
 
 
 # ------------------------------------------------------------------ this file too

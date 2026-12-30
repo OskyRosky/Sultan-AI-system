@@ -212,6 +212,29 @@ class FollowUp(unittest.TestCase):
                  "SELECT pair, market, timeframe, open_time, open, high, low, close, 1, 1, 1, 1, saved_at, confirmed_at, 1, %s FROM market.candles WHERE open_time = %s", at, t)
         self.sql("UPDATE market.candles SET open = %s, high = %s, low = %s, close = %s, saved_at = %s, confirmed_at = %s WHERE open_time = %s", close, close, close, close, at, confirmed and at + confirmed, t)
 
+    def test_the_waiting_between_a_correction_and_its_second_read(self):
+        """Codex's: a hit, a correction at one, its second read at two and a miss. Nobody looked until three, and the waiting is told too."""
+        self.candles({3: 102})
+        self.sql("UPDATE market.candles SET saved_at = open_time + interval '4 hours', confirmed_at = open_time + interval '4 hours 2 minutes'")
+        self.signal()
+        followup.update(self.db, self.LATE)
+        self.corrected(3, 97, self.LATE + HOUR, confirmed=HOUR)
+        self.assertEqual(followup.update(self.db, self.LATE + 3 * HOUR), 2)
+        self.assertEqual(self.sql("SELECT known_at, state, waiting, result FROM evaluation.followup ORDER BY n"),
+                         [(self.LATE, "complete", False, "hit"), (self.LATE + HOUR, "open", True, None), (self.LATE + 2 * HOUR, "complete", False, "miss")])
+        self.sums()
+
+    def test_the_waiting_that_begins_when_the_window_ends(self):
+        """Codex's: corrected two hours before the end, and its second read two hours after it."""
+        self.candles({3: 100.5})
+        self.sql("UPDATE market.candles SET saved_at = open_time + interval '4 hours', confirmed_at = open_time + interval '4 hours 2 minutes'")
+        self.signal()
+        end = P + 120 * HOUR
+        self.corrected(3, 100.4, end - 2 * HOUR, confirmed=4 * HOUR)
+        followup.update(self.db, end + 4 * HOUR)
+        rows = self.sql("SELECT known_at, state, waiting FROM evaluation.followup ORDER BY n")
+        self.assertEqual(rows[-2:], [(end, "open", True), (end + 2 * HOUR, "complete", False)])
+
     def test_two_corrections_between_two_follow_ups(self):
         """Codex's: a hit, a miss and a hit again. The miss is told, with its moment and its class, although nobody looked while it was in force."""
         self.candles({3: 102, 20: 97})
@@ -221,13 +244,16 @@ class FollowUp(unittest.TestCase):
         self.corrected(3, 97, self.LATE + HOUR)
         self.corrected(3, 103, self.LATE + 5 * HOUR)
         self.corrected(20, 98.5, self.LATE + 9 * HOUR)
-        self.assertEqual((followup.update(self.db, self.LATE + 12 * HOUR), followup.update(self.db, self.LATE + 12 * HOUR)), (3, 0))
+        self.assertEqual((followup.update(self.db, self.LATE + 12 * HOUR), followup.update(self.db, self.LATE + 12 * HOUR)), (6, 0))
         rows = [tuple(followup.utc(v) for v in r) for r in self.sql("SELECT known_at, state, result, decided_at, class, marks FROM evaluation.followup WHERE signal_id = %s ORDER BY n", s)]
         first, second, third = (f"candle of {t} corrected {self.LATE + h * HOUR:%Y-%m-%d %H:%M:%S}" for t, h in (("2027-01-04 20:00", 1), ("2027-01-04 20:00", 5), ("2027-01-07 16:00", 9)))
         decided = P + 12 * HOUR
-        self.assertEqual(rows, [(self.LATE, "complete", "hit", decided, "on time", ""), (self.LATE + 5 * HOUR - US, "complete", "miss", decided, "on time", first),
-                                (self.LATE + 9 * HOUR - US, "complete", "hit", decided, "on time", f"{first}; {second}"), (self.LATE + 12 * HOUR, "complete", "hit", decided, "on time", f"{first}; {second}; {third}")])
-        self.assertIn("result: hit -> miss", self.sql("SELECT change FROM evaluation.followup ORDER BY n")[1][0])
+        waits, one, two, three = ("open", None, None, None), first, f"{first}; {second}", f"{first}; {second}; {third}"
+        self.assertEqual(rows, [(self.LATE, "complete", "hit", decided, "on time", ""),
+                                (self.LATE + HOUR, *waits, one), (self.LATE + HOUR + MIN, "complete", "miss", decided, "on time", one),
+                                (self.LATE + 5 * HOUR, *waits, two), (self.LATE + 5 * HOUR + MIN, "complete", "hit", decided, "on time", two),
+                                (self.LATE + 9 * HOUR, *waits, three), (self.LATE + 9 * HOUR + MIN, "complete", "hit", decided, "on time", three)])
+        self.assertIn("result: none -> miss", self.sql("SELECT change FROM evaluation.followup ORDER BY n")[2][0])
         self.sums()
 
     def test_a_value_without_its_second_read_was_never_a_result(self):
@@ -240,7 +266,7 @@ class FollowUp(unittest.TestCase):
         self.corrected(3, 103, self.LATE + 5 * HOUR, confirmed=3 * HOUR)
         self.corrected(20, 98.5, self.LATE + 6 * HOUR)                  # just before it, the 103 had no second read yet
         followup.update(self.db, self.LATE + 12 * HOUR)
-        self.assertEqual(self.sql("SELECT state, waiting, result FROM evaluation.followup ORDER BY n"), [("complete", False, "hit"), ("open", True, None), ("open", True, None), ("complete", False, "hit")])
+        self.assertEqual(self.sql("SELECT state, waiting, result FROM evaluation.followup ORDER BY n"), [("complete", False, "hit"), *[("open", True, None)] * 3, ("complete", False, "hit")])      # with each of the three corrections, and with the last second read
 
     def test_each_revision_has_its_outcome(self):
         """Codex's: from 102 to 103 and back to 102 before anybody looks. With 103, it was not resolved."""
@@ -281,7 +307,7 @@ class FollowUp(unittest.TestCase):
         followup.update(self.db, self.LATE)
         self.assertEqual([self.now(s)[k] for k in ("state", "waiting", "result", "marks")], ["complete", False, "hit", ""])
         followup.update(self.db, self.LATE + 5 * HOUR)
-        self.assertEqual(self.sql("SELECT known_at, state, result FROM evaluation.followup ORDER BY n"), [(self.LATE, "complete", "hit"), (self.LATE + 5 * HOUR, "complete", "miss")])
+        self.assertEqual(self.sql("SELECT known_at, state, result FROM evaluation.followup ORDER BY n"), [(self.LATE, "complete", "hit"), (seen, "open", None), (self.LATE + 2 * HOUR, "complete", "miss")])
         self.corrected(3, 102, began + 10 * HOUR)
         self.sql("INSERT INTO market.candle_loads VALUES (1, %s, %s)", began + 10 * HOUR, began + 11 * HOUR)
         followup.update(self.db, self.LATE + 20 * HOUR)

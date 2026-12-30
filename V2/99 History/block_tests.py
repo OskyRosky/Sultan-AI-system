@@ -33,8 +33,17 @@ GROUPS = [("3", "The record of signals, corrections and views", MARKET, ["test_s
           ("3", "Proposal S7: the engine with its patch, every test of the record", "patched", ["test_signals", "test_proposal"], "e"),
           ("3", "Proposal S7: the daily job with its patch", "patched again", ["test_update"], "g"),
           ("3", "Proposal S7: its two tests on the engine without the patch, that HAVE TO FAIL", "unpatched", ["test_proposal.Proposal.test_a_first_signal_after_a_correction_without_its_second_read", "test_proposal.Proposal.test_what_was_seen_between_two_corrections"], "f"),
-          ("4", "Engine, lock and report, without database", EVALUATION, ["test_evaluation"], None),
+          *(("4", f"Engine, lock and report, without database, part {i + 1} of 4", EVALUATION, [f"test_evaluation.{c}" for c in names], None) for i, names in enumerate((["Outcomes", "Statistics", "Groups", "Corrections", "Registration"], ["Lock"], ["Register"], ["Opening"]))),      # the classes, at the same time
           ("4", "Results, publication and follow-up, on the engine with its patch", EVALUATION, ["test_database"], "d")]
+
+
+def complete():
+    """Every class with tests of test_evaluation.py is in one part, and in only one."""
+    text = (EVALUATION / "test_evaluation.py").read_text(encoding="utf-8")
+    there = [c.split("(")[0] for c in text.split("\nclass ")[1:] if "\n    def test_" in c]
+    here = [m.split(".")[1] for g in GROUPS for m in g[3] if m.startswith("test_evaluation.")]
+    if sorted(there) != sorted(here):
+        sys.exit("some class of test_evaluation.py is in no part, or in two")
 
 
 def programs():
@@ -72,6 +81,7 @@ def one(group, base):
 
 
 def main():
+    complete()
     bin_, env = programs(), {**os.environ, "LC_ALL": "en_US.UTF-8"}
     base = Path(tempfile.mkdtemp(prefix="sq", dir="/tmp"))                 # short: the name of a socket has a limit
     run = lambda *a: subprocess.run([str(x) for x in a], check=True, capture_output=True, text=True, env=env).stdout  # noqa: E731

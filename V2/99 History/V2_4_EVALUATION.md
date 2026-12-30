@@ -122,7 +122,7 @@ A case is in the primary group if it meets the three conditions, tested in this 
 | Step of the opening | What is left written |
 | --- | --- |
 | 1. The development result is audited | ChatGPT's verdict in the audit record |
-| 2. Second snapshot, when every candle that closes by 2027-01-01 00:00 UTC has its second read | Fingerprints, list and counts of the cases of 2026, **without outcomes**. Differences with the first snapshot, one by one |
+| 2. Second snapshot, when every candle that closes by 2027-01-01 00:00 UTC has its second read | `V2_4_SECOND_SNAPSHOT.json`, with its day. Fingerprints, list and counts of the cases of 2026, **without outcomes**. Differences with the first snapshot, one by one |
 | 3. The owner opens it, in his own words | `V2_4_OPENING.json`: date, his words, and the fingerprints of code, second snapshot, list of cases, development result and its audit, `V2_4_DEVELOPMENT_AUDIT.json`. He commits it |
 | 4. One run | A line in the register of runs with the fingerprint of the result. It is written as it comes out |
 | 5. Audit | ChatGPT's verdict |

@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.52
+- Document revision: 0.53
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.53 | 2026-12-30 | Session 01 of V2.4, only of that block: rounds 24 and 25, by Codex. No criterion changes its verdict: 3 of 14 Verified. P9 Verified; P5, P7 and P10 Rejected twice, corrected after each one, and the last correction not audited. The registration was made again. Report of Codex in `V2/100 Final Reports/`. §12 is of the day before. |
 | 0.52 | 2026-12-30 | Build paused by the owner on the evening of 2026-12-29. End of day in §12. Round 23, by Codex: no criterion changes its verdict; P2 of the registration of V2.4 Verified. |
 | 0.51 | 2026-12-29 | Round 22, by Codex: no criterion changes its verdict; the views of the results of V2.4 Verified. Its findings corrected in the evaluator and in the code of V2.4; the moment of a load is told as a limit, measured. Registration made again without outcomes. |
 | 0.50 | 2026-12-29 | Round 21, by Codex: the proposal for criterion 6 of V2.3 is right; the criterion is written as Verified when it is put in place. Its other findings corrected in the evaluator, in the proposal for the engine and in the code of V2.4; registration made again without outcomes. |
