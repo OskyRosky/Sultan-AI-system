@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.64
+- Document revision: 0.65
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -355,7 +355,7 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.0 | Architecture, roadmap, decisions D1–D3 | General | Planning | First | None | In progress | Owner: finding P-02. ChatGPT: audit of criterion 5 | [V2_0_PLANNING_AND_DECISIONS.md](V2_0_PLANNING_AND_DECISIONS.md) |
 | V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | B6, B7 and B13: seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Accepted | Nothing | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
-| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | ChatGPT: audit of session 01 of Block 3, evaluator and S7. Window 3 of 48 hours, until 2027-01-01. S7 in the engine, from 2027-01-03 18:40, with the owner's authorization | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
+| V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | Window 3 of 48 hours, judged from 2027-01-01 10:42. S7, approved, from 2027-01-03 18:40 with the owner's authorization, and then one window of 48 hours shared with V2.4, until 2027-01-06 | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | In pause until 2027-01-01: the second snapshot, in the owner's normal hours, and then his words for the opening. V2.3: the change of its engine, for the follow-up. A second computer, for criterion 14 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.65 | 2026-12-30 | V2.3: ChatGPT verifies the evaluator for window 3 and approves S7; one day after S7 is not enough, so one window of 48 hours is planned after it, shared with the follow-up of V2.4. 10 of 15 and 43 of 56 Verified, as before. |
 | 0.64 | 2026-12-30 | V2.3: the two tests that failed corrected, and the answers to round 23 tried one by one and written. 273 of 273. Window 3 of 48 hours in progress. 10 of 15 Verified, as before; nothing of production changes. |
 | 0.63 | 2026-12-30 | V2.4: ChatGPT approves `second_snapshot.py` for 2027-01-01. Block 4 in pause until then, 9 of 14; the owner goes on with Block 3. |
 | 0.62 | 2026-12-30 | V2.4: ChatGPT finds that the second snapshot took its assets from a file that could change. Corrected by Claude, not audited: they come from the audited commit, and the opening looks at them again. 9 of 14 Verified, as before. |

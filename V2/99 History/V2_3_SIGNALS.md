@@ -3,7 +3,7 @@
 - Chat: Build
 - Type: Implementation
 - Status: 13 of 15 criteria delivered and ten Verified. Of the other three delivered, 6, 7 and 15 wait for a correction of the engine that is [proposed](V2_3_PROPOSAL_S7/README.md) and that the owner has to authorize; 9 and 10 wait for a window of
-  48 hours, judged with the evaluator for the owner's hours once it is audited. Windows 1 and 2 failed for the run of 7:10; window 3 runs from 10:10 of 2026-12-30. What is missing, one by one: [session 01](2026-12-30_BLOCK_03_SESSION_01.md)
+  48 hours, judged with the evaluator for the owner's hours once it is audited. Windows 1 and 2 failed for the run of 7:10; window 3 runs from 10:10 of 2026-12-30. The evaluator and the change S7 are approved by ChatGPT, and S7 needs 48 hours of its own, shared with Block 4: [audit of session 01](2026-12-30_BLOCK_03_SESSION_01_AUDIT.md)
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen: section 1, the "Screen" row of section 2 and the labels of section 7
 
@@ -238,6 +238,8 @@ latest row for a criterion applies.
 | 2026-12-29 | ChatGPT | 6, 15 | Rejected | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 18. 6: later events and verification still added both origins. 15: corrections not compared in every field, and what was shown between two corrections in a row cannot be read afterwards |
 | 2026-12-29 | ChatGPT | 6 | Rejected | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 19. The comparison from zero, the doubts and the screen of the report still added both origins. On the correction proposed for 7 and 15, that is not in the engine: it was not there before the first load, and a failure of it lost what was shown |
 | 2026-12-29 | ChatGPT | 6 | Rejected | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 20. The proposed report is right; the one in use, and a column of `signals_now`, still add both origins. They change when the evaluator and the correction of the engine are put in |
+
+**2026-12-30, ChatGPT itself, [session 01](2026-12-30_BLOCK_03_SESSION_01_AUDIT.md):** D-1, the evaluator, Verified for window 3; D-2, S7, approved to be put in when Oscar authorizes it; D-3 rejected, 48 hours are asked for after S7. No criterion changes its verdict.
 
 Not in the table, because it has only two verdicts. Round 6: criteria 3, 6 and 10 Not verified. **Round 7: criteria 3, 6, 7, 8, 10, 14 and 15
 Not verified**, until there is evidence from PostgreSQL and from the operation. The corrections of 7, 8, 14 and 15 are recognized as made; the board

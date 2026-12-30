@@ -1,8 +1,10 @@
 # V2 — Audit of Blocks 3 and 4
 
-## Block 3, to be judged now
+## Block 3, present state, 2026-12-30: 10 of 15
 
-[Session 01 of Block 3](2026-12-30_BLOCK_03_SESSION_01.md), part 6: D-1, the evaluator; D-2, the change S7; D-3, whether another window is needed after S7. It replaces what is said of Block 3 further down, that is of round 23. 10 of 15 Verified.
+D-1, the evaluator: **Verified** for window 3. D-2, S7: **approved**, not installed. D-3: **rejected**, 48 hours are asked for after S7, shared with Block 4. [The audit](2026-12-30_BLOCK_03_SESSION_01_AUDIT.md).
+
+Next to be judged: window 3, from 2027-01-01 at 10:42 Costa Rica, with `judge_window_3.py`. What is said of Block 3 further down is of round 23.
 
 ## Present state, 2026-12-30: session 04 audited, 9 of 14
 
