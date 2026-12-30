@@ -1,0 +1,48 @@
+{
+ "version": "d27b974d4892a8d0",
+ "verdicts": [
+  {
+   "criterion": "N1",
+   "verdict": "Rejected",
+   "evidence": "I inventoried `tools/orchestrator/`. It contains the program, tests and invented fixtures, roles, schemas, both Build jobs and the template, installer, protocol, README, and audit reports and criteria. `git/untracked.txt:1` shows that `test_install.py` is untracked. `git/ignored.txt:1–4` and `git/changes.diff` show that this round’s installer, README, and test-log revisions are still working-tree changes. A clone of the recorded Git state therefore omits the installer tests and this round’s revisions.",
+   "correction": "Put the installer tests and the audited revisions of the installer, README, and test log in Git. Supply Git records for that version."
+  },
+  {
+   "criterion": "N2",
+   "verdict": "Verified",
+   "evidence": "I compared every installed payload file byte for byte with its source. All 24 files under `installed/orchestrator/` apart from the manifest, all 55 files in `v2_3_evaluator`, and all 34 files in `v2_4_registration` match, with no extra or missing payload files. I independently recomputed the 24 file hashes, the overall fingerprint, and both job fingerprints. Every value matches `installed/orchestrator/INSTALLED.json`.",
+   "correction": ""
+  },
+  {
+   "criterion": "N3",
+   "verdict": "Rejected",
+   "evidence": "I traced `install.py:26–135` and the run lifecycle without running tests. Three lock timings break the guarantee. A first run that has already loaded Python can reach `Run.alone()` after the second lock scan and start during installation. If it takes its lock between the scans, the installer refuses after it has already removed the installed program. A finishing run releases its lock before writing `REPORT.md` (`orchestrator.py:237–261, 1250–1288, 1308–1315`), so installation can overlap that write. The hand-edit guard at `install.py:100–109` also has gaps. Delete the installed `orchestrator.py` by hand and installation restores it. Change only `INSTALLED.json`’s `jobs` or `at` field and installation overwrites the edit because it validates only `files` against `fingerprint`. There are two link gaps. A dangling `jobs/<job>/job.json` symlink causes that job to be silently skipped at line 92. The checks at lines 60–66 and 96–97 precede separate path-based opens and writes. If a checked path changes before use, or a workspace appears after the existence check at line 116, `put()` can follow a changed parent path or write into a workspace now present. On stable paths, the installer leaves existing workspaces in place and writes no run, evidence, or connection files.",
+   "correction": "Make startup, final report writing, and installation mutually exclusive before the installer changes anything. Distinguish interrupted installation from manual deletion and protect the whole manifest against hand edits. Reject links before job selection and keep path validation tied to the actual opens and writes. Publish new workspaces only if the destination is still absent."
+  },
+  {
+   "criterion": "N4",
+   "verdict": "Rejected",
+   "evidence": "I recomputed the Git blob IDs of `V2_DECISION_LOG.md` and `V2_3_SIGNALS.md` in `jobs/v2_3_evaluator/source/V2/99 History/`. They match the IDs in `git/documents_of_jobs.txt`, which records their prior presence in `V2/`. The decision log still identifies the owner and describes his personal schedule and equipment at lines 44–50. The signals history repeats his operating hours and includes timed output from his Mac at lines 177 and 184. The evaluator’s `market/validation.py:7` repeats the personal schedule, and `pilot/job.json:3` and `synthetic/job.json:3–6` name the owner in dated approval records. The repository’s prior possession of those details does not remove them from the integration.",
+   "correction": "Keep the methodology and reproducible fixtures in Git. Remove identifying approval records, personal schedule and equipment details, and private operational evidence from the shipped job material. Keep any necessary real schedule and owner records in ignored local material. Address the same sensitive content in the existing Git copies and history."
+  },
+  {
+   "criterion": "N5",
+   "verdict": "Verified",
+   "evidence": "`git/gitignore.txt:50` contains the root `/_local/` rule, and `git/ignored.txt:69` reports `!! _local/`. I compared the installed runtime to the source and traced the installer’s write paths at `install.py:107–122`. They copy payload files and record fingerprints. They do not call the runtime’s connection, authorization, or acceptance paths. The runtime still checks Git’s view of `_local` at `orchestrator.py:789–807`, and its owner operations and workspace authorization checks remain in place at lines 909–931, 996–1004, and 1325–1339.",
+   "correction": ""
+  },
+  {
+   "criterion": "N6",
+   "verdict": "Rejected",
+   "evidence": "`README.md:18–24,41` covers backups for all of `_local/`, including the pilot and registry, workspaces, archive, and remaining local files. Step 4 gives agent locations and a way to check them. The supplied Git records show that a fresh clone omits this README revision, this installer revision, and the installer tests. The new instructions also have two setup gaps. Following step 3 with a Poetry environment under the project’s `.venv` still leads to refusal because `orchestrator.py:49–50,683–695` checks the environment and interpreter against `PYTHON_HOMES`. Step 5 runs `check` after sign-in, but `preflight()` calls `included_only()` at line 1406 and stops if Claude extra usage is enabled or its setting is unknown. The rebuild steps omit that prerequisite.",
+   "correction": "Commit the rebuild instructions with the matching installer and tests. Specify how to create the Python 3.11 environment and select a base interpreter in locations the program accepts. Tell the reader to verify Claude’s extra-usage setting before running `check`."
+  },
+  {
+   "criterion": "N7",
+   "verdict": "Verified",
+   "evidence": "`README.md:5` and `docs/SECURITY_AUDIT.md:3` state that the security audit has not passed and that Build stays closed until it does. The audit summary marks the findings open. I counted the verdicts in all four audit JSON reports and checked the latest finding list against the summary. Round 4 has 6 Verified and 9 Rejected criteria, with 12 open findings.",
+   "correction": ""
+  }
+ ],
+ "needs_owner": ""
+}

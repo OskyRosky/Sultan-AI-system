@@ -176,8 +176,9 @@ caught      narrow git (its test was pointing to a file that is not on this Mac;
 Integration, 2026-12-29: python3 tools/orchestrator/test_install.py
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 2.597s
+Ran 12 tests in 2.792s
 
 OK
 
-In a clean clone with these files: installed from nothing, fingerprints equal, tests/all.py: 90 tests. RESULT: OK. Git sees nothing of _local.
+In a clean clone: installed from nothing, fingerprints equal, Git sees nothing of _local. tests/all.py in the clone, 90 tests: OK three times; in the last repetition, while Codex was working, one error in test_ctrl_c_and_stop_leave_no_agent_alive. Its cause was not established: repeated alone 6 times, OK.
+After it, in _local/orchestrator: tests/all.py real, 105 tests. RESULT: OK

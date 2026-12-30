@@ -23,14 +23,14 @@ It refuses if a job is running or if the installed one was changed by hand. It n
 | | The rest of `_local/`: `LEEME.md`, plans and reports. Back up the whole folder; only what `install.py` puts there can be made again |
 | | `.env`, and what `.gitignore` names inside `data/` and `logs/` |
 
-The documents and data inside `jobs/*/source` are of the project: its code, methodology and fingerprints, that are or will be in Git in `V2/`. If a job is running, nothing is changed; while it installs, none can be started. Only the content of the files counts, not their permissions.
+The documents and data inside `jobs/*/source` are of the project: its code, methodology and fingerprints, that are or will be in Git in `V2/`. Install when no job is running nor being started: it looks at it before and during, but the program and the installer do not share a lock, so a start in the same instant is a declared limit. So is somebody who changes a folder for a link in that instant. If only the program is missing, it is put back: that is how an interrupted installation is ended. Only the content of the files counts, not their permissions.
 
 **Another Mac**, from nothing:
 
 1. `xcode-select --install` (Git and the Python that watches the agents), Python 3.14 as `python3` (the one that was tried), Python 3.11 with Poetry, [Claude Code](https://code.claude.com/docs) and Codex. The versions that were tried are in `docs/TEST_LOG.txt`.
-2. Clone the project, and in its folder: `poetry install`. Write a new `.env` by hand; it is not in Git.
+2. Clone the project, and in its folder: `poetry env use python3.11` and `poetry install`, without `virtualenvs.in-project`: the environment has to be in `~/Library/Caches/pypoetry/virtualenvs`, and its Python from pyenv, Homebrew or python.org (the line `PYTHON_HOMES`). Write a new `.env` by hand; it is not in Git.
 3. `poetry env info --path` has to be the folder of the line `PYTHONS` of `orchestrator.py`. If it is another, change that line here, in the source.
-4. Sign in with the subscriptions: `claude` and `codex login`. No API keys. Both have to be in `/opt/homebrew/bin`, `~/.local/bin` or `/usr/local/bin` (the line `PATH` of `orchestrator.py`): `which claude codex` says where they are.
+4. In both accounts, look that extra usage and credits are off: without that, `check` stops. Sign in with the subscriptions: `claude` and `codex login`. No API keys. Both have to be in `/opt/homebrew/bin`, `~/.local/bin` or `/usr/local/bin` (the line `PATH` of `orchestrator.py`): `which claude codex` says where they are.
 5. In the folder of the project:
 
 ```bash

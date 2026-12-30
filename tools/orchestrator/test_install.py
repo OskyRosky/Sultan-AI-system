@@ -91,6 +91,8 @@ class Install(unittest.TestCase):
         note.write_text(good.replace('"fingerprint": "', '"fingerprint": "0'))
         self.assertIn("another version", self.do("--check", code=1))
         self.assertIn("by hand", self.do(code=1))
+        note.write_text(good.replace('"at": "2', '"at": "3'))
+        self.assertIn("by hand", self.do(code=1))
         note.unlink()
         self.assertIn("missing", self.do("--check", code=1))
 
@@ -143,6 +145,10 @@ class Install(unittest.TestCase):
         os.rename(self.t / "else", self.runtime)
         (self.source / "roles/link.md").symlink_to("/etc/hosts")
         self.assertIn("plain file", self.do(code=1))
+        (self.source / "roles/link.md").unlink()
+        (self.source / "jobs/other").mkdir()
+        (self.source / "jobs/other/job.json").symlink_to(self.t / "nothing")
+        self.assertIn("plain file", self.do("--check", code=1))
 
 
 if __name__ == "__main__":

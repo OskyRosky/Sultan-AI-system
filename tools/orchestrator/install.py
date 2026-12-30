@@ -93,13 +93,15 @@ def main():
     wanted = files(SOURCE, WORKS)
     says = dict(fingerprint=fingerprint(wanted), files=wanted, jobs={j.name: fingerprint(files(j)) for j in jobs})
     note = RUNTIME / NOTE
+    for j in sorted((SOURCE / "jobs").iterdir()):
+        files(j)
     for j in jobs:
         files(ZONE / j.name)                                      # it ends here if there is a link inside
     if not check:
         held = quiet()                                            # before anything is written
-        old = json.loads(note.read_text()) if note.is_file() else dict(files={}, fingerprint=fingerprint({}))
-        before, now = old["files"], installed()
-        if fingerprint(before) != old["fingerprint"]:
+        old = json.loads(note.read_text()) if note.is_file() else {}
+        before, now = old.get("files", {}), installed()
+        if old and fingerprint({k: v for k, v in old.items() if k != "seal"}) != old.get("seal"):
             sys.exit(f"{NOTE} was changed by hand. Put it aside")
         by_hand = [n for n in now if now[n] not in (before.get(n), wanted.get(n))] + [f"{n} (deleted)" for n in before if n not in now and n in wanted and n != PROGRAM]
         if by_hand:
@@ -118,12 +120,13 @@ def main():
         put(SOURCE, RUNTIME, [PROGRAM])
         fd, part = tempfile.mkstemp(prefix=".install-", dir=LOCAL)
         with os.fdopen(fd, "w") as f:
-            f.write(json.dumps(dict(at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **says), indent=1) + "\n")
+            new = dict(at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **says)
+            f.write(json.dumps(dict(**new, seal=fingerprint(new)), indent=1) + "\n")
         os.replace(part, note)
     now = installed()
     wrong = compare(wanted, now)
     print(f"source     {fingerprint(wanted)[:16]}  {len(wanted)} files\ninstalled  {fingerprint(now)[:16]}")
-    if not note.is_file() or {k: v for k, v in json.loads(note.read_text()).items() if k != "at"} != says:
+    if not note.is_file() or {k: v for k, v in json.loads(note.read_text()).items() if k not in ("at", "seal")} != says:
         wrong.append(f"{NOTE} is missing or it is of another version")
     for x in wrong:
         print("  " + x)

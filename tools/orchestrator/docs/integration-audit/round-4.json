@@ -1,0 +1,48 @@
+{
+ "version": "f856db0ab7fcecd5",
+ "verdicts": [
+  {
+   "criterion": "N1",
+   "verdict": "Verified",
+   "evidence": "Inventoried `tools/orchestrator/` and found the program, both test suites, invented fixtures, roles, schemas, both Build jobs and the template, installer, protocol, README, criteria, and four structured audit reports. All four reports parse and cover all 15 security criteria. `git/untracked.txt` is empty, and `git/ignored.txt:1–4` shows four modifications to tracked source files. The supplied Git records do not establish a remote commit for the pending changes.",
+   "correction": ""
+  },
+  {
+   "criterion": "N2",
+   "verdict": "Verified",
+   "evidence": "Compared all 24 runtime files and all 89 workspace files byte for byte. The runtime comparison includes the program, pilot and synthetic job. The workspace comparison covers all 55 evaluator files and all 34 registration files. Recomputed the 24 file hashes, the runtime fingerprint, both job fingerprints and the seal in `installed/orchestrator/INSTALLED.json`. All match.",
+   "correction": ""
+  },
+  {
+   "criterion": "N3",
+   "verdict": "Rejected",
+   "evidence": "`install.py:100–112` refuses an already-held run lock before writing, but a job beginning during installation can take a new run lock after the last scan. If it takes that lock between scans, the installer can already have removed `orchestrator.py` before it refuses. At `:49–57,91–119`, source and destination paths are checked separately from their later use, so replacing a checked parent with a symlink before copying can redirect access into an existing workspace, run or other directory. Even with no concurrent changes, `:92` tests `job.json` with `is_file()` before the link rejection at `:96–97`, which resolves a linked descriptor for the file-type check. At `:102–108`, replacing an otherwise matching `INSTALLED.json` with `{}` bypasses the seal check and the installer overwrites it. Deleting the installed program by hand also causes it to be recreated because `PROGRAM` is excluded from deletion detection.",
+   "correction": "Hold a lock shared with job startup before any installation writes. Refuse links before resolving them and keep copy operations bound to the directories that were checked. Validate every existing manifest and distinguish an interrupted install from a manual deletion before restoring the program."
+  },
+  {
+   "criterion": "N4",
+   "verdict": "Rejected",
+   "evidence": "Under `jobs/v2_3_evaluator/source/V2/99 History/`, `V2_DECISION_LOG.md:25–48` records the owner's personal computer schedule and private project decisions. `V2_3_SIGNALS.md:174–184` records actual runs on the owner's Mac and their operational results. I independently calculated both Git blob IDs and matched them to `git/documents_of_jobs.txt:1–2`, which records the same blobs in `V2/` history. The evaluator also embeds the owner's schedule in `V2/02 Data Platform/market/validation.py:7,36`. The registration job packages real-candle verification material in `V2_4_SNAPSHOT.csv` and the draft `V2_4_REGISTRATION.json:2–6,24–46`. The bundled `pilot/job.json:3` and `synthetic/job.json:3–6` include the owner's name and recorded authorization wording alongside their invented test inputs.",
+   "correction": "Keep personal details, private configuration and operational evidence in the ignored local backup. Use sanitized job inputs in the tracked tree. Preserve the accepted pilot and account explicitly for sensitive copies already in Git history under the owner's history restriction."
+  },
+  {
+   "criterion": "N5",
+   "verdict": "Verified",
+   "evidence": "`git/gitignore.txt:50` ignores `/_local/` and `git/ignored.txt:69` reports it as ignored. The installed program is byte-identical to the source and retains the checks at `orchestrator.py:789–807` for tracked, visible and ignored paths. I recomputed both bundled-job fingerprints and matched the constants in the program. The installer creates workspace files and an installation manifest. It makes no calls to connect, authorize or accept and writes no journal entries.",
+   "correction": ""
+  },
+  {
+   "criterion": "N6",
+   "verdict": "Rejected",
+   "evidence": "`README.md:28–41` now covers the Poetry environment, sign-in, billing switches, install commands and pilot recovery. Step 2 lists Homebrew as a supported source for the project Python, but `orchestrator.py:50,683–695` only permits the Homebrew Cellar at `/opt/homebrew/Cellar`. Following the instructions on an Intel Mac with standard Homebrew under `/usr/local` can pass the plain `check` at step 5, then fail when job tooling validates that Python. The backup table at `README.md:18–24` lists `.env` and ignored items under `data/` and `logs/`. `git/gitignore.txt:16–32,44–47` also excludes `.env.*`, a nested V1 reconciliation log directory and private key or secret paths. `git/ignored.txt:10–13,60` confirms existing nested local files that the backup wording can miss.",
+   "correction": "Specify an interpreter location the program accepts on the target Mac and include a way to confirm both job interpreters. Identify the existing local configuration, logs and secrets that need preservation or recreation, including those outside the root `data/` and `logs/` directories."
+  },
+  {
+   "criterion": "N7",
+   "verdict": "Verified",
+   "evidence": "`docs/SECURITY_AUDIT.md:3–30` says the audit has not passed, the findings remain open and Build is closed until they are resolved. I counted the verdicts in all four JSON reports and matched the summary, including six Verified and nine Rejected in round 4. `README.md:5` repeats the Build restriction, and `git/LEEME_of_local.md:15,19–22` places connection and authorization after resolution of the open findings.",
+   "correction": ""
+  }
+ ],
+ "needs_owner": "With the accepted pilot and Git history preserved, do you authorize replacing the sensitive material in the current tracked tree with sanitized job inputs and keeping the originals in the ignored local backup?"
+}

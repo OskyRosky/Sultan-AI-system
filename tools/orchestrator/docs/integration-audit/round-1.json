@@ -1,0 +1,48 @@
+{
+ "version": "f5c6cad70fb3f77c",
+ "verdicts": [
+  {
+   "criterion": "N1",
+   "verdict": "Rejected",
+   "evidence": "I inventoried `tools/orchestrator/` and found the program, tests, invented fixtures, roles, schemas, both Build jobs, the template, installer, protocol, README, criteria and four audit reports. `git/untracked.txt:1` and `git/ignored.txt:1–3` show that `test_install.py` is untracked and the README and test log updates are local modifications. A checkout of the audited commit omits the installer tests and those documentation updates. `docs/TEST_LOG.txt:176–183` records the reported test runs. I did not rerun them.",
+   "correction": "Commit the installer tests and the README and test log updates that belong to the integration, then supply the resulting commit for audit."
+  },
+  {
+   "criterion": "N2",
+   "verdict": "Rejected",
+   "evidence": "I compared all 24 runtime files, all 55 evaluator workspace files and all 34 registration workspace files byte for byte. The supplied trees match. I recomputed the 24 runtime hashes and the aggregate fingerprint, which match `installed/orchestrator/INSTALLED.json`. The manifest omits both Build jobs. `install.py:75–99` writes only runtime hashes, and `--check` can report equality with a missing or stale manifest because it never reads it. I also reversed the README hunk in `git/changes.diff:1–13` and confirmed the recorded pre-change Git blob ID. The installed README and its manifest hash match the working copy, which differs from that Git blob.",
+   "correction": "Record and verify the fingerprints for the runtime and both installed jobs. Have `--check` flag a missing or stale manifest. Verify the installed tree against the committed source while preserving existing workspaces."
+  },
+  {
+   "criterion": "N3",
+   "verdict": "Rejected",
+   "evidence": "I traced `install.py:26–99`. Deleting an installed managed file by hand and reinstalling silently restores it because the edit check iterates only over files still present. A link at `INSTALLED.json`, at the source `jobs/` directory or a job root, at an installed workspace root, or at a run directory or its `lock` is followed by a read or open. A workspace root linked to an identical job can pass `--check`. The copier also uses predictable `.part` names. If `roles/a` and `roles/a.part` are both managed and only `roles/a` changes, installing it overwrites and consumes `roles/a.part`. An existing run's held lock is detected, but the one-time scan misses a new run that creates its lock after the scan. With a job already running, the installer can also create a missing workspace directory before it refuses. These cases follow from the code. The six tests in `test_install.py:31–85` omit them.",
+   "correction": "Treat manual deletions as edits. Validate every path the installer uses, including the manifest, job roots and lock paths, and use exclusive temporary files that cannot collide with managed files. Coordinate installation and run startup through a shared lock acquired before any installation writes. Cover these refusal and preservation cases in the installer tests."
+  },
+  {
+   "criterion": "N4",
+   "verdict": "Rejected",
+   "evidence": "I inspected the source inventory and searched the integration files for credential literals, session artifacts, personal details and operational evidence. `pilot/job.json:3` and `synthetic/job.json:3–7` contain named owner approval records alongside the invented inputs. The evaluator copy's `source/V2/99 History/V2_DECISION_LOG.md:40–50` records the owner's personal schedule and equipment plans. Its `V2_3_SIGNALS.md:174–184` includes actual database run IDs, timestamps, counts and live validation results. The registration copy's `V2_4_SNAPSHOT.csv` and `V2_4_REGISTRATION.json:46–104` preserve fingerprints and coverage of the actual market snapshot. `orchestrator.py:49` embeds the owner's concrete Poetry environment directory. The credential examples I found in the tests are dummy values, and the four security audit reports contain structured verdicts and findings.",
+   "correction": "Keep the named approvals, personal operating details, actual run evidence, snapshot records and machine-specific configuration in the ignored local area. Keep sanitized job material and invented test fixtures in Git, and make the project interpreter configurable locally."
+  },
+  {
+   "criterion": "N5",
+   "verdict": "Verified",
+   "evidence": "`git/gitignore.txt:49–50` anchors the ignore rule at `/_local/`, and `git/ignored.txt:68` reports that directory as ignored. I traced `orchestrator.py:789–807`, which still checks tracked and visible paths and requires Git to confirm the ignore rule. The installer copies files and writes its manifest without invoking connection, authorization or acceptance commands. Both Build job definitions omit authorization records. The explicit owner paths remain in `orchestrator.py:909–932` and `1325–1340`. The supplied export omits the live journals, so this verifies what the integration grants, without establishing the current contents of those journals.",
+   "correction": ""
+  },
+  {
+   "criterion": "N6",
+   "verdict": "Rejected",
+   "evidence": "`README.md:18–25` identifies runs, workspaces, archives, environment files and data as needing their own backup. Its rebuild steps omit Apple's standalone Command Line Tools, although `orchestrator.py:51–56` and `516–524` require the supervisor Python at their fixed install path. On a fresh Mac missing those tools, the documented `check` fails when it tries to stat the supervisor. The README also gives a bare `orchestrator.py check` invocation after installation and later uses the owner's checkout path. `README.md:54` lists the installer test that `git/untracked.txt:1` shows a clone will omit. The backup table's blanket statement about `data/` is broader than the rules in `git/gitignore.txt:27–36`, which ignore selected subdirectories and exempt placeholders.",
+   "correction": "Give a fresh-Mac procedure with the Command Line Tools, agent and Python requirements, project dependency setup, and exact commands that work from any checkout path. Align the Git and backup inventory with the committed files and actual ignore rules."
+  },
+  {
+   "criterion": "N7",
+   "verdict": "Verified",
+   "evidence": "`tools/orchestrator/README.md:5` and `docs/SECURITY_AUDIT.md:3` explicitly say that the audit has not passed and Build remains closed. The security summary labels the findings open. I counted verdicts in all four JSON reports and matched the summary, including 6 Verified and 9 Rejected in round 4. `git/LEEME_of_local.md:15–22` also records the failed audit and leaves connection and authorization pending. The link in the installed README points to a local `docs/` directory that the installer omits. Its status statement is still accurate.",
+   "correction": ""
+  }
+ ],
+ "needs_owner": ""
+}

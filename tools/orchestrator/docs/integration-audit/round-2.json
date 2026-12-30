@@ -1,0 +1,48 @@
+{
+ "version": "a2ff634278762140",
+ "verdicts": [
+  {
+   "criterion": "N1",
+   "verdict": "Verified",
+   "evidence": "I inventoried `tools/orchestrator/`. It contains the program, runtime and installer tests, pilot and synthetic fixtures, roles, schemas, both Build job definitions and their material, a job template, installer, protocol, README, acceptance criteria, test log, and four structured security audit reports without full sessions. `git/ignored.txt` and `git/untracked.txt` show the expected pending changes.",
+   "correction": ""
+  },
+  {
+   "criterion": "N2",
+   "verdict": "Verified",
+   "evidence": "I recursively compared all 24 runtime files and all files in both installed jobs, 55 for `v2_3_evaluator` and 34 for `v2_4_registration`. Every file matched its source byte for byte. I independently recomputed every runtime file hash and all three tree fingerprints in `installed/orchestrator/INSTALLED.json`. All matched. `install.py:117–129` also checks for both job differences and a missing or stale manifest.",
+   "correction": ""
+  },
+  {
+   "criterion": "N3",
+   "verdict": "Rejected",
+   "evidence": "`install.py:68–77, 95–116` locks only run locks that already exist. If the installer has finished its first scan when a first run creates its lock, both can proceed while the installer writes. The final scan occurs after the writes and misses a run that has already finished. `install.py:63, 90` enumerates `jobs/` before checking whether that directory is a symlink and expands the run-lock glob before validating its parent paths. If an existing workspace has a nested symlink and the source has a runtime update, lines 103–113 apply the update and replace the manifest before line 125 refuses the link. The hand-edit check at lines 97–100 compares only file contents. For example, a manual permission change to an installed file is lost at lines 53–57 when a source update replaces it. A manual edit to the manifest outside its `files` map is also overwritten at lines 110–113.",
+   "correction": "Coordinate job starts and installation so a run cannot start during an update. Validate parent paths before traversal and reject links in every tree the installer will inspect before it writes. Detect manual permission and manifest changes before replacing them. Preserve the existing run, evidence, connection and workspace contents."
+  },
+  {
+   "criterion": "N4",
+   "verdict": "Rejected",
+   "evidence": "The evaluator job ships personal and operational material outside the two accepted bundled job declarations. Its `source/V2/99 History/V2_DECISION_LOG.md:48` records the named owner's personal schedule and equipment plans. Its `V2_3_SIGNALS.md:177` includes an actual run from the owner's Mac, with local execution times, database run identifiers and observed counts. I found no real credential or complete session in the supplied Git-bound tree.",
+   "correction": "Keep the personal decision records and live operational evidence out of Git. Give the evaluator a job-specific extract containing the scheduling requirements and project methodology it needs."
+  },
+  {
+   "criterion": "N5",
+   "verdict": "Verified",
+   "evidence": "`git/gitignore.txt:50` contains `/_local/`, and `git/ignored.txt:69` reports `_local/` as ignored. I checked the installer write paths and the program's separate entry points for connection, authorization and acceptance. Installation creates or copies files and writes its manifest. It does not invoke those entry points or write owner journal records. Neither Build job definition carries an authorization.",
+   "correction": ""
+  },
+  {
+   "criterion": "N6",
+   "verdict": "Rejected",
+   "evidence": "`README.md:18–24` lists three `_local` subtrees for backup but omits files stored directly in `_local`, including the local README supplied as `git/LEEME_of_local.md` and the consolidation plan referenced in the evaluator decision log. `git/gitignore.txt:50` excludes those root-level files too. The setup at `README.md:29–38` also omits the executable search constraint. A Mac can complete the documented sign-in steps using Claude Code or Codex in a shell-only installation directory, but `orchestrator.py:62, 462–467` will fail to find the command when it runs `check`.",
+   "correction": "Cover the entire `_local` area in the backup instructions, identifying the installed files that can be recreated. Show how to place both agent executables in directories the orchestrator searches and verify that setup before running `check`."
+  },
+  {
+   "criterion": "N7",
+   "verdict": "Verified",
+   "evidence": "`docs/SECURITY_AUDIT.md:3–10` states that the audit has not passed, the findings remain open, and Build may not run until they are resolved. I counted the verdicts in all four round reports and confirmed the summary, including 6 Verified and 9 Rejected in round 4. The source and installed READMEs match byte for byte and both state the Build hold on line 5. The installed README points to the report by repository path.",
+   "correction": ""
+  }
+ ],
+ "needs_owner": "May the installer and orchestrator share a lock to prevent job starts during installation, given that the audited program was kept unchanged in this round?"
+}
