@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.51
+- Document revision: 0.52
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.52 | 2026-12-30 | Build paused by the owner on the evening of 2026-12-29. End of day in §12. Round 23, by Codex: no criterion changes its verdict; P2 of the registration of V2.4 Verified. |
 | 0.51 | 2026-12-29 | Round 22, by Codex: no criterion changes its verdict; the views of the results of V2.4 Verified. Its findings corrected in the evaluator and in the code of V2.4; the moment of a load is told as a limit, measured. Registration made again without outcomes. |
 | 0.50 | 2026-12-29 | Round 21, by Codex: the proposal for criterion 6 of V2.3 is right; the criterion is written as Verified when it is put in place. Its other findings corrected in the evaluator, in the proposal for the engine and in the code of V2.4; registration made again without outcomes. |
 | 0.49 | 2026-12-29 | Round 20, by Codex: criterion 6 of V2.4 Verified, with the simulation made again by itself. Its findings corrected in the evaluator, in the proposal for the engine and in the code of V2.4; registration made again without outcomes. The proposal has now also what criterion 6 of V2.3 and the follow-up of V2.4 need. |
@@ -456,3 +457,99 @@ factual error, and record the correction in their revision history.
 
 ---
 
+---
+
+## 12. End of day, 2026-12-29: Build paused
+
+Paused by the owner. **Nothing is resumed until he authorizes it.** Written on 2026-12-30 at 8:50, because the application closed the night before, in the
+middle of the last test run. That run was repeated once. Nothing was corrected after it.
+
+### 12.1 Status
+
+| Block | Delivered | Verified by the auditor | Verified | What is missing |
+| --- | --- | --- | --- | --- |
+| V2.1, data and features | 15 of 18 | 15 of 18 | 83% | B6, B7 and B13: the seven-day test ends on 2027-01-03 at 18:00 Costa Rica |
+| V2.2, structure | 9 of 9 | 9 of 9 | 100% | Nothing: accepted |
+| V2.3, signals (Block 3) | 13 of 15 | 10 of 15 | 67% | 6, 7 and 15: the change of the engine, that the owner authorizes. 9 and 10: 48 hours that pass, and an evaluator that the auditor accepts |
+| V2.4, historical evaluation (Block 4) | 4 of 14 | 3 of 14 | 21% | 1: the auditor asks to see the cases made from the candles. The other ten: the audited registration, and then the real run, that the owner authorizes |
+| The four together | 41 of 56 | 37 of 56 | 66% | V2.5 and V2.6 are outside the first delivery. V2.7, Web: 0 of 12, not authorized |
+
+Delivered is the word of Claude. Verified is only of the auditor, Codex. The percentages count criteria, and not work.
+
+Last audit, round 23, 2026-12-29 at 21:45. Its text is in `_local/archive/build-audit/`, outside Git.
+
+| Block | Verified | Rejected |
+| --- | --- | --- |
+| 3 | None of 7 | Q7, E1, E2, E3, E5, E8, E9 |
+| 4 | P2 | P5, P7, P10 |
+
+With the rounds before, P1, P2, P3, P4, P6, P8 and P9 of the registration are Verified, and E4 and E7 of the evaluator. S6 is right in the proposal. E6 was not judged.
+
+### 12.2 Where it stopped
+
+- **Last thing finished:** the corrections of round 23 were written, in both blocks. The auditor has not seen them.
+- **Exact point:** the last test run, 2026-12-30 at 8:47, ends in FAILED: 377 of 379 tests give what they have to. The two that do not are of Block 3. Those of Block 4 all pass.
+- **The registration of V2.4 is out of date:** `gate.py` and `followup.py` changed after it. The lock is closed, as it has to be, and it was never opened.
+- The answers to round 23 are not written in the handoffs, and `V2_CHATGPT_AUDIT.md` is still the one of round 23.
+
+| Order | Severity | Pending |
+| --- | --- | --- |
+| 1 | High | `test_the_evidence_of_a_window_counts_a_correction_from_when_it_is_seen`, new: it does not show yet that E8 is corrected. Probable cause, not checked: its candle is older than the three days that the query reads |
+| 2 | High | Register V2.4 again, with its evidence and its replay. No outcome is calculated |
+| 3 | High | Audit of the corrections of E1, E2, E3, E5, E8, E9, P5, P7 and P10 |
+| 4 | Medium | `test_each_limit_of_time`: a name that was taken away from the test is still used in it. It is of the test, and not of the evaluator |
+| 5 | Medium | Take each new condition away on a copy, to see that a test notices it. Not done for those of round 23 |
+| 6 | Medium | E6: the page of window 2, as failed. It can be written from 2026-12-30 at 9:40 |
+| 7 | Owner | Q7: PostgreSQL does not tell a transaction the moment of its own end. Between that moment and the one written down there were 0 to 2 thousandths of a second when it was measured, and more if another session keeps a table. The auditor rejects it. Either it is accepted as a limit, or criteria 7 and 15 stay as they are |
+| 8 | Owner | Criterion 1 of V2.4: he runs the replay in front of the auditor, or accepts it without that verdict |
+
+Evidence: [audit handoff](V2_CHATGPT_AUDIT.md), [registration of V2.4](V2_4_REGISTRATION_HANDOFF.md), [tests of Block 3](V2_3_TEST_RUN.txt), [tests of Block 4](V2_4_TEST_RUN.txt),
+[change proposed for the engine](V2_3_PROPOSAL_S7/README.md), [evaluator proposed](../../tools/orchestrator/jobs/v2_3_evaluator/source/AUDIT_HANDOFF.md), [replay](V2_4_REPLAY.md).
+
+### 12.3 Resources
+
+**Measured.** From the records of this session and of the audits.
+
+| What | Block 3 | Block 4 | Both |
+| --- | --- | --- | --- |
+| Audits by Codex on 2026-12-29 | 7 | 7 | 14, rounds 17 to 23 |
+| Corrections after them | 7 | 7 | The last one without its audit |
+| Time of Codex | 28 min | 34 min | 62 min; two at once, so less by the clock |
+| Tokens of Codex, in / of those, read again from its cache / out | 8.9 M / 8.2 M / 73 k | 12.9 M / 12.0 M / 91 k | 21.7 M / 20.2 M / 164 k |
+| Time of Claude | Not separable | Not separable | 5.4 h of activity in the whole session, from 16:25 to 21:52, the orchestrator included. From the first of these audits to the end, 2 h 47 min |
+| Tokens of Claude, out | Not separable | Not separable | 780 k in the whole session, until 21:52 |
+| The whole test run | — | — | 2 min 41 s |
+
+Allowance of Claude on 2026-12-30 at 8:48: 4% used of the five hours and 43% of the week, that begins again on 2027-01-02 at 10:00. Extra usage is off. **Allowance of Codex: not available,** its records do not say it.
+
+**Estimated,** of the work of Claude and Codex, without the waiting for the owner nor for the calendar.
+
+| What | Estimate |
+| --- | --- |
+| Block 3: the two tests, conditions, documents and one audit | 30 to 45 min |
+| Block 3: put in the change and the evaluator, once authorized | 20 to 30 min |
+| Block 3: the 48 hours | From the run of 10:10 of 2026-12-30 to 2027-01-01 at about 10:12, if nothing fails. Changing the engine in the middle spoils them |
+| Block 4: registration, documents and one audit | 20 to 30 min |
+| Block 4: the real run and its report, once authorized | Not estimated: it has never been done |
+
+### 12.4 Order and budget for the next day
+
+| Order | Task | Most time |
+| --- | --- | --- |
+| 1 | The owner authorizes going on, and decides Q7 | — |
+| 2 | Page of window 2 | 10 min |
+| 3 | The two tests of Block 3, and the conditions of round 23 | 25 min |
+| 4 | Registration of V2.4, evidence and replay | 15 min |
+| 5 | Answers to round 23 and one handoff for both blocks | 15 min |
+| 6 | One audit of each block, both at once | 10 min |
+| 7 | One correction, only of what gives a wrong result or opens the lock, and one last audit | 40 min |
+| 8 | Report to the owner | 10 min |
+
+- **Rounds: two audits and one correction for each block, and no more.** What is left then goes to the owner as a list: a defect to correct, or a limit to accept.
+- **Audits by block,** with everything ready, all the tests passing and the registration made. Never on work half done.
+- **Models:** Opus 5.6 for the corrections of the lock, the evaluator and the engine. Sonnet 5.6 for documents, tables and simple tests. Codex, the same model as until now, only for auditing.
+- **A new session:** this one has its memory 90% full.
+- **It stops** if a round verifies nothing new; if the same point is rejected twice for another rare case; if a task takes twice its time; at 60% of the five hours or 55% of the week of Claude; or if it needs the owner.
+- **Why:** on 2026-12-29 each round found rarer cases. Rounds 21, 22 and 23 verified three points of 36 judged.
+
+What goes on by itself: the collection of data, that ran on 2026-12-30 at 8:45 and ended well. Not touched: production, the scheduled job, rule 1.0. No real outcome was calculated. No commit nor push by Claude.

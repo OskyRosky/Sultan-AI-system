@@ -27,3 +27,25 @@
 Its tests are run by `V2/99 History/block_tests.py`.
 
 Calendar, if it is approved in time: from the run of 10:10 of 2026-12-30 to 2027-01-01 at about 10:12. The first run can be chosen afterwards, because the job does not change; the rule cannot.
+
+## Answers to round 21
+
+| Id | Your finding | Now |
+| --- | --- | --- |
+| E1 | Switched off in the very minute of an exempt run | The list of the system has minutes only: it proves that the Mac was off if that minute had ended before the run. If not, the run has to have left its word |
+| E2 | 9:03 of the list and 9:03:01 of the run are the same boot | One entry of that minute is that boot. A second one of the same minute is another, and counts |
+| E3 | The log could say an earlier hour than the schedule | Both moments, of the log and of the database, have to be at the hour or later |
+| E5 | launchd could have something else that starts the job | What it has loaded can only start by its calendar, and with the session if the file says so: no interval, no keeping alive, no file, port nor event |
+| E8 | A later correction hid any fault of its asset | Only what that correction explains is left out: that its own series waits, and the signals from that candle on. Limit: another fault of that same series that waits for its second read at that moment cannot be told apart |
+| E9 | The test did not see the query of `boot_at`; a correction could be treated by a run that did not reach it | The answer of the test has the columns that the query names. The run has to reach the corrected candle |
+
+## Answers to round 22
+
+| Id | Your finding | Now |
+| --- | --- | --- |
+| E1 | Off and on again in the minute before an exempt run | It proves that the Mac was off only if nothing in the list switches it on between that and the run, that same minute included |
+| E2 | A candle of the night corrected before its limit | What counts are its new values: their second read and their signals have the same limit. If it was corrected again after the limit, nobody knows what was ready, and it fails |
+| E3 | The opening run could have one of its two moments before its time | Both have to be at the hour or later, as in the others |
+| E5 | launchd could have another variable, or anything that nobody looked at | It is the other way now: `KEYS`, `PROPERTIES` and `VARIABLES` are all that `launchctl print` may say of the job, and with anything else it is not accepted |
+| E8 | What a later correction explains was guessed | Nothing is guessed nor hidden. What is out of date in a series corrected after the window is written in the page, and there is no verdict, NOT COMPLETE, until it is gone. This replaces the limit of round 21 |
+| E9 | No test of a socket | Any key that is not in the list, sockets among them |

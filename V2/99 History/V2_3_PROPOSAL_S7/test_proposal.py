@@ -147,9 +147,13 @@ class Proposal(Base):
 
     def test_the_evidence_of_a_window_counts_a_correction_from_when_it_is_seen(self):
         """Codex's, with the evaluator proposed for the owner's hours: a load that begins before the end of the window and ends after it."""
-        spec = importlib.util.spec_from_file_location("proposed_evidence", Path(G.__file__).parent / "proposed_evidence.py")
-        S = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(S)
+        found = {}
+        for name in ("validation", "evidence"):
+            spec = importlib.util.spec_from_file_location(f"proposed_{name}", Path(G.__file__).parent / f"proposed_{name}.py")
+            found[name] = importlib.util.module_from_spec(spec)
+            with mock.patch.dict(sys.modules, {k: v for k, v in found.items() if k == "validation"}):
+                spec.loader.exec_module(found[name])
+        S = found["evidence"]
         end = self.sql("SELECT now()")[0][0]
         k, first = ("AAAUSDT", "4h", MONDAY + 24 * H), end - 5 * H
         for began, seen, wanted in ((-H, H, "later"), (-H, -H / 2, "inside"), (-H, None, "inside"), (H, 2 * H, "later")):

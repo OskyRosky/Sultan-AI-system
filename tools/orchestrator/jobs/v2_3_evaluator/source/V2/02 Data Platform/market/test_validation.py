@@ -264,7 +264,7 @@ class Judge(unittest.TestCase):
 
     def test_each_limit_of_time(self):
         """Exactly at the limit it is right; one second beyond, it is not."""
-        end, slot = self.start + V.WINDOW, V.slots(self.start, self.now)
+        slot = V.slots(self.start, self.now)
 
         def pair(i, **t):
             """Scheduled run i with other times: download started (a) and finished (b), signals started (c) and finished (d)."""
@@ -278,7 +278,7 @@ class Judge(unittest.TestCase):
             return dict(runs=runs, candles=moved)
         close = slot[3].replace(minute=0)                                   # 18:00 of the 28th, for the run of 18:10
         limits = {
-            "the signals end 30 minutes after the window": lambda x: pair(10, b=end + 28 * MIN, c=end + 28 * MIN, d=end + 30 * MIN + x),
+            "the signals end 30 minutes after their download starts": lambda x: pair(10, d=slot[9] + 30 * MIN + x, c=slot[9] + 9 * MIN, b=slot[9] + 9 * MIN),
             "the download starts 30 minutes after its time": lambda x: pair(4, a=slot[3] + 30 * MIN + x, b=slot[3] + 33 * MIN, c=slot[3] + 33 * MIN, d=slot[3] + 34 * MIN),
             "the signals start 10 minutes after the download": lambda x: pair(4, c=self.runs[8]["finished"] + 10 * MIN + x, d=self.runs[8]["finished"] + 12 * MIN),
             "the download starts when the candle closes": lambda x: pair(4, a=close - x),
@@ -993,7 +993,7 @@ class Evidence(unittest.TestCase):
                    ("e.kind", [("live", "revised", 1), ("historical", "revised", 3)]), ("SELECT origin, verification", [("live", "verified", 1), ("historical", "verified", 4)]), ("verification <> 'verified'", [("historical", "BTCUSDT", "4h", 2), ("live", "BTCUSDT", "4h", 1)]),
                    ("signal_validity", []), ("t.origin = 'live' ORDER", []), ("regexp_replace", [("4h", "no confirmed signal", "x", 58)]), ("pg_trigger", [(6,)]), ("position('not yet", [(0,)]), ("published_at <= %s", cells[:1]), ("recorded_volume_note", cells),
                    ("signals_recorded", [("BTCUSDT", "4h", "bullish", t, "issued", *values, "live"), *(("BTCUSDT", "4h", "bearish", t - timedelta(days=n), "issued", *values, "historical") for n in range(1, 5))]), ("signal_inputs", [(p, tf, t) for p in S.SPOT for tf in ("1d", "4h")])]
-        ask = lambda db, sql, *a: next((v for k, v in answers if k in sql), [(0,)] if "count(*) FROM market.candle_changes" in sql else [])  # noqa: E731
+        ask = lambda db, sql, *a: next((v for k, v in answers if k in sql), [(0,)] if "count(*) FROM market.candle_changes" in sql else [(False,)] if "to_regclass" in sql else [])  # noqa: E731
         out = StringIO()
         with mock.patch.object(S, "ask", ask), mock.patch.object(S.market, "connect", mock.Mock()), mock.patch.object(S, "HERE", self.folder), mock.patch.object(S, "signals_of", lambda *a: ({}, {})), mock.patch.object(S, "candles", mock.Mock()), \
                 mock.patch.object(S, "amounts", mock.Mock()), mock.patch.object(S, "installed", lambda: None), mock.patch.object(S.sys, "argv", ["x", "--window", "3"]), mock.patch.object(S, "LOG", self.folder / "none"), redirect_stdout(out):

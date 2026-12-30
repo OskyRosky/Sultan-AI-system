@@ -1215,6 +1215,7 @@ class Opening(World):
         self.closed("not of these candles", lambda s: evaluate.evaluate(s.root, "2026"))
         shutil.rmtree(self.root)
         shutil.copytree(before, self.root)
+        self.authorize("I open the year 2026, before its end.", "2026-12-28")
         self.clock.now.side_effect = lambda tz=None: T("2026-12-31 23:59:59")
         self.closed("has not ended", lambda s: evaluate.evaluate(s.root, "2026"))
 
