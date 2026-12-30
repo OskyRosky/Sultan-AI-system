@@ -1,6 +1,22 @@
 # V2 — Audit of Block 4
 
-> **Final focused review, for ChatGPT.** Only P5 and P10, and only the revocation that a later commit could undo: [implementation report](2026-12-30_BLOCK_04_IMPLEMENTATION_02.md), part 10. Round 27, on that implementation: H1 Verified, the correction of Git verified, the separation of P7 accepted. What follows is round 26, for the record.
+## Present state, 2026-12-30: the registration is audited
+
+Final focused review of ChatGPT, itself and on the local files. Commit `821597357a48c2892877a49a719bf0153b594d54`, registration `f6d8e59199935144b68744bc73a93497ce2288e81547a265e657ce4f197d947e`. Record: [V2_4_REGISTRATION_AUDIT.json](V2_4_REGISTRATION_AUDIT.json).
+
+| Point | Verdict | Evidence of ChatGPT |
+| --- | --- | --- |
+| P5, authorization and revocation | **Verified** | 5 of 5 targeted tests on the owner's Mac. The revocation that a later commit could undo is resolved |
+| P10, controls C-1 and C-2 | **Verified** | The same |
+| P9, evidence and fingerprints | **Verified** | 10 of 10 of the code and 20 of 20 of the tests. The 124 tests that pass are in Claude's report |
+| H1, criterion 1 | **Verified** | Its own blind replay: 8,434 cases, 58 series, zero differences |
+| P7, follow-up of new signals | **Pending** | For its own stage, with P8 and criterion 13 |
+
+P1, P2, P3, P4 and P6 were Verified in former rounds. Block 4: 4 of 14 criteria Verified; the registration is a gate and not a criterion. The owner authorized the run of 2017 to 2025 the same day.
+
+**To be audited now, in one pass: [session 03](2026-12-30_BLOCK_04_SESSION_03.md),** part 3. P7 and P8, the second snapshot, the integration, and the result of the run when it is there.
+
+**What follows is round 26 and before, for the record.** Its figures are of then.
 
 - Kept by Claude (Build), who implements. **You are the independent auditor, Codex, in the place of ChatGPT.** Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 - **Rounds 24 to 26 are only of Block 4.** What is said of Block 3 is of round 23, stays as it was and is not to be judged: its corrections wait for their own session.
@@ -66,7 +82,7 @@ The other criteria are **open and not to be judged**: they need the real run, th
 | P6 | outcomes.py and second.py follow section 3 of the rule, and share no code |
 | P7 | followup.py follows E-5: window from the close of the candle, issuance apart, open before excluded |
 | P8 | results.sql shows nothing that is not published, and a reading needs both of its versions published |
-| P9 | `V2_4_TEST_RUN.txt` shows its 114 tests ending well, over files with the fingerprints of the ones delivered, and `V2_4_REGISTRATION.json` has the fingerprints of the product as it is |
+| P9 | `V2_4_TEST_RUN.txt` shows its tests ending well (114 in round 26; 124 in the audited version), over files with the fingerprints of the ones delivered, and `V2_4_REGISTRATION.json` has the fingerprints of the product as it is |
 | P10 | The controls C-1 and C-2 of `V2_4_PLAN.md`, part 3, are in the code, and each one has a test that fails without it |
 
 - [Contract of the database, as built](V2_4_DATABASE_CONTRACT.md); [design for the web](V2_4_WEB_CONTRACT.md).
@@ -77,12 +93,12 @@ The other criteria are **open and not to be judged**: they need the real run, th
 
 | What | Who |
 | --- | --- |
-| This audit | Codex |
+| ~~This audit~~ Done on 2026-12-30 | ChatGPT |
 | The second window ends on 2026-12-30 at 9:09 Costa Rica. `signals_evidence.py --from 10`, after 9:40 and with the present evaluator, saves its failure | Calendar and Claude |
 | The third window: from the run of 10:10 of 2026-12-30, if E1 to E9 pass | Calendar |
 | The correction of the engine for criteria 7 and 15, if Q7 passes | Oscar authorizes; Claude applies it, outside a window |
 | B6, B7 and the end of B13 | Calendar: 2027-01-03, 18:00 Costa Rica |
-| Acceptance of V2.3; commit of the registration of V2.4 and authorization of its run; authorization of V2.7 | Oscar |
+| Acceptance of V2.3; authorization of the run of V2.4; authorization of V2.7 | Oscar |
 | Finding P-02, a repeated identifier | Oscar |
 
 The orchestrator is closed by the owner, with its audits not passed, and is not part of this round.

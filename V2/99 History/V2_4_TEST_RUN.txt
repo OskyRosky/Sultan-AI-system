@@ -1,11 +1,13 @@
-V2.4. Raw output of block_tests.py, 2026-12-30 19:56 UTC. Made by the program; only the folders of the computer were taken out.
+V2.4. Raw output of block_tests.py, 2026-12-30 20:18 UTC. Made by the program; only the folders of the computer were taken out.
 postgres (PostgreSQL) 16.16, disposable. Python 3.11.9, NumPy 2.4.4, pandas 3.0.2.
 
-OK  30 tests, 0 skipped, exit code 0, 23 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
-OK  38 tests, 0 skipped, exit code 0, 31 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
-OK  15 tests, 0 skipped, exit code 0, 48 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
-OK  9 tests, 0 skipped, exit code 0, 16 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
-OK  32 tests, 0 skipped, exit code 0, 17 s  Results, publication and follow-up, on the engine with its patch: test_database
+OK  30 tests, 0 skipped, exit code 0, 30 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
+OK  38 tests, 0 skipped, exit code 0, 42 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
+OK  15 tests, 0 skipped, exit code 0, 59 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
+OK  9 tests, 0 skipped, exit code 0, 26 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
+OK  37 tests, 0 skipped, exit code 0, 28 s  Results, publication and follow-up, on the engine with its patch: test_database
+OK  4 tests, 0 skipped, exit code 0, 27 s  The second snapshot and the opening of 2026, in an invented repository: test_second_snapshot
+OK  16 tests, 0 skipped, exit code 0, 39 s  The daily job with the follow-up as its last step: test_integration
 
 Fingerprints of the files tested:
 cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  V2/02 Data Platform/market/schema.sql
@@ -13,23 +15,28 @@ cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  V2/02 Data Pla
 fe666646d862217726b55e9f4d848c460a1871c5d34ff9d4e4562f6656cfee8b  V2/06 Evaluation/analysis.py
 a226b56b6d539079c2076d44f1bed1a73617262479f5cfd099b81390efa61aee  V2/06 Evaluation/cases.py
 b7fbd0360579458ba46cfb49de8804574f695d2cf0e511675f70158253a4df59  V2/06 Evaluation/evaluate.py
-b63708a1f997a7dcc4e8105e132bda0bf24d2c4687aa8839effd88d508d1e2db  V2/06 Evaluation/followup.py
+b89f1204d65243105fcb598692ae5889b4718f503efb78c2762b8b8b4fa77f4c  V2/06 Evaluation/followup.py
 c1dc1bc38a9f3b90cf53b953dfd16d824219b868426cd1ca35e7c093cb098689  V2/06 Evaluation/gate.py
 a9485d157fcc375a4705d4ea9dea50c5a7a59687ec301580d3af2f6810ed6430  V2/06 Evaluation/outcomes.py
 2d840addd179a777479680ca7396b0b010479558f049712314edcad7ded3ec01  V2/06 Evaluation/registration_evidence.py
 2c20ed38941250f703acb6c5efcd6fc9f88637410b52f51c003dcc7a535d0a25  V2/06 Evaluation/report.py
 a7b666bb9234fff726182fff52e82baf57e8358e1d22e4938367bf8f31e645e1  V2/06 Evaluation/results.sql
 6ca03543e544478b22f43fa5ac0db9a257f518b699aaff252a569a8e3a470c73  V2/06 Evaluation/second.py
+a527113fff224525098a9acb351197933911f62a66514659f45ae40b6d33f166  V2/06 Evaluation/second_snapshot.py
 4692f0b9759b6f0b0ccd2afde435537531a14d9db730355c67a8e9aeb5792d48  V2/06 Evaluation/snapshot.py
-59738bd98942998b563f644cbdac96093c8f31b8b55970b2ccf45d1066f9f43d  V2/06 Evaluation/store.py
+0b835cdb3258aea5f50572b29cde2fe84f010397dfd3d7a2528b3bade941f2fb  V2/06 Evaluation/store.py
 412558a88fadb56014eb2cdc9fb7dfce3d434214b73ff9cbae6d388a0c1e84bd  V2/06 Evaluation/synthetic.py
-e2b1837227feaebe07725166506f0e1b6e083a3960651b273a396fd72c076524  V2/06 Evaluation/test_database.py
+6379d027eb6eee7c381b9761e4664f4bc1b0e5cd9deb8ac61978f9e033e32253  V2/06 Evaluation/test_database.py
 2a1ab8e0a5a0f227b021c77e3a0a3d538e34c5f09eb6b53f074d94138ead40ec  V2/06 Evaluation/test_evaluation.py
+728d14319b13a39897bbdc72ab7436bb6436800a4b9c3d4f6f3d272dd0ba8698  V2/06 Evaluation/test_second_snapshot.py
 49e3e66be4d62e12dc73b5fbbd49262c1072e1fc94762f2acf89ca3ebee80172  V2/06 Evaluation/volume.py
 f1c7e81adbb643d05b00b014d38f86e91074f440d96931b55764d00f2806474a  V2/99 History/V2_3_PROPOSAL_S7/signals.patch
+df492e1d32ab166ac2fd9f8c82e2a6c0e2ecb87d5e500d16a36270cc4d14acf8  V2/99 History/V2_3_PROPOSAL_S7/test_proposal.py
 b011b458ea33b52ea5b5dc132bc9f9440c416733139cea096b48fdf0f480c30d  V2/99 History/V2_4_EXAMPLES.csv
+3b318681ca97fa743b193a21ed95e75d65979fba97386365b55271639c1957de  V2/99 History/V2_4_INTEGRATION/followup.patch
+0b69748ba4bcf7a8d4afda14ee8a19fc01b18a67783497f9eb5bc9e9ef2f880d  V2/99 History/V2_4_INTEGRATION/test_integration.py
 
-==================== OK  30 tests, 0 skipped, exit code 0, 23 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
+==================== OK  30 tests, 0 skipped, exit code 0, 30 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
 test_invalid_data_is_an_error_and_never_an_outcome (test_evaluation.Outcomes.test_invalid_data_is_an_error_and_never_an_outcome) ... ok
 test_nothing_outside_the_window_is_accepted (test_evaluation.Outcomes.test_nothing_outside_the_window_is_accepted) ... ok
 test_the_30_examples_written_before (test_evaluation.Outcomes.test_the_30_examples_written_before) ... ok
@@ -63,12 +70,12 @@ test_the_form_of_the_report_is_there_before_the_results (test_evaluation.Registr
 test_the_same_result_from_another_process (test_evaluation.Registration.test_the_same_result_from_another_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 22.454s
+Ran 30 tests in 29.987s
 
 OK
 
 
-==================== OK  38 tests, 0 skipped, exit code 0, 31 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
+==================== OK  38 tests, 0 skipped, exit code 0, 42 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
 test_2026_stays_closed (test_evaluation.Lock.test_2026_stays_closed) ... ok
 test_a_committed_revocation_stays_whatever_a_later_commit_says (test_evaluation.Lock.test_a_committed_revocation_stays_whatever_a_later_commit_says)
 ChatGPT's: authorized, revoked with a commit, and the first entry put back with another. Also with the entry or the file taken away in between, and with the revocation in a branch. ... ok
@@ -131,12 +138,12 @@ test_what_is_loaded_after_the_permit_counts_too (test_evaluation.Lock.test_what_
 test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes (test_evaluation.Lock.test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes) ... ok
 
 ----------------------------------------------------------------------
-Ran 38 tests in 30.739s
+Ran 38 tests in 41.772s
 
 OK
 
 
-==================== OK  15 tests, 0 skipped, exit code 0, 48 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
+==================== OK  15 tests, 0 skipped, exit code 0, 59 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
 test_a_cut_history_closes (test_evaluation.Register.test_a_cut_history_closes) ... ok
 test_a_failure_of_git_is_never_an_empty_register (test_evaluation.Register.test_a_failure_of_git_is_never_an_empty_register)
 Every question to Git, one by one and with each way of failing, at the beginning and with a run already made. Codex's was one of them. ... ok
@@ -159,12 +166,12 @@ test_what_is_committed_has_to_be_its_beginning (test_evaluation.Register.test_wh
 test_what_recovers_does_not_forgive_an_alteration (test_evaluation.Register.test_what_recovers_does_not_forgive_an_alteration) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 47.958s
+Ran 15 tests in 58.269s
 
 OK
 
 
-==================== OK  9 tests, 0 skipped, exit code 0, 16 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
+==================== OK  9 tests, 0 skipped, exit code 0, 26 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
 test_a_reproduction_goes_in_with_the_same (test_evaluation.Opening.test_a_reproduction_goes_in_with_the_same)
 Codex's: another opening, authorized and right, of the same registration. It stops before any window. ... ok
 test_a_short_snapshot_stops_it_without_any_case_of_2026 (test_evaluation.Opening.test_a_short_snapshot_stops_it_without_any_case_of_2026)
@@ -183,12 +190,12 @@ test_what_was_checked_is_what_is_used (test_evaluation.Opening.test_what_was_che
 Codex's: the opening replaced after the permit, and a development result that is not the last one. ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 15.995s
+Ran 9 tests in 25.223s
 
 OK
 
 
-==================== OK  32 tests, 0 skipped, exit code 0, 17 s  Results, publication and follow-up, on the engine with its patch: test_database
+==================== OK  37 tests, 0 skipped, exit code 0, 28 s  Results, publication and follow-up, on the engine with its patch: test_database
 test_a_correction_at_the_very_end_of_the_window (test_database.FollowUp.test_a_correction_at_the_very_end_of_the_window)
 Codex's: the last candle is missing, and another one is corrected just then. Before that instant it was open, and in it, it waits. ... ok
 test_a_correction_counts_from_when_it_can_be_seen (test_database.FollowUp.test_a_correction_counts_from_when_it_can_be_seen)
@@ -197,6 +204,8 @@ test_a_correction_of_binance_is_another_version_and_the_former_stays (test_datab
 test_a_correction_that_changes_nothing_is_told_too (test_database.FollowUp.test_a_correction_that_changes_nothing_is_told_too)
 Codex's: from 100 to 101, between the two levels, and with its second read. ... ok
 test_a_failure_stays_here_and_market_does_not_change (test_database.FollowUp.test_a_failure_stays_here_and_market_does_not_change) ... ok
+test_a_late_candle_before_a_later_correction (test_database.FollowUp.test_a_late_candle_before_a_later_correction)
+The same with a candle that arrives late: excluded, waiting and complete, each one when it was so. ... ok
 test_a_value_without_its_second_read_was_never_a_result (test_database.FollowUp.test_a_value_without_its_second_read_was_never_a_result)
 It is told as waiting, and not as a miss. And another one, whose second read came after the correction of another candle, was not final then. ... ok
 test_an_older_moment_is_not_written_over_a_later_one (test_database.FollowUp.test_an_older_moment_is_not_written_over_a_later_one)
@@ -204,6 +213,8 @@ Codex's: it had ended, and it is asked for with a moment from before the end. ..
 test_each_revision_has_its_outcome (test_database.FollowUp.test_each_revision_has_its_outcome)
 Codex's: from 102 to 103 and back to 102 before anybody looks. With 103, it was not resolved. ... ok
 test_each_withdrawal_keeps_its_moment_and_the_table_without_them (test_database.FollowUp.test_each_withdrawal_keeps_its_moment_and_the_table_without_them) ... ok
+test_every_version_is_what_there_was_then (test_database.FollowUp.test_every_version_is_what_there_was_then)
+General, with invented histories at random: each version told afterwards is the one that somebody looking at that very instant would have seen, and between two of them nothing was different. ... ok
 test_issued_only_after_a_correction_or_after_being_silenced (test_database.FollowUp.test_issued_only_after_a_correction_or_after_being_silenced) ... ok
 test_nothing_of_after_now (test_database.FollowUp.test_nothing_of_after_now)
 Codex's: a second read, a candle, a correction and a decision that come later than the moment that is told. ... ok
@@ -221,10 +232,14 @@ Codex's: silenced by a correction, with other levels. The last ones issued are w
 test_the_states_and_the_regression_of_round_14 (test_database.FollowUp.test_the_states_and_the_regression_of_round_14) ... ok
 test_the_waiting_between_a_correction_and_its_second_read (test_database.FollowUp.test_the_waiting_between_a_correction_and_its_second_read)
 Codex's: a hit, a correction at one, its second read at two and a miss. Nobody looked until three, and the waiting is told too. ... ok
+test_the_waiting_of_the_last_candle_before_a_later_correction (test_database.FollowUp.test_the_waiting_of_the_last_candle_before_a_later_correction)
+Codex's, round 26: the last candle waits when the window ends, its second read comes an hour later, and another one is corrected an hour after that. Nobody looked until then. ... ok
 test_the_waiting_that_begins_when_the_window_ends (test_database.FollowUp.test_the_waiting_that_begins_when_the_window_ends)
 Codex's: corrected two hours before the end, and its second read two hours after it. ... ok
 test_two_corrections_between_two_follow_ups (test_database.FollowUp.test_two_corrections_between_two_follow_ups)
 Codex's: a hit, a miss and a hit again. The miss is told, with its moment and its class, although nobody looked while it was in force. ... ok
+test_what_one_load_writes_is_seen_at_once (test_database.FollowUp.test_what_one_load_writes_is_seen_at_once)
+Codex's, round 26: one load confirms a candle and corrects another. From one waiting to the next: nobody saw a hit in between. ... ok
 test_a_correction_never_tells_of_one_that_was_not_published (test_database.Publication.test_a_correction_never_tells_of_one_that_was_not_published)
 Codex's: the original stays in `calculated`, and only its correction is published. ... ok
 test_a_correction_replaces_and_the_original_stays (test_database.Publication.test_a_correction_replaces_and_the_original_stays) ... ok
@@ -232,6 +247,7 @@ test_a_direction_is_not_read_with_a_label_on_either_side (test_database.Publicat
 Codex's: a direction that was saved, beside a comparison with a label of E-6. ... ok
 test_nothing_is_seen_until_it_is_published_and_a_reading_needs_both (test_database.Publication.test_nothing_is_seen_until_it_is_published_and_a_reading_needs_both) ... ok
 test_only_the_owner_moves_it_and_in_order (test_database.Publication.test_only_the_owner_moves_it_and_in_order) ... ok
+test_the_command_says_versions_and_never_a_figure (test_database.Publication.test_the_command_says_versions_and_never_a_figure) ... ok
 test_the_first_state_can_only_be_calculated (test_database.Publication.test_the_first_state_can_only_be_calculated)
 Codex's: a version without any state cannot begin by being published. ... ok
 test_the_second_snapshot_has_its_day (test_database.Publication.test_the_second_snapshot_has_its_day)
@@ -241,6 +257,43 @@ Codex's: an opening from before the audit of development, and from before the se
 test_what_is_stored_is_what_was_recorded (test_database.Publication.test_what_is_stored_is_what_was_recorded) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 16.333s
+Ran 37 tests in 26.948s
+
+OK
+
+
+==================== OK  4 tests, 0 skipped, exit code 0, 27 s  The second snapshot and the opening of 2026, in an invented repository: test_second_snapshot
+test_an_opening_needs_all_that_comes_before (test_second_snapshot.Second.test_an_opening_needs_all_that_comes_before) ... ok
+test_from_the_second_snapshot_to_the_result (test_second_snapshot.Second.test_from_the_second_snapshot_to_the_result) ... ok
+test_not_before_its_time (test_second_snapshot.Second.test_not_before_its_time) ... ok
+test_what_binance_corrected_is_said_without_its_values (test_second_snapshot.Second.test_what_binance_corrected_is_said_without_its_values) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 26.643s
+
+OK
+
+
+==================== OK  16 tests, 0 skipped, exit code 0, 39 s  The daily job with the follow-up as its last step: test_integration
+test_a_correction_is_seen_recorded_and_confirmed_later (test_integration.Integration.test_a_correction_is_seen_recorded_and_confirmed_later) ... ok
+test_a_failure_of_it_is_noticed_and_stays_there (test_integration.Integration.test_a_failure_of_it_is_noticed_and_stays_there)
+Without its schema, and with its file broken: candles and signals are the same, and their run stays good. ... ok
+test_a_fault_of_the_signals_stays_theirs (test_integration.Integration.test_a_fault_of_the_signals_stays_theirs) ... ok
+test_database_down_is_noticed (test_integration.Integration.test_database_down_is_noticed) ... ok
+test_every_candle_becomes_final (test_integration.Integration.test_every_candle_becomes_final) ... ok
+test_first_run_then_nothing_new (test_integration.Integration.test_first_run_then_nothing_new) ... ok
+test_frozen_source_is_noticed (test_integration.Integration.test_frozen_source_is_noticed) ... ok
+test_it_is_the_last_step_and_changes_nothing_of_the_others (test_integration.Integration.test_it_is_the_last_step_and_changes_nothing_of_the_others) ... ok
+test_missed_runs_are_recovered (test_integration.Integration.test_missed_runs_are_recovered) ... ok
+test_no_network_is_a_failure_and_the_next_run_repairs_it (test_integration.Integration.test_no_network_is_a_failure_and_the_next_run_repairs_it) ... ok
+test_nothing_is_calculated_before_the_second_read (test_integration.Integration.test_nothing_is_calculated_before_the_second_read) ... ok
+test_one_asset_down_does_not_stop_the_other (test_integration.Integration.test_one_asset_down_does_not_stop_the_other) ... ok
+test_schedule (test_integration.Integration.test_schedule) ... ok
+test_second_read_fails_and_the_next_run_repairs_it (test_integration.Integration.test_second_read_fails_and_the_next_run_repairs_it) ... ok
+test_second_read_waits (test_integration.Integration.test_second_read_waits) ... ok
+test_short_network_failure_is_retried (test_integration.Integration.test_short_network_failure_is_retried) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 38.982s
 
 OK

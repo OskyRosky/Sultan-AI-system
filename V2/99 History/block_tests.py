@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MARKET, EVALUATION = ROOT / "V2/02 Data Platform/market", ROOT / "V2/06 Evaluation"
 PROPOSED = ROOT / "tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market"
+JOB = HERE / "V2_4_INTEGRATION"                                            # not in the engine either: the follow-up as the last step of the daily job
 FIX = HERE / "V2_3_PROPOSAL_S7"                                            # not in the engine: it is tried on a copy of it, and the test has to fail on another copy without it
 # block, what, folder, modules, database
 GROUPS = [("3", "The record of signals, corrections and views", MARKET, ["test_signals"], "a"),
@@ -35,7 +36,9 @@ GROUPS = [("3", "The record of signals, corrections and views", MARKET, ["test_s
           ("3", "Proposal S7: the daily job with its patch", "patched again", ["test_update"], "g"),
           ("3", "Proposal S7: its two tests on the engine without the patch, that HAVE TO FAIL", "unpatched", ["test_proposal.Proposal.test_a_first_signal_after_a_correction_without_its_second_read", "test_proposal.Proposal.test_what_was_seen_between_two_corrections"], "f"),
           *(("4", f"Engine, lock and report, without database, part {i + 1} of 4", EVALUATION, [f"test_evaluation.{c}" for c in names], None) for i, names in enumerate((["Outcomes", "Statistics", "Groups", "Corrections", "Registration"], ["Lock"], ["Register"], ["Opening"]))),      # the classes, at the same time
-          ("4", "Results, publication and follow-up, on the engine with its patch", EVALUATION, ["test_database"], "d")]
+          ("4", "Results, publication and follow-up, on the engine with its patch", EVALUATION, ["test_database"], "d"),
+          ("4", "The second snapshot and the opening of 2026, in an invented repository", EVALUATION, ["test_second_snapshot"], None),
+          ("4", "The daily job with the follow-up as its last step", "patched with the follow-up", ["test_integration"], "h")]
 
 
 def complete():
@@ -75,6 +78,10 @@ def one(group, base):
         shutil.copy(PROPOSED / "signals_evidence.py", folder / "proposed_evidence.py")      # its queries, on a real database
         if where.startswith("patched"):
             subprocess.run(["patch", "-p1", "-s", "-b", "-z", ".v2", "-i", str(FIX / "signals.patch")], cwd=folder, check=True, capture_output=True)
+        if where.endswith("with the follow-up"):
+            subprocess.run(["patch", "-p1", "-s", "-b", "-z", ".v3", "-i", str(JOB / "followup.patch")], cwd=folder, check=True, capture_output=True)
+            shutil.copy(JOB / "test_integration.py", folder)
+            shutil.copytree(EVALUATION, folder.parents[1] / "06 Evaluation", ignore=shutil.ignore_patterns("__pycache__", ".*"))
         where = folder
     start = time.time()
     r = subprocess.run([sys.executable, "-B", "-m", "unittest", "-v", *modules], cwd=where, env=env, capture_output=True, text=True)
@@ -95,7 +102,7 @@ def main():
         run(bin_ / "pg_ctl", "-D", base / "pg", "-o", f"-k {base} -c listen_addresses='' -p 54999", "-l", base / "log", "-w", "start")
         sql = lambda *a: run(bin_ / "psql", "-h", base, "-p", 54999, "-U", "tester", "-d", "postgres", "-c", *a)  # noqa: E731
         sql("CREATE ROLE sultan_user")                                    # test_market looks at a role without permission
-        for d in "abcdefg":
+        for d in "abcdefgh":
             sql(f"CREATE DATABASE sultan_test_{d}")
         server = run(bin_ / "postgres", "--version").strip()
         shutil.copytree(MARKET, base / "sql", ignore=shutil.ignore_patterns("__pycache__", ".*"))      # the follow-up of Block 4 needs the second reads that the patch keeps
@@ -119,7 +126,7 @@ def main():
             line = f"{'OK' if good else 'FAILED'}  {count.group(1) if count else 0} tests, {skipped.group(1) if skipped else 0} skipped, exit code {code}, {seconds:.0f} s  {what}: {' '.join(modules)}"
             print(line)
             out.append((line, clean(text)))
-        files = sorted({p for (_, _, where, _, _), _ in mine for p in (FIX if isinstance(where, str) else where).iterdir() if p.suffix in (".py", ".sql", ".patch", ".csv")} | {MARKET / n for n in ("schema.sql", "signals.sql")} | ({HERE / "V2_4_EXAMPLES.csv", FIX / "signals.patch"} if block == "4" else set()))
+        files = sorted({p for (_, _, where, _, _), _ in mine for p in (FIX if isinstance(where, str) else where).iterdir() if p.suffix in (".py", ".sql", ".patch", ".csv")} | {MARKET / n for n in ("schema.sql", "signals.sql")} | ({HERE / "V2_4_EXAMPLES.csv", FIX / "signals.patch", JOB / "followup.patch", JOB / "test_integration.py"} if block == "4" else set()))
         head = [f"V2.{block}. Raw output of block_tests.py, {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC. Made by the program; only the folders of the computer were taken out.",
                 f"{server}, disposable. Python {platform.python_version()}, NumPy {numpy.__version__}, pandas {pandas.__version__}.", ""] + [x for x, _ in out]
         prints = ["", "Fingerprints of the files tested:"] + [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT)}" for p in files]

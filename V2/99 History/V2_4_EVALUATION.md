@@ -389,6 +389,8 @@ Not in the table, because it has only two verdicts: criterion 1, round 17, Not v
 
 Round 19, Codex, gpt-6.2-sol: criteria 1 and 6, Not verified again. It matched every delivered figure, and its Python did not start, so it could not make them again. Round 20: criterion 1, Not verified: it matched every case and every fingerprint that was delivered, and did not see them made from the candles.
 
+**2026-12-30, ChatGPT, final focused review: the registration is approved.** P5, P9, P10 and H1 Verified, commit `8215973`, registration `f6d8e59199935144`. It changes no criterion of the table by itself; P7 stays pending. [Record](V2_4_REGISTRATION_AUDIT.json).
+
 ## Owner acceptance
 
 Not given.

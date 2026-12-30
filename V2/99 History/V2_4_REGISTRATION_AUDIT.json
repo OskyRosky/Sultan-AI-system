@@ -1,0 +1,10 @@
+{
+ "auditor": "ChatGPT",
+ "commit": "821597357a48c2892877a49a719bf0153b594d54",
+ "date": "2026-12-30",
+ "evidence": "On the Mac of the owner: 5 of 5 targeted tests, 10 of 10 fingerprints of the code, 20 of 20 of the test evidence",
+ "registration_sha": "f6d8e59199935144b68744bc73a93497ce2288e81547a265e657ce4f197d947e",
+ "relayed_by": "Oscar, 2026-12-30. Written by Claude from his message",
+ "scope": "P5, P9, P10 and H1. P7 stays pending, for its own stage",
+ "verdict": "Verified"
+}

@@ -1,8 +1,14 @@
 """V2.4, step 6: the recorded results, into the database, and their publication. It calculates nothing.
 
+  store.py create                            the schema `evaluation`. Safe to repeat
+  store.py load                              the results of the register that are not there yet, as `calculated`
+  store.py state                             the versions and their state
+  store.py move VERSION STATE "WORDS"        audited, published or withdrawn: only the owner, with his words
+
 A result goes in only if it is in the register of runs, whole. It goes in as `calculated`, and nobody sees it until the owner publishes it.
 """
 import json
+import sys
 from pathlib import Path
 
 import gate
@@ -70,3 +76,38 @@ def move(db, version, state, words):
     """The owner takes a version to another state, with his words. The database refuses a step that does not exist."""
     with db, db.cursor() as q:
         insert(q, "publication", [dict(version=version, state=state, by="Owner", words=words)])
+
+
+def main(args, connect, root=gate.ROOT):
+    """connect: gives the database. It says versions and states, and never a figure."""
+    try:
+        if args not in (["create"], ["load"], ["state"]) and not (len(args) == 4 and args[0] == "move" and args[1].isdigit()):
+            print(__doc__)
+            return 2
+        db = connect()
+        try:
+            if args[0] == "create":
+                create(db)
+                print("The schema evaluation is there.")
+            elif args[0] == "load":
+                print(f"Loaded: {len(load(db, root))} new results. Nobody sees them until the owner publishes them.")
+            elif args[0] == "move":
+                move(db, int(args[1]), args[2], args[3])
+                print(f"Version {args[1]}: {args[2]}.")
+            else:
+                with db, db.cursor() as q:
+                    q.execute("SELECT v.version, v.period, left(v.result_sha, 16), (SELECT p.state FROM evaluation.publication p WHERE p.version = v.version ORDER BY p.n DESC LIMIT 1) FROM evaluation.versions v ORDER BY 1")
+                    print("\n".join(" ".join(map(str, r)) for r in q.fetchall()) or "No result yet.")
+        finally:
+            db.close()
+    except gate.Closed as e:
+        print("CLOSED:", e)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(gate.ROOT / "V2/02 Data Platform/market"))
+    from load_market import connect as owners
+
+    sys.exit(main(sys.argv[1:], owners))

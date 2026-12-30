@@ -1,0 +1,47 @@
+--- a/update_market.py
++++ b/update_market.py
+@@ -10,6 +10,7 @@
+    the Mac shows a notice and the next run tries again.
+ 6. With the data saved and checked, brings the signals up to date (signals.py). A failure there is
+    noticed, and changes neither the candles nor the result of the steps before.
++7. Follows the new signals (followup.py, V2.4), under the same rule.
+ """
+ import fcntl
+ import re
+@@ -17,6 +18,7 @@
+ import sys
+ import time
+ from datetime import datetime
++from pathlib import Path
+ 
+ import confirm
+ import indicators
+@@ -109,6 +111,20 @@
+         return [f"signals: {type(e).__name__}: {e}"]
+ 
+ 
++def followup_step():
++    """What happened to each new signal, from 2027 on: V2.4, E-5. The last one, with its own import and connection; it writes only in the schema evaluation."""
++    try:
++        folder = str(Path(__file__).resolve().parents[2] / "06 Evaluation")
++        if folder not in sys.path:
++            sys.path.append(folder)
++        import followup
++        text, problems = followup.step(market.connect)
++        say(text)
++        return problems
++    except (Exception, SystemExit) as e:
++        return [f"follow-up: {type(e).__name__}"]
++
++
+ def main():
+     source.RAW.mkdir(parents=True, exist_ok=True)
+     with open(source.RAW / "update.lock", "w") as lock:
+@@ -123,6 +139,7 @@
+             unready = signals_ready(db)
+             run_id, problems = update(db)
+             problems += unready + signals_step(run_id)
++            problems += followup_step()
+         except (Exception, SystemExit) as e:                # PostgreSQL stopped, disk full...
+             problems = [f"{type(e).__name__}: {e}"]
+     for p in problems:

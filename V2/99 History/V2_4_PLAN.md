@@ -33,6 +33,7 @@ In a new folder, `V2/06 Evaluation`, apart from `V2/02 Data Platform`: the daily
 | `synthetic.py` | The test of E-6, with the code of the product | Read real prices |
 | `evaluate.py` | The only command: `synthetic`, `register`, `development`, `opening`, `reproduce` | Run a step whose gate is not given |
 | `report.py` | Tables and page for the owner, from the saved results | Calculate |
+| `second_snapshot.py` | Steps 2 and 3 of E-2: the second snapshot, its list and counts, and the two files of the opening, with the words of the owner. Not registered: `gate.py` and `snapshot.py` check what it writes | Work before the end of 2026, say how a case ended, or open |
 | `followup.py`, `results.sql`, `store.py` | Stage 7: E-5, and the tables for the web | Run before stage 7 |
 
 Nothing is imported from the engine of signals to calculate an outcome. The levels come from the registered list.
@@ -77,7 +78,7 @@ From its review of commit `3e73b73`. They add to the plan and change no criterio
 
 ### The authorization, `V2_4_AUTHORIZATIONS.json`
 
-The only source of an authorization, since 2026-12-30: [decision log](V2_DECISION_LOG.md). **The file does not exist yet, and only the owner orders it to be written.** The whole of it has this form, or nothing in it counts:
+The only source of an authorization, since 2026-12-30: [decision log](V2_DECISION_LOG.md). **Only the owner orders an entry to be written.** The one of `development` is there since that day. The whole of it has this form, or nothing in it counts:
 
 | Field | Exactly |
 | --- | --- |
@@ -161,25 +162,25 @@ Expected result and test are in [the scope](V2_4_EVALUATION.md), "How each crite
 | # | Delivery | Evidence, when it exists | Actual result | Tested by Claude | ChatGPT | What is missing |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Done | `V2_4_REGISTRATION_EVIDENCE.md`, `V2_4_REPLAY.md` | The product makes the 8,434 cases again, and the audited program too: the same bytes | Yes | **Verified**, 2026-12-30, by ChatGPT on the owner's Mac | — |
-| 2 | Open | `test_evaluation.py` | The 30 examples and 100,000 invented windows, by two calculations | Yes, invented | The 30 examples, apart. Not the code | Its audit; real cases |
+| 2 | Open | `V2_4_TEST_RUN.txt`: `Outcomes` | The 30 examples and 100,000 invented windows, by two calculations. The run stops if they differ in one case | Yes, invented | The 30 examples; the files, by fingerprint | The run |
 | 3 | Done | `test_evaluation.py` | A candle outside the window is refused; the states of the 30 examples and of the 8,434 cases. What has not ended is open, and a close is only read inside its window | Yes | **Verified**, round 18 | — |
 | 4 | Done | `test_evaluation.py` | Each limit of E-1; later data changes nothing | Yes | **Verified**, round 17 | — |
-| 5 | Open | `V2_4_SIMULATION.md` | 0 differences from `compare()` in 1,599 invented histories; 11.5 points | Yes, invented | Not verified | Its audit; real comparisons |
+| 5 | Open | `V2_4_SIMULATION.md`; `V2_4_TEST_RUN.txt`: `Statistics` | 0 differences from `compare()` in 1,599 invented histories; 11.5 points. The run stops if one of the four differs | Yes, invented | Within criterion 6 | The run |
 | 6 | Done | `V2_4_SIMULATION.md` | Accepted. Coverage 98.05% to 98.65%, false verdicts up to 0.90%, no label. The four values of `C`, and the error of each rate. Made again: the 72 cells and each history, the same | Yes | **Verified**, round 20 | — |
-| 7 | Open | `V2_4_REGISTRATION.json`, Git | Made again on 2026-12-30, `f6d8e59199935144`, not committed | — | — | Audit, commit and authorization |
-| 8 | Open | `test_evaluation.py`, `V2_4_RUNS.csv` | Each condition missing alone closes it, the comparison with `market.candles` among them. A valid permit does not open another snapshot nor another list. Asked for real: refused | Yes, in an invented repository | Version 1: correction asked for, done. Version 2 not verified | Its audit; opening, 2027 |
-| 9 | Open | `V2_4_REPORT.md` | The table of E-3 tested; a comparison with a label gives no conclusion; the report, empty | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | Steps 4 and 5 |
-| 10 | Open | `V2_4_REPORT.md` | The checks are made, and only them | Yes, invented | Not verified | Step 4 |
-| 11 | Open | `V2_4_REPORT.md` | The limits are in its fixed form | Yes, invented | Not verified | Step 4 |
-| 12 | Open | `test_evaluation.py` | 29 and 30 signals, 11 and 12 months. The minimum, only for similar signals | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | Step 4 |
-| 13 | Open | `test_database.py` | The examples of E-5, states, classes, sums and corrections, on PostgreSQL with the real tables of the engine | Yes, invented | The design, round 14. Not the code | **P7, two findings of round 26 not corrected.** Its audit, in its own stage; to be connected to the daily job |
-| 14 | Open | `V2_4_RUNS.csv` | The same bytes from another process. A correction keeps the original | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | The real run |
+| 7 | Open | `V2_4_REGISTRATION.json`, `V2_4_REGISTRATION_AUDIT.json`, `V2_4_AUTHORIZATIONS.json` | Registered, audited and authorized | Yes | The registration, **Verified** | **The commit of the owner**, and the run after it |
+| 8 | Open | `V2_4_TEST_RUN.txt`: `Lock`, `Opening`, `test_second_snapshot` | Closed by each condition alone. The second snapshot and the opening are made, tried from the beginning to the end | Yes, invented | The lock, **Verified**. Not `second_snapshot.py` | Audit of the run of development; end of the year; the words of the owner |
+| 9 | Open | `V2_4_REPORT.md`; `V2_4_TEST_RUN.txt`: `Corrections`, `Opening` | Each row of the table of E-3; a label gives no conclusion; the report, empty | Yes, invented | Not verified | The run, and the one of 2026 |
+| 10 | Open | `V2_4_REPORT.md` | The fixed checks are calculated, and only them | Yes, invented | Not verified | The run |
+| 11 | Open | `V2_4_REPORT.md` | The limits are in its fixed form | Yes, invented | Not verified | The run, and the one of 2026 |
+| 12 | Open | `V2_4_TEST_RUN.txt`: `Statistics`, `Corrections` | 29 and 30 signals, 11 and 12 months; only for similar signals | Yes, invented | Not verified | The run |
+| 13 | Open | `V2_4_TEST_RUN.txt`: `test_database`, `test_integration`; [integration](V2_4_INTEGRATION/followup.patch) | The two findings of round 26 corrected; states, classes, events and sums; as the last step of the daily job, on a copy | Yes, invented | P7 pending: to be judged now | Its audit; the change of the engine of V2.3; the authorization to install it; 48 hours; signals of 2027 |
+| 14 | Open | `V2_4_TEST_RUN.txt`: `Registration`, `Register` | The same bytes from another process. A correction keeps the original | Yes, invented | Not verified | The run and its reproduction |
 
-**Nothing is accepted: 0 of 14.** Steps 1, 2 and 6 of the scope are built, and step 3 is being audited. The code is in `V2/06 Evaluation`; nothing runs it, and the daily job does not know it. The former versions stay in `_local/archive`, which Git ignores. The audit begins in [V2_CHATGPT_AUDIT.md](V2_CHATGPT_AUDIT.md).
+**Nothing is accepted: 0 of 14.** Stages 1 to 4 are done and stage 7 is built. Stage 5 waits for the owner's commit. The code is in `V2/06 Evaluation`; the daily job does not know it. The whole delivery and its audit: [session 03](2026-12-30_BLOCK_04_SESSION_03.md).
 
 | Why ten criteria are still open | Criteria |
 | --- | --- |
-| They need the run of 2017 to 2025: audit of the registration, the owner's commit and his authorization | 2, 5, 9, 10, 11, 12, 14 |
+| They need the run of 2017 to 2025, after the owner's commit | 2, 5, 9, 10, 11, 12, 14 |
 | They need the owner's commit before the first run | 7 |
 | They need the opening of 2026, from 2027-01-01 | 8, and the second half of 9 and 11 |
 | It needs the daily job and 48 hours | 13 |

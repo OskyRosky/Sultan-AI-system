@@ -5,10 +5,13 @@
 """
 import json
 import os
+import random
 import threading
 import time
 import unittest
+from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
+from io import StringIO
 from pathlib import Path
 from unittest import mock
 
@@ -234,6 +237,75 @@ class FollowUp(unittest.TestCase):
         followup.update(self.db, end + 4 * HOUR)
         rows = self.sql("SELECT known_at, state, waiting FROM evaluation.followup ORDER BY n")
         self.assertEqual(rows[-2:], [(end, "open", True), (end + 2 * HOUR, "complete", False)])
+
+    def test_the_waiting_of_the_last_candle_before_a_later_correction(self):
+        """Codex's, round 26: the last candle waits when the window ends, its second read comes an hour later, and another one is corrected an hour after that. Nobody looked until then."""
+        self.candles({3: 102})
+        end = P + 120 * HOUR
+        self.sql("UPDATE market.candles SET saved_at = open_time + interval '4 hours', confirmed_at = open_time + interval '4 hours 2 minutes'")
+        self.sql("UPDATE market.candles SET confirmed_at = %s WHERE open_time = %s", end + HOUR, P + 29 * 4 * HOUR)
+        self.signal()
+        followup.update(self.db, end - 3 * HOUR)
+        self.corrected(20, 98.5, end + 2 * HOUR)
+        followup.update(self.db, end + 4 * HOUR)
+        self.assertEqual(self.sql("SELECT known_at, state, waiting, result FROM evaluation.followup ORDER BY n"),
+                         [(end - 3 * HOUR, "open", False, None), (end, "open", True, None), (end + HOUR, "complete", False, "hit"), (end + 2 * HOUR, "open", True, None), (end + 2 * HOUR + MIN, "complete", False, "hit")])
+        self.sums()
+
+    def test_a_late_candle_before_a_later_correction(self):
+        """The same with a candle that arrives late: excluded, waiting and complete, each one when it was so."""
+        self.candles({3: 102})
+        end = P + 120 * HOUR
+        self.sql("UPDATE market.candles SET saved_at = open_time + interval '4 hours', confirmed_at = open_time + interval '4 hours 2 minutes'")
+        self.sql("UPDATE market.candles SET saved_at = %s, confirmed_at = %s WHERE open_time = %s", end + HOUR, end + 2 * HOUR, P + 29 * 4 * HOUR)
+        self.signal()
+        self.corrected(20, 98.5, end + 3 * HOUR)
+        followup.update(self.db, end + 5 * HOUR)
+        rows = self.sql("SELECT known_at, state, waiting FROM evaluation.followup ORDER BY n")
+        self.assertEqual(rows, [(end, "excluded", False), (end + HOUR, "open", True), (end + 2 * HOUR, "complete", False), (end + 3 * HOUR, "open", True), (end + 3 * HOUR + MIN, "complete", False)])
+
+    def test_what_one_load_writes_is_seen_at_once(self):
+        """Codex's, round 26: one load confirms a candle and corrects another. From one waiting to the next: nobody saw a hit in between."""
+        self.candles({3: 102})
+        self.sql("UPDATE market.candles SET saved_at = open_time + interval '4 hours', confirmed_at = open_time + interval '4 hours 2 minutes'")
+        self.signal()
+        followup.update(self.db, self.LATE)
+        self.corrected(3, 103, self.LATE + HOUR, confirmed=None)
+        began, seen = self.LATE + 3 * HOUR, self.LATE + 3 * HOUR + timedelta(seconds=2)
+        self.sql("INSERT INTO market.candle_loads VALUES (1, %s, %s)", began, seen)
+        self.sql("UPDATE market.candles SET confirmed_at = %s WHERE open_time = %s", began + timedelta(seconds=1), P + 8 * HOUR)
+        self.corrected(20, 98.5, began, confirmed=HOUR)
+        followup.update(self.db, self.LATE + 6 * HOUR)
+        self.assertEqual(self.sql("SELECT known_at, state, result FROM evaluation.followup ORDER BY n"),
+                         [(self.LATE, "complete", "hit"), (self.LATE + HOUR, "open", None), (seen, "open", None), (began + HOUR, "complete", "hit")])
+
+    def test_every_version_is_what_there_was_then(self):
+        """General, with invented histories at random: each version told afterwards is the one that somebody looking at that very instant would have seen, and between two of them nothing was different."""
+        rng = random.Random(26)
+        for _ in range(300):
+            end, current, former = P + 120 * HOUR, [], []
+            for k in range(30):
+                t = P + k * 4 * HOUR
+                saved = t + 4 * HOUR + (rng.choice((0, 0, 0, 5, 30)) * HOUR if k > 24 else 0 * HOUR)
+                read = saved + rng.choice((MIN, MIN, MIN, 6 * HOUR))
+                value = rng.choice((100.0, 100.0, 100.0, 97.0, 102.0)) if k in (3, 9, 27) else 100.0
+                while rng.random() < (0.5 if k in (3, 27) else 0.02):
+                    at = max(saved, t + 4 * HOUR) + rng.randint(1, 60) * HOUR
+                    former.append((t, value, saved, at, read if read < at else None))
+                    value, saved, read = rng.choice((97.0, 100.0, 102.0)), at, at + rng.choice((MIN, 9 * HOUR))
+                if rng.random() > 0.02:
+                    current.append((t, value, saved, read))
+            history = [dict(signal_id=1, rule="1.0", pair="AAAUSDT", market="spot", timeframe="4h", side="bullish", published_at=P, kind="first", state="issued", decided_at=P + 10 * MIN, close=100, invalidation=98, target=102)]
+            def seen(at):  # noqa: E306
+                r = followup.follow(history, followup.as_of(at + US, current, former), at)
+                return tuple(r[k] for k in ("state", "waiting", "result", "decided_at"))
+            told = sorted(followup.instants(current, former, end))
+            if not told:
+                continue
+            for a, b in zip(told, told[1:]):
+                for at in (a + (b - a) / 3, b - US):
+                    if at > a and at >= end - US:
+                        self.assertEqual(seen(at), seen(a), (a, at, b))
 
     def test_two_corrections_between_two_follow_ups(self):
         """Codex's: a hit, a miss and a hit again. The miss is told, with its moment and its class, although nobody looked while it was in force."""
@@ -493,6 +565,19 @@ class Publication(Opening):
             with self.assertRaisesRegex(psycopg2.Error, "cannot go from nothing"):
                 store.move(self.db, v, state, "words of the owner")
         self.assertEqual((self.seen(), self.sql("SELECT count(*) FROM evaluation.publication")[0][0]), ((0, 0, 0, 0, 0), 0))
+
+    def test_the_command_says_versions_and_never_a_figure(self):
+        said, connect = StringIO(), lambda: psycopg2.connect(DSN)  # noqa: E731
+        with redirect_stdout(said):
+            for args in (["create"], ["state"], ["load"], ["load"], ["move", "1", "audited", "ChatGPT verified it, says the owner"], ["state"]):
+                self.assertEqual(store.main(args, connect, self.root), 0)
+            self.assertEqual((store.main(["publish"], connect, self.root), store.main(["move", "x", "audited", "words of the owner"], connect, self.root)), (2, 2))
+            with self.assertRaisesRegex(psycopg2.Error, "cannot go"):
+                store.main(["move", "1", "withdrawn", "words of the owner"], connect, self.root)
+        mark = gate.results(gate.register(self.root))[-1]["result_sha"][:16]
+        self.assertEqual(said.getvalue().split("\n")[:7], ["The schema evaluation is there.", "No result yet.", "Loaded: 1 new results. Nobody sees them until the owner publishes them.", "Loaded: 0 new results. Nobody sees them until the owner publishes them.",
+                                                          "Version 1: audited.", f"1 development {mark} audited", store.__doc__.split("\n")[0]])
+        self.assertEqual(self.seen(), (0, 0, 0, 0, 0))
 
     def test_only_the_owner_moves_it_and_in_order(self):
         v, = store.load(self.db, self.root)

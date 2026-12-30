@@ -82,6 +82,22 @@ def as_of(moment, current, former):
     return out
 
 
+def seen_at(moment, loads):
+    """When something written at `moment` could be seen. What a load wrote is seen all at once, when it ends. loads: (beginning, moment when it could be seen)."""
+    return max((seen for began, seen in loads if moment is not None and began <= moment < seen), default=moment)
+
+
+def instants(current, former, end):
+    """The moments in which what is known of a window can have changed, if some candle of it was ever corrected: just before each correction and with
+    it; the end of the window; and from there on, each candle that arrives and each second read. Before the end it is open, whatever they do. Without corrections there is nothing to
+    reconstruct: what is told is what there is each time that it is looked at. The same rows of as_of()."""
+    corrected = [replaced for _, _, _, replaced, _ in former]
+    if not corrected:
+        return set()
+    arrivals = {x for _, _, saved, confirmed in current for x in (saved, confirmed)} | {x for _, _, saved, _, confirmed in former for x in (saved, confirmed)}
+    return {at - US for at in corrected} | set(corrected) | {end} | {x for x in arrivals if x and x >= end}
+
+
 def update(db, now=None):
     """Follows all of them. Returns how many rows were added. The job gives no `now`: then it is taken between two loads. A given one is for the tests, that know when each load ended. With several corrections since the last time, what each one replaced is told first, in its order."""
     with db, db.cursor() as q:
@@ -115,6 +131,8 @@ def follow_all(db, now):
             told[r[0]], known[r[0]] = utc(r[1]), tuple(utc(v) for v in r[2:])
         q.execute("SELECT max(run_id) FROM market.runs")
         run = q.fetchone()[0]
+        q.execute("SELECT saved_at, visible_at FROM market.candle_loads WHERE visible_at > %s", (START,))
+        loads = [(utc(a), utc(b)) for a, b in q.fetchall()]
         for s, history in signals.items():
             h = history[0]
             series = (h["pair"], h["market"], h["timeframe"])
@@ -126,12 +144,12 @@ def follow_all(db, now):
             q.execute("SELECT c.open_time, c.close, COALESCE(l.visible_at, c.saved_at), COALESCE(n.visible_at, c.replaced_at), c.confirmed_at FROM market.candle_changes c "
                       "LEFT JOIN market.candle_loads l ON (l.run_id, l.saved_at) = (c.run_id, c.saved_at) LEFT JOIN market.candle_loads n ON (n.run_id, n.saved_at) = (c.replaced_by, c.replaced_at) WHERE (c.pair, c.market, c.timeframe) = (%s, %s, %s) AND c.open_time >= %s AND c.open_time < %s ORDER BY 4, 1", window)
             former = [(utc(t), float(c), utc(saved), utc(at), utc(confirmed)) for t, c, saved, at, confirmed in q.fetchall()]
+            current, former = [(*r[:3], seen_at(r[3], loads)) for r in current], [(*r[:4], seen_at(r[4], loads)) for r in former]
             corrected = [(t, at) for t, _, _, at, _ in former]
-            final = {c for t, c in [(r[0], r[3]) for r in current] + [(r[0], r[4]) for r in former] if c and any(x == t and at < c for x, at in corrected)}      # the second reads of what was corrected
-            instants = {at - US for _, at in corrected} | {at for _, at in corrected} | final | {h["published_at"] + WINDOW for _, at in corrected[:1] if at < h["published_at"] + WINDOW}      # just before each correction, with it, with its second read, and when the window ends after it
+            moments = instants(current, former, h["published_at"] + WINDOW) if any(at <= now for _, at in corrected) else ()      # one that cannot be seen yet changes nothing of what is told now
             if told.get(s, now) > now:                             # something later is known already: nothing older is written over it
                 continue
-            for at in [*sorted(x for x in instants if told.get(s, h["published_at"]) < x < now), now]:
+            for at in [*sorted(x for x in moments if told.get(s, h["published_at"]) < x < now), now]:
                 moment, seen = at + US, [x for x in corrected if x[1] <= at]      # the clock, the candles and the decisions, all of this very instant
                 row = follow([x for x in history if x["decided_at"] < moment], as_of(moment, current, former), at, seen)
                 if row and known.get(s) != tuple(row[k] for k in KEPT):

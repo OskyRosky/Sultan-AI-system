@@ -160,7 +160,7 @@ Second and last audit of the session of 2026-12-30. P9 was Verified; P5, P7 and 
 | P10 | The committed code was not tried alone | Only the commit changes, and it closes | `test_only_the_committed_code_is_another` |
 | P7 | The waiting that begins when the window ends was lost | The end of the window is told too, if something was corrected before it | `test_the_waiting_that_begins_when_the_window_ends` |
 
-## Findings of round 26. P5 and P10 answered on 2026-12-30; P7 not corrected, for its stage
+## Findings of round 26. P5 and P10 answered on 2026-12-30; P7 answered in [session 03](2026-12-30_BLOCK_04_SESSION_03.md)
 
 One audit and no corrections, authorized by the owner on 2026-12-30. The defects of round 25 that Codex tried again on the withdrawals, on `finish`, on the end of the window and on the committed code are closed. **P5, P7 and P10 are still Rejected,** for these others:
 

@@ -1,6 +1,6 @@
 # V2 — Block 4, Stage 06: Historical Evaluation. Implementation 02 (2026-12-30)
 
-**Author: Claude, implementer.** Audited by ChatGPT on 2026-12-30; **the correction of part 10 is PENDING ITS FINAL FOCUSED REVIEW.** Nothing that Claude says here is a verdict.
+**Author: Claude, implementer.** Audited by ChatGPT on 2026-12-30; **the correction of part 10 too, Verified the same day.** Nothing that Claude says here is a verdict.
 
 Verified criteria of the block: **4 of 14 (28.6%)**. Parts 1 to 9 are of the first delivery: its registration, `e084d97d…`, its fingerprint of `gate.py` and its 121 tests are replaced by those of part 10.
 
@@ -146,4 +146,8 @@ poetry run python -B -m unittest test_evaluation.Lock.test_a_committed_revocatio
 
 **Limit:** whoever rewrites the history of Git, and not only adds commits, could take a revocation out of it.
 
-**Stopped here, for the final focused review.**
+## 11. Final focused review of ChatGPT, 2026-12-30
+
+**P5, P9, P10 and H1 Verified. The registration is approved.** Commit `821597357a48c2892877a49a719bf0153b594d54`, registration `f6d8e59199935144…`. By itself: 5 of 5 targeted tests on the owner's Mac, 10 of 10 fingerprints of the code and 20 of 20 of the tests. P7 stays pending.
+
+**Stopped at the gate of the owner's authorization:** [proposal](V2_4_AUTHORIZATION_2017_2025_PROPOSED.md). No real outcome was calculated.

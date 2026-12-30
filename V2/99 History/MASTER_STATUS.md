@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.57
+- Document revision: 0.59
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -356,7 +356,7 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | B6, B7 and B13: seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Accepted | Nothing | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | Codex's audit of the consolidated delivery, evaluator included; then a third window of 48 hours | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
-| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | ChatGPT's audit of the registration, the owner's commit and his authorization of 2017 to 2025 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
+| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | The owner's commit, and then the run of 2017 to 2025, authorized. ChatGPT: audit of session 03 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
 | V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | Scoped | Owner: authorization. W-1 to W-5 approved | [V2_7_WEB.md](V2_7_WEB.md) |
@@ -402,6 +402,8 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.59 | 2026-12-30 | V2.4: the owner authorizes the run of 2017 to 2025, and the whole block with one master prompt. The two findings of P7 corrected; the second snapshot and the opening of 2026, and the follow-up as a step of the daily job, prepared and tested apart. The run waits for his commit. 4 of 14 Verified, as before. |
+| 0.58 | 2026-12-30 | V2.4: the registration is approved by ChatGPT, commit `8215973`: P5, P9, P10 and H1 Verified. P7 pending for its stage. The authorization of 2017 to 2025 is proposed and not given. 4 of 14 Verified; Build, 38 of 56. |
 | 0.57 | 2026-12-30 | Rule of the owner on documents: `99 History` keeps the way, session by session; `100 Final Reports` has one final report for each block, four in all, when it is finished and accepted. The two session reports of Block 4 moved to `99 History`. |
 | 0.56 | 2026-12-30 | ChatGPT's audit of implementation 02 of V2.4: criterion 1 Verified. Block 4: 4 of 14, 28.6%. Build: 38 of 56, 67.9%. The correction of Git, Verified; the separation of P7, accepted. P5 and P10 wait only for a revocation that a later commit could undo: corrected by Claude, not audited. Registration made again. |
 | 0.55 | 2026-12-30 | V2.4, by Claude, not audited: the authorization of a run is one structured record; a failure of Git is never an empty register; the follow-up, P7, leaves the registration, that was made again. 3 of 14 Verified, as before. |
