@@ -11,7 +11,7 @@
 | 2 | Engine of outcomes, with invented prices only | — |
 | 3 | Statistical engine and the simulation of E-6 | — |
 | 4 | Registration and package for the audit | **ChatGPT's audit, the owner's commit and his authorization** |
-| 5 | Development, 2017 to 2025: one run | ChatGPT's audit |
+| 5 | Development, 2017 to 2025: one run. **Made on 2026-12-30** | ChatGPT's audit |
 | 6 | 2026: the five steps of E-2, not before 2027-01-01 | ChatGPT's audit |
 | 7 | Results in the database, and follow-up of new signals | 48 hours without affecting the collection |
 | 8 | Report, final audit and acceptance | The owner |
@@ -162,19 +162,19 @@ Expected result and test are in [the scope](V2_4_EVALUATION.md), "How each crite
 | # | Delivery | Evidence, when it exists | Actual result | Tested by Claude | ChatGPT | What is missing |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Done | `V2_4_REGISTRATION_EVIDENCE.md`, `V2_4_REPLAY.md` | The product makes the 8,434 cases again, and the audited program too: the same bytes | Yes | **Verified**, 2026-12-30, by ChatGPT on the owner's Mac | — |
-| 2 | Open | `V2_4_TEST_RUN.txt`: `Outcomes` | The 30 examples and 100,000 invented windows, by two calculations. The run stops if they differ in one case | Yes, invented | The 30 examples; the files, by fingerprint | The run |
+| 2 | Done | `V2_4_RESULT_EVIDENCE.md`, criterion 2; `V2_4_TEST_RUN.txt`: `Outcomes` | 7,111 complete cases, by two calculations: 0 differences, or there would be no result. 364 cells counted again: 0 wrong. The 30 examples | Yes | It made the run. No verdict of the criterion received | Its verdict |
 | 3 | Done | `test_evaluation.py` | A candle outside the window is refused; the states of the 30 examples and of the 8,434 cases. What has not ended is open, and a close is only read inside its window | Yes | **Verified**, round 18 | — |
 | 4 | Done | `test_evaluation.py` | Each limit of E-1; later data changes nothing | Yes | **Verified**, round 17 | — |
-| 5 | Open | `V2_4_SIMULATION.md`; `V2_4_TEST_RUN.txt`: `Statistics` | 0 differences from `compare()` in 1,599 invented histories; 11.5 points. The run stops if one of the four differs | Yes, invented | Within criterion 6 | The run |
+| 5 | Done | `V2_4_RESULT_EVIDENCE.md`, criterion 5; `V2_4_SIMULATION.md` | The four are those of `compare()` to 1e-9, or there would be no result. Cases, bands, weights, distances and verdicts, made again apart | Yes | It made the run; the simulation, within criterion 6. No verdict received | Its verdict |
 | 6 | Done | `V2_4_SIMULATION.md` | Accepted. Coverage 98.05% to 98.65%, false verdicts up to 0.90%, no label. The four values of `C`, and the error of each rate. Made again: the 72 cells and each history, the same | Yes | **Verified**, round 20 | — |
-| 7 | Open | `V2_4_REGISTRATION.json`, `V2_4_REGISTRATION_AUDIT.json`, `V2_4_AUTHORIZATIONS.json` | Registered, audited and authorized | Yes | The registration, **Verified** | **The commit of the owner**, and the run after it |
-| 8 | Open | `V2_4_TEST_RUN.txt`: `Lock`, `Opening`, `test_second_snapshot` | Closed by each condition alone. The second snapshot and the opening are made, tried from the beginning to the end | Yes, invented | The lock, **Verified**. Not `second_snapshot.py` | Audit of the run of development; end of the year; the words of the owner |
-| 9 | Open | `V2_4_REPORT.md`; `V2_4_TEST_RUN.txt`: `Corrections`, `Opening` | Each row of the table of E-3; a label gives no conclusion; the report, empty | Yes, invented | Not verified | The run, and the one of 2026 |
-| 10 | Open | `V2_4_REPORT.md` | The fixed checks are calculated, and only them | Yes, invented | Not verified | The run |
-| 11 | Open | `V2_4_REPORT.md` | The limits are in its fixed form | Yes, invented | Not verified | The run, and the one of 2026 |
-| 12 | Open | `V2_4_TEST_RUN.txt`: `Statistics`, `Corrections` | 29 and 30 signals, 11 and 12 months; only for similar signals | Yes, invented | Not verified | The run |
-| 13 | Open | `V2_4_TEST_RUN.txt`: `test_database`, `test_integration`; [integration](V2_4_INTEGRATION/followup.patch) | The two findings of round 26 corrected; states, classes, events and sums; as the last step of the daily job, on a copy | Yes, invented | P7 pending: to be judged now | Its audit; the change of the engine of V2.3; the authorization to install it; 48 hours; signals of 2027 |
-| 14 | Open | `V2_4_TEST_RUN.txt`: `Registration`, `Register` | The same bytes from another process. A correction keeps the original | Yes, invented | Not verified | The run and its reproduction |
+| 7 | Done | `V2_4_RESULT_EVIDENCE.md`, criterion 7; `V2_4_RUNS.csv` | Audited commit 19:59:20, authorization 20:20:35, run 20:21:27 UTC. 10 of 10 files | Yes | The registration, **Verified**. The order against the run, no verdict received | Its verdict |
+| 8 | Open | `V2_4_TEST_RUN.txt`: `Lock`, `Opening`, `test_second_snapshot` | One run of development, one reproduction, nothing of 2026. The opening, tried with invented prices | Yes | The lock, **Verified**. Not `second_snapshot.py` | The audit of the result; the end of the year; the words of the owner; the opening |
+| 9 | Open | `V2_4_REPORT.md`; `V2_4_TEST_RUN.txt`: `Corrections`, `Opening` | Development: four verdicts, three inconclusive and one unfavorable | Yes | No verdict received | The reading of 2026 |
+| 10 | Done | `V2_4_RESULT_EVIDENCE.md`, criterion 10; `V2_4_FIRST_PAGE.md` | 29 checks, 116 comparisons, no other. The check of distance says something else on 4h bullish: told in the first page | Yes | No verdict received | Its verdict, and whether that page fulfils E-7 |
+| 11 | Open | `V2_4_REPORT.md`, `V2_4_FIRST_PAGE.md` | Development: the six limits, the intervals, `C` and the distances | Yes | No verdict received | The part of 2026 |
+| 12 | Done | `V2_4_RESULT_EVIDENCE.md`, criterion 12 | 44 cells, 2,632 signals: 16 told and 28 silent. The sentence of E-4 for the 16 | Yes | No verdict received | Its verdict |
+| 13 | Open | `V2_4_TEST_RUN.txt`: `test_database`, `test_integration`; [integration](V2_4_INTEGRATION/followup.patch) | States, classes, events and sums; as the last step of the daily job, on a copy | Yes, invented | The 300 histories, made again. No verdict of the criterion received | A1 and A4; the change of the engine of V2.3; the authorization to install it; 48 hours; signals of 2027 |
+| 14 | Open | `V2_4_RUNS.csv`, `V2_4_RESULT_EVIDENCE.md` | The same bytes twice on the owner's Mac | Yes | It made both. No verdict of the criterion received | Another computer with the same files and versions |
 
 **Nothing is accepted: 0 of 14.** Stages 1 to 4 are done and stage 7 is built. Stage 5 waits for the owner's commit. The code is in `V2/06 Evaluation`; the daily job does not know it. The whole delivery and its audit: [session 03](2026-12-30_BLOCK_04_SESSION_03.md).
 

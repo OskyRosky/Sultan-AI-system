@@ -1,6 +1,12 @@
 # V2 — Audit of Block 4
 
-## Present state, 2026-12-30: the registration is audited
+## Present state, 2026-12-30: the run is made, and five criteria wait for a verdict
+
+ChatGPT made the run of 2017 to 2025 and its reproduction on the owner's Mac, over commit `3d6fd3c`. The same bytes: `a778d46c1fab32c96acfe37835f1977797cd254a8f5c810ed5eeb5a8bd478005`. Verified: 4 of 14, criteria 1, 3, 4 and 6.
+
+**To be judged now, in one pass: [session 04](2026-12-30_BLOCK_04_SESSION_04.md), part 8.** Criteria 2, 5, 7, 10 and 12, and A1, A2 and A4. Nothing has to be run again on the real prices.
+
+## Before the run: the registration is audited
 
 Final focused review of ChatGPT, itself and on the local files. Commit `821597357a48c2892877a49a719bf0153b594d54`, registration `f6d8e59199935144b68744bc73a93497ce2288e81547a265e657ce4f197d947e`. Record: [V2_4_REGISTRATION_AUDIT.json](V2_4_REGISTRATION_AUDIT.json).
 
@@ -14,7 +20,7 @@ Final focused review of ChatGPT, itself and on the local files. Commit `82159735
 
 P1, P2, P3, P4 and P6 were Verified in former rounds. Block 4: 4 of 14 criteria Verified; the registration is a gate and not a criterion. The owner authorized the run of 2017 to 2025 the same day.
 
-**To be audited now, in one pass: [session 03](2026-12-30_BLOCK_04_SESSION_03.md),** part 3. P7 and P8, the second snapshot, the integration, and the result of the run when it is there.
+**What was to be audited then: [session 03](2026-12-30_BLOCK_04_SESSION_03.md),** part 3. P7 and P8, the second snapshot, the integration, and the result of the run when it is there.
 
 **What follows is round 26 and before, for the record.** Its figures are of then.
 

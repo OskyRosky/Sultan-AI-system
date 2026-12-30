@@ -2,7 +2,7 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: blind implementation built, in `V2/06 Evaluation`, with invented prices. Four criteria delivered; the other ten have their code and their tests, and need a real run, a commit or 48 hours. **No real outcome has been calculated.** It stops at the audit of the registration and the owner's authorization
+- Status: the run of 2017 to 2025 is made, once, and reproduced with the same bytes: [first page](V2_4_FIRST_PAGE.md), [report](V2_4_REPORT.md). Nine criteria delivered, four of them Verified; five wait for ChatGPT. **2026 has not been looked at.** What is missing of the other five: [session 04](2026-12-30_BLOCK_04_SESSION_04.md)
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen: sections 2 to 5 and 7. This document adds only what the rule leaves open
 - Preparation: [examples](V2_4_EXAMPLES.md), [construction plan and state of each criterion](V2_4_PLAN.md), [contract for the web](V2_4_WEB_CONTRACT.md), [contract of the database as built](V2_4_DATABASE_CONTRACT.md)
@@ -317,7 +317,7 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | Gate | Date | By | Statement |
 | --- | --- | --- | --- |
 | Scoped | 2026-12-29 | Claude (Build) | Drafted at the owner's request. Corrected the same day after round 12; reviewed in rounds 12 to 14 |
-| Authorized | 2026-12-29 | Owner | "Authorize Block 4 blind implementation in an isolated workspace while the existing operational validations continue in parallel." Steps 1 to 3. Real outcomes need another authorization, after the audit of the registration |
+| Authorized | 2026-12-29 | Owner | "Authorize Block 4 blind implementation in an isolated workspace while the existing operational validations continue in parallel." Steps 1 to 3. Real outcomes need another authorization, after the audit of the registration. Given on 2026-12-30 for 2017 to 2025, once, and its reproduction: `V2_4_AUTHORIZATIONS.json` |
 | Delivered | — | — | Not given |
 | Accepted | — | — | Not given |
 
@@ -329,17 +329,17 @@ or Rejected and must match the audit record. All are mandatory. How each one is 
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
 | 1 | The cases are those of the frozen reference and of the registered snapshot | [registration](V2_4_REGISTRATION_EVIDENCE.md), [made again](V2_4_REPLAY.md) | Done | Verified |
-| 2 | Each case has the outcome that section 3 of the rule gives | — | Open | Pending |
+| 2 | Each case has the outcome that section 3 of the rule gives | [evidence](V2_4_RESULT_EVIDENCE.md), [examples](V2_4_EXAMPLES.md), [tests](V2_4_TEST_RUN.txt) | Done | Pending |
 | 3 | Only complete cases are counted, each in one state, and nothing outside the window is read | [registration](V2_4_REGISTRATION_EVIDENCE.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
 | 4 | The group of each case uses only what was known at its moment | [registration](V2_4_REGISTRATION_EVIDENCE.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
-| 5 | The four comparisons are calculated as the frozen reference does | — | Open | Pending |
+| 5 | The four comparisons are calculated as the frozen reference does | [evidence](V2_4_RESULT_EVIDENCE.md), [simulation](V2_4_SIMULATION.md), [report](V2_4_REPORT.md) | Done | Pending |
 | 6 | Implementation, reference, coverage, false verdicts and power are measured apart, against `T`, within the limits of E-6 | [simulation](V2_4_SIMULATION.md), [made again](V2_4_REPLAY.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
-| 7 | Everything was registered, audited and committed before the first real outcome | — | Open | Pending |
+| 7 | Everything was registered, audited and committed before the first real outcome | [evidence](V2_4_RESULT_EVIDENCE.md), [audit](V2_4_REGISTRATION_AUDIT.json), [runs](V2_4_RUNS.csv) | Done | Pending |
 | 8 | 2026 stays closed until its opening, which happens once and is recorded | — | Open | Pending |
 | 9 | Four verdicts and no more, read as E-3 says | — | Open | Pending |
-| 10 | The sensitivity checks fixed here, all published | — | Open | Pending |
+| 10 | The sensitivity checks fixed here, all published | [evidence](V2_4_RESULT_EVIDENCE.md), [first page](V2_4_FIRST_PAGE.md), [report](V2_4_REPORT.md) | Done | Pending |
 | 11 | The report says next to each result what limits it | — | Open | Pending |
-| 12 | What is said of similar signals follows E-4 | — | Open | Pending |
+| 12 | What is said of similar signals follows E-4 | [evidence](V2_4_RESULT_EVIDENCE.md), [report](V2_4_REPORT.md), [tests](V2_4_TEST_RUN.txt) | Done | Pending |
 | 13 | New signals are followed as E-5 says | — | Open | Pending |
 | 14 | It can be repeated, and changes nothing of what exists | — | Open | Pending |
 

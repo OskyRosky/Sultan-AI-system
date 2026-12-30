@@ -579,6 +579,30 @@ class Publication(Opening):
                                                           "Version 1: audited.", f"1 development {mark} audited", store.__doc__.split("\n")[0]])
         self.assertEqual(self.seen(), (0, 0, 0, 0, 0))
 
+    def test_the_recorded_result_goes_in_whole(self):
+        """The real one of 2017 to 2025, if the register of this repository has it: figure by figure against its file, and nothing of it is seen before it is published. The files of the repository do not change."""
+        rows = gate.results(gate.register(gate.ROOT)) if (gate.ROOT / gate.RUNS).is_file() else []
+        if not rows:
+            return
+        names = [gate.RUNS, gate.HEAD, *(f"{gate.RESULTS}/{gate.result_file(gate.ROOT, r['period'], r['result_sha']).name}" for r in rows)]
+        before = [(gate.ROOT / n).read_bytes() for n in names]
+        value = json.loads(gate.read_result(gate.ROOT, rows[0]))
+        v, *_ = store.load(self.db, gate.ROOT)
+        self.assertEqual((len(store.load(self.db, gate.ROOT)), self.seen()), (0, (0, 0, 0, 0, 0)))
+        for state in ("audited", "published"):
+            store.move(self.db, v, state, "INVENTED, on a disposable database")
+        said = {f"{tf} {side}": rest for tf, side, *rest in self.sql("SELECT timeframe, side, cases_high, cases_ordinary, estimate, low, high, verdict, conclusion FROM evaluation.results_shown WHERE period = 'development'")}
+        same = said == {k: [c[x] for x in ("cases_high", "cases_ordinary", "estimate", "low", "high", "verdict", "conclusion")] for k, c in value["comparisons"].items()}
+        checks = {(n, f"{tf} {side}"): rest for n, tf, side, *rest in self.sql('SELECT "check", timeframe, side, cases_high, cases_ordinary, estimate, low, high FROM evaluation.sensitivity_shown')}
+        same_checks = checks == {(n, k): [c[x] for x in ("cases_high", "cases_ordinary", "estimate", "low", "high")] for n, x4 in value["sensitivity"].items() for k, c in x4.items()}
+        cells = lambda c: (c["total"], c["excluded"], c["cases"], c["months"], c["enough"])  # noqa: E731
+        told = sorted(self.sql("SELECT total, excluded, complete, months, enough FROM evaluation.shares_shown WHERE kind <> 'similar'")) == sorted(cells(c) for t in value["cases"].values() for c in t)
+        quiet = self.sql("SELECT count(*), count(hit), count(*) FILTER (WHERE NOT enough AND (hit IS NOT NULL OR detail <> '{}')) FROM evaluation.shares_shown WHERE kind = 'similar'")[0]
+        self.assertEqual((same, same_checks, told, quiet), (True, True, True, (len(value["similar"]), sum(c["enough"] for c in value["similar"]), 0)))      # true or false: a failure does not write a figure
+        store.move(self.db, v, "withdrawn", "INVENTED, on a disposable database")
+        self.assertEqual((self.seen(), self.sql("SELECT count(*) FROM evaluation.comparisons")[0][0]), ((0, 0, 0, 0, 0), 4))
+        self.assertEqual([(gate.ROOT / n).read_bytes() for n in names], before)
+
     def test_only_the_owner_moves_it_and_in_order(self):
         v, = store.load(self.db, self.root)
         for state in ("published", "withdrawn", "calculated"):
