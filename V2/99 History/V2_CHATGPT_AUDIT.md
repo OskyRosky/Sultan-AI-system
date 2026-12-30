@@ -1,6 +1,6 @@
 # V2 — Audit of Block 4
 
-> **Round 27, for ChatGPT, on the local files.** Only P1, P2, P3, P4, P5, P6, P9 and P10 of the registration, and criterion 1 (H1). P7 and P8 are of the later stage. Instructions, commands and what is expected: [implementation report](../100%20Final%20Reports/2026-12-30_BLOCK_04_IMPLEMENTATION_02.md). What follows is round 26, for the record.
+> **Final focused review, for ChatGPT.** Only P5 and P10, and only the revocation that a later commit could undo: [implementation report](../100%20Final%20Reports/2026-12-30_BLOCK_04_IMPLEMENTATION_02.md), part 10. Round 27, on that implementation: H1 Verified, the correction of Git verified, the separation of P7 accepted. What follows is round 26, for the record.
 
 - Kept by Claude (Build), who implements. **You are the independent auditor, Codex, in the place of ChatGPT.** Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 - **Rounds 24 to 26 are only of Block 4.** What is said of Block 3 is of round 23, stays as it was and is not to be judged: its corrections wait for their own session.

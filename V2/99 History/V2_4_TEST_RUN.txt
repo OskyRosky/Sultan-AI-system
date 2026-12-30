@@ -1,9 +1,9 @@
-V2.4. Raw output of block_tests.py, 2026-12-30 17:14 UTC. Made by the program; only the folders of the computer were taken out.
+V2.4. Raw output of block_tests.py, 2026-12-30 19:56 UTC. Made by the program; only the folders of the computer were taken out.
 postgres (PostgreSQL) 16.16, disposable. Python 3.11.9, NumPy 2.4.4, pandas 3.0.2.
 
 OK  30 tests, 0 skipped, exit code 0, 23 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
-OK  35 tests, 0 skipped, exit code 0, 29 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
-OK  15 tests, 0 skipped, exit code 0, 46 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
+OK  38 tests, 0 skipped, exit code 0, 31 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
+OK  15 tests, 0 skipped, exit code 0, 48 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
 OK  9 tests, 0 skipped, exit code 0, 16 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
 OK  32 tests, 0 skipped, exit code 0, 17 s  Results, publication and follow-up, on the engine with its patch: test_database
 
@@ -14,7 +14,7 @@ fe666646d862217726b55e9f4d848c460a1871c5d34ff9d4e4562f6656cfee8b  V2/06 Evaluati
 a226b56b6d539079c2076d44f1bed1a73617262479f5cfd099b81390efa61aee  V2/06 Evaluation/cases.py
 b7fbd0360579458ba46cfb49de8804574f695d2cf0e511675f70158253a4df59  V2/06 Evaluation/evaluate.py
 b63708a1f997a7dcc4e8105e132bda0bf24d2c4687aa8839effd88d508d1e2db  V2/06 Evaluation/followup.py
-5688d5cfb02ba843e8624af50f7e06267329c6b42773fff07de60958027bc317  V2/06 Evaluation/gate.py
+c1dc1bc38a9f3b90cf53b953dfd16d824219b868426cd1ca35e7c093cb098689  V2/06 Evaluation/gate.py
 a9485d157fcc375a4705d4ea9dea50c5a7a59687ec301580d3af2f6810ed6430  V2/06 Evaluation/outcomes.py
 2d840addd179a777479680ca7396b0b010479558f049712314edcad7ded3ec01  V2/06 Evaluation/registration_evidence.py
 2c20ed38941250f703acb6c5efcd6fc9f88637410b52f51c003dcc7a535d0a25  V2/06 Evaluation/report.py
@@ -24,7 +24,7 @@ a7b666bb9234fff726182fff52e82baf57e8358e1d22e4938367bf8f31e645e1  V2/06 Evaluati
 59738bd98942998b563f644cbdac96093c8f31b8b55970b2ccf45d1066f9f43d  V2/06 Evaluation/store.py
 412558a88fadb56014eb2cdc9fb7dfce3d434214b73ff9cbae6d388a0c1e84bd  V2/06 Evaluation/synthetic.py
 e2b1837227feaebe07725166506f0e1b6e083a3960651b273a396fd72c076524  V2/06 Evaluation/test_database.py
-5f6677f7c1aa1210e8d7e59c614cd05d988fea2278fb8fa8136c72df78a90d60  V2/06 Evaluation/test_evaluation.py
+2a1ab8e0a5a0f227b021c77e3a0a3d538e34c5f09eb6b53f074d94138ead40ec  V2/06 Evaluation/test_evaluation.py
 49e3e66be4d62e12dc73b5fbbd49262c1072e1fc94762f2acf89ca3ebee80172  V2/06 Evaluation/volume.py
 f1c7e81adbb643d05b00b014d38f86e91074f440d96931b55764d00f2806474a  V2/99 History/V2_3_PROPOSAL_S7/signals.patch
 b011b458ea33b52ea5b5dc132bc9f9440c416733139cea096b48fdf0f480c30d  V2/99 History/V2_4_EXAMPLES.csv
@@ -63,13 +63,17 @@ test_the_form_of_the_report_is_there_before_the_results (test_evaluation.Registr
 test_the_same_result_from_another_process (test_evaluation.Registration.test_the_same_result_from_another_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 22.365s
+Ran 30 tests in 22.454s
 
 OK
 
 
-==================== OK  35 tests, 0 skipped, exit code 0, 29 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
+==================== OK  38 tests, 0 skipped, exit code 0, 31 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
 test_2026_stays_closed (test_evaluation.Lock.test_2026_stays_closed) ... ok
+test_a_committed_revocation_stays_whatever_a_later_commit_says (test_evaluation.Lock.test_a_committed_revocation_stays_whatever_a_later_commit_says)
+ChatGPT's: authorized, revoked with a commit, and the first entry put back with another. Also with the entry or the file taken away in between, and with the revocation in a branch. ... ok
+test_a_former_version_that_cannot_be_read (test_evaluation.Lock.test_a_former_version_that_cannot_be_read)
+It closes the registration that it names, and not another one. ... ok
 test_a_moment_is_never_cut (test_evaluation.Lock.test_a_moment_is_never_cut)
 Codex's: one second outside the period in the list, and one second away in a candle. ... ok
 test_a_permit_by_itself_looks_at_the_runs_too (test_evaluation.Lock.test_a_permit_by_itself_looks_at_the_runs_too)
@@ -117,6 +121,8 @@ test_the_messages_never_say_a_price_nor_a_result (test_evaluation.Lock.test_the_
 test_the_real_database_is_asked_by_market (test_evaluation.Lock.test_the_real_database_is_asked_by_market) ... ok
 test_the_reference_that_is_executed_is_the_one_that_was_looked_at (test_evaluation.Lock.test_the_reference_that_is_executed_is_the_one_that_was_looked_at) ... ok
 test_two_calculations_that_differ_stop_it (test_evaluation.Lock.test_two_calculations_that_differ_stop_it) ... ok
+test_what_a_commit_said_does_not_depend_on_today (test_evaluation.Lock.test_what_a_commit_said_does_not_depend_on_today)
+A former entry with a day to come, corrected afterwards, revokes nothing; and a former revocation with one is a revocation. ... ok
 test_what_is_calculated_is_what_was_registered (test_evaluation.Lock.test_what_is_calculated_is_what_was_registered)
 Two of Codex's: a row changed in place, and a file changed between its fingerprint and its reading. ... ok
 test_what_is_executed_is_what_has_the_fingerprint (test_evaluation.Lock.test_what_is_executed_is_what_has_the_fingerprint)
@@ -125,12 +131,12 @@ test_what_is_loaded_after_the_permit_counts_too (test_evaluation.Lock.test_what_
 test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes (test_evaluation.Lock.test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes) ... ok
 
 ----------------------------------------------------------------------
-Ran 35 tests in 28.807s
+Ran 38 tests in 30.739s
 
 OK
 
 
-==================== OK  15 tests, 0 skipped, exit code 0, 46 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
+==================== OK  15 tests, 0 skipped, exit code 0, 48 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
 test_a_cut_history_closes (test_evaluation.Register.test_a_cut_history_closes) ... ok
 test_a_failure_of_git_is_never_an_empty_register (test_evaluation.Register.test_a_failure_of_git_is_never_an_empty_register)
 Every question to Git, one by one and with each way of failing, at the beginning and with a run already made. Codex's was one of them. ... ok
@@ -153,7 +159,7 @@ test_what_is_committed_has_to_be_its_beginning (test_evaluation.Register.test_wh
 test_what_recovers_does_not_forgive_an_alteration (test_evaluation.Register.test_what_recovers_does_not_forgive_an_alteration) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 45.353s
+Ran 15 tests in 47.958s
 
 OK
 
@@ -177,7 +183,7 @@ test_what_was_checked_is_what_is_used (test_evaluation.Opening.test_what_was_che
 Codex's: the opening replaced after the permit, and a development result that is not the last one. ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 15.438s
+Ran 9 tests in 15.995s
 
 OK
 
@@ -235,6 +241,6 @@ Codex's: an opening from before the audit of development, and from before the se
 test_what_is_stored_is_what_was_recorded (test_database.Publication.test_what_is_stored_is_what_was_recorded) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 16.437s
+Ran 32 tests in 16.333s
 
 OK

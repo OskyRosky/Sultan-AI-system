@@ -486,11 +486,62 @@ class Lock(World):
             self.edit(gate.AUTHORIZATION, authorizations=[revoked | bad])
             self.closed("a revocation does not follow its contract")
         self.assertFalse((self.root / gate.RUNS).exists())
-        self.edit(gate.AUTHORIZATION, authorizations=[revoked])
-        self.again(note="another registration")                          # it has its own entry, and the revoked one stays written beside it
-        new = self.entry(status="authorized")
-        self.edit(gate.AUTHORIZATION, authorizations=[revoked, {k: v for k, v in new.items() if k in gate.FIELDS}])
+        f = self.root / gate.REGISTRATION                                # another registration has its own entry, and the revoked one stays written beside it
+        f.write_text(gate.dump(json.loads(f.read_text()) | dict(note="another registration")))
+        commit, mark = self.commit(self.root), gate.sha(f.read_bytes())
+        self.edit(gate.AUDIT, commit=commit, registration_sha=mark)
+        self.edit(gate.AUTHORIZATION, authorizations=[revoked, good | dict(registration_sha=mark, audited_commit=commit)])
         gate.permit(self.root, "development")
+
+    def test_a_committed_revocation_stays_whatever_a_later_commit_says(self):
+        """ChatGPT's: authorized, revoked with a commit, and the first entry put back with another. Also with the entry or the file taken away in between, and with the revocation in a branch."""
+        good = self.entry()
+        revoked = good | dict(status="revoked", revoked_date="2026-12-21", revoked_words="I revoke the development run.")
+        for between in (None, "no entry", "no file", "a branch"):
+            with self.subTest(between):
+                shutil.rmtree(self.root)
+                shutil.copytree(self.base / "good", self.root)
+                kept = (self.root / gate.AUTHORIZATION).read_text()
+                gate.permit(self.root, "development")
+                if between == "a branch":
+                    self.git(self.root, "checkout", "-q", "-b", "other")
+                self.edit(gate.AUTHORIZATION, authorizations=[revoked])
+                self.closed("the owner revoked development")
+                if between == "no entry":
+                    self.edit(gate.AUTHORIZATION, authorizations=[])
+                elif between == "no file":
+                    (self.root / gate.AUTHORIZATION).unlink()
+                    self.commit(self.root)
+                elif between == "a branch":
+                    self.git(self.root, "checkout", "-q", "main")
+                    gate.permit(self.root, "development")               # that commit is not of this history yet
+                    self.git(self.root, "merge", "-q", "--no-ff", "-s", "ours", "-m", "x", "other")
+                (self.root / gate.AUTHORIZATION).write_text(kept)
+                self.commit(self.root)
+                self.assertEqual(self.entry(), good)
+                self.closed("in a former commit")
+                self.closed("in a former commit", lambda s: s.go())
+                self.assertFalse((self.root / gate.RUNS).exists())
+
+    def test_a_former_version_that_cannot_be_read(self):
+        """It closes the registration that it names, and not another one."""
+        kept, mark = (self.root / gate.AUTHORIZATION).read_text(), self.entry()["registration_sha"]
+        for text, wanted in (('{"half": ', None), (kept.replace(mark, "1" * 64)[:-9], None), (kept[:-9], "cannot be read")):
+            for x in (text, kept):
+                (self.root / gate.AUTHORIZATION).write_text(x)
+                self.commit(self.root)
+            self.closed(wanted) if wanted else gate.permit(self.root, "development")
+
+    def test_what_a_commit_said_does_not_depend_on_today(self):
+        """A former entry with a day to come, corrected afterwards, revokes nothing; and a former revocation with one is a revocation."""
+        good = self.entry()
+        self.edit(gate.AUTHORIZATION, authorizations=[good | dict(date="2999-01-01")])
+        self.closed("does not follow its contract")
+        self.edit(gate.AUTHORIZATION, authorizations=[good])
+        gate.permit(self.root, "development")
+        self.edit(gate.AUTHORIZATION, authorizations=[good | dict(status="revoked", revoked_date="2999-01-01", revoked_words="I revoke the development run.")])
+        self.edit(gate.AUTHORIZATION, authorizations=[good])
+        self.closed("in a former commit")
 
     def test_a_revoked_run_is_not_reproduced_either(self):
         self.go()

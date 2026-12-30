@@ -328,7 +328,7 @@ or Rejected and must match the audit record. All are mandatory. How each one is 
 
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
-| 1 | The cases are those of the frozen reference and of the registered snapshot | [registration](V2_4_REGISTRATION_EVIDENCE.md), [made again](V2_4_REPLAY.md) | Done | Pending |
+| 1 | The cases are those of the frozen reference and of the registered snapshot | [registration](V2_4_REGISTRATION_EVIDENCE.md), [made again](V2_4_REPLAY.md) | Done | Verified |
 | 2 | Each case has the outcome that section 3 of the rule gives | — | Open | Pending |
 | 3 | Only complete cases are counted, each in one state, and nothing outside the window is read | [registration](V2_4_REGISTRATION_EVIDENCE.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
 | 4 | The group of each case uses only what was known at its moment | [registration](V2_4_REGISTRATION_EVIDENCE.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
@@ -383,6 +383,7 @@ latest row for a criterion applies.
 | 2026-12-29 | ChatGPT | 3, 6 | Rejected | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 17, on the files not committed yet. 3: a window that had not ended could be taken for one with a missing candle, and every close was read. 6: two of the four values of C were not checked in the product, nor its error given |
 | 2026-12-29 | ChatGPT | 3 | Verified | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 18, on the files not committed yet. Criteria 1 and 6, Not verified: it could not make the cases nor the simulation again in its environment |
 | 2026-12-29 | ChatGPT | 6 | Verified | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 20. It made the 72 cells, the 1,599 comparisons and the 100 of the lost draws again by itself: all the same |
+| 2026-12-30 | ChatGPT | 1 | Verified | ChatGPT itself, on the local files. H1: independent blind replay on the owner's Mac, 8,434 cases of 58 series, zero differences, `RESULT: OK`. Fingerprints: 10 of 10 registered files, 58 of 58 of the snapshot. Relayed by the owner |
 
 Not in the table, because it has only two verdicts: criterion 1, round 17, Not verified. It compared the 8,434 cases and the 58 fingerprints, all equal, and did not have the candles.
 

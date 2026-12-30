@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.55
+- Document revision: 0.56
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.56 | 2026-12-30 | ChatGPT's audit of implementation 02 of V2.4: criterion 1 Verified. Block 4: 4 of 14, 28.6%. Build: 38 of 56, 67.9%. The correction of Git, Verified; the separation of P7, accepted. P5 and P10 wait only for a revocation that a later commit could undo: corrected by Claude, not audited. Registration made again. |
 | 0.55 | 2026-12-30 | V2.4, by Claude, not audited: the authorization of a run is one structured record; a failure of Git is never an empty register; the follow-up, P7, leaves the registration, that was made again. 3 of 14 Verified, as before. |
 | 0.54 | 2026-12-30 | Round 26 of V2.4, by Codex, one audit and no corrections: P5, P7 and P10 Rejected, for defects that were not those of round 25. 3 of 14 Verified, as before. |
 | 0.53 | 2026-12-30 | Session 01 of V2.4, only of that block: rounds 24 and 25, by Codex. No criterion changes its verdict: 3 of 14 Verified. P9 Verified; P5, P7 and P10 Rejected twice, corrected after each one, and the last correction not audited. The registration was made again. Report of Codex in `V2/100 Final Reports/`. §12 is of the day before. |
@@ -468,6 +469,8 @@ Paused by the owner. **Nothing is resumed until he authorizes it.** Written on 2
 middle of the last test run. That run was repeated once. Nothing was corrected after it.
 
 ### 12.1 Status
+
+> **Now, 2026-12-30:** Block 4, 4 of 14 Verified, 28.6%. The four together, 38 of 56, 67.9%. The table below is of the end of 2026-12-29.
 
 | Block | Delivered | Verified by the auditor | Verified | What is missing |
 | --- | --- | --- | --- | --- |

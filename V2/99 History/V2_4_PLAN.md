@@ -93,12 +93,13 @@ The only source of an authorization, since 2026-12-30: [decision log](V2_DECISIO
 
 - **To revoke, one way:** in its entry, `status` is changed to `revoked`, the two fields are added, and it is committed. From the moment it is saved nothing opens, because the file is no longer the committed one.
 - **A revocation does not go back.** The same period needs another registration, with its audit and its own entry. The revoked one stays written.
+- **It is looked for in every former commit of the file,** not only in the present one: `gate.never_revoked`. To put the first entry back, or to take the entry or the file away, changes nothing. If Git cannot read that history, or a former version that names this registration cannot be read, it closes.
 - A field missing, one too many, of another kind or said twice, or a second entry of the same period and registration, closes everything.
 - For 2026, the words and the date of `V2_4_OPENING.json` have to be those of its entry.
 
 **The decision log is for people.** Each entry has there a row with the same date, words and beginning of the registration, written in the same commit. The program does not read it. The auditor compares both before a run; if they differ, the record governs and the error is corrected.
 
-**Limit:** the program cannot know who wrote a file. The owner's commit is what makes an entry his, and whoever can commit could write one, or take a revoked one away.
+**Limit:** the program cannot know who wrote a file. The owner's commit is what makes an entry his, and whoever can commit could write one, and whoever rewrites the history of Git could take a revocation out of it.
 
 **C-2. The register of runs:**
 
@@ -159,13 +160,13 @@ Expected result and test are in [the scope](V2_4_EVALUATION.md), "How each crite
 
 | # | Delivery | Evidence, when it exists | Actual result | Tested by Claude | ChatGPT | What is missing |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Done | `V2_4_REGISTRATION_EVIDENCE.md`, `V2_4_REPLAY.md` | The product makes the 8,434 cases again, and the audited program too: the same bytes | Yes | The audited list, round 13; equal to the registered one, round 17. Rounds 19 and 20: not verified, it did not see them made | Its audit |
+| 1 | Done | `V2_4_REGISTRATION_EVIDENCE.md`, `V2_4_REPLAY.md` | The product makes the 8,434 cases again, and the audited program too: the same bytes | Yes | **Verified**, 2026-12-30, by ChatGPT on the owner's Mac | — |
 | 2 | Open | `test_evaluation.py` | The 30 examples and 100,000 invented windows, by two calculations | Yes, invented | The 30 examples, apart. Not the code | Its audit; real cases |
 | 3 | Done | `test_evaluation.py` | A candle outside the window is refused; the states of the 30 examples and of the 8,434 cases. What has not ended is open, and a close is only read inside its window | Yes | **Verified**, round 18 | — |
 | 4 | Done | `test_evaluation.py` | Each limit of E-1; later data changes nothing | Yes | **Verified**, round 17 | — |
 | 5 | Open | `V2_4_SIMULATION.md` | 0 differences from `compare()` in 1,599 invented histories; 11.5 points | Yes, invented | Not verified | Its audit; real comparisons |
 | 6 | Done | `V2_4_SIMULATION.md` | Accepted. Coverage 98.05% to 98.65%, false verdicts up to 0.90%, no label. The four values of `C`, and the error of each rate. Made again: the 72 cells and each history, the same | Yes | **Verified**, round 20 | — |
-| 7 | Open | `V2_4_REGISTRATION.json`, Git | Made again on 2026-12-30, `e084d97d09c59143`, not committed | — | — | Audit, commit and authorization |
+| 7 | Open | `V2_4_REGISTRATION.json`, Git | Made again on 2026-12-30, `f6d8e59199935144`, not committed | — | — | Audit, commit and authorization |
 | 8 | Open | `test_evaluation.py`, `V2_4_RUNS.csv` | Each condition missing alone closes it, the comparison with `market.candles` among them. A valid permit does not open another snapshot nor another list. Asked for real: refused | Yes, in an invented repository | Version 1: correction asked for, done. Version 2 not verified | Its audit; opening, 2027 |
 | 9 | Open | `V2_4_REPORT.md` | The table of E-3 tested; a comparison with a label gives no conclusion; the report, empty | Yes, invented | Version 1: correction asked for, done. Version 2 not verified | Steps 4 and 5 |
 | 10 | Open | `V2_4_REPORT.md` | The checks are made, and only them | Yes, invented | Not verified | Step 4 |

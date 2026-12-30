@@ -1,6 +1,8 @@
 # V2 — Block 4, Stage 06: Historical Evaluation. Implementation 02 (2026-12-30)
 
-**Author: Claude, implementer. PENDING INDEPENDENT AUDIT BY CHATGPT.** Nothing here is a verdict. Verified criteria of the block: **3 of 14 (21.4%), as before.**
+**Author: Claude, implementer.** Audited by ChatGPT on 2026-12-30; **the correction of part 10 is PENDING ITS FINAL FOCUSED REVIEW.** Nothing that Claude says here is a verdict.
+
+Verified criteria of the block: **4 of 14 (28.6%)**. Parts 1 to 9 are of the first delivery: its registration, `e084d97d…`, its fingerprint of `gate.py` and its 121 tests are replaced by those of part 10.
 
 No real outcome was calculated. No commit, no push, no other agent, no cost. Paths are relative to the repository.
 
@@ -105,3 +107,43 @@ Asked for: a verdict on P1, P2, P3, P4, P5, P6, P9, P10 and H1.
 About 12 minutes of 30. No other agent. Additional cost: 0 USD. The use of Claude's allowance cannot be measured from here.
 
 **Stopped here, at the gate of the independent audit.**
+
+## 10. Audit of ChatGPT, and the correction that it asked for
+
+Verdicts of ChatGPT, relayed by the owner on 2026-12-30:
+
+| Point | Verdict |
+| --- | --- |
+| H1, criterion 1 | **Verified.** Its own blind replay on the owner's Mac: 8,434 cases, 58 series, zero differences |
+| Fingerprints | 10 of 10 of the registration, 58 of 58 of the snapshot, 20 of 20 of the tests. Six tests run by itself: 6 of 6 |
+| Failures of Git | Verified |
+| Separation of the follow-up | Accepted as a change of design. P7 and criterion 13 stay pending |
+| P5 and P10 | Pending, only for the defect below |
+
+**Defect.** A revocation that was committed stopped counting if a later commit put the first entry back. The program looked at the present file and not at its history.
+
+**Correction, in `gate.py`.** `never_revoked` reads every version of `V2_4_AUTHORIZATIONS.json` that was ever committed, with the same `history` and the same reading of Git of the register. One revocation of that period and registration closes for good. A failure of Git closes, and so does a former version that names the registration and cannot be read. What a commit said is judged without the clock of today: `is_day`.
+
+| Evidence, reported by Claude | Result |
+| --- | --- |
+| `Lock.test_a_committed_revocation_stays_whatever_a_later_commit_says`: the sequence of ChatGPT; and also with the entry taken away in between, with the file taken away, and with the revocation in a merged branch | OK |
+| `Lock.test_a_former_version_that_cannot_be_read`, `Lock.test_what_a_commit_said_does_not_depend_on_today` | OK |
+| The whole block, `block_tests.py --block 4` | 124 of 124 |
+| Defects put in on purpose in the correction | 4 of 4 caught |
+| H1 again, `evaluation_replay.py --cases` | `RESULT: OK` |
+
+| Fingerprint, SHA-256 | |
+| --- | --- |
+| **`V2_4_REGISTRATION.json`** | `f6d8e59199935144b68744bc73a93497ce2288e81547a265e657ce4f197d947e` |
+| `gate.py` | `c1dc1bc38a9f3b90cf53b953dfd16d824219b868426cd1ca35e7c093cb098689` |
+
+Against the registration of commit `60632e4`, only `gate.py` and the hour changed. The method of the simulation is the same and it was not repeated. No real outcome was calculated.
+
+```bash
+cd "V2/06 Evaluation"
+poetry run python -B -m unittest test_evaluation.Lock.test_a_committed_revocation_stays_whatever_a_later_commit_says
+```
+
+**Limit:** whoever rewrites the history of Git, and not only adds commits, could take a revocation out of it.
+
+**Stopped here, for the final focused review.**

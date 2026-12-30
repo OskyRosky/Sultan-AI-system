@@ -140,19 +140,23 @@ def sealed(root, name, commit):
 
 def sealed_json(root, name, commit):
     """(value, fingerprint), both of the same bytes: the file is read once."""
+    data = sealed(root, name, commit)
+    return parsed(name, data), sha(data)
+
+
+def parsed(name, data):
     def once(pairs):
         keys = [k for k, _ in pairs]
         if len(keys) != len(set(keys)):
             raise Closed(f"{name} says something twice")
         return dict(pairs)
-    data = sealed(root, name, commit)
     try:
         value = json.loads(data, object_pairs_hook=once)
     except ValueError:
         raise Closed(f"{name} cannot be read") from None
     if not isinstance(value, dict):
         raise Closed(f"{name} cannot be read")
-    return value, sha(data)
+    return value
 
 
 def code(root, commit=None):
@@ -166,12 +170,17 @@ def code(root, commit=None):
     return out
 
 
-def is_date(text):
-    """A day that exists, written YYYY-MM-DD, and that has already come."""
+def is_day(text):
+    """A day that exists, written YYYY-MM-DD."""
     try:
-        return isinstance(text, str) and bool(re.fullmatch(r"\d{4}-\d\d-\d\d", text)) and datetime.strptime(text, "%Y-%m-%d").date() <= datetime.now().date()
+        return isinstance(text, str) and bool(re.fullmatch(r"\d{4}-\d\d-\d\d", text)) and bool(datetime.strptime(text, "%Y-%m-%d"))
     except ValueError:
         return False
+
+
+def is_date(text):
+    """A day that exists and that has already come."""
+    return is_day(text) and text <= datetime.now().strftime("%Y-%m-%d")
 
 
 CONTRACT, OWNER = "V2.4 authorizations, 1", "Oscar"
@@ -179,12 +188,12 @@ FIELDS = {"period", "registration_sha", "audited_commit", "snapshot_sha", "cases
 REVOKED = FIELDS | {"revoked_date", "revoked_words"}
 
 
-def authorizations(value):
+def authorizations(value, day=is_date):
     """The whole file, or it closes: one entry that is not written exactly so leaves none. It is the only source of an authorization.
 
     An entry is "authorized" or "revoked", and there is one for each period and registration. To revoke is to write "revoked" in its
     status, with the date and the words. It has effect when the file is saved, because it is no longer the committed one, and for good
-    with its commit: a period that was revoked needs another registration."""
+    with its commit, see never_revoked(): a period that was revoked needs another registration. day: how a date is looked at."""
     text = lambda x: isinstance(x, str) and len(x.strip()) >= 15  # noqa: E731
     mark = lambda x, n=64: isinstance(x, str) and bool(re.fullmatch(rf"[0-9a-f]{{{n}}}", x))  # noqa: E731
     if set(value) != {"contract", "authorizations"} or value["contract"] != CONTRACT or not isinstance(value["authorizations"], list):
@@ -193,9 +202,9 @@ def authorizations(value):
     for a in value["authorizations"]:
         if not isinstance(a, dict) or a.get("status") not in ("authorized", "revoked") or set(a) != (FIELDS if a["status"] == "authorized" else REVOKED):
             raise Closed("an authorization does not follow its contract")
-        if not (isinstance(a["period"], str) and a["period"] in PERIODS and all(mark(a[k]) for k in ("registration_sha", "snapshot_sha", "cases_sha")) and mark(a["audited_commit"], 40) and a["owner"] == OWNER and is_date(a["date"]) and text(a["words"])):
+        if not (isinstance(a["period"], str) and a["period"] in PERIODS and all(mark(a[k]) for k in ("registration_sha", "snapshot_sha", "cases_sha")) and mark(a["audited_commit"], 40) and a["owner"] == OWNER and day(a["date"]) and text(a["words"])):
             raise Closed("an authorization does not follow its contract")
-        if a["status"] == "revoked" and not (is_date(a["revoked_date"]) and a["revoked_date"] >= a["date"] and text(a["revoked_words"])):
+        if a["status"] == "revoked" and not (day(a["revoked_date"]) and a["revoked_date"] >= a["date"] and text(a["revoked_words"])):
             raise Closed("a revocation does not follow its contract")
         if (a["period"], a["registration_sha"]) in seen:
             raise Closed("two authorizations of the same period and registration")
@@ -213,6 +222,21 @@ def authorized(value, period, mark, commit):
     if given["audited_commit"] != commit:
         raise Closed("the authorization is of another audited commit")
     return given
+
+
+def never_revoked(root, period, mark, commit):
+    """A revocation that was ever committed stays, whatever a later commit says. A former version that does not follow the contract closes if it names this registration: what it said cannot be known."""
+    for data in history(root, commit, AUTHORIZATION):
+        if data is None:                                               # the file was taken away there: it says nothing
+            continue
+        try:
+            said = authorizations(parsed(AUTHORIZATION, data), is_day)      # what a commit said does not depend on the clock of today
+        except Closed:
+            if mark.encode() in data:
+                raise Closed("a former version of the authorizations names this registration and cannot be read") from None
+            continue
+        if any((a["period"], a["registration_sha"], a["status"]) == (period, mark, "revoked") for a in said):
+            raise Closed(f"the owner revoked {period} for this registration, in a former commit")
 
 
 RUNNING = []                                                           # the permit of the run in progress: only run() writes here
@@ -280,6 +304,7 @@ def permit(root, period, reproduce=False):
         raise Closed("the registration does not have the 58 series")
     marks, listed, opening, opening_sha, development = reg.get("snapshot"), reg.get("levels_sha"), None, "", None
     given = authorized(sealed_json(root, AUTHORIZATION, now)[0], period, mark, commit)
+    never_revoked(root, period, mark, now)
     if given["date"] < audit["date"]:
         raise Closed("the authorization is from before the audit")
     if period == "2026":
@@ -385,12 +410,12 @@ def recover(root):
         os.replace(part_of(head), head)
 
 
-def history(root, commit):
-    """The register as each commit that touched it left it, None where it was taken away. Empty: Git read the whole history, and it was never committed."""
+def history(root, commit, name=RUNS):
+    """A file, the register if no other is said, as each commit that touched it left it, None where it was taken away. Empty: Git read the whole history, and it was never committed."""
     if git(root, "rev-parse", "--is-shallow-repository")[1].strip() != b"false":
         raise Closed("the history of this repository is cut: what was committed cannot be known")
-    commits = git(root, "rev-list", "--full-history", commit, "--", RUNS)[1].decode().split()
-    return [committed(root, RUNS, c) for c in commits]
+    commits = git(root, "rev-list", "--full-history", commit, "--", name)[1].decode().split()
+    return [committed(root, name, c) for c in commits]
 
 
 def register(root, commit="HEAD"):
