@@ -2,7 +2,7 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: the run of 2017 to 2025 is made, once, and reproduced with the same bytes: [first page](V2_4_FIRST_PAGE.md), [report](V2_4_REPORT.md). Nine criteria delivered, four of them Verified; five wait for ChatGPT. **2026 has not been looked at.** What is missing of the other five: [session 04](2026-12-30_BLOCK_04_SESSION_04.md)
+- Status: the run of 2017 to 2025 is made, once, and reproduced with the same bytes: [first page](V2_4_FIRST_PAGE.md), [report](V2_4_REPORT.md). Nine criteria Verified. **2026 has not been looked at.** What is missing of the other five: [session 04, audit](2026-12-30_BLOCK_04_SESSION_04_AUDIT.md)
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen: sections 2 to 5 and 7. This document adds only what the rule leaves open
 - Preparation: [examples](V2_4_EXAMPLES.md), [construction plan and state of each criterion](V2_4_PLAN.md), [contract for the web](V2_4_WEB_CONTRACT.md), [contract of the database as built](V2_4_DATABASE_CONTRACT.md)
@@ -329,17 +329,17 @@ or Rejected and must match the audit record. All are mandatory. How each one is 
 | # | Criterion | Evidence | Delivery | Audit |
 | --- | --- | --- | --- | --- |
 | 1 | The cases are those of the frozen reference and of the registered snapshot | [registration](V2_4_REGISTRATION_EVIDENCE.md), [made again](V2_4_REPLAY.md) | Done | Verified |
-| 2 | Each case has the outcome that section 3 of the rule gives | [evidence](V2_4_RESULT_EVIDENCE.md), [examples](V2_4_EXAMPLES.md), [tests](V2_4_TEST_RUN.txt) | Done | Pending |
+| 2 | Each case has the outcome that section 3 of the rule gives | [evidence](V2_4_RESULT_EVIDENCE.md), [examples](V2_4_EXAMPLES.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
 | 3 | Only complete cases are counted, each in one state, and nothing outside the window is read | [registration](V2_4_REGISTRATION_EVIDENCE.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
 | 4 | The group of each case uses only what was known at its moment | [registration](V2_4_REGISTRATION_EVIDENCE.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
-| 5 | The four comparisons are calculated as the frozen reference does | [evidence](V2_4_RESULT_EVIDENCE.md), [simulation](V2_4_SIMULATION.md), [report](V2_4_REPORT.md) | Done | Pending |
+| 5 | The four comparisons are calculated as the frozen reference does | [evidence](V2_4_RESULT_EVIDENCE.md), [simulation](V2_4_SIMULATION.md), [report](V2_4_REPORT.md) | Done | Verified |
 | 6 | Implementation, reference, coverage, false verdicts and power are measured apart, against `T`, within the limits of E-6 | [simulation](V2_4_SIMULATION.md), [made again](V2_4_REPLAY.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
-| 7 | Everything was registered, audited and committed before the first real outcome | [evidence](V2_4_RESULT_EVIDENCE.md), [audit](V2_4_REGISTRATION_AUDIT.json), [runs](V2_4_RUNS.csv) | Done | Pending |
+| 7 | Everything was registered, audited and committed before the first real outcome | [evidence](V2_4_RESULT_EVIDENCE.md), [audit](V2_4_REGISTRATION_AUDIT.json), [runs](V2_4_RUNS.csv) | Done | Verified |
 | 8 | 2026 stays closed until its opening, which happens once and is recorded | — | Open | Pending |
 | 9 | Four verdicts and no more, read as E-3 says | — | Open | Pending |
-| 10 | The sensitivity checks fixed here, all published | [evidence](V2_4_RESULT_EVIDENCE.md), [first page](V2_4_FIRST_PAGE.md), [report](V2_4_REPORT.md) | Done | Pending |
+| 10 | The sensitivity checks fixed here, all published | [evidence](V2_4_RESULT_EVIDENCE.md), [first page](V2_4_FIRST_PAGE.md), [report](V2_4_REPORT.md) | Done | Verified |
 | 11 | The report says next to each result what limits it | — | Open | Pending |
-| 12 | What is said of similar signals follows E-4 | [evidence](V2_4_RESULT_EVIDENCE.md), [report](V2_4_REPORT.md), [tests](V2_4_TEST_RUN.txt) | Done | Pending |
+| 12 | What is said of similar signals follows E-4 | [evidence](V2_4_RESULT_EVIDENCE.md), [report](V2_4_REPORT.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
 | 13 | New signals are followed as E-5 says | — | Open | Pending |
 | 14 | It can be repeated, and changes nothing of what exists | — | Open | Pending |
 
@@ -384,6 +384,7 @@ latest row for a criterion applies.
 | 2026-12-29 | ChatGPT | 3 | Verified | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 18, on the files not committed yet. Criteria 1 and 6, Not verified: it could not make the cases nor the simulation again in its environment |
 | 2026-12-29 | ChatGPT | 6 | Verified | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 20. It made the 72 cells, the 1,599 comparisons and the 100 of the lost draws again by itself: all the same |
 | 2026-12-30 | ChatGPT | 1 | Verified | ChatGPT itself, on the local files. H1: independent blind replay on the owner's Mac, 8,434 cases of 58 series, zero differences, `RESULT: OK`. Fingerprints: 10 of 10 registered files, 58 of 58 of the snapshot. Relayed by the owner |
+| 2026-12-30 | ChatGPT | 2, 5, 7, 10, 12 | Verified | ChatGPT itself, session 04, D-1 and D-2, one verdict for each. 23 of 23 integrity checks reproduced, 25 of 25 fingerprints of the test evidence, 10 of 10 registered files unchanged. The 150 tests: record reviewed, not run again. The first page of E-7, accepted. Relayed by the owner. [session 04, audit](2026-12-30_BLOCK_04_SESSION_04_AUDIT.md) |
 
 Not in the table, because it has only two verdicts: criterion 1, round 17, Not verified. It compared the 8,434 cases and the 58 fingerprints, all equal, and did not have the candles.
 

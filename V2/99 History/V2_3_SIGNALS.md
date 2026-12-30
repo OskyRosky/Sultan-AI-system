@@ -2,8 +2,8 @@
 
 - Chat: Build
 - Type: Implementation
-- Status: 13 of 15 criteria delivered and ten Verified. Of the other three delivered, 6 waits for Codex's audit, and 7 and 15 for a correction of the engine that is [proposed](V2_3_PROPOSAL_S7/README.md) and that the owner has to authorize; 9 and 10 wait for a window of
-  48 hours, judged with the evaluator for the owner's hours once it is audited. Windows 1 and 2 failed for the run of 7:10
+- Status: 13 of 15 criteria delivered and ten Verified. Of the other three delivered, 6, 7 and 15 wait for a correction of the engine that is [proposed](V2_3_PROPOSAL_S7/README.md) and that the owner has to authorize; 9 and 10 wait for a window of
+  48 hours, judged with the evaluator for the owner's hours once it is audited. Windows 1 and 2 failed for the run of 7:10; window 3 runs from 10:10 of 2026-12-30. What is missing, one by one: [session 01](2026-12-30_BLOCK_03_SESSION_01.md)
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Rule: [rule 1.0](V2_D2_RULE_1_0.md), frozen: section 1, the "Screen" row of section 2 and the labels of section 7
 

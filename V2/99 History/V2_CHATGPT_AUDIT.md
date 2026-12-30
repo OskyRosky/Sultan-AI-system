@@ -1,10 +1,21 @@
-# V2 — Audit of Block 4
+# V2 — Audit of Blocks 3 and 4
 
-## Present state, 2026-12-30: the run is made, and five criteria wait for a verdict
+## Block 3, to be judged now
 
-ChatGPT made the run of 2017 to 2025 and its reproduction on the owner's Mac, over commit `3d6fd3c`. The same bytes: `a778d46c1fab32c96acfe37835f1977797cd254a8f5c810ed5eeb5a8bd478005`. Verified: 4 of 14, criteria 1, 3, 4 and 6.
+[Session 01 of Block 3](2026-12-30_BLOCK_03_SESSION_01.md), part 6: D-1, the evaluator; D-2, the change S7; D-3, whether another window is needed after S7. It replaces what is said of Block 3 further down, that is of round 23. 10 of 15 Verified.
 
-**To be judged now, in one pass: [session 04](2026-12-30_BLOCK_04_SESSION_04.md), part 8.** Criteria 2, 5, 7, 10 and 12, and A1, A2 and A4. Nothing has to be run again on the real prices.
+## Present state, 2026-12-30: session 04 audited, 9 of 14
+
+| Decision | Verdict of ChatGPT |
+| --- | --- |
+| D-1, criteria 2, 5, 7 and 12 | **Verified**, each one |
+| D-2, criterion 10, and the first page of E-7 | **Verified**, and accepted |
+| D-3, follow-up of new signals, P7 | Approved |
+| D-4, publication on PostgreSQL | Approved |
+| D-5, daily integration | Approved, to be installed when it is authorized |
+| D-6, evaluation of 2017 to 2025 | **Verified.** [Record](V2_4_DEVELOPMENT_AUDIT.json) |
+
+A3, `second_snapshot.py`: **approved** the same day, with its correction, for 2027-01-01: [session 05](2026-12-30_BLOCK_04_SESSION_05.md), part 7. Nothing of Block 4 waits for the auditor until then. The five that are missing: [session 04, audit](2026-12-30_BLOCK_04_SESSION_04_AUDIT.md).
 
 ## Before the run: the registration is audited
 

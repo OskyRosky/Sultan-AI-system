@@ -154,7 +154,7 @@ class Proposal(Base):
             with mock.patch.dict(sys.modules, {k: v for k, v in found.items() if k == "validation"}):
                 spec.loader.exec_module(found[name])
         S = found["evidence"]
-        end = self.sql("SELECT now()")[0][0]
+        end = MONDAY + 64 * H                                          # the query reads from three days before the window: the candle has to be of then
         k, first = ("AAAUSDT", "4h", MONDAY + 24 * H), end - 5 * H
         for began, seen, wanted in ((-H, H, "later"), (-H, -H / 2, "inside"), (-H, None, "inside"), (H, 2 * H, "later")):
             self.sql("DELETE FROM market.candle_loads; DELETE FROM market.candle_changes")
@@ -168,6 +168,15 @@ class Proposal(Base):
             self.db.rollback()
             self.assertEqual(got["candles"].get(k, 0), first if wanted == "later" else None, (began, seen))
             self.assertEqual(any(x.startswith("AAAUSDT 4h") for x in got["held"]), wanted == "later")
+        # corrected twice before the end, and its new values with their second read: the judge needs that read, the first correction and the last one
+        self.sql("DELETE FROM market.candle_loads; DELETE FROM market.candle_changes")
+        for ago in (3, 2):
+            self.sql("INSERT INTO market.candle_changes SELECT pair, market, timeframe, open_time, open, high, low, close, volume_base, volume_usdt, trades, run_id, saved_at, %s, %s, confirmed_at FROM market.candles WHERE (pair, timeframe, open_time) = (%s, %s, %s)", self.run_id, end - ago * H, *k)
+        self.sql("UPDATE market.candles SET confirmed_at = %s WHERE (pair, timeframe, open_time) = (%s, %s, %s)", end - H, *k)
+        with mock.patch.object(S, "installed", lambda: None), mock.patch.object(S.validation, "WINDOW", 48 * H), mock.patch.object(S, "LOG", Path("/none")):
+            got = S.gather(self.db, end - 48 * H)
+        self.db.rollback()
+        self.assertEqual((got["candles"][k], got["again"][k]), (first, (end - H, end - 3 * H, end - 2 * H)))
 
     def test_how_long_the_moment_of_a_load_is_from_its_end(self):
         """The limit of what can be known: PostgreSQL does not tell a transaction the moment of its own end. It is measured, with the writing that works and with the one that fails."""

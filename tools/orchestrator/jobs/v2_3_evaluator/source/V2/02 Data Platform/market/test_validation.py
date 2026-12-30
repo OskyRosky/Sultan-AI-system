@@ -292,6 +292,7 @@ class Judge(unittest.TestCase):
         for at, beyond in ((self.runs[8]["started"], -SECOND), (self.runs[8]["finished"], SECOND)):
             self.assertEqual(self.verdict(candles=self.candles | {key: at})[0], "PASSED")
             self.failed("confirmed by another run", candles=self.candles | {key: at + beyond})
+        end = self.start + V.WINDOW
         self.assertEqual(self.verdict(now=end + 30 * MIN)[0], "PASSED")
         self.assertEqual(self.verdict(now=end + 30 * MIN - SECOND)[0], "NOT COMPLETE")
 

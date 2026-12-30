@@ -14,7 +14,7 @@
 | E6 | Former evidence | Each window has its page and its counts from 3 on, with the fingerprint of the counts in the page, and in the name of the counts. The page says the run that opens it and is refused for another, and a run opens one window only: those of windows 1 and 2, runs 8 and 10, open none. The counts say whether they are of the window or of the whole record. The counts are there before the page that names them, so a cut at any point leaves a page with its counts. With its verdict, it is read-only and is not written again. Window 1: `V2_3_OPERATION_WINDOW_1.md` |
 | E7 | Nothing else is easier | See below |
 | E8 | It only reads, and gives `judge` its evidence | `gather`: runs with their boot, log of the job, installed and loaded schedule, starts counted by launchd, boots and times switched off, and the second read of the values of now of each corrected candle: they need their own sound run. A correction after the end changes nothing of the window, with its second read or without it. One corrected before the end and again after it fails, because the second read of the values in between is not kept. The record by origin: decisions, events, what can be verified and counts, [real example](../../../../../V2/99%20History/V2_3_RECORD_BY_ORIGIN.md) |
-| E9 | Tests | 81 of 81, in `V2/99 History/V2_3_TEST_RUN.txt` |
+| E9 | Tests | 83 of 83, in `V2/99 History/V2_3_TEST_RUN.txt` |
 
 **What changed in the 31 former tests.** Their content and what they expect stay. They needed: the evidence that did not exist, attempts, schedule and boots, made by their own helper; the boot of the runs that begin in the start of the session or before their time; the list of hours, taken from the schedule; and one message, "the schedule of install_job.py is not the approved one that is installed". 50 tests are new. Each condition added after rounds 18 to 22 was taken away on a copy, 54 of them one by one: every time some test failed.
 
@@ -27,6 +27,8 @@
 Its tests are run by `V2/99 History/block_tests.py`.
 
 Calendar, if it is approved in time: from the run of 10:10 of 2026-12-30 to 2027-01-01 at about 10:12. The first run can be chosen afterwards, because the job does not change; the rule cannot.
+
+The answers to round 23 are in [session 01 of Block 3](../../../../../V2/99%20History/2026-12-30_BLOCK_03_SESSION_01.md).
 
 ## Answers to round 21
 
