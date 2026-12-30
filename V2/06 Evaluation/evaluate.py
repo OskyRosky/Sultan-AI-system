@@ -122,6 +122,7 @@ def evaluate(root, period, reproduce=False):
         reference = cases.reference(root)                              # the frozen one, or nothing is calculated
         text = (root / (LEVELS if period == "development" else given.opening["levels"])).read_text(encoding="utf-8")
         snap = snapshot.Snapshot(root / snapshot.FOLDER[period], given.snapshot, text)
+        snap.belongs(given)
         snap.reaches(period)
         snap.compare_with_market()
         mine = results([c for c in snap.rows if c["period"] == period], snap, given, snap.cutoff)       # every candle of a snapshot is final, and it knows nothing after its cut

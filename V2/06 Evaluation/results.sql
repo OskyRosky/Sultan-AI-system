@@ -122,13 +122,14 @@ WITH last AS (
     SELECT v.* FROM (SELECT DISTINCT ON (x.period) x.* FROM evaluation.versions x
                      WHERE EXISTS (SELECT 1 FROM evaluation.publication p WHERE p.version = x.version AND p.state = 'published') ORDER BY x.period, x.version DESC) v
     WHERE (SELECT p.state FROM evaluation.publication p WHERE p.version = v.version ORDER BY p.n DESC LIMIT 1) = 'published')
-SELECT l.* FROM last l
+SELECT l.version, l.period, l.rule, l.first_moment, l.last_moment, l.run, l.commit, l.registration_sha, l.code_sha, l.snapshot_sha, l.cases_sha, l.result_sha, l.calculated_at,
+       CASE WHEN w.seen THEN l.replaces END AS replaces, CASE WHEN w.seen THEN l.reason END AS reason, l.left_out_cases, l.left_out_issued, l.loaded_at      -- what it corrects is told only if that was published some day
+FROM last l CROSS JOIN LATERAL (SELECT EXISTS (SELECT 1 FROM evaluation.publication p WHERE p.version = l.replaces AND p.state = 'published') AS seen) w
 WHERE l.period = 'development' OR EXISTS (SELECT 1 FROM evaluation.readings r JOIN last d ON d.version = r.development_version AND d.period = 'development' WHERE r.reserve_version = l.version);
 
 CREATE OR REPLACE VIEW evaluation.results_shown AS
-SELECT f.version, f.period, f.calculated_at, CASE WHEN w.seen THEN f.replaces END AS replaces, CASE WHEN w.seen THEN f.reason END AS correction, c.timeframe, c.side, c.cases_high, c.cases_ordinary, c.estimate, c.low, c.high, c.verdict, c.conclusion, c.label, c.reason, c.detail
-FROM evaluation.in_force f JOIN evaluation.comparisons c USING (version)          -- what it corrects is told only if that was published some day
-CROSS JOIN LATERAL (SELECT EXISTS (SELECT 1 FROM evaluation.publication p WHERE p.version = f.replaces AND p.state = 'published') AS seen) w;
+SELECT f.version, f.period, f.calculated_at, f.replaces, f.reason AS correction, c.timeframe, c.side, c.cases_high, c.cases_ordinary, c.estimate, c.low, c.high, c.verdict, c.conclusion, c.label, c.reason, c.detail
+FROM evaluation.in_force f JOIN evaluation.comparisons c USING (version);
 
 -- Only with both versions in force: if one is withdrawn, the whole reading disappears.
 CREATE OR REPLACE VIEW evaluation.readings_shown AS

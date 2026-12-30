@@ -73,6 +73,11 @@ class Snapshot:
             raise Closed(f"{sum(wrong.values())} candles of {len(wrong)} series are not those of market.candles")
         object.__setattr__(self, "_same_as_market", True)
 
+    def belongs(self, permit):
+        """These candles and this list are the ones of the permit. Asked for before any row is chosen: a list without rows would never come to `window`."""
+        if not isinstance(permit, Permit) or self.snapshot_sha != permit.snapshot_sha or self.cases_sha != permit.cases_sha:
+            raise Closed("other candles or another list than those of the permit")
+
     def reaches(self, period):
         """2026 is not looked at with a snapshot that ends before the year does, whatever its list says."""
         if period == "2026" and self._until < PERIODS["2026"][1]:

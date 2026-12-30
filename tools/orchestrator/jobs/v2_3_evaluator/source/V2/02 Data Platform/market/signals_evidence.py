@@ -86,18 +86,27 @@ def installed():
     for x in (file, mine):                                                 # all the rest of it, the Python of the project included, that is the one running this
         x.pop("StartCalendarInterval", None)
     said = subprocess.run(["launchctl", "print", f"gui/{os.getuid()}/{NAME}"], capture_output=True, text=True, timeout=20).stdout
-    return dict(times=times, since=datetime.fromtimestamp(PLIST.stat().st_mtime, timezone.utc), loaded=loaded(said), alike=file == mine, runs=next((int(n) for n in re.findall(r"^\s*runs = (\d+)$", said, re.M)), None))
+    alike = file == mine and same_job(said, mine)
+    return dict(times=times, since=datetime.fromtimestamp(PLIST.stat().st_mtime, timezone.utc), loaded=loaded(said), alike=alike, runs=next((int(n) for n in re.findall(r"^\s*runs = (\d+)$", said, re.M)), None))
 
 
 def hour_minute(x):
     """(hour, minute) of an entry of the schedule, or (-1, -1), that is in no approved list, if it says anything else: some days only, for instance."""
-    good = set(x) == {"Hour", "Minute"} and all(type(v) is int or type(v) is str and v.isdigit() for v in x.values())
+    good = set(x) == {"Hour", "Minute"} and all(type(v) is int for v in x.values())
     return (int(x["Hour"]), int(x["Minute"])) if good else (-1, -1)
 
 
+def same_job(text, plist):
+    """Whether what launchd has loaded, in the words of `launchctl print`, is the job of this plist: program, arguments, folder and log."""
+    says = lambda k: re.findall(rf"^\t{k} = (.+)$", text, re.M)  # noqa: E731
+    arguments = [[x.strip() for x in block.strip("\n").split("\n")] for block in re.findall(r"^\targuments = \{\n(.*?)^\t\}", text, re.M | re.S)]
+    return (arguments, says("program"), says("working directory"), says("stdout path"), says("stderr path")) == \
+        ([plist["ProgramArguments"]], [plist["ProgramArguments"][0]], [plist["WorkingDirectory"]], [plist["StandardOutPath"]], [plist["StandardErrorPath"]])
+
+
 def loaded(text):
-    """The times in the words of `launchctl print`."""
-    return [hour_minute(dict(re.findall(r'"([^"]+)" => (\S+)', block))) for block in re.findall(r"descriptor = \{(.*?)\}", text, re.S)]
+    """The times in the words of `launchctl print`, where every number is text."""
+    return [hour_minute({k: int(v) if v.isdigit() else v for k, v in re.findall(r'"([^"]+)" => (\S+)', block)}) for block in re.findall(r"descriptor = \{(.*?)\}", text, re.S)]
 
 
 def boots(text, now, what="reboot"):
@@ -116,20 +125,36 @@ def boots(text, now, what="reboot"):
     return out
 
 
+def as_it_was(rows):
+    """({candle: second read}, {corrected candle: second read of its new values}), as they were when the window ended.
+
+    rows: (pair, timeframe, opening, second read of the values of now, the first one ever, corrected before the end, corrected later). A correction
+    after the end changes nothing of the window, with its second read or still without it. One corrected before and again after is given without its
+    second read, because the one of the values in between is not kept: it fails."""
+    final, again = {}, {}
+    for pair, tf, t, confirmed, first, before, later in rows:
+        final[pair, tf, t] = None if before and later else first if later or confirmed is not None else None
+        if before and not later and confirmed is not None:
+            again[pair, tf, t] = confirmed
+    return final, again
+
+
 def gather(db, start):
     """What validation.judge() needs."""
     names = ("run_id", "job", "for_run", "started", "finished", "status", "boot")
     runs = [dict(zip(names, r)) for r in ask(db, "SELECT run_id, job, for_run, started_at, finished_at, status, boot_at FROM market.runs WHERE job IN ('update', 'signals') "
                                                  "AND started_at > %s - interval '1 day' ORDER BY 1", start)]
     work = [dict(zip(("run_id", "pair", "tf", "read", "after", "through"), r)) for r in ask(db, "SELECT run_id, pair, timeframe, read, after_open, through FROM market.signal_work")]
-    final = {(p, tf, t): c for p, tf, t, c in ask(db, "SELECT pair, timeframe, open_time, CASE WHEN confirmed_at IS NOT NULL THEN first_confirmed_at END FROM market.candles "
-                                                      "WHERE open_time > %s - interval '3 days'", start)}
-    again = {(p, tf, t): c for p, tf, t, c in ask(db, "SELECT pair, timeframe, open_time, confirmed_at FROM market.candles WHERE confirmed_at > first_confirmed_at "
-                                                      "AND open_time > %s - interval '3 days'", start)}
+    corrected = "EXISTS (SELECT 1 FROM market.candle_changes x WHERE (x.pair, x.market, x.timeframe, x.open_time) = (c.pair, c.market, c.timeframe, c.open_time) AND x.replaced_at {} %s)"
+    end = start + validation.WINDOW
+    rows = ask(db, f"SELECT c.pair, c.timeframe, c.open_time, c.confirmed_at, c.first_confirmed_at, {corrected.format('<=')}, {corrected.format('>')} FROM market.candles c "
+                   "WHERE c.open_time > %s - interval '3 days'", end, end, start)
+    final, again = as_it_was(rows)
+    others = {r[0] for r in rows if r[6]}                                  # corrected after the end: what is waiting now for that is not of the window
     live = ask(db, "SELECT pair, timeframe, side, open_time, run_id FROM market.signals WHERE origin = 'live' AND position('after a correction' IN warnings) = 0")
     text = LOG.read_text(encoding="utf-8", errors="replace") if LOG.is_file() else ""
     said = subprocess.run(["last", "reboot", "shutdown"], capture_output=True, text=True, timeout=20, env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"}).stdout
-    return dict(start=start, runs=runs, work=work, candles=final, live=live, doubts=doubts(db), attempts=validation.log_attempts(text), installed=installed(),
+    return dict(start=start, runs=runs, work=work, candles=final, live=live, doubts=[d for d in doubts(db) if not any(p in d for p in others)], attempts=validation.log_attempts(text), installed=installed(),
                 boots=boots(said, datetime.now(validation.HERE)), offs=boots(said, datetime.now(validation.HERE), "shutdown"), again=again)
 
 

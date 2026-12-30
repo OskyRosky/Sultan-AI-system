@@ -16,6 +16,9 @@ from test_market import DSN
 from test_signals import MONDAY, H, Record as Base, reaction
 
 
+NEW = "SELECT to_regproc('market.note_validity') IS NOT NULL"
+
+
 class Proposal(Base):
     def test_a_first_signal_after_a_correction_without_its_second_read(self):
         self.data(reaction(0))
@@ -66,28 +69,67 @@ class Proposal(Base):
         self.assertEqual(self.update()[0], {})
 
     def test_a_fault_there_does_not_stop_the_candles_and_is_recovered(self):
-        """Codex's: the record of the validity fails in three loads, and what was shown after each one is known in the end."""
+        """Codex's: in three loads nothing can be written of the validity, in any table, and what was shown after each one is known in the end."""
         self.data(reaction(0), reaction(124))
         self.update()
-        self.sql("ALTER TABLE market.signal_validity ADD CONSTRAINT broken CHECK (run_id < 0) NOT VALID")
+        for t in ("signal_validity", "corrections_noted"):
+            self.sql(f"ALTER TABLE market.{t} ADD CONSTRAINT broken CHECK (run_id < 0) NOT VALID")
         seen = []
         for candles, tf in (([MONDAY + 20 * H, MONDAY + 24 * H], "4h"), ([MONDAY - 9 * 24 * H], "1d"), ([MONDAY - 8 * H], "4h")):
             self.assertEqual(self.correct(*candles, tf=tf), len(candles))
             seen.append((self.moment(), self.picture()))
-        self.assertEqual(self.sql("SELECT count(*), count(recovered_at), count(DISTINCT run_id) FROM market.signal_validity_missed"), [(3, 0, 3)])
-        self.assertEqual(self.sql("SELECT count(*) FROM market.candle_changes")[0][0], 4)
-        self.sql("ALTER TABLE market.signal_validity DROP CONSTRAINT broken")
+        self.assertEqual((self.sql("SELECT count(*) FROM market.candle_changes"), self.sql("SELECT count(*) FROM market.corrections_noted")), ([(4,)], [(0,)]))
+        for t in ("signal_validity", "corrections_noted"):
+            self.sql(f"ALTER TABLE market.{t} DROP CONSTRAINT broken")
+        self.recovered(seen)
+
+    def recovered(self, seen):
         self.sql("UPDATE market.candles SET confirmed_at = clock_timestamp() WHERE confirmed_at IS NULL")
         self.data(reaction(0), reaction(124))
         self.update()
         seen.append((self.moment(), self.picture()))
-        self.assertEqual(len({str(p) for _, p in seen}), 4)
-        self.assertEqual([p == self.picture(t) for t, p in seen], [True] * 4)
-        self.assertEqual(self.sql("SELECT count(*), count(recovered_at) FROM market.signal_validity_missed"), [(3, 3)])
+        self.assertEqual(len({str(p) for _, p in seen}), len(seen))
+        self.assertEqual([p == self.picture(t) for t, p in seen], [True] * len(seen))
+        self.assertEqual(self.sql("SELECT count(DISTINCT replaced_by) FROM market.candle_changes"), self.sql("SELECT count(*) FROM market.corrections_noted"))
         self.assertEqual(self.update()[0], {})
+        self.assertEqual([p == self.picture(t) for t, p in seen], [True] * len(seen))
 
-    def test_on_the_database_of_the_version_in_use(self):
-        """Codex's: the first load after the change comes before the signals are calculated. The job puts the new SQL there before it loads."""
+    def test_the_change_fails_the_first_time_and_a_candle_is_corrected(self):
+        """Codex's: version 2, the step that puts the new SQL there fails, and the load that follows corrects a candle without any trigger."""
+        self.version_2()
+        with mock.patch.object(G, "create", side_effect=psycopg2.OperationalError("locked")):
+            self.assertEqual(u.signals_ready(self.db), ["signals: OperationalError: locked"])
+        self.assertEqual((self.correct(MONDAY + 24 * H), self.sql(NEW)), (1, [(False,)]))
+        seen = [(self.moment(), self.picture())]
+        self.assertEqual((u.signals_ready(self.db), self.sql(NEW)), ([], [(True,)]))
+        self.recovered(seen)
+
+    def test_a_correction_of_before_that_was_calculated_with_is_not_told_again(self):
+        former = self.version_2()
+        self.correct(MONDAY + 24 * H)
+        self.sql("UPDATE market.candles SET confirmed_at = clock_timestamp() WHERE confirmed_at IS NULL")
+        self.data(reaction(0), reaction(124))
+        former.update(self.db, self.sql("INSERT INTO market.runs (job) VALUES ('test') RETURNING run_id")[0][0])
+        self.db.commit()
+        good = self.moment(), self.picture()
+        G.create(self.db)
+        self.update()
+        self.assertEqual((self.picture(good[0]), self.picture()), (good[1], good[1]))
+
+    def test_the_second_read_of_what_was_replaced_is_kept_and_each_origin_is_apart(self):
+        self.data(reaction(0), reaction(124))
+        self.update()
+        read = self.sql("SELECT confirmed_at FROM market.candles WHERE timeframe = '4h' AND open_time = %s", MONDAY + 24 * H)
+        self.correct(MONDAY + 24 * H)
+        self.assertEqual(self.sql("SELECT confirmed_at FROM market.candle_changes"), read)
+        doubt = "SELECT signals_in_doubt, live_in_doubt, historical_in_doubt FROM market.signals_now WHERE timeframe = '4h'"
+        self.assertEqual(self.sql(doubt), [(1, 0, 1)])
+        self.sql("ALTER TABLE market.signals DISABLE TRIGGER only_add; UPDATE market.signals SET origin = 'live' WHERE open_time < %s; ALTER TABLE market.signals ENABLE TRIGGER only_add", MONDAY + 4 * H)
+        self.correct(MONDAY - 8 * H)
+        self.assertEqual(self.sql(doubt), [(2, 1, 1)])
+
+    def version_2(self):
+        """The database as the version in use leaves it, with two signals. Returns its signals.py."""
         folder = Path(G.__file__).parent
         spec = importlib.util.spec_from_loader("signals_v2", importlib.machinery.SourceFileLoader("signals_v2", str(folder / "signals.py.v2")))
         former = importlib.util.module_from_spec(spec)
@@ -101,11 +143,15 @@ class Proposal(Base):
                 q.execute("COMMENT ON VIEW market.signals_now IS %s", ("signals.sql " + hashlib.sha256(text.encode()).hexdigest(),))
         with mock.patch.object(G, "create", create):
             self.setUp()
-        new = "SELECT to_regproc('market.note_validity') IS NOT NULL"
         self.data(reaction(0), reaction(124))
         former.update(self.db, self.run_id)
-        self.assertEqual((self.sql(new), list(self.now().values())), ([(False,)], ["issued", "issued"]))
+        self.assertEqual((self.sql(NEW), list(self.now().values())), ([(False,)], ["issued", "issued"]))
         self.db.commit()
+        return former
+
+    def test_on_the_database_of_the_version_in_use(self):
+        """Codex's: the first load after the change comes before the signals are calculated. The job puts the new SQL there before it loads."""
+        self.version_2()
         seen = [(self.moment(), self.picture())]
 
         def load(db):
@@ -115,13 +161,10 @@ class Proposal(Base):
                 mock.patch.object(m, "connect", lambda: psycopg2.connect(DSN)), tempfile.TemporaryDirectory() as raw, mock.patch.object(u.source, "RAW", Path(raw)):
             self.assertEqual(u.main(), 0)
         (corrected, moment, picture), (before, first) = seen[1], seen[0]
-        self.assertEqual((corrected, self.sql(new), self.correct(MONDAY - 8 * H)), (1, [(True,)], 1))      # and another correction, before any calculation
+        self.assertEqual((corrected, self.sql(NEW), self.correct(MONDAY - 8 * H)), (1, [(True,)], 1))      # and another correction, before any calculation
         self.assertEqual((picture == first, self.picture() == picture), (False, False))
         self.assertEqual((self.picture(before), self.picture(moment), self.picture(self.moment())), (first, picture, self.picture()))
 
-    def test_a_fault_when_it_is_put_there_stays_its_own(self):
-        with mock.patch.object(G, "create", side_effect=psycopg2.OperationalError("locked")):
-            self.assertEqual(u.signals_ready(self.db), ["signals: OperationalError: locked"])
 
 for name in [n for n in dir(Base) if n.startswith("test_")]:                # those of the engine are run apart
     setattr(Proposal, name, None)

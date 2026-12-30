@@ -1,7 +1,7 @@
 """python -m unittest test_database        step 6 on a DISPOSABLE PostgreSQL. Invented signals and prices only.
 
   SULTAN_TEST_DSN    a database whose name contains "test". Its schemas `market` and `evaluation` are dropped
-  SULTAN_MARKET      the folder with schema.sql and signals.sql of the engine; by default, the one of this repository
+  SULTAN_MARKET      the folder with schema.sql and signals.sql of the engine. The follow-up needs the correction proposed for them, V2_3_PROPOSAL_S7: block_tests.py makes that copy
 """
 import json
 import os
@@ -200,16 +200,12 @@ class FollowUp(unittest.TestCase):
             with self.assertRaisesRegex(psycopg2.Error, "only grows"):
                 self.sql(bad)
 
-    def corrected(self, k, close, at, treated=True):
-        """Binance gives another close for the candle k. at: the moment. treated: the signals had been calculated with the one that goes away."""
+    def corrected(self, k, close, at, confirmed=MIN):
+        """Binance gives another close for the candle k. at: the moment. confirmed: how long after it comes its second read, or None."""
         t = P + (k - 1) * 4 * HOUR
-        saved = self.sql("SELECT saved_at FROM market.candles WHERE open_time = %s", t)[0][0]
-        if treated:
-            run = self.sql("INSERT INTO market.runs (job, status, started_at, finished_at) VALUES ('signals', 'ok', %s, %s) RETURNING run_id", saved + MIN, saved + 2 * MIN)[0][0]
-            self.sql("INSERT INTO market.signal_work VALUES (%s, 'AAAUSDT', 'spot', '4h', TRUE, %s, %s, 0)", run, P + 30 * 4 * HOUR, P + 30 * 4 * HOUR)
-        self.sql("INSERT INTO market.candle_changes (pair, market, timeframe, open_time, open, high, low, close, volume_base, volume_usdt, trades, run_id, saved_at, replaced_by, replaced_at) "
-                 "SELECT pair, market, timeframe, open_time, open, high, low, close, 1, 1, 1, 1, saved_at, 1, %s FROM market.candles WHERE open_time = %s", at, t)
-        self.sql("UPDATE market.candles SET open = %s, high = %s, low = %s, close = %s, saved_at = %s, confirmed_at = %s WHERE open_time = %s", close, close, close, close, at, at + MIN, t)
+        self.sql("INSERT INTO market.candle_changes (pair, market, timeframe, open_time, open, high, low, close, volume_base, volume_usdt, trades, run_id, saved_at, confirmed_at, replaced_by, replaced_at) "
+                 "SELECT pair, market, timeframe, open_time, open, high, low, close, 1, 1, 1, 1, saved_at, confirmed_at, 1, %s FROM market.candles WHERE open_time = %s", at, t)
+        self.sql("UPDATE market.candles SET open = %s, high = %s, low = %s, close = %s, saved_at = %s, confirmed_at = %s WHERE open_time = %s", close, close, close, close, at, confirmed and at + confirmed, t)
 
     def test_two_corrections_between_two_follow_ups(self):
         """Codex's: a hit, a miss and a hit again. The miss is told, with its moment and its class, although nobody looked while it was in force."""
@@ -230,20 +226,21 @@ class FollowUp(unittest.TestCase):
         self.sums()
 
     def test_a_value_without_its_second_read_was_never_a_result(self):
-        """Replaced before the signals were calculated with it: it is told as waiting, and not as a miss."""
+        """It is told as waiting, and not as a miss. And another one, whose second read came after the correction of another candle, was not final then."""
         self.candles({3: 102})
         self.sql("UPDATE market.candles SET saved_at = open_time + interval '4 hours 5 minutes'")
         self.signal()
         followup.update(self.db, self.LATE)
-        self.corrected(3, 97, self.LATE + HOUR)
-        self.corrected(3, 103, self.LATE + 5 * HOUR, treated=False)
+        self.corrected(3, 97, self.LATE + HOUR, confirmed=None)
+        self.corrected(3, 103, self.LATE + 5 * HOUR, confirmed=3 * HOUR)
+        self.corrected(20, 98.5, self.LATE + 6 * HOUR)                  # just before it, the 103 had no second read yet
         followup.update(self.db, self.LATE + 12 * HOUR)
-        self.assertEqual(self.sql("SELECT state, waiting, result FROM evaluation.followup ORDER BY n"), [("complete", False, "hit"), ("open", True, None), ("complete", False, "hit")])
+        self.assertEqual(self.sql("SELECT state, waiting, result FROM evaluation.followup ORDER BY n"), [("complete", False, "hit"), ("open", True, None), ("open", True, None), ("complete", False, "hit")])
 
     def test_the_candles_as_they_were(self):
         t, at = P, lambda h: P + h * HOUR
-        current, former = [(t, 3.0, at(20), at(21)), (at(4), 9.0, at(8), at(9)), (at(8), 9.0, at(30), at(31))], [(t, 1.0, at(5), at(10), True), (t, 2.0, at(10), at(20), False)]
-        for h, wanted in ((5, {}), (6, {t: (1.0, True)}), (10, {t: (1.0, True), at(4): (9.0, True)}), (11, {t: (2.0, False), at(4): (9.0, True)}), (21, {t: (3.0, False), at(4): (9.0, True)}), (22, {t: (3.0, True), at(4): (9.0, True)})):
+        current, former = [(t, 3.0, at(20), at(21)), (at(4), 9.0, at(8), at(9)), (at(8), 9.0, at(30), at(31))], [(t, 1.0, at(5), at(10), at(7)), (t, 2.0, at(10), at(20), None)]
+        for h, wanted in ((5, {}), (6, {t: (1.0, False)}), (7, {t: (1.0, False)}), (8, {t: (1.0, True)}), (10, {t: (1.0, True), at(4): (9.0, True)}), (11, {t: (2.0, False), at(4): (9.0, True)}), (21, {t: (3.0, False), at(4): (9.0, True)}), (22, {t: (3.0, True), at(4): (9.0, True)})):
             self.assertEqual(followup.as_of(at(h), current, former), wanted, h)
 
     def test_a_correction_that_changes_nothing_is_told_too(self):
@@ -420,6 +417,11 @@ class Publication(Opening):
             store.move(self.db, b, state, "words of the owner")
         self.assertEqual(self.sql("SELECT replaces, reason FROM evaluation.versions WHERE version = %s", b), [(a, "a close was read in another hour")])       # it is kept
         self.assertEqual(self.sql("SELECT DISTINCT version, replaces, correction FROM evaluation.results_shown"), [(b, None, None)])
+        self.assertEqual(self.sql("SELECT version, replaces, reason FROM evaluation.in_force"), [(b, None, None)])
+        views = [r[0] for r in self.sql("SELECT table_name FROM information_schema.views WHERE table_schema = 'evaluation'")]
+        self.assertGreater(len(views), 8)
+        for v in views:                                                # no view at all says its reason
+            self.assertNotIn("another hour", str(self.sql(f"SELECT * FROM evaluation.{v}")), v)
         for state in ("audited", "published"):
             store.move(self.db, a, state, "words of the owner")
         self.assertEqual(self.sql("SELECT DISTINCT version, replaces, correction FROM evaluation.results_shown"), [(b, a, "a close was read in another hour")])

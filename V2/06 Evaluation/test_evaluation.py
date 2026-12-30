@@ -536,6 +536,25 @@ class Lock(World):
             self.assertTrue(callable(cases.reference(self.root).compare))
         self.closed("not the frozen one", lambda s: cases.reference(s.root))
 
+    def test_another_list_stops_it_also_without_any_row(self):
+        """Codex's: only the header is left, so no window is ever asked for. Everything else is right."""
+        first, path = self.go(), self.root / evaluate.LEVELS
+        good = path.read_text()
+        shutil.rmtree(self.root / gate.RESULTS)
+        for f in (gate.RUNS, gate.HEAD):
+            (self.root / f).unlink()
+        between = [c for c in cases.read(good, gate.sha(good)) if c["period"] == "between periods"]
+        for text in (good.splitlines(keepends=True)[0], cases.write(between), good):
+            path.write_text(text)
+            if text == good:
+                self.assertEqual((self.go(), self.go(reproduce=True)), (first, first))
+                continue
+            with mock.patch.object(snapshot.Snapshot, "compare_with_market", side_effect=AssertionError("it went on")):
+                self.closed("another list than those of the permit", lambda s: s.go())
+            self.assertFalse((self.root / gate.RESULTS).exists())
+        path.write_text(good.splitlines(keepends=True)[0])
+        self.closed("another list than those of the permit", lambda s: s.go(reproduce=True))
+
     def test_what_is_loaded_after_the_permit_counts_too(self):
         with mock.patch.dict(gate.LOADED), mock.patch.object(snapshot.Snapshot, "compare_with_market", autospec=True, side_effect=snapshot.Snapshot.compare_with_market) as compare:
             def late(snap):

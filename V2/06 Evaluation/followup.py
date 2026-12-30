@@ -69,14 +69,14 @@ def changed(before, row, corrected):
 def as_of(moment, current, former):
     """{opening: (close, final)} of the candles of a window as they were just before `moment`.
 
-    current: rows (opening, close, saved, confirmed). former: rows (opening, close, saved, replaced, treated). treated: the signals were calculated
-    with it before it was replaced, and that is only done with candles that have their second read."""
+    current: rows (opening, close, saved, confirmed). former: rows (opening, close, saved, replaced, confirmed), of candle_changes. confirmed: the
+    second read that those values had before they were replaced, or None if they never had it."""
     out = {t: (close, confirmed is not None and confirmed < moment) for t, close, saved, confirmed in current if saved < moment}
-    for t, close, saved, replaced, treated in sorted(former, key=lambda r: r[3], reverse=True):       # the oldest that had not been replaced yet is the one that was there
+    for t, close, saved, replaced, confirmed in sorted(former, key=lambda r: r[3], reverse=True):       # the oldest that had not been replaced yet is the one that was there
         if replaced >= moment:
             out.pop(t, None)
             if saved < moment:
-                out[t] = close, treated
+                out[t] = close, confirmed is not None and confirmed < moment
     return out
 
 
@@ -103,9 +103,8 @@ def update(db, now=None):
             window = (*series, h["published_at"], h["published_at"] + WINDOW)
             q.execute("SELECT open_time, close, saved_at, confirmed_at FROM market.candles WHERE (pair, market, timeframe) = (%s, %s, %s) AND open_time >= %s AND open_time < %s", window)
             current = [(utc(t), float(c), utc(saved), utc(confirmed)) for t, c, saved, confirmed in q.fetchall()]
-            q.execute("SELECT c.open_time, c.close, c.saved_at, c.replaced_at, EXISTS (SELECT 1 FROM market.signal_work w JOIN market.runs r USING (run_id) WHERE w.read AND (w.pair, w.market, w.timeframe) = (c.pair, c.market, c.timeframe) "
-                      "AND w.through >= c.open_time AND r.started_at > c.saved_at AND r.finished_at <= c.replaced_at) FROM market.candle_changes c WHERE (c.pair, c.market, c.timeframe) = (%s, %s, %s) AND c.open_time >= %s AND c.open_time < %s ORDER BY 4, 1", window)
-            former = [(utc(t), float(c), utc(saved), utc(at), treated) for t, c, saved, at, treated in q.fetchall()]
+            q.execute("SELECT c.open_time, c.close, c.saved_at, c.replaced_at, c.confirmed_at FROM market.candle_changes c WHERE (c.pair, c.market, c.timeframe) = (%s, %s, %s) AND c.open_time >= %s AND c.open_time < %s ORDER BY 4, 1", window)
+            former = [(utc(t), float(c), utc(saved), utc(at), utc(confirmed)) for t, c, saved, at, confirmed in q.fetchall()]
             corrected = [(t, at) for t, _, _, at, _ in former]
             for moment in [*sorted({at for _, at in corrected if told.get(s, h["published_at"]) < at < now}), None]:       # just before each correction, and now
                 at = moment or now

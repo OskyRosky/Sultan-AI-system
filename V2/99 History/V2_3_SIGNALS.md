@@ -237,6 +237,7 @@ latest row for a criterion applies.
 | 2026-12-29 | ChatGPT | 3, 14 | Verified | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 18, on the files not committed yet. It also found right the correction proposed for criterion 7, that is not in the engine |
 | 2026-12-29 | ChatGPT | 6, 15 | Rejected | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 18. 6: later events and verification still added both origins. 15: corrections not compared in every field, and what was shown between two corrections in a row cannot be read afterwards |
 | 2026-12-29 | ChatGPT | 6 | Rejected | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 19. The comparison from zero, the doubts and the screen of the report still added both origins. On the correction proposed for 7 and 15, that is not in the engine: it was not there before the first load, and a failure of it lost what was shown |
+| 2026-12-29 | ChatGPT | 6 | Rejected | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 20. The proposed report is right; the one in use, and a column of `signals_now`, still add both origins. They change when the evaluator and the correction of the engine are put in |
 
 Not in the table, because it has only two verdicts. Round 6: criteria 3, 6 and 10 Not verified. **Round 7: criteria 3, 6, 7, 8, 10, 14 and 15
 Not verified**, until there is evidence from PostgreSQL and from the operation. The corrections of 7, 8, 14 and 15 are recognized as made; the board

@@ -34,7 +34,7 @@ GROUPS = [("3", "The record of signals, corrections and views", MARKET, ["test_s
           ("3", "Proposal S7: the daily job with its patch", "patched again", ["test_update"], "g"),
           ("3", "Proposal S7: its two tests on the engine without the patch, that HAVE TO FAIL", "unpatched", ["test_proposal.Proposal.test_a_first_signal_after_a_correction_without_its_second_read", "test_proposal.Proposal.test_what_was_seen_between_two_corrections"], "f"),
           ("4", "Engine, lock and report, without database", EVALUATION, ["test_evaluation"], None),
-          ("4", "Results, publication and follow-up", EVALUATION, ["test_database"], "d")]
+          ("4", "Results, publication and follow-up, on the engine with its patch", EVALUATION, ["test_database"], "d")]
 
 
 def programs():
@@ -51,7 +51,7 @@ def clean(text):
 
 def one(group, base):
     _, _, where, modules, database = group
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("PG", "POSTGRES", "SULTAN"))} | {"SULTAN_MARKET": str(MARKET)}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PG", "POSTGRES", "SULTAN"))} | {"SULTAN_MARKET": str(Path(base) / "sql")}
     if database:
         env["SULTAN_TEST_DSN"] = f"host={base} port=54999 user=tester dbname=sultan_test_{database}"
     if isinstance(where, str):
@@ -81,6 +81,8 @@ def main():
         for d in "abcdefg":
             sql(f"CREATE DATABASE sultan_test_{d}")
         server = run(bin_ / "postgres", "--version").strip()
+        shutil.copytree(MARKET, base / "sql", ignore=shutil.ignore_patterns("__pycache__", ".*"))      # the follow-up of Block 4 needs the second reads that the patch keeps
+        subprocess.run(["patch", "-p1", "-s", "-i", str(FIX / "signals.patch")], cwd=base / "sql", check=True, capture_output=True)
         with ThreadPoolExecutor(len(GROUPS)) as pool:
             done = list(pool.map(lambda g: one(g, base), GROUPS))
     finally:
@@ -100,7 +102,7 @@ def main():
             line = f"{'OK' if good else 'FAILED'}  {count.group(1) if count else 0} tests, {skipped.group(1) if skipped else 0} skipped, exit code {code}, {seconds:.0f} s  {what}: {' '.join(modules)}"
             print(line)
             out.append((line, clean(text)))
-        files = sorted({p for (_, _, where, _, _), _ in mine for p in (FIX if isinstance(where, str) else where).iterdir() if p.suffix in (".py", ".sql", ".patch", ".csv")} | {MARKET / n for n in ("schema.sql", "signals.sql")} | ({HERE / "V2_4_EXAMPLES.csv"} if block == "4" else set()))
+        files = sorted({p for (_, _, where, _, _), _ in mine for p in (FIX if isinstance(where, str) else where).iterdir() if p.suffix in (".py", ".sql", ".patch", ".csv")} | {MARKET / n for n in ("schema.sql", "signals.sql")} | ({HERE / "V2_4_EXAMPLES.csv", FIX / "signals.patch"} if block == "4" else set()))
         head = [f"V2.{block}. Raw output of block_tests.py, {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC. Made by the program; only the folders of the computer were taken out.",
                 f"{server}, disposable. Python {platform.python_version()}, NumPy {numpy.__version__}, pandas {pandas.__version__}.", ""] + [x for x, _ in out]
         prints = ["", "Fingerprints of the files tested:"] + [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT)}" for p in files]

@@ -6,7 +6,7 @@
 
 ## What it is
 
-One schema, `evaluation`, apart from `market`. No foreign key joins them, and nothing of `market` depends on it. `followup.py` reads `market.signals`, `market.signal_events` and `market.candles`, and writes only in `evaluation.followup`.
+One schema, `evaluation`, apart from `market`. No foreign key joins them, and nothing of `market` depends on it. `followup.py` reads `market.signals`, `market.signal_events`, `market.candles` and `market.candle_changes`, and writes only in `evaluation.followup`. It needs `candle_changes.confirmed_at`, that comes with [the correction proposed for the engine](V2_3_PROPOSAL_S7/README.md).
 
 | Table | One row for | Key | Written by |
 | --- | --- | --- | --- |
@@ -78,4 +78,4 @@ followup.step(connect)                   last step of the daily job. Not connect
 
 ## Tests
 
-`test_database.py`, 18, on PostgreSQL 16 with the real `schema.sql` and `signals.sql` of the engine: [raw output](V2_4_TEST_RUN.txt). Repeat them with [block_tests.py](block_tests.py), which makes its own server.
+`test_database.py`, 22, on PostgreSQL 16 with `schema.sql` and `signals.sql` of the engine and its proposed correction: [raw output](V2_4_TEST_RUN.txt). Repeat them with [block_tests.py](block_tests.py), which makes its own server.

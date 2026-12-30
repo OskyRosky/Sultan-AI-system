@@ -18,13 +18,20 @@ Not in the engine. The daily job uses the files of `V2/02 Data Platform/market`,
 | What happens | A correction hides a signal at once. If another one arrives before the signals are calculated again, `signals_at` cannot say what was shown between the two: it gives the signal as verified |
 | Why | What can be verified is written down only when the signals are calculated |
 | How serious | What is shown at each moment is right. Only looking at the past fails, and only between two loads without signals in the middle. It has never happened |
-| The change | A trigger on `market.candle_changes` writes it down when the load ends, once for each load, with the same calculation as before, that is now the function `market.note_validity`. If it fails, the candles are kept, the failure is written in `market.signal_validity_missed`, and the next time that it can it writes what was shown then, from the corrections themselves |
-| Putting it there | The daily job creates it before it loads the candles, so the first load after the change has it already. If that step fails, it is told as a problem of the signals and the candles go on |
+| The change | A trigger on `market.candle_changes` writes it down when the load ends, once for each load, with the same calculation as before, that is now the function `market.note_validity`. If it fails, the candles are kept, and the next time that it can it writes what was shown then, from the corrections themselves, that are always kept. `market.corrections_noted` says which loads are done. What is recovered has the moment when its load began, some seconds before the moment when it could be seen |
+| Putting it there | The daily job creates it before it loads the candles, so the first load after the change has it already. If that step fails, it is told as a problem of the signals, the candles go on, and what they corrected is recovered when it can be put there |
 
-## Both
+## With them, two small additions
 
 | | |
 | --- | --- |
-| The file | `signals.patch`: `signals.py`, from version 2 to 3, `signals.sql` and `update_market.py` |
-| Tests | `test_proposal.py`, five: the two defects, three failures in a row recovered, the change over a database of version 2, and a failure when it is put there. The two of the defects fail without the patch, each for its reason, and pass with it, together with the 27 tests of the record and the 14 of the daily job. `block_tests.py` runs both on copies |
+| For criterion 6 | `signals_now` tells the signals in doubt of each origin apart, `live_in_doubt` and `historical_in_doubt`, beside the sum |
+| For the follow-up of Block 4 | `candle_changes` keeps the second read that the replaced values had, `confirmed_at` |
+
+## All of it
+
+| | |
+| --- | --- |
+| The file | `signals.patch`: `signals.py`, from version 2 to 3, `signals.sql`, `schema.sql`, `load_market.py` and `update_market.py` |
+| Tests | `test_proposal.py`, seven: the two defects, three failures in a row recovered, the change over a database of version 2, the same when it fails the first time, corrections of before, and the two additions. The two of the defects fail without the patch, each for its reason, and pass with it, together with the 27 tests of the record and the 14 of the daily job. `block_tests.py` runs both on copies |
 | Its cost | Another version of `signals.py` starts another count for the 48 hours: `signals_evidence.py` only accepts runs of the version in use. Putting it in during window 3 would spoil that window |

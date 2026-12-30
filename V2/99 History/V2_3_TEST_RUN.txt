@@ -1,12 +1,12 @@
-V2.3. Raw output of block_tests.py, 2026-12-30 02:36 UTC. Made by the program; only the folders of the computer were taken out.
+V2.3. Raw output of block_tests.py, 2026-12-30 02:55 UTC. Made by the program; only the folders of the computer were taken out.
 postgres (PostgreSQL) 16.13 (Homebrew), disposable. Python 3.11.9, NumPy 2.4.4, pandas 3.0.2.
 
 OK  27 tests, 0 skipped, exit code 0, 7 s  The record of signals, corrections and views: test_signals
 OK  14 tests, 0 skipped, exit code 0, 23 s  The daily job: test_update
 OK  63 tests, 0 skipped, exit code 0, 37 s  Regression of the engine: test_structure test_indicators test_market test_condition_after test_independent test_punctuality
 OK  31 tests, 0 skipped, exit code 0, 12 s  Evaluator of the 48 hours, the one in the engine: test_validation
-OK  73 tests, 0 skipped, exit code 0, 22 s  Evaluator of the 48 hours, proposed for the owner's hours: test_validation
-OK  32 tests, 0 skipped, exit code 0, 7 s  Proposal S7: the engine with its patch, every test of the record: test_signals test_proposal
+OK  76 tests, 0 skipped, exit code 0, 22 s  Evaluator of the 48 hours, proposed for the owner's hours: test_validation
+OK  34 tests, 0 skipped, exit code 0, 7 s  Proposal S7: the engine with its patch, every test of the record: test_signals test_proposal
 OK  14 tests, 0 skipped, exit code 0, 24 s  Proposal S7: the daily job with its patch: test_update
 OK  2 tests, 0 skipped, exit code 1, 0 s  Proposal S7: its two tests on the engine without the patch, that HAVE TO FAIL: test_proposal.Proposal.test_a_first_signal_after_a_correction_without_its_second_read test_proposal.Proposal.test_what_was_seen_between_two_corrections
 
@@ -41,8 +41,8 @@ d0b457ce7d545c42318a5e28ce3e56a8683796ff5f2d975ff103acadc43d5430  V2/02 Data Pla
 b5821fa361427ddc73a40767922029ebe4b8118f0c1fb2be2b7207762175e8af  V2/02 Data Platform/market/validation.py
 a715994321167ee122accd12eecf65f6411e1ed67edb95cfb56ff4694a4b6dfc  V2/02 Data Platform/market/verify_structure.py
 ef0530decd06e42bc704ea61d85d38e755c2f5d239e40283d5fae9f6006b8278  V2/02 Data Platform/market/visual_review.py
-ee8053180970f7559bc8a21f9ae9d8647537db6a389219ce22e694f5d067e53c  V2/99 History/V2_3_PROPOSAL_S7/signals.patch
-8108f564a9af898a9e3e45f861496d81cda3fd0fb5ed02f0c996176c09065124  V2/99 History/V2_3_PROPOSAL_S7/test_proposal.py
+dbfe8d4c00ea218d1f83deb68ec6ac70cfb78846e3e2d7050f96a4a24f973a8c  V2/99 History/V2_3_PROPOSAL_S7/signals.patch
+0c1b24bc32097eec5a701512e1969b455e3f32a1d04a2f11705975156da55ae8  V2/99 History/V2_3_PROPOSAL_S7/test_proposal.py
 51ab850026f39686dfa56f8aad77b7d839114abc713fc12673213da683e25907  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/check_signals.py
 0e82985fc1229ae08492b020a5c2425e420640786ffca7176a043ca22e7f624d  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/check_structure.py
 e646fbc2b7cfa205cc108ca16d2c03f18f9193160372d974052105a48ed469aa  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/condition_after.py
@@ -57,7 +57,7 @@ b5fa65dfbad5f0d07ee4af1b4a6b96bdd2c896d46d2f2b7ee0b363344c9e8a8f  tools/orchestr
 cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/schema.sql
 92a3f2965d4c7caeeff35e55249647d9886f5ee6ad63b3e3661dc05c3591fd15  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/signals.py
 841244ca39ec274e3a652a2d7766b2624bdf03b0097772c185a59d8de0cc0520  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/signals.sql
-2f33e3540afc7b10fa35ba45211034561fd0dbaadc8ce9f7b9bb6bc3653f0a87  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/signals_evidence.py
+b5930ac064cf8b07340d4e3b3193c9dd46752f63f96d8c43052dc3007cd1feb6  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/signals_evidence.py
 53a36bf314f3bde7ac5b0f88bfdfae83b00234574fb902f6e4c32329401f925b  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/stage_b_evidence.py
 2bf9e680127dd52206f1216c3e3016130ae0f177c1279ab9488902c788898fab  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/structure.py
 2718774b2a5d51d7720b2603358f9c6d2ff14a6b5a6a61eea9ae36b38707cadb  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_condition_after.py
@@ -68,9 +68,9 @@ baef229c3559a55d94de6b17c2dba17a798e8c8eb119184e100673b2f1c7e528  tools/orchestr
 acb7bd4e8667b489a071bd0c228b446e546099aaff84fdff7295b4046d41a2c5  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_signals.py
 0e4cd891b538a5e482db56370901241503c73bca0f38c7863c910f231e656d04  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_structure.py
 8bd231f88699d150a8f0182b7c198fcc288344e3ada5b7415b9c8a8e2770924a  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_update.py
-74d8efde265ac1700ff84129e9fae002282d1b9710c5aa061fe7b6be6d94645e  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_validation.py
+0a2b7f790c6a07a1abff4f8b93a7ed62e004b7ffb33adddc7fc5208253003832  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/test_validation.py
 d0b457ce7d545c42318a5e28ce3e56a8683796ff5f2d975ff103acadc43d5430  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/update_market.py
-44a09fc48f6d04cab879ccbbc701d6f0d2a3a7396625c8574a8ac90847244d89  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/validation.py
+4115e7b87b3ebfb14ef7fe7c3208dceccfd6301ebbc5726069443f5cad7ff560  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/validation.py
 a715994321167ee122accd12eecf65f6411e1ed67edb95cfb56ff4694a4b6dfc  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/verify_structure.py
 ef0530decd06e42bc704ea61d85d38e755c2f5d239e40283d5fae9f6006b8278  tools/orchestrator/jobs/v2_3_evaluator/source/V2/02 Data Platform/market/visual_review.py
 
@@ -108,7 +108,7 @@ test_work_of_each_run (test_signals.Record.test_work_of_each_run) ... ok
 test_signals_and_context (test_signals.Reference.test_signals_and_context) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 6.437s
+Ran 27 tests in 6.395s
 
 OK
 
@@ -130,7 +130,7 @@ test_second_read_waits (test_update.Update.test_second_read_waits) ... ok
 test_short_network_failure_is_retried (test_update.Update.test_short_network_failure_is_retried) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 23.019s
+Ran 14 tests in 22.992s
 
 OK
 
@@ -202,7 +202,7 @@ test_perfect_week (test_punctuality.Rule.test_perfect_week) ... ok
 test_states (test_punctuality.Rule.test_states) ... ok
 
 ----------------------------------------------------------------------
-Ran 63 tests in 36.723s
+Ran 63 tests in 36.563s
 
 OK
 
@@ -259,12 +259,12 @@ test_what_is_known_to_be_wrong_is_said_at_once (test_validation.Judge.test_what_
 In the middle of the window, one minute after it happened. Only what has not ended yet may wait. ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 12.381s
+Ran 31 tests in 12.267s
 
 OK
 
 
-==================== OK  73 tests, 0 skipped, exit code 0, 22 s  Evaluator of the 48 hours, proposed for the owner's hours: test_validation
+==================== OK  76 tests, 0 skipped, exit code 0, 22 s  Evaluator of the 48 hours, proposed for the owner's hours: test_validation
 test_a_final_verdict_is_not_written_over (test_validation.Evidence.test_a_final_verdict_is_not_written_over) ... ok
 test_a_window_is_not_written_in_the_page_of_another (test_validation.Evidence.test_a_window_is_not_written_in_the_page_of_another)
 Codex's: the page that is not final yet, asked again with another opening run. ... ok
@@ -285,9 +285,13 @@ Codex's: the whole report, with decisions of both, one difference and one doubt 
 test_the_schedule_and_the_boots (test_validation.Evidence.test_the_schedule_and_the_boots) ... ok
 test_two_at_once_leave_the_page_of_one_with_its_counts (test_validation.Evidence.test_two_at_once_leave_the_page_of_one_with_its_counts) ... ok
 test_windows_1_and_2_cannot_be_written (test_validation.Evidence.test_windows_1_and_2_cannot_be_written) ... ok
+test_a_boot_after_an_earlier_start_does_not_begin_the_day_again (test_validation.Hours.test_a_boot_after_an_earlier_start_does_not_begin_the_day_again)
+Codex's: on since the day before, a start of the log at 6:00:01 whose run says 5:59:55, and switched on again at 7:10. ... ok
 test_a_boot_after_its_own_run_is_no_evidence (test_validation.Hours.test_a_boot_after_its_own_run_is_no_evidence) ... ok
 test_a_candle_corrected_after_its_second_read (test_validation.Hours.test_a_candle_corrected_after_its_second_read)
 Codex's: what was final at first is not what is there now. The new values need their own second read, in a sound run that treats them. ... ok
+test_a_correction_is_of_the_window_or_not (test_validation.Hours.test_a_correction_is_of_the_window_or_not)
+Codex's: one after the end gives the same window without its second read and with it. ... ok
 test_a_day_without_the_mac_fails (test_validation.Hours.test_a_day_without_the_mac_fails) ... ok
 test_a_download_by_hand_is_not_the_run_of_any_time (test_validation.Hours.test_a_download_by_hand_is_not_the_run_of_any_time)
 Codex's: with the Mac already on, one by hand from 9:20 to 9:32, and the run of 9:30 did not take place. ... ok
@@ -304,6 +308,8 @@ test_his_normal_days_pass_without_the_mac_at_night (test_validation.Hours.test_h
 test_launchd_and_the_log_count_the_same_starts (test_validation.Hours.test_launchd_and_the_log_count_the_same_starts)
 Codex's: a start that dies without a word, or a schedule put and taken away in the middle, that begins the count again. ... ok
 test_on_all_night_is_no_worse (test_validation.Hours.test_on_all_night_is_no_worse) ... ok
+test_on_since_the_day_before (test_validation.Hours.test_on_since_the_day_before)
+On or asleep: the night can be in time, and 7:10 has to have its word all the same. ... ok
 test_switched_on_before_a_close_the_30_minutes_are_the_same (test_validation.Hours.test_switched_on_before_a_close_the_30_minutes_are_the_same)
 The rule as it was written: from the start of the day, and nothing gives more time. With the Mac on since 5:00, the candle of 6:00 cannot be in time. ... ok
 test_switched_on_before_nine (test_validation.Hours.test_switched_on_before_nine)
@@ -379,12 +385,12 @@ test_what_is_known_to_be_wrong_is_said_at_once (test_validation.Judge.test_what_
 In the middle of the window, one minute after it happened. Only what has not ended yet may wait. ... ok
 
 ----------------------------------------------------------------------
-Ran 73 tests in 22.138s
+Ran 76 tests in 21.944s
 
 OK
 
 
-==================== OK  32 tests, 0 skipped, exit code 0, 7 s  Proposal S7: the engine with its patch, every test of the record: test_signals test_proposal
+==================== OK  34 tests, 0 skipped, exit code 0, 7 s  Proposal S7: the engine with its patch, every test of the record: test_signals test_proposal
 test_both_sides_of_a_candle (test_signals.Examples.test_both_sides_of_a_candle) ... ok
 test_daily_context (test_signals.Examples.test_daily_context) ... ok
 test_levels (test_signals.Examples.test_levels) ... ok
@@ -416,16 +422,19 @@ test_two_at_once (test_signals.Record.test_two_at_once) ... ok
 test_views_are_replaced_and_the_record_stays (test_signals.Record.test_views_are_replaced_and_the_record_stays) ... ok
 test_work_of_each_run (test_signals.Record.test_work_of_each_run) ... ok
 test_signals_and_context (test_signals.Reference.test_signals_and_context) ... ok
+test_a_correction_of_before_that_was_calculated_with_is_not_told_again (test_proposal.Proposal.test_a_correction_of_before_that_was_calculated_with_is_not_told_again) ... ok
 test_a_fault_there_does_not_stop_the_candles_and_is_recovered (test_proposal.Proposal.test_a_fault_there_does_not_stop_the_candles_and_is_recovered)
-Codex's: the record of the validity fails in three loads, and what was shown after each one is known in the end. ... ok
-test_a_fault_when_it_is_put_there_stays_its_own (test_proposal.Proposal.test_a_fault_when_it_is_put_there_stays_its_own) ... ok
+Codex's: in three loads nothing can be written of the validity, in any table, and what was shown after each one is known in the end. ... ok
 test_a_first_signal_after_a_correction_without_its_second_read (test_proposal.Proposal.test_a_first_signal_after_a_correction_without_its_second_read) ... ok
 test_on_the_database_of_the_version_in_use (test_proposal.Proposal.test_on_the_database_of_the_version_in_use)
 Codex's: the first load after the change comes before the signals are calculated. The job puts the new SQL there before it loads. ... ok
+test_the_change_fails_the_first_time_and_a_candle_is_corrected (test_proposal.Proposal.test_the_change_fails_the_first_time_and_a_candle_is_corrected)
+Codex's: version 2, the step that puts the new SQL there fails, and the load that follows corrects a candle without any trigger. ... ok
+test_the_second_read_of_what_was_replaced_is_kept_and_each_origin_is_apart (test_proposal.Proposal.test_the_second_read_of_what_was_replaced_is_kept_and_each_origin_is_apart) ... ok
 test_what_was_seen_between_two_corrections (test_proposal.Proposal.test_what_was_seen_between_two_corrections) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 6.856s
+Ran 34 tests in 7.040s
 
 OK
 
@@ -447,7 +456,7 @@ test_second_read_waits (test_update.Update.test_second_read_waits) ... ok
 test_short_network_failure_is_retried (test_update.Update.test_short_network_failure_is_retried) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 23.386s
+Ran 14 tests in 23.405s
 
 OK
 
@@ -460,7 +469,7 @@ test_what_was_seen_between_two_corrections (test_proposal.Proposal.test_what_was
 FAIL: test_a_first_signal_after_a_correction_without_its_second_read (test_proposal.Proposal.test_a_first_signal_after_a_correction_without_its_second_read)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "<temporary> Data Platform/market/test_proposal.py", line 34, in test_a_first_signal_after_a_correction_without_its_second_read
+  File "<temporary> Data Platform/market/test_proposal.py", line 37, in test_a_first_signal_after_a_correction_without_its_second_read
     self.assertEqual([G.AFTER in self.now("warnings")[k] for k in (0, 124)], [False, True])
 AssertionError: Lists differ: [False, False] != [False, True]
 
@@ -475,7 +484,7 @@ True
 FAIL: test_what_was_seen_between_two_corrections (test_proposal.Proposal.test_what_was_seen_between_two_corrections)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "<temporary> Data Platform/market/test_proposal.py", line 65, in test_what_was_seen_between_two_corrections
+  File "<temporary> Data Platform/market/test_proposal.py", line 68, in test_what_was_seen_between_two_corrections
     self.assertEqual([p == self.picture(t) for t, p in seen], [True] * 5)
 AssertionError: Lists differ: [True, False, False, False, True] != [True, True, True, True, True]
 
@@ -487,6 +496,6 @@ True
 + [True, True, True, True, True]
 
 ----------------------------------------------------------------------
-Ran 2 tests in 0.146s
+Ran 2 tests in 0.132s
 
 FAILED (failures=2)

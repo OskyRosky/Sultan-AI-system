@@ -61,7 +61,7 @@ class Judge(unittest.TestCase):
         self.runs, self.work, self.candles, self.live, n = [], [], {}, [], 0
         before = start - 3 * MIN - timedelta(days=3)
         for t in [start - 3 * MIN, *V.slots(start, self.now)]:
-            self.runs.append(dict(run_id=n + 1, job="update", for_run=None, started=t, finished=t + 2 * MIN, status="ok", boot=start - timedelta(days=3)))
+            self.runs.append(dict(run_id=n + 1, job="update", for_run=None, started=t, finished=t + 2 * MIN, status="ok", boot=start - (4 * MIN if t < start else timedelta(days=3))))       # the first one, in the start of the session
             self.runs.append(dict(run_id=n + 2, job="signals", for_run=n + 1, started=t + 2 * MIN, finished=t + 3 * MIN, status="ok"))
             for pair, tf in V.SERIES:
                 a, b = (max((c for c in V.closes(tf, u - timedelta(days=2), u)), default=None) - V.LENGTH[tf] for u in (before, t))
@@ -524,8 +524,12 @@ class Hours(unittest.TestCase):
             self.failed("of the night, was not ready", **self.night(boot, others))
         self.failed("of the night, was not ready", **self.night(datetime(2026, 12, 31, 9, 3, 1, tzinfo=V.HERE), (at(9, 2),)))
         self.failed("of the night, was not ready", **(self.night(datetime(2026, 12, 31, 9, 3, 1, tzinfo=V.HERE), (at(9, 3),), took=8 * MIN + SECOND)))      # Codex's: the list says 9:03 and the run 9:03:01
-        for boot, others in ((at(9, 3), ()), (at(9, 20), (at(9, 4),)), (at(21, 0, 30), ())):         # exactly 30 minutes; and on or asleep since the day before
+        for boot, others in ((at(9, 3), ()), (at(9, 20), (at(9, 4),))):         # exactly 30 minutes
             self.assertEqual(self.verdict(**self.night(boot, others))[:2], ("PASSED", []), (boot, others))
+
+    def test_on_since_the_day_before(self):
+        """On or asleep: the night can be in time, and 7:10 has to have its word all the same."""
+        self.assertEqual(self.verdict(**self.night(datetime(2026, 12, 30, 21, 0, tzinfo=V.HERE)))[1], ["nothing says what happened at 12-31 07:10 Costa Rica: the Mac was on, or nothing says that it was off, and its log has no start"])
 
     def test_without_evidence_of_the_boot_nothing_is_supposed(self):
         early = datetime(2026, 12, 31, 9, 24, tzinfo=V.HERE)
@@ -618,6 +622,9 @@ class Hours(unittest.TestCase):
         self.start = datetime(2026, 12, 30, 10, 48, tzinfo=V.HERE)
         runs = [r | (dict(boot=r["started"] - 30 * MIN) if r["job"] == "update" and r["started"].day == 30 and r["started"].hour == 10 else {}) for r in self.runs]
         self.assertEqual(self.verdict(runs=runs)[:2], ("PASSED", []))      # the Mac had just been switched on again
+        self.build(skip=((30, 9, 30), (30, 10, 10)), more=((30, 10, 45),))
+        self.start = datetime(2026, 12, 30, 10, 48, tzinfo=V.HERE)
+        self.assertIn("is late", " ".join(self.verdict()[1]))               # Codex's: the first one of the day, with the Mac on since the day before
 
     def test_the_start_of_the_log_has_the_same_limit(self):
         """Codex's: the database says 14:40:00 and the log 14:40:01."""
@@ -643,6 +650,9 @@ class Hours(unittest.TestCase):
         self.assertEqual(self.verdict(**off)[:2], ("PASSED", []))           # off at night: nothing was going to start
         self.failed("nothing says what happened at 12-31 07:10", **(off | dict(offs=[day(31, 20, 30)])))
         self.failed("nothing says what happened at 12-31 07:10", **(off | dict(boots=[long_ago, day(31, 5, 0), *usual])))
+        for minute, silent in ((10, []), (40, []), (41, [day(31, 7, 10)])):       # Codex's: one of 8:40 says nothing of the one of 7:10
+            log = [dict(started=day(31, 7, minute)), dict(started=day(32, 7, 10))]
+            self.assertEqual(V.without_a_word(self.start, self.start + V.WINDOW, V.TIMES, [long_ago], [], log), silent)
         self.build(more=((31, 7, 10), (32, 7, 10)))
         self.assertEqual(V.without_a_word(self.start, self.start + V.WINDOW, V.TIMES, [long_ago], [], attempts_of(self.runs)), [])
 
@@ -651,13 +661,29 @@ class Hours(unittest.TestCase):
         self.failed("nothing says when the Mac was switched on", **self.night(first + SECOND))
         self.assertEqual(self.verdict(**self.night(first))[:2], ("PASSED", []))
 
+    def test_a_boot_after_an_earlier_start_does_not_begin_the_day_again(self):
+        """Codex's: on since the day before, a start of the log at 6:00:01 whose run says 5:59:55, and switched on again at 7:10."""
+        day = datetime(2026, 12, 31, tzinfo=V.HERE)
+        first, boot = dict(job="update", started=day + timedelta(hours=7, minutes=12), boot=day + timedelta(hours=7, minutes=10)), day + timedelta(hours=7, minutes=10)
+        log = [dict(started=day + timedelta(hours=6, seconds=1))]
+        args = day + timedelta(hours=9), [first], [day - timedelta(hours=12), boot]
+        self.assertEqual((V.switched_on(*args, log), V.switched_on(*args, [])), ((day + timedelta(hours=6, seconds=1), None), (boot, None)))
+
+    def test_a_correction_is_of_the_window_or_not(self):
+        """Codex's: one after the end gives the same window without its second read and with it."""
+        first, second = self.start + MIN, self.start + timedelta(hours=5)
+        k = ("BTCUSDT", "4h", self.start)
+        for (confirmed, before, later), wanted in {(first, False, False): (first, {}), (None, False, False): (None, {}), (None, False, True): (first, {}), (second, False, True): (first, {}),
+                                                   (None, True, False): (None, {}), (second, True, False): (first, {k: second}), (second, True, True): (None, {}), (None, True, True): (None, {})}.items():
+            self.assertEqual(S.as_it_was([(*k, confirmed, first, before, later)]), ({k: wanted[0]}, wanted[1]), (confirmed, before, later))
+
     def test_a_candle_corrected_after_its_second_read(self):
         """Codex's: what was final at first is not what is there now. The new values need their own second read, in a sound run that treats them."""
         key = next(k for k, v in self.candles.items() if v.day == 30 and v > self.start)
         inside, end = next(r for r in self.runs if r["job"] == "update" and r["started"].day == 31), self.start + V.WINDOW
         self.assertEqual(self.verdict(again={key: inside["started"] + MIN})[:2], ("PASSED", []))
         self.failed("was corrected, and no sound run confirmed its new values", again={key: inside["started"] - MIN})
-        self.assertEqual(self.verdict(again={key: end + V.MARGIN + SECOND})[:2], ("PASSED", []))      # corrected when the window was over
+        self.failed("was corrected, and no sound run confirmed its new values", again={key: end + V.MARGIN + SECOND})
 
     def test_launchd_and_the_log_count_the_same_starts(self):
         """Codex's: a start that dies without a word, or a schedule put and taken away in the middle, that begins the count again."""
@@ -743,31 +769,45 @@ class Evidence(unittest.TestCase):
         now = datetime(2027, 1, 1, 10, 30, tzinfo=V.HERE)
         text = "reboot time                                Fri Jan  1 09:01\nshutdown time                              Thu Dec 31 21:19\nreboot time                                Thu Dec 31 08:18\n"
         self.assertEqual(S.boots(text, now), [datetime(2027, 1, 1, 9, 1, tzinfo=V.HERE), datetime(2026, 12, 31, 8, 18, tzinfo=V.HERE)])
-        plist = self.folder / "job.plist"
+        plist, p = self.folder / "job.plist", install_job.plist()
+        job = "x = {\n\tprogram = /usr/bin/caffeinate\n\targuments = {\n" + "".join(f"\t\t{x}\n" for x in p["ProgramArguments"]) + f"\t}}\n\n\tworking directory = {p['WorkingDirectory']}\n\tstdout path = {p['StandardOutPath']}\n" \
+              f"\tstderr path = {p['StandardErrorPath']}\n\truns = 3\n\tdescriptor = {{ \"Hour\" => 7 \"Minute\" => 10 }}\n}}\n"
+        self.assertTrue(S.same_job(job, p))
+        for a, b in (("program = /usr/bin/caffeinate", "program = /bin/sh"), ("\t\t-i\n", ""), ("update_market.py", "other.py"), ("working directory = ", "working directory = /x"), ("stdout path = ", "stdout path = /x"), ("stderr path = ", "stderr path = /x"), (job, "")):
+            self.assertFalse(S.same_job(job.replace(a, b), p), a)          # Codex's: the file is right, and launchd has another job loaded
         with mock.patch.object(S, "PLIST", plist):
             self.assertIsNone(S.installed())
             for change, times, alike in (({}, list(V.TIMES), True), (dict(StartCalendarInterval=[dict(Hour=7, Minute=10), dict(Hour=9, Minute=30, Weekday=1)]), [(7, 10), (-1, -1)], True), (dict(StartCalendarInterval=dict(Hour=7, Minute=10)), [(7, 10)], True),
                                          (dict(StartInterval=600), list(V.TIMES), False), (dict(RunAtLoad=False), list(V.TIMES), False), (dict(ProgramArguments=["/usr/bin/caffeinate", "-i", "python", "other.py"]), list(V.TIMES), False),
                                          (dict(ProgramArguments=["/usr/bin/caffeinate", "-i", "another python", str(install_job.HERE / "update_market.py")]), list(V.TIMES), False),
-                                         (dict(StartCalendarInterval=[dict(Hour=7, Minute=10.9)]), [(-1, -1)], True), (dict(StartCalendarInterval=[dict(Hour=True, Minute=10)]), [(-1, -1)], True)):
+                                         (dict(StartCalendarInterval=[dict(Hour=7, Minute=10.9)]), [(-1, -1)], True), (dict(StartCalendarInterval=[dict(Hour=True, Minute=10)]), [(-1, -1)], True), (dict(StartCalendarInterval=[dict(Hour="7", Minute="10")]), [(-1, -1)], True)):
                 plist.write_bytes(plistlib.dumps(install_job.plist() | change))
-                with mock.patch.object(S.subprocess, "run", return_value=SimpleNamespace(stdout='\truns = 3\n\tdescriptor = { "Hour" => 7 "Minute" => 10 }')):
+                with mock.patch.object(S.subprocess, "run", return_value=SimpleNamespace(stdout=job)):
                     got = S.installed()
                 self.assertEqual((got["times"], got["alike"], got["runs"]), (times, alike, 3), change)
-        self.assertEqual((got["loaded"], round(got["since"].timestamp(), 3)), ([(7, 10)], round(plist.stat().st_mtime, 3)))
+        since = plist.stat().st_mtime
+        plist.write_bytes(plistlib.dumps(p))
+        for text, alike in ((job, True), (job.replace("update_market.py", "other.py"), False)):
+            with mock.patch.object(S, "PLIST", plist), mock.patch.object(S.subprocess, "run", return_value=SimpleNamespace(stdout=text)):
+                self.assertEqual(S.installed()["alike"], alike)
+        self.assertEqual((got["loaded"], round(got["since"].timestamp(), 3)), ([(7, 10)], round(since, 3)))
 
     def test_everything_reaches_the_judge(self):
         t, log = datetime(2026, 12, 31, 15, 5, tzinfo=timezone.utc), self.folder / "log"
         log.write_text(LOG)
-        answers = {"market.runs": [(7, "update", None, t, t, "ok", t - MIN)], "signal_work": [(8, "BTCUSDT", "4h", True, t, t)], "SELECT pair, timeframe, open_time, confirmed_at": [("BTCUSDT", "4h", t, t + MIN)], "market.candles": [("BTCUSDT", "4h", t, t)], "FROM market.signals ": [("BTCUSDT", "4h", "bullish", t, 8)]}
+        answers = {"market.runs": [(7, "update", None, t, t, "ok", t - MIN)], "signal_work": [(8, "BTCUSDT", "4h", True, t, t)], "market.candles c": [("BTCUSDT", "4h", t, t + MIN, t, True, False)], "FROM market.signals ": [("BTCUSDT", "4h", "bullish", t, 8)]}
         ask = lambda db, sql, *a: next(v for k, v in answers.items() if k in sql)  # noqa: E731
-        with mock.patch.object(S, "ask", ask), mock.patch.object(S, "doubts", lambda db: ["a doubt"]), mock.patch.object(S, "installed", lambda: "what launchd has"), mock.patch.object(S, "LOG", log), \
+        with mock.patch.object(S, "ask", ask), mock.patch.object(S, "doubts", lambda db: ["BTCUSDT 4h: a doubt", "ETHUSDT 4h: a doubt"]), mock.patch.object(S, "installed", lambda: "what launchd has"), mock.patch.object(S, "LOG", log), \
                 mock.patch.object(S.subprocess, "run", return_value=SimpleNamespace(stdout="shutdown time   Thu Dec 31 08:10\nreboot time   Thu Dec 31 08:18\n")):
             got = S.gather(None, t)
         self.assertEqual(got["runs"][0], dict(run_id=7, job="update", for_run=None, started=t, finished=t, status="ok", boot=t - MIN))
-        self.assertEqual((len(got["attempts"]), got["installed"], got["doubts"], len(got["live"]), len(got["candles"]), [f"{b:%m-%d %H:%M}" for b in got["boots"]]), (5, "what launchd has", ["a doubt"], 1, 1, ["12-31 08:18"]))
+        self.assertEqual((len(got["attempts"]), got["installed"], got["doubts"], len(got["live"]), len(got["candles"]), [f"{b:%m-%d %H:%M}" for b in got["boots"]]), (5, "what launchd has", ["BTCUSDT 4h: a doubt", "ETHUSDT 4h: a doubt"], 1, 1, ["12-31 08:18"]))
         self.assertEqual(([f"{b:%H:%M}" for b in got["offs"]], got["again"]), (["08:10"], {("BTCUSDT", "4h", t): t + MIN}))
         self.assertEqual(set(got) | {"now"}, set(inspect.signature(V.judge).parameters))
+        answers["market.candles c"] = [("BTCUSDT", "4h", t, None, t, False, True)]
+        with mock.patch.object(S, "ask", ask), mock.patch.object(S, "doubts", lambda db: ["BTCUSDT 4h: a doubt", "ETHUSDT 4h: a doubt"]), mock.patch.object(S, "installed", lambda: None), mock.patch.object(S.subprocess, "run", return_value=SimpleNamespace(stdout="")):
+            got = S.gather(None, t)
+        self.assertEqual((got["doubts"], got["candles"]), (["ETHUSDT 4h: a doubt"], {("BTCUSDT", "4h", t): t}))      # what is waiting now for a correction of after the end is not of the window
         with mock.patch.object(S, "ask", ask), mock.patch.object(S, "doubts", lambda db: []), mock.patch.object(S, "installed", lambda: None), mock.patch.object(S, "LOG", self.folder / "none"), \
                 mock.patch.object(S.subprocess, "run", return_value=SimpleNamespace(stdout="")):
             got = S.gather(None, t)

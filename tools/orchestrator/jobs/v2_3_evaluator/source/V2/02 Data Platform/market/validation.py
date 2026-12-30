@@ -98,7 +98,7 @@ def switched_on(morning, runs, boots, attempts=()):
     """(when the Mac was switched on that day or None, what is missing to know it).
 
     The first boot of that day, of any hour, if it was before the first run after 6:00: `boots` are all of them, and each run says its own.
-    With none that day the Mac was on or asleep, and it is counted from that run, or from an earlier start of the log after 6:00."""
+    An earlier start of the job in the log, after 6:00, counts too: the Mac was on, whatever boot came later. With none, it is counted from that run."""
     first = min((r for r in runs if r["job"] == "update" and morning - timedelta(hours=3) <= r["started"] < morning + timedelta(hours=11, minutes=30)), key=lambda r: r["started"], default=None)
     if first is None:
         return None, f"no run on the day of {morning:%m-%d}"
@@ -107,19 +107,19 @@ def switched_on(morning, runs, boots, attempts=()):
         return None, f"nothing says when the Mac was switched on, the day of {morning:%m-%d}"
     today = [b for b in (own, *boots) if midnight <= b <= first["started"]]      # the list of the system has minutes, and the run seconds: the earliest of all counts
     woke = [a["started"] for a in attempts if morning - timedelta(hours=3) <= a["started"] <= first["started"]]
-    return min(today, default=min([first["started"], *woke])), None
+    return min([first["started"], *today, *woke]), None
 
 
 def without_a_word(start, end, times, boots, offs, attempts):
-    """The exempt times when the Mac was on, or nothing says that it was off, and no start of the job is in the log until the next time."""
-    out, every = [], slots(start - timedelta(days=1), end + timedelta(days=1), times, all_of_them=True)
-    for t, following in zip(every, every[1:]):
-        if not start < t <= end or t in slots(start, end, times):
+    """The exempt times when the Mac was on, or nothing says that it was off, and no start of the job is in the log within 30 minutes.
+    A later one proves nothing of that time: it could have been made by hand, or by a session that began."""
+    out, asked = [], slots(start, end, times)
+    for t in slots(start, end, times, all_of_them=True):
+        if t in asked:
             continue
         boot = max((b for b in boots if b <= t), default=None)
-        following = min([following, *(b for b in boots if b > t)])          # a start after switching it on again is not the one of before
         off = boot is not None and any(boot <= x <= t for x in offs)
-        if not off and not any(t <= a["started"] < following for a in attempts):
+        if not off and not any(t <= a["started"] <= t + MARGIN for a in attempts):
             out.append(t)
     return out
 
@@ -272,10 +272,9 @@ def judge(start, now, runs, work, candles, live, doubts, attempts, installed, bo
             if a is None:
                 problems.append("the run that opens the window was not started by launchd, or its log does not say that it ended well")
             else:
-                day = a["started"].astimezone(HERE).date()
                 began = max(a["started"], initial[0]["started"])
                 boot = initial[0].get("boot")
-                if not (a is min((x for x in attempts if x["started"].astimezone(HERE).date() == day), key=lambda x: x["started"]) or boot is not None and timedelta(0) <= initial[0]["started"] - boot <= MARGIN
+                if not (boot is not None and timedelta(0) <= initial[0]["started"] - boot <= MARGIN
                         or any(t <= began <= t + MARGIN for t in slots(began - timedelta(days=1), began, times, all_of_them=True))):
                     problems.append("the run that opens the window is late: it is of no scheduled time and of no start of the session")
     working = [(updates[n], s) for n, s in pairs.items()]
@@ -357,7 +356,7 @@ def judge(start, now, runs, work, candles, live, doubts, attempts, installed, bo
             download = download_of[run]
             if not download["started"] <= confirmed <= (download["finished"] or now):
                 wrong.append(f"{name} was confirmed by another run than the one of its signals")
-            elif (pair, tf, t) in again and not any(u["started"] <= again[pair, tf, t] <= u["finished"] and any(w["read"] and w["run_id"] == s["run_id"] for w in ranges.get((pair, tf), [])) for u, s in working) and again[pair, tf, t] <= end + MARGIN:
+            elif (pair, tf, t) in again and not any(u["started"] <= again[pair, tf, t] <= u["finished"] and any(w["read"] and w["run_id"] == s["run_id"] for w in ranges.get((pair, tf), [])) for u, s in working):
                 missing.append(f"{name} was corrected, and no sound run confirmed its new values and treated them")
             elif run not in sound:
                 missing.append(f"{name} was treated by run {run}, which is no proof")

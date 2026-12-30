@@ -78,16 +78,27 @@ P1, P3, P4 and P6 were Verified. The files that they rest on changed for the oth
 | H6 | Python did not start there; the comparisons one by one | You have one that does, `python_for_the_auditor/python`, with NumPy and pandas of the registered versions. `evaluation_replay.py --simulation data --cells N` makes everything again from your two lists of cases, without candles and without writing. `V2_4_REPLAY_HISTORIES.csv` has the 1,699 histories, with what the product and the reference said of each one | — |
 | P2 | The fingerprint could be of other bytes than the executed ones; the reference read twice | `gate.py` loads the other files of the product itself: each one is read once, and those bytes are the ones executed and the ones with the fingerprint. One that was loaded before, or by another way, closes. For `gate.py` and `evaluate.py`, that Python loads, the code being executed is compared with the file. It is looked at in the permit and again before the result is kept. The reference is executed from the bytes that were checked | `test_what_is_executed_is_what_has_the_fingerprint`, `test_what_is_loaded_after_the_permit_counts_too`, `test_the_reference_that_is_executed_is_the_one_that_was_looked_at` |
 | P5 | Amounts rounded to a float; a short second snapshot without windows; the audit of development, only a word; any text as a date | Compared digit by digit. The end of 2026 is asked for before the list. The audit of development is its own record, of that result and that registration, and its fingerprint goes in the opening. A date is a day that exists and that has come, in the audits and in the authorizations | `test_no_window_before_the_comparison_with_market`, `test_a_short_snapshot_stops_it_without_any_case_of_2026`, `test_the_audit_of_development_is_a_record_of_that_result`, `test_each_version_and_each_date_alone` |
-| P7 | Two corrections between two follow-ups: the outcome in between was lost | Before the present one, a version is written for what was in force just before each correction, with `known_at`. A value that never had its second read was never a result: it is told as waiting. What shows its second read is that the signals were calculated with it, in `market.signal_work` | `test_two_corrections_between_two_follow_ups`, `test_a_value_without_its_second_read_was_never_a_result`, `test_the_candles_as_they_were` |
+| P7 | Two corrections between two follow-ups: the outcome in between was lost | Before the present one, a version is written for what was in force just before each correction, with `known_at`. A value that never had its second read was never a result: it is told as waiting. Its second read is the one that `candle_changes` keeps | `test_two_corrections_between_two_follow_ups`, `test_a_value_without_its_second_read_was_never_a_result`, `test_the_candles_as_they_were` |
 | P8 | A published correction told which unpublished version it replaces | `replaces` and `correction` are shown only if the former one was published some day. Both stay in `versions`, that is closed | `test_a_correction_never_tells_of_one_that_was_not_published` |
 | P9 | The 30 examples without fingerprint in the raw output | `V2_4_EXAMPLES.csv` is in the list | `V2_4_TEST_RUN.txt` |
 | P10 | The library versions were not tried alone, nor a text as a date | Each one of the three alone, with its audit and its authorization right; and five wrong dates | `test_each_version_and_each_date_alone` |
+
+## Answers to round 20
+
+H6 and P9 were Verified, and P1, P3, P4 and P6 in round 19. If something that changed broke them, say it in P10.
+
+| Id | Your finding | What was done | Test |
+| --- | --- | --- | --- |
+| H1 | You did not see the cases made from the 58 files | Nothing else can be delivered without the candles, and the candles are the outcomes. It is left for the owner: he can run it in front of you, or accept it without your verdict. Not to be judged now | — |
+| P2, P5, P10 | A list with another fingerprint, and without rows of the period, ended a run | `Snapshot.belongs`: the candles and the list have to be those of the permit before any row is chosen, in both periods and in the reproductions | `test_another_list_stops_it_also_without_any_row`, that fails without it |
+| P7 | The second read of a replaced candle was taken from the work of the signals, without its moment | The engine did not keep it. The correction proposed for the engine keeps it now, in `candle_changes.confirmed_at`, and the follow-up reads it. **So the follow-up needs that correction before being connected,** and its tests run on the engine with the patch | `test_two_corrections_between_two_follow_ups`, `test_a_value_without_its_second_read_was_never_a_result`, with a second read later than the next correction, and `test_the_candles_as_they_were` |
+| P8 | `in_force` told the unpublished predecessor | It is hidden there, and everything else reads from it. The test looks at every view of the schema | `test_a_correction_never_tells_of_one_that_was_not_published` |
 
 ## Results, all reported by Claude
 
 | What | Result |
 | --- | --- |
-| Tests without database | 67 of 67 |
+| Tests without database | 68 of 68 |
 | Tests with PostgreSQL 16 | 22 of 22 |
 | List of cases against the audited one | 8,434 of 8,434 |
 | `evaluate.py development` and `opening`, asked for real | Refused |

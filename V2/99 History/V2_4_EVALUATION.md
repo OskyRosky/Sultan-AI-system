@@ -333,7 +333,7 @@ or Rejected and must match the audit record. All are mandatory. How each one is 
 | 3 | Only complete cases are counted, each in one state, and nothing outside the window is read | [registration](V2_4_REGISTRATION_EVIDENCE.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
 | 4 | The group of each case uses only what was known at its moment | [registration](V2_4_REGISTRATION_EVIDENCE.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
 | 5 | The four comparisons are calculated as the frozen reference does | — | Open | Pending |
-| 6 | Implementation, reference, coverage, false verdicts and power are measured apart, against `T`, within the limits of E-6 | [simulation](V2_4_SIMULATION.md), [made again](V2_4_REPLAY.md), [tests](V2_4_TEST_RUN.txt) | Done | Rejected |
+| 6 | Implementation, reference, coverage, false verdicts and power are measured apart, against `T`, within the limits of E-6 | [simulation](V2_4_SIMULATION.md), [made again](V2_4_REPLAY.md), [tests](V2_4_TEST_RUN.txt) | Done | Verified |
 | 7 | Everything was registered, audited and committed before the first real outcome | — | Open | Pending |
 | 8 | 2026 stays closed until its opening, which happens once and is recorded | — | Open | Pending |
 | 9 | Four verdicts and no more, read as E-3 says | — | Open | Pending |
@@ -382,10 +382,11 @@ latest row for a criterion applies.
 | 2026-12-29 | ChatGPT | 4 | Verified | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 17, on the files not committed yet. The group of the 9,577 rows calculated apart, all equal |
 | 2026-12-29 | ChatGPT | 3, 6 | Rejected | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 17, on the files not committed yet. 3: a window that had not ended could be taken for one with a missing candle, and every close was read. 6: two of the four values of C were not checked in the product, nor its error given |
 | 2026-12-29 | ChatGPT | 3 | Verified | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 18, on the files not committed yet. Criteria 1 and 6, Not verified: it could not make the cases nor the simulation again in its environment |
+| 2026-12-29 | ChatGPT | 6 | Verified | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 20. It made the 72 cells, the 1,599 comparisons and the 100 of the lost draws again by itself: all the same |
 
 Not in the table, because it has only two verdicts: criterion 1, round 17, Not verified. It compared the 8,434 cases and the 58 fingerprints, all equal, and did not have the candles.
 
-Round 19, Codex, gpt-6.2-sol: criteria 1 and 6, Not verified again. It matched every delivered figure, and its Python did not start, so it could not make them again.
+Round 19, Codex, gpt-6.2-sol: criteria 1 and 6, Not verified again. It matched every delivered figure, and its Python did not start, so it could not make them again. Round 20: criterion 1, Not verified: it matched every case and every fingerprint that was delivered, and did not see them made from the candles.
 
 ## Owner acceptance
 

@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.48
+- Document revision: 0.49
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -356,7 +356,7 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.1 | Stages 02 + 03: data and features, 29 assets chosen by the owner | Build | Implementation | First | D1 | In progress | B6, B7 and B13: seven-day test until 2027-01-03 18:00 Costa Rica | [V2_1_DATA_AND_FEATURES.md](V2_1_DATA_AND_FEATURES.md) |
 | V2.2 | Stage 04: research on structure, zones and volume | Build | Implementation | First | V2.1, D2 | Accepted | Nothing | [V2_2_STRUCTURE_ZONES_VOLUME.md](V2_2_STRUCTURE_ZONES_VOLUME.md) |
 | V2.3 | Stage 05: bullish and bearish signal rules | Build | Implementation | First | V2.2, D3 | Returned | Codex's audit of the consolidated delivery, evaluator included; then a third window of 48 hours | [V2_3_SIGNALS.md](V2_3_SIGNALS.md) |
-| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | Returned | Codex's audit of the registration, the owner's commit and his authorization of 2017 to 2025 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
+| V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | Codex's audit of the registration, the owner's commit and his authorization of 2017 to 2025 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
 | V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | Scoped | Owner: authorization. W-1 to W-5 approved | [V2_7_WEB.md](V2_7_WEB.md) |
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.49 | 2026-12-29 | Round 20, by Codex: criterion 6 of V2.4 Verified, with the simulation made again by itself. Its findings corrected in the evaluator, in the proposal for the engine and in the code of V2.4; registration made again without outcomes. The proposal has now also what criterion 6 of V2.3 and the follow-up of V2.4 need. |
 | 0.48 | 2026-12-29 | Round 19, by Codex: no criterion changes its verdict; criterion 6 of V2.3 Rejected again, and 1 and 6 of V2.4 not verified. Four of the ten points of the registration of V2.4 Verified. Its findings corrected in the evaluator, in the proposal for the engine and in the code of V2.4; registration made again without outcomes. The auditor has now a Python that repeats the simulation. |
 | 0.47 | 2026-12-29 | Round 18, by Codex: criteria 3 and 14 of V2.3 and 3 of V2.4 Verified. Its findings corrected in the evaluator, in the tests and in the code of V2.4; registration, cases and simulation made again without outcomes. A second gap of the signal engine, on corrections in a row, goes in the same proposal, that waits for the owner. |
 | 0.46 | 2026-12-29 | Round 17, by Codex: criterion 8 of V2.3 and criterion 4 of V2.4 Verified; the others that it judged Rejected or Not verified. Its findings corrected in the evaluator, in the tests and in the code of V2.4, and the registration made again. One defect of the signal engine, a warning that could be missing, stays with its correction proposed apart: it is a change of production. |
