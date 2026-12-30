@@ -1,11 +1,17 @@
 # V2.3 — The record with each origin apart
 
-What the proposed `signals_evidence.py` writes of the record, run read-only on the owner's database on 2026-12-30, 02:01 UTC. Only from "Criteria 3 and 6" on:
+What the proposed `signals_evidence.py` writes of the record, run read-only on the owner's database on 2026-12-30, 02:40 UTC. Only from "Criteria 3 and 6" on:
 the 48 hours are not judged here. Its page and its counts were written in a temporary folder.
 
 ## Criteria 3 and 6: the record
 
-3,985 decisions in force in the record, live and historical, each against its own. Against a calculation from zero with the CSV files, in all their fields: 0 different.
+The decisions in force in the record, against a calculation from zero with the CSV files, in all their fields:
+
+| Origin | Decisions | Different | Which |
+| --- | --- | --- | --- |
+| live | 0 | 0 | — |
+| historical | 3,985 | 0 | — |
+
 Tables where editing and deleting are refused by the database: 6 of 6. Their owner could remove that protection: it guards
 against mistakes, not against him.
 
@@ -54,7 +60,8 @@ None yet. The complete path is shown in the tests on a disposable database.
 
 ## Criterion 11: the record by volume, year and asset
 
-Issued / silenced / withdrawn, and the live decisions apart from the historical ones. Monero apart. Every combination is in the counts.
+Issued / silenced / withdrawn, and the live decisions apart from the historical ones. Monero apart. Every combination is in the counts: the lines `window` are
+of the live decisions published in this window, 0, and the lines `whole record`, of everything until today.
 
 ### Live
 

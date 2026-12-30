@@ -123,7 +123,7 @@ A case is in the primary group if it meets the three conditions, tested in this 
 | --- | --- |
 | 1. The development result is audited | ChatGPT's verdict in the audit record |
 | 2. Second snapshot, when every candle that closes by 2027-01-01 00:00 UTC has its second read | Fingerprints, list and counts of the cases of 2026, **without outcomes**. Differences with the first snapshot, one by one |
-| 3. The owner opens it, in his own words | `V2_4_OPENING.md`: date, his words, and the fingerprints of code, second snapshot, list of cases and development result. He commits it |
+| 3. The owner opens it, in his own words | `V2_4_OPENING.json`: date, his words, and the fingerprints of code, second snapshot, list of cases, development result and its audit, `V2_4_DEVELOPMENT_AUDIT.json`. He commits it |
 | 4. One run | A line in the register of runs with the fingerprint of the result. It is written as it comes out |
 | 5. Audit | ChatGPT's verdict |
 
@@ -384,6 +384,8 @@ latest row for a criterion applies.
 | 2026-12-29 | ChatGPT | 3 | Verified | Codex, gpt-6.2-sol, in the place of ChatGPT. Round 18, on the files not committed yet. Criteria 1 and 6, Not verified: it could not make the cases nor the simulation again in its environment |
 
 Not in the table, because it has only two verdicts: criterion 1, round 17, Not verified. It compared the 8,434 cases and the 58 fingerprints, all equal, and did not have the candles.
+
+Round 19, Codex, gpt-6.2-sol: criteria 1 and 6, Not verified again. It matched every delivered figure, and its Python did not start, so it could not make them again.
 
 ## Owner acceptance
 

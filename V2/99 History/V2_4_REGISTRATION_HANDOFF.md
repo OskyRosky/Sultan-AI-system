@@ -68,12 +68,27 @@
 | P9 | `schema.sql` and `signals.sql` without fingerprint in the raw output | They are there | `V2_4_TEST_RUN.txt` |
 | P10 | An unfinished run closed without a reason; a reproduction of 2026 with another opening | The reason is asked for. Before any window, the fingerprints of registration, opening, code, snapshot and list, and the versions, have to be those of the first run | `test_killed_in_the_middle_it_has_to_be_closed_first`, `test_a_reproduction_goes_in_with_the_same` |
 
+## Answers to round 19
+
+P1, P3, P4 and P6 were Verified. The files that they rest on changed for the others: if something broke them, say it in P10.
+
+| Id | Your finding | What was done | Test |
+| --- | --- | --- | --- |
+| H1 | An observable run with the 58 fingerprints and the comparison of each case | [Its page](V2_4_REPLAY.md) has the 58 fingerprints, and `V2_4_REPLAY_CASES.csv` a line for each of the 8,434 cases: the fingerprint of the case made now, and whether it is in the audited list and in the registered one. `evaluation_replay.py` is what writes them. The candles stay private | — |
+| H6 | Python did not start there; the comparisons one by one | You have one that does, `python_for_the_auditor/python`, with NumPy and pandas of the registered versions. `evaluation_replay.py --simulation data --cells N` makes everything again from your two lists of cases, without candles and without writing. `V2_4_REPLAY_HISTORIES.csv` has the 1,699 histories, with what the product and the reference said of each one | — |
+| P2 | The fingerprint could be of other bytes than the executed ones; the reference read twice | `gate.py` loads the other files of the product itself: each one is read once, and those bytes are the ones executed and the ones with the fingerprint. One that was loaded before, or by another way, closes. For `gate.py` and `evaluate.py`, that Python loads, the code being executed is compared with the file. It is looked at in the permit and again before the result is kept. The reference is executed from the bytes that were checked | `test_what_is_executed_is_what_has_the_fingerprint`, `test_what_is_loaded_after_the_permit_counts_too`, `test_the_reference_that_is_executed_is_the_one_that_was_looked_at` |
+| P5 | Amounts rounded to a float; a short second snapshot without windows; the audit of development, only a word; any text as a date | Compared digit by digit. The end of 2026 is asked for before the list. The audit of development is its own record, of that result and that registration, and its fingerprint goes in the opening. A date is a day that exists and that has come, in the audits and in the authorizations | `test_no_window_before_the_comparison_with_market`, `test_a_short_snapshot_stops_it_without_any_case_of_2026`, `test_the_audit_of_development_is_a_record_of_that_result`, `test_each_version_and_each_date_alone` |
+| P7 | Two corrections between two follow-ups: the outcome in between was lost | Before the present one, a version is written for what was in force just before each correction, with `known_at`. A value that never had its second read was never a result: it is told as waiting. What shows its second read is that the signals were calculated with it, in `market.signal_work` | `test_two_corrections_between_two_follow_ups`, `test_a_value_without_its_second_read_was_never_a_result`, `test_the_candles_as_they_were` |
+| P8 | A published correction told which unpublished version it replaces | `replaces` and `correction` are shown only if the former one was published some day. Both stay in `versions`, that is closed | `test_a_correction_never_tells_of_one_that_was_not_published` |
+| P9 | The 30 examples without fingerprint in the raw output | `V2_4_EXAMPLES.csv` is in the list | `V2_4_TEST_RUN.txt` |
+| P10 | The library versions were not tried alone, nor a text as a date | Each one of the three alone, with its audit and its authorization right; and five wrong dates | `test_each_version_and_each_date_alone` |
+
 ## Results, all reported by Claude
 
 | What | Result |
 | --- | --- |
-| Tests without database | 61 of 61 |
-| Tests with PostgreSQL 16 | 18 of 18 |
+| Tests without database | 67 of 67 |
+| Tests with PostgreSQL 16 | 22 of 22 |
 | List of cases against the audited one | 8,434 of 8,434 |
 | `evaluate.py development` and `opening`, asked for real | Refused |
 | Snapshot against `market.candles` of the owner, read-only | 0 candles different in 58 series, their second read included |

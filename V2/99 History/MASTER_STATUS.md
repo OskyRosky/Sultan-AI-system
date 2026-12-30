@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.47
+- Document revision: 0.48
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.48 | 2026-12-29 | Round 19, by Codex: no criterion changes its verdict; criterion 6 of V2.3 Rejected again, and 1 and 6 of V2.4 not verified. Four of the ten points of the registration of V2.4 Verified. Its findings corrected in the evaluator, in the proposal for the engine and in the code of V2.4; registration made again without outcomes. The auditor has now a Python that repeats the simulation. |
 | 0.47 | 2026-12-29 | Round 18, by Codex: criteria 3 and 14 of V2.3 and 3 of V2.4 Verified. Its findings corrected in the evaluator, in the tests and in the code of V2.4; registration, cases and simulation made again without outcomes. A second gap of the signal engine, on corrections in a row, goes in the same proposal, that waits for the owner. |
 | 0.46 | 2026-12-29 | Round 17, by Codex: criterion 8 of V2.3 and criterion 4 of V2.4 Verified; the others that it judged Rejected or Not verified. Its findings corrected in the evaluator, in the tests and in the code of V2.4, and the registration made again. One defect of the signal engine, a warning that could be missing, stays with its correction proposed apart: it is a change of production. |
 | 0.45 | 2026-12-29 | The orchestrator is closed by the owner with its audits not passed, and Build goes on without it. V2.4 brought into `V2/06 Evaluation`, with its registration made and no real outcome; four criteria delivered. V2.3: 13 of 15 delivered, with the tests repeated on a disposable PostgreSQL. One delivery for the audit of both. |

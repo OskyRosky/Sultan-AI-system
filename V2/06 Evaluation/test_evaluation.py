@@ -305,8 +305,8 @@ class World(unittest.TestCase):
         cls.log(root, "development", mark, "I authorize the development run, once.")
         cls.git(root, "init", "-q", "-b", "main")
         commit = cls.commit(root)
-        (root / gate.AUDIT).write_text(gate.dump(dict(auditor="ChatGPT", verdict="Verified", date="2027-01-05", commit=commit, registration_sha=mark)))
-        (root / gate.AUTHORIZATION).write_text(gate.dump(dict(authorizations=[dict(period="development", by="Owner", date="2027-01-05", words="I authorize the development run, once.", registration_sha=mark, snapshot_sha=snapshot.fingerprint(reg["snapshot"]), cases_sha=reg["levels_sha"])])))
+        (root / gate.AUDIT).write_text(gate.dump(dict(auditor="ChatGPT", verdict="Verified", date="2026-12-20", commit=commit, registration_sha=mark)))
+        (root / gate.AUTHORIZATION).write_text(gate.dump(dict(authorizations=[dict(period="development", by="Owner", date="2026-12-20", words="I authorize the development run, once.", registration_sha=mark, snapshot_sha=snapshot.fingerprint(reg["snapshot"]), cases_sha=reg["levels_sha"])])))
         cls.commit(root)
 
     @classmethod
@@ -314,7 +314,7 @@ class World(unittest.TestCase):
         shutil.rmtree(cls.base)
 
     @staticmethod
-    def log(root, period, mark, words, date="2027-01-05"):
+    def log(root, period, mark, words, date="2026-12-20"):
         with open(root / gate.LOG, "a") as f:
             f.write(f'| {date} | {gate.reference(period, mark)}. "{words}" | why | Owner |\n')
 
@@ -414,7 +414,7 @@ class Lock(World):
             "audit without commit": lambda: self.edit(gate.AUDIT, commit=""), "audit of an unknown commit": lambda: self.edit(gate.AUDIT, commit="1234567"), "audit without date": lambda: self.edit(gate.AUDIT, date=""), "audit with a date that is not one": lambda: self.edit(gate.AUDIT, date="pending"), "audit of a day that does not exist": lambda: self.edit(gate.AUDIT, date="2026-02-30"),
             "audit of a day to come": lambda: self.edit(gate.AUDIT, date="2999-01-01"), "audit dated with a truth": lambda: self.edit(gate.AUDIT, date=True),
             "authorized by Claude": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(by="Claude")]), "words not in the log": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(words="I authorize everything, always.")]),
-            "words of another row": lambda: ((self.root / gate.LOG).write_text((self.root / gate.LOG).read_text() + '| 2027-01-05 | Something else. "I like the colour of the page." | why | Owner |\n'), self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(words="I like the colour of the page.")])),
+            "words of another row": lambda: ((self.root / gate.LOG).write_text((self.root / gate.LOG).read_text() + '| 2026-12-20 | Something else. "I like the colour of the page." | why | Owner |\n'), self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(words="I like the colour of the page.")])),
             "a date that is not in the log": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(date="2027-01-06")]), "a date that is not one": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(date="yesterday")]),
             "authorized without date": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(date="")]), "part of the words": lambda: self.edit(gate.AUTHORIZATION, authorizations=[auth | dict(words="authorize the development run")]),
             "the row of the log is for another registration": lambda: ((self.root / gate.LOG).write_text((self.root / gate.LOG).read_text().replace(auth["registration_sha"][:16], other[:16])), self.commit(self.root)),
@@ -441,9 +441,9 @@ class Lock(World):
         for k in good:
             self.again(versions=good | {k: "0.0"})
             self.closed("Python, NumPy or pandas are not the registered ones")
-        self.again(versions=good)
+        self.again(versions=good, note="right again")
         gate.permit(self.root, "development")
-        for date in ("pending", "2026-02-30", "2999-01-01", True, "20270105"):
+        for date in ("pending", "2026-02-30", "2999-01-01", True, "20261220"):
             self.edit(gate.AUDIT, date=date)
             self.closed("no favorable audit of ChatGPT")
 
@@ -510,12 +510,10 @@ class Lock(World):
         shutil.copytree(self.root / gate.CODE, folder)
         good = {n: (folder / n).read_text() for n in ("volume.py", "gate.py", "evaluate.py", "store.py")}
         changed = "import gate\nfrom pathlib import Path\nPath({0!r}).write_text(Path({0!r}).read_text() + 'x = 1\\n')\nimport store\nPath({0!r}).write_text(Path({0!r}).read_text()[:-6])\n".format(str(folder / "store.py"))
-        back = "\nfrom pathlib import Path as _P\n_P(__file__).write_text(_P(__file__).read_text().split('\\n# other')[0] + '\\n')\n"      # the file puts itself back while it is executed
+        back = "from pathlib import Path as _P\n_P(__file__).write_text((_P(__file__).parent / 'good.txt').read_text())\n"      # the file puts the good one in its place while it is executed
         for name, code, wanted in (("volume.py", "import volume, gate", "volume.py is running from another place"), ("volume.py", "import gate, volume", None), ("store.py", changed, None), ("gate.py", "import gate", "gate.py is not the code that is running")):
-            text = good[name]
-            if code != changed:
-                text = (back.lstrip().replace("split(", "split(") + text if name == "gate.py" else text + back) + "\n# other"
-            (folder / name).write_text(text)
+            (folder / "good.txt").write_text(good[name])
+            (folder / name).write_text(good[name] if code == changed else back + good[name])
             r = subprocess.run([sys.executable, "-B", "-c", f"{code}\nimport gate\nprint(gate.running() == {{n: gate.sha((gate.HERE / n).read_bytes()) for n in gate.PRODUCT}})"], cwd=folder, capture_output=True, text=True)
             with self.subTest(name + ": " + code[:20]):
                 if wanted:
@@ -951,13 +949,13 @@ class Opening(World):
         given = [a for a in json.loads((self.root / gate.AUTHORIZATION).read_text())["authorizations"] if a["period"] == "development"]
         (self.root / gate.AUTHORIZATION).write_text(gate.dump(dict(authorizations=given + [given[0] | dict(period="2026", words=words, snapshot_sha=snapshot.fingerprint(prints), cases_sha=gate.sha(text))])))
         (self.root / gate.OPENING).write_text(gate.dump(dict(registration_sha=mark, development_result_sha=gate.sha(self.file().read_bytes()), development_audit_sha=self.judge(), snapshot=prints, snapshot_sha=snapshot.fingerprint(prints),
-                                                             cases_sha=gate.sha(text), levels=levels, words=words, date="2027-01-05", code_sha=gate.sha(gate.dump(gate.code(self.root))))))
+                                                             cases_sha=gate.sha(text), levels=levels, words=words, date="2026-12-20", code_sha=gate.sha(gate.dump(gate.code(self.root))))))
         self.commit(self.root)
 
     def judge(self, **changes):
         """The audit of development, and its fingerprint in the opening."""
         done = gate.sha(self.file().read_bytes())
-        (self.root / gate.DEVELOPMENT_AUDIT).write_text(gate.dump(dict(auditor="ChatGPT", verdict="Verified", date="2027-01-04", registration_sha=gate.sha((self.root / gate.REGISTRATION).read_bytes()), development_result_sha=done) | changes))
+        (self.root / gate.DEVELOPMENT_AUDIT).write_text(gate.dump(dict(auditor="ChatGPT", verdict="Verified", date="2026-12-21", registration_sha=gate.sha((self.root / gate.REGISTRATION).read_bytes()), development_result_sha=done) | changes))
         return gate.sha((self.root / gate.DEVELOPMENT_AUDIT).read_bytes())
 
     def test_the_audit_of_development_is_a_record_of_that_result(self):

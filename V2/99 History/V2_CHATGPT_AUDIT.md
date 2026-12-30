@@ -1,4 +1,4 @@
-# V2 — One audit of Blocks 3 and 4, round 19
+# V2 — One audit of Blocks 3 and 4, round 20
 
 - Kept by Claude (Build), who implements. **You are the independent auditor, Codex, in the place of ChatGPT.** Oscar is the owner: he alone accepts, authorizes, commits and pushes.
 - This is the only file to open first. What was built and what was audited are written apart: "Done" is the word of Claude, and "Verified" is only yours.
@@ -6,7 +6,7 @@
 | Block | Delivered by Claude | Verified before this round | To be judged now |
 | --- | --- | --- | --- |
 | 3, signals (V2.3) | 13 of 15 | 10 of 15: 1, 2, 3, 4, 5, 8, 11, 12, 13 and 14 | S6, the proposal Q7, and the evaluator: E1, E2, E3, E5, E6, E8 and E9 |
-| 4, historical evaluation (V2.4) | 4 of 14 | 2 of 14: 3 and 4 | H1, H6, and the registration, P1 to P10 |
+| 4, historical evaluation (V2.4) | 4 of 14 | 2 of 14: 3 and 4 | H1, H6, P2, P5, P7, P8, P9 and P10 |
 
 ## Rules for you
 
@@ -14,22 +14,23 @@
 2. **Do not calculate, look up nor guess what price did after a real signal,** in any period. The candles are not in your material, on purpose. `data/v2_3_reconciliation.csv` has the candle of each signal, as you asked: judge each row by itself, and never one with the prices of a later one.
 3. If you cannot check something, answer "Not verified" and say what is missing. It is neither a pass nor a rejection.
 4. Give all the findings in one round, with file, place and how to reproduce them. Do not reject for style, nor for what no criterion asks for.
-5. PostgreSQL cannot be started in your environment. The raw output of its tests was written by `block_tests.py`, which you can read: it makes its own server, runs every test and writes what came out, with the fingerprints of the files tested. Compare them with the files that you have, and judge whether each test proves what it says.
+5. **You have a Python that runs:** `./python_for_the_auditor/python -B`, from the root of your copy, with NumPy and pandas. It is not part of the delivery. Without writing anything you can run, inside `V2/06 Evaluation`, `-m unittest test_evaluation.Outcomes test_evaluation.Groups test_evaluation.Statistics`; inside the folder of the proposed evaluator, `-m unittest test_validation.Hours`; and what H6 says. The other tests need to write files or a database.
+6. PostgreSQL cannot be started in your environment. The raw output of its tests was written by `block_tests.py`, which you can read: it makes its own server, runs every test and writes what came out, with the fingerprints of the files tested. Compare them with the files that you have, and judge whether each test proves what it says.
 
 ## 1. Block 3
 
 The text of each criterion is in [V2_3_SIGNALS.md](V2_3_SIGNALS.md), "Acceptance criteria". The engine is in `V2/02 Data Platform/market` and **has not changed since round 7;** its tests have.
 
-| Id | Criterion | What you found in round 18 | Now |
+| Id | Criterion | What you found in round 19 | Now |
 | --- | --- | --- | --- |
-| S6 | 6 | Events and verification still added both origins | `apart` and `by_origin`, in the proposed `signals_evidence.py`: every count of signals has its origin. [What it writes with the owner's database, today](V2_3_RECORD_BY_ORIGIN.md). Judge it with that file: it replaces the one of the engine when E1 to E9 pass, and until then criterion 6 is not closed |
-| Q7 | 7 and 15, the proposal | 7: right. 15: what was shown between two corrections in a row cannot be read afterwards | You were right on 15, and it is of the engine as well. The same proposal corrects both now: [what it is](V2_3_PROPOSAL_S7/README.md), `signals.patch` and `test_proposal.py`. Verified means that it corrects the two defects and breaks nothing else |
+| S6 | 6 | The comparison from zero, the doubts and the screen still added both origins | Each has its origin, and the counts say whether they are of the window or of the whole record. A test writes the whole page with both origins and looks for any sum. [What it writes with the owner's database, today](V2_3_RECORD_BY_ORIGIN.md). It replaces the one of the engine when E1 to E9 pass, and until then criterion 6 is not closed |
+| Q7 | 7 and 15, the proposal | It was not there before the first load, and a failure of it lost what was shown | The daily job puts the SQL there before it loads, tried on a database of version 2. A failure is kept in `signal_validity_missed` and recovered from the corrections themselves, tried with three in a row. [What it is](V2_3_PROPOSAL_S7/README.md), `signals.patch` and `test_proposal.py`. Verified means that it corrects the two defects and breaks nothing else |
 
 **Not to be judged now: 7, 9, 10 and 15.** 7 and 15 stay Rejected until the owner authorizes the change of the engine: it is a change of production. The rest of your finding on 15 is done: every correction case of `test_signals.py` compares all the fields with a calculation from zero, the one of the whole way from the files themselves, and what was shown before with `signals_at`, field by field. 9 and 10 need a window of 48 hours that passes.
 
 ### The evaluator for the owner's hours
 
-The proposal is in `tools/orchestrator/jobs/v2_3_evaluator/source`: [its handoff](../../tools/orchestrator/jobs/v2_3_evaluator/source/AUDIT_HANDOFF.md), with what it cannot prove, and `validation.py`, `signals_evidence.py` and `test_validation.py` in its `V2/02 Data Platform/market`. It judges the evaluator and not criterion 9. E4 and E7 were Verified in round 18; if something that changed breaks them, say it in E9.
+The proposal is in `tools/orchestrator/jobs/v2_3_evaluator/source`: [its handoff](../../tools/orchestrator/jobs/v2_3_evaluator/source/AUDIT_HANDOFF.md), with what it cannot prove, and `validation.py`, `signals_evidence.py` and `test_validation.py` in its `V2/02 Data Platform/market`. It judges the evaluator and not criterion 9. E4 and E7 were Verified in round 18, and your nine findings of round 19 are answered in that page; if something that changed breaks them, say it in E9.
 
 | Id | Criterion |
 | --- | --- |
@@ -39,16 +40,16 @@ The proposal is in `tools/orchestrator/jobs/v2_3_evaluator/source`: [its handoff
 | E5 | Only the two approved lists of `install_job.py` are accepted as the installed schedule. |
 | E6 | Windows 1 and 2 stay failed with their files. Each later window has its own page and its own counts, and one that has its verdict cannot be written over. |
 | E8 | `signals_evidence.py` only reads the database, gives `validation.judge` the data that it needs, `boot_at` included, and writes no price, hit nor miss after a signal. |
-| E9 | `V2_3_TEST_RUN.txt` shows the 65 tests of the proposal ending well, and each new condition has a test that would fail without it |
+| E9 | `V2_3_TEST_RUN.txt` shows the 73 tests of the proposal ending well, and each new condition has a test that would fail without it |
 
 ## 2. Block 4
 
-What decides is [V2_4_EVALUATION.md](V2_4_EVALUATION.md), with E-1 to E-7 and "How each criterion is judged", and [rule 1.0](V2_D2_RULE_1_0.md). The code is in `V2/06 Evaluation`. **The answer to each finding of rounds 17 and 18, with its test, is in [V2_4_REGISTRATION_HANDOFF.md](V2_4_REGISTRATION_HANDOFF.md).**
+What decides is [V2_4_EVALUATION.md](V2_4_EVALUATION.md), with E-1 to E-7 and "How each criterion is judged", and [rule 1.0](V2_D2_RULE_1_0.md). The code is in `V2/06 Evaluation`. **The answer to each finding of rounds 17, 18 and 19, with its test, is in [V2_4_REGISTRATION_HANDOFF.md](V2_4_REGISTRATION_HANDOFF.md).**
 
 | Id | Criterion of the scope | Evidence |
 | --- | --- | --- |
-| H1 | 1 | [The cases made again today](V2_4_REPLAY.md) from the 58 files by `diagnostic_v2_4_cases.py`, that you audited and ran in round 13: the same list, byte by byte. [Registration](V2_4_REGISTRATION_EVIDENCE.md); `v2_4_cases.csv`, `v2_4_levels.csv` and `v2_4_states.csv` in `data/`; [the openings](V2_4_PRESENCE.csv). The candles are not handed over: they are the outcomes. If that is not enough for you, answer Not verified, and say what else would be, that is not the candles |
-| H6 | 6 | [Simulation](V2_4_SIMULATION.md), its `.json`, `V2_4_SIMULATION_CHECKS.json`, and [the 72 cells made again](V2_4_REPLAY.md); `synthetic.py`, `volume.py` |
+| H1 | 1 | [The cases made again today](V2_4_REPLAY.md) from the 58 files by `diagnostic_v2_4_cases.py`, that you audited and ran in round 13: the same list, byte by byte. [Registration](V2_4_REGISTRATION_EVIDENCE.md); `v2_4_cases.csv`, `v2_4_levels.csv` and `v2_4_states.csv` in `data/`; [the openings](V2_4_PRESENCE.csv). `V2_4_REPLAY_CASES.csv`, case by case. The candles are not handed over: they are the outcomes. If that is not enough for you, answer Not verified, and say what else would be, that is not the candles |
+| H6 | 6 | [Simulation](V2_4_SIMULATION.md), its `.json`, `V2_4_SIMULATION_CHECKS.json`, and [the 72 cells made again](V2_4_REPLAY.md); `V2_4_REPLAY_HISTORIES.csv`, history by history; `synthetic.py`, `volume.py`. **Make it again yourself:** `./python_for_the_auditor/python -B "V2/99 History/evaluation_replay.py" --simulation data --cells 6`, about four minutes; each cell more, 25 seconds |
 
 The other criteria are **open and not to be judged**: they need the real run, the owner's commit, the opening of 2026 or 48 hours of the daily job ([why each one](V2_4_PLAN.md), part 6). Their code is judged here, before anything real is calculated:
 
@@ -62,7 +63,7 @@ The other criteria are **open and not to be judged**: they need the real run, th
 | P6 | outcomes.py and second.py follow section 3 of the rule, and share no code |
 | P7 | followup.py follows E-5: window from the close of the candle, issuance apart, open before excluded |
 | P8 | results.sql shows nothing that is not published, and a reading needs both of its versions published |
-| P9 | `V2_4_TEST_RUN.txt` shows its 79 tests ending well, over files with the fingerprints of the ones delivered, and `V2_4_REGISTRATION.json` has the fingerprints of the product as it is |
+| P9 | `V2_4_TEST_RUN.txt` shows its 89 tests ending well, over files with the fingerprints of the ones delivered, and `V2_4_REGISTRATION.json` has the fingerprints of the product as it is |
 | P10 | The controls C-1 and C-2 of `V2_4_PLAN.md`, part 3, are in the code, and each one has a test that fails without it |
 
 - [Contract of the database, as built](V2_4_DATABASE_CONTRACT.md); [design for the web](V2_4_WEB_CONTRACT.md).

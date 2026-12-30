@@ -69,14 +69,14 @@ class Proposal(Base):
         """Codex's: the record of the validity fails in three loads, and what was shown after each one is known in the end."""
         self.data(reaction(0), reaction(124))
         self.update()
-        self.sql("ALTER TABLE market.signal_validity RENAME TO away")
+        self.sql("ALTER TABLE market.signal_validity ADD CONSTRAINT broken CHECK (run_id < 0) NOT VALID")
         seen = []
         for candles, tf in (([MONDAY + 20 * H, MONDAY + 24 * H], "4h"), ([MONDAY - 9 * 24 * H], "1d"), ([MONDAY - 8 * H], "4h")):
             self.assertEqual(self.correct(*candles, tf=tf), len(candles))
             seen.append((self.moment(), self.picture()))
         self.assertEqual(self.sql("SELECT count(*), count(recovered_at), count(DISTINCT run_id) FROM market.signal_validity_missed"), [(3, 0, 3)])
         self.assertEqual(self.sql("SELECT count(*) FROM market.candle_changes")[0][0], 4)
-        self.sql("ALTER TABLE market.away RENAME TO signal_validity")
+        self.sql("ALTER TABLE market.signal_validity DROP CONSTRAINT broken")
         self.sql("UPDATE market.candles SET confirmed_at = clock_timestamp() WHERE confirmed_at IS NULL")
         self.data(reaction(0), reaction(124))
         self.update()

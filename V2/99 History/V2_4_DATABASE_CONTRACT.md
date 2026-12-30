@@ -17,7 +17,7 @@ One schema, `evaluation`, apart from `market`. No foreign key joins them, and no
 | `shares` | Each cell: `kind` (all, group, year, band, asset, similar), total, open, excluded, complete, months, dates, hit, miss, unresolved. `detail`: share and interval of each | version, kind, value, timeframe, side, volume, band | `store.load` |
 | `sensitivity` | Each check that was fixed: estimate and interval, **without a column for a verdict** | version, check, timeframe, side | `store.load` |
 | `limits` | Each limit to be read with the results | version, n | `store.load` |
-| `followup` | Each change of what is known of a new signal, from 2027-01-01, with its moment, rule, reason, whether it is `withdrawn` now, its `marks` (each withdrawal, revision and reinstatement, with its moment and whether it was before or after the decision, and each correction of a candle of its window, also if it changes nothing), the `change` that wrote the row, and `run`, the last one of `market.runs` when it was written. The last row is in force | `n` | `followup.update` |
+| `followup` | Each change of what is known of a new signal, from 2027-01-01, with its moment, `known_at` (what it tells: now, or just before a correction that came between two follow-ups), rule, reason, whether it is `withdrawn` now, its `marks` (each withdrawal, revision and reinstatement, with its moment and whether it was before or after the decision, and each correction of a candle of its window, also if it changes nothing), the `change` that wrote the row, and `run`, the last one of `market.runs` when it was written. The last row is in force | `n` | `followup.update` |
 
 Moments are `timestamptz`; the program works in UTC. Estimates are points with all their decimals.
 
