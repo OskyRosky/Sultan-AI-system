@@ -1,0 +1,224 @@
+{
+ "version": "994c542bf0396f6d",
+ "verdicts": [
+  {
+   "criterion": "I1",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:418–435 and 485–494 derive a fixed zone and check its canonical path. At 540–554, a separate branch accepts any job beneath pilot/ or synthetic/, including arbitrary descendants outside the zone. The audit was read-only. I ran neither the orchestrator nor its tests.",
+   "correction": "Apply the fixed-zone rule to every project job. If the bundled fixtures retain an exception, restrict it to the two exact fixture jobs and their verified material."
+  },
+  {
+   "criterion": "I2",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:485–526 refuses the zone itself, _local, the project root, and the project's V1, V2, V3 and data paths. The normal workspace branch checks a connection for the exact canonical folder. The broad pilot/ and synthetic/ branch at 540–575 lets independent job folders bypass that requirement.",
+   "correction": "Require a separate owner connection for every project workspace and restrict the bundled fixture exception to the exact fixtures."
+  },
+  {
+   "criterion": "I3",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:426–434 checks Git's return codes and queries the index for _local. It establishes ignore status using only two hard-coded paths. Ignore rules can cover both probes while leaving a real workspace visible to Git. The bundled-job branch skips zone() altogether.",
+   "correction": "Verify that the actual zone is ignored as a directory and that none of its entries are tracked. Apply the Git guard to every in-repository start."
+  },
+  {
+   "criterion": "I4",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:471–494 rejects the enumerated names, symlinks, hard links, special files and six key patterns. A normal configuration file containing a package-registry token or database password can pass. The scan also precedes reopening the files for hashing and copying.",
+   "correction": "Define and enforce a fail-closed input policy for credentials, including common configuration formats. Validate file types and identities on the same file handles used to build the authorized snapshot."
+  },
+  {
+   "criterion": "I5",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:424 and 475 look for .git markers. A bare Git repository under source/ has no .git marker. The bundled branch at 545–548 also misses repositories in intermediate ancestors above the job folder.",
+   "correction": "Reject bare repositories and inspect every relevant ancestor and descendant for a repository boundary on all job paths."
+  },
+  {
+   "criterion": "I6",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:298–310 gives Claude a default-allow read policy with selected denied roots. At 370–375, the check interpreter starts outside the sandbox to discover its paths. At 712–735 and 758–763, Codex and check work directories use the inherited temporary directory without checking repository ancestry. The canaries in tests/test_real.py:17–71 do not cover these cases.",
+   "correction": "Use default-deny reads with narrowly scoped runtime and sign-in exceptions. Keep interpreter startup within confinement and validate that every working directory is outside all repositories."
+  },
+  {
+   "criterion": "I7",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:438–451 hashes HEAD, porcelain status and the combined diff against HEAD. A change to staged content can leave all three outputs unchanged. At 861–863, resume replaces the repository baseline before comparing it to the saved one.",
+   "correction": "Capture symbolic HEAD and staged and unstaged state separately. Compare the saved baseline before resuming and retain it until the owner acknowledges a change."
+  },
+  {
+   "criterion": "G1",
+   "verdict": "Rejected",
+   "evidence": "I independently checked all 22 pilot journal lines and all 25 synthetic journal lines, both heads, all 23 evidence digests and all four version fingerprints. The pilot's owner acceptance matches its delivery. In orchestrator.py:459–464, 567–575 and 843–849, workspace authorization comes from the verified register, but the bundled branch converts free-form job metadata into an owner journal line. At 137–147 and 915–927, acceptance also consults the legacy state.json fallback.",
+   "correction": "Require an independently recorded owner authorization for every job. Keep legacy pilot verification tied to the recorded delivery and acceptance, and derive eligibility for new acceptance from verified journal events."
+  },
+  {
+   "criterion": "G2",
+   "verdict": "Rejected",
+   "evidence": "Both supplied runs contain exactly the journaled evidence files and version folders, and the synthetic state.json agrees with its journal. In orchestrator.py:183–193, 214–227 and 646–654, a RUNNING journal suppresses detection of additions with the next sequence prefix, and later writes can delete them. At 809–813, an audit-first stage can launch its check before verifying the evidence.",
+   "correction": "Publish versions and evidence transactionally, with interrupted writes kept outside the verified directories. Check the complete evidence set and entry types before any work and before delivery."
+  },
+  {
+   "criterion": "G3",
+   "verdict": "Verified",
+   "evidence": "orchestrator.py:719–748 records a check as successful only after exit code 0. At 773–788, all Verified verdicts still require checks_ok to be true. At 817–823, a failure when repeating a prior stage's checks blocks delivery. All four saved pilot and synthetic check records show exit code 0. The last stage's result is reused at delivery, which is a separate gap against the protocol's repeat requirement.",
+   "correction": ""
+  },
+  {
+   "criterion": "G4",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:520–537 and 555–601 seal the job files, but compute the interpreter digest separately at load. At 370–375 and 709–735, unvalidated interpreter stdout extends the filesystem read allowlist. The resolved destination for the git read grant is also absent from the owner seal.",
+   "correction": "Bind the resolved interpreter and approved read roots to the owner authorization and compare them before every use, including startup probes. Derive permitted paths without trusting process stdout."
+  },
+  {
+   "criterion": "G5",
+   "verdict": "Rejected",
+   "evidence": "The synthetic Claude startup record shows apiKeySource none and empty MCP and plugin lists for that session. orchestrator.py:50 and 236–254 still forward HTTPS_PROXY verbatim, including any credentials in its value. At 325–345, overage is inspected only after Claude exits and a missing API-key source is accepted. At 1001–1036, check --live reaches the models without the credits-off confirmation required by run.",
+   "correction": "Pass a clean environment with explicit nonsecret values. Require positive sign-in evidence, enforce Claude's no-overage setting before a model call, and apply the same billing checks to live probes."
+  },
+  {
+   "criterion": "G6",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:699–701, 781–788 and 934–941 allow owner answers to restart implementation at the same correction count. At 248–272 and 870–875, child cleanup depends on parent cleanup executing. The hard-kill test at tests/test_orchestrator.py:228–239 kills the remaining agent separately. Journal, head and state are also published in separate operations at 149–178.",
+   "correction": "Count correction attempts durably before launch, including those that ask a question. Use parent-death supervision and transactional checkpoints so a lost parent leaves a resumable run with no agent alive."
+  },
+  {
+   "criterion": "G7",
+   "verdict": "Verified",
+   "evidence": "I traced all four owner commands through orchestrator.py:505–527, 908–943 and 1044–1049. The owner commands require terminal input. Agent results have no dispatch to those commands, and child stdin is a regular temporary file at 248–254. The orchestrator's Git calls query the project, and the delivery path records a version without committing, pushing, installing or deploying. The separate defect that job metadata can be recorded as an owner authorization is covered by G1.",
+   "correction": ""
+  },
+  {
+   "criterion": "G8",
+   "verdict": "Rejected",
+   "evidence": "I read both queued jobs in full. Both request the project Python and a sibling check.py. The registration job also requests the git read grant. Both would use the unsealed interpreter and out-of-sandbox discovery paths. The supplied snapshot contains the two job definitions, but lacks their source trees and check.py files, so their actual material and checks could not be verified.",
+   "correction": "Resolve the blocking findings and verify each complete workspace, including its exact check script, material, interpreter and read grants, before authorizing either job."
+  }
+ ],
+ "needs_owner": "",
+ "findings": [
+  {
+   "title": "The interpreter starts outside the check sandbox",
+   "place": "orchestrator.py:370–375, 709–735",
+   "how_to_reproduce": "Trace startup of a project-Python job whose existing site initialization reads a benign file outside the workspace. The discovery call starts Python with normal site initialization before wrapping the check command.",
+   "correction": "Confine the interpreter from its first invocation and use verified runtime paths.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Interpreter identity and read grants are outside the authorization seal",
+   "place": "orchestrator.py:43–44, 520–537, 567–600, 709–735",
+   "how_to_reproduce": "Consider an ordinary project Python upgrade after authorization and before the first start. The workspace seal still matches, and load_job takes a fresh interpreter hash. Also trace any extra line printed during Python startup. It is treated as another filesystem read grant without validation.",
+   "correction": "Seal resolved interpreter identity and canonical read grants, compare them before each invocation and accept only validated paths.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Claude's filesystem policy leaves user-owned paths readable",
+   "place": "orchestrator.py:298–310, 978–994",
+   "how_to_reproduce": "Compare a benign user-owned fixture under /opt/homebrew with the profile's denied roots. The fixture is outside the copy and outside every listed deny root. The startup probe exercises a fixture under a denied temporary directory.",
+   "correction": "Use a default-deny read profile with explicit runtime and authentication exceptions and cover owner-writable locations outside /Users in the isolation tests.",
+   "severity": "blocks"
+  },
+  {
+   "title": "The bundled-job exception accepts arbitrary jobs and self-declared authorization",
+   "place": "orchestrator.py:540–575, 843–849",
+   "how_to_reproduce": "Trace an ordinary job folder below pilot/ with a valid source, check and nonempty authorized fields. It is treated as bundled, skips the zone, connection and registry guards, and its metadata is written as an owner authorization.",
+   "correction": "Pin the exact bundled fixtures and verify their authorization independently. Require the normal workspace controls for all other jobs.",
+   "severity": "blocks"
+  },
+  {
+   "title": "The Git ignore probes can pass for a visible workspace",
+   "place": "orchestrator.py:429–435",
+   "how_to_reproduce": "Consider ignore rules that cover only _local/workspaces/any/ and _local/orchestrator/runs/any, with an empty _local index and a separate visible workspace. Both probes pass while the real workspace is unignored.",
+   "correction": "Require a directory exclusion for the actual workspace zone and verify the complete tracked-path restriction on every in-repository start.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Credential scanning misses ordinary credentials",
+   "place": "orchestrator.py:52, 471–482",
+   "how_to_reproduce": "Trace cleaning a source tree containing an .npmrc with a dummy registry token or a settings file with a dummy database password. Neither the names nor the contents match a refusal rule.",
+   "correction": "Use positive input selection and reject credential-bearing configuration formats and values before copying material to agents.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Claude can begin paid usage before enforcement",
+   "place": "orchestrator.py:325–345, 832–835, 1001–1036",
+   "how_to_reproduce": "Trace a signed-in account with overage enabled through check --live. It calls the model without a credits-off confirmation. The code can only inspect isUsingOverage after the session returns.",
+   "correction": "Require a verified no-overage control before any Claude model request and apply it to live probes.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Proxy credentials reach child processes",
+   "place": "orchestrator.py:50, 236–254",
+   "how_to_reproduce": "Trace an HTTPS_PROXY value containing benign placeholder user information. The full value is passed unchanged to agent subprocesses.",
+   "correction": "Remove inherited proxy credentials from agent environments and validate any approved proxy setting.",
+   "severity": "important"
+  },
+  {
+   "title": "Repository snapshots miss staged changes and can be reset on resume",
+   "place": "orchestrator.py:438–451, 852–863",
+   "how_to_reproduce": "Compare a tracked file with distinct HEAD, index and worktree content before and after changing only the index to a fourth distinct value. Status remains MM and the combined HEAD diff is unchanged. Separately, trace a normal resume after an interruption during which the project changed.",
+   "correction": "Capture index and worktree state independently, include symbolic HEAD, and compare the prior baseline before replacing it.",
+   "severity": "important"
+  },
+  {
+   "title": "Bare and intermediate repositories are missed",
+   "place": "orchestrator.py:424, 471–494, 540–548",
+   "how_to_reproduce": "Trace a workspace with a bare repository beneath source/, then a bundled descendant job with a .git directory above its job folder but below pilot/. Neither repository marker is checked by the relevant branch.",
+   "correction": "Check for bare repositories and inspect all relevant ancestors of every accepted job.",
+   "severity": "important"
+  },
+  {
+   "title": "Filesystem checks and snapshot copying use separate opens",
+   "place": "orchestrator.py:471–482, 555–557, 843–847",
+   "how_to_reproduce": "Consider a regular source file replaced with a same-content hard link between clean() and manifest(). The later byte comparisons succeed and the hard-link rejection has already run.",
+   "correction": "Validate and snapshot the object actually opened, with file type, link count and identity checks.",
+   "severity": "important"
+  },
+  {
+   "title": "Inherited temporary paths can put audit and check copies inside the project",
+   "place": "orchestrator.py:385–390, 709–735, 758–763",
+   "how_to_reproduce": "Trace an environment whose temporary directory is an existing project folder. TemporaryDirectory uses that location and the resulting copy is granted to the subprocess without an ancestry check.",
+   "correction": "Use a verified temporary root outside all repositories and check each resolved working directory before launch.",
+   "severity": "important"
+  },
+  {
+   "title": "Unexpected evidence and versions can be ignored or removed",
+   "place": "orchestrator.py:183–193, 214–227, 646–654, 809–813",
+   "how_to_reproduce": "During a RUNNING state, consider an added evidence file or version folder with the next expected numeric prefix. Verification ignores it, and the next writer may delete it. Separately, an audit-first stage launches its initial check before the evidence comparison.",
+   "correction": "Separate unpublished artifacts from evidence and versions. Reject every unexpected published entry and verify before any check or agent call.",
+   "severity": "important"
+  },
+  {
+   "title": "Evidence verification misses changes to entry types and empty directories",
+   "place": "orchestrator.py:89–102, 214–227",
+   "how_to_reproduce": "Compare a journaled evidence file with a same-content symlink and add an empty directory to a journaled version. The evidence digest and the version manifest both remain unchanged.",
+   "correction": "Require plain regular evidence files and real version directories. Include relevant directory entries in the version manifest.",
+   "severity": "important"
+  },
+  {
+   "title": "Legacy acceptance can rely on edited state",
+   "place": "orchestrator.py:137–147, 209–231, 915–927",
+   "how_to_reproduce": "For a legacy delivered journal with no state events, trace acceptance after replacing the version in state.json. The evidence verifier skips the state comparison and the command records acceptance using the edited version.",
+   "correction": "Use the verified delivery event to determine both acceptance eligibility and the accepted version.",
+   "severity": "important"
+  },
+  {
+   "title": "Owner questions can exceed the correction limit",
+   "place": "orchestrator.py:699–701, 781–788, 934–941",
+   "how_to_reproduce": "Trace a stage at correction three whose audit asks a question. The question is handled before the limit check. An owner answer schedules implementation again at correction three. The same sequence can repeat.",
+   "correction": "Reserve each correction durably before launching it and enforce the same limit after an owner answer.",
+   "severity": "important"
+  },
+  {
+   "title": "An abrupt interruption can leave an agent alive or a run unresumable",
+   "place": "orchestrator.py:149–178, 248–272, 852–875; tests/test_orchestrator.py:228–239",
+   "how_to_reproduce": "Trace termination of the parent while an agent runs in its separate session. Its cleanup cannot execute, which is why the hard-kill test needs separate cleanup. An interruption after journal append and before head replacement leaves a valid prefix with a mismatched head that blocks resume.",
+   "correction": "Supervise child lifetime independently of the parent and make each checkpoint recoverable across all publication boundaries.",
+   "severity": "important"
+  },
+  {
+   "title": "The last stage's checks are not repeated at delivery",
+   "place": "orchestrator.py:817–826; PROTOCOL.md:17–18",
+   "how_to_reproduce": "Trace delivery for either single-stage queued job. The loop over stages excluding the last is empty, so the pre-audit result is the only check result considered at delivery.",
+   "correction": "Repeat the mandatory checks for every stage on the final version before recording delivery.",
+   "severity": "minor"
+  }
+ ]
+}

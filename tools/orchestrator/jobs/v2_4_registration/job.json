@@ -1,0 +1,69 @@
+{
+ "name": "v2-4-registration-audit",
+ "source": "source",
+ "python": "project",
+ "reads": [
+  "git"
+ ],
+ "corrections": 3,
+ "stages": [
+  {
+   "id": "registration",
+   "title": "Audit of the registration of V2.4 before any real outcome",
+   "start": "audit",
+   "task": "The handoff is `V2/99 History/V2_4_REGISTRATION_HANDOFF.md`. What decides is `V2/99 History/V2_4_EVALUATION.md`, with E-1 to E-7, and rule 1.0. Audit the implementation in `V2/06 Evaluation` against the criteria, and correct only what the audit rejects. The material has no candles, on purpose. `reference/` has the tables of the signal engine, to read `test_database.py`: those 12 tests need PostgreSQL and are not run here, so what only they show is a claim. The approved rule, E-1 to E-7 and `V2_4_REGISTRATION.json`, a draft that is made again later, do not change. The functions whose fingerprint `synthetic.method` takes do not change either: the simulation of E-6 would have to be repeated. If a correction needs that, ask in `needs_owner`. The orchestrator runs the checks, not the implementer: their raw output is evidence. They run in the Python of the project, which has NumPy, pandas and psycopg2; the auditor's own may not. No database is available and none may be asked for. Never calculate, look up nor guess what price did after a real signal. An agreement here is not the owner's acceptance nor authorization. The check also runs a sealed copy of the present tests over your code: they have to go on passing, with their names, and you can add others. If a correction needs one of them to change, do not change the code to please it: ask the owner.",
+   "may_change": [
+    "V2/06 Evaluation/*.py",
+    "V2/06 Evaluation/*.sql",
+    "V2/99 History/V2_4_REGISTRATION_HANDOFF.md"
+   ],
+   "checks": [
+    [
+     "check.py"
+    ]
+   ],
+   "criteria": [
+    {
+     "id": "P1",
+     "text": "A permit opens only its own snapshot, its own registered list and its own period, also by a direct call to Snapshot.window"
+    },
+    {
+     "id": "P2",
+     "text": "The register keeps the fingerprints really used in each period; a correction never writes over a former result"
+    },
+    {
+     "id": "P3",
+     "text": "A comparison with a label of E-6 supports no conclusion in the result, in the tables for the web nor in the report"
+    },
+    {
+     "id": "P4",
+     "text": "The minimum of E-4 is applied to similar signals and to nothing else; the other tables give counts, exclusions, dates and intervals"
+    },
+    {
+     "id": "P5",
+     "text": "No condition of the lock fails open: each one missing alone closes it"
+    },
+    {
+     "id": "P6",
+     "text": "outcomes.py and second.py follow section 3 of the rule, and share no code"
+    },
+    {
+     "id": "P7",
+     "text": "followup.py follows E-5: window from the close of the candle, issuance apart, open before excluded"
+    },
+    {
+     "id": "P8",
+     "text": "results.sql shows nothing that is not published, and a reading needs both of its versions published"
+    },
+    {
+     "id": "P10",
+     "text": "The controls C-1 and C-2 of `V2_4_PLAN.md`, part 3, are in the code, and each one has a test that fails without it"
+    },
+    {
+     "id": "P9",
+     "text": "The checks end with exit code 0"
+    }
+   ]
+  }
+ ]
+}

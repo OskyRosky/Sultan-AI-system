@@ -1,0 +1,8 @@
+{"type": "object", "additionalProperties": false, "required": ["version", "verdicts", "needs_owner"], "properties": {
+  "version": {"type": "string", "description": "The version that was audited, copied from the task"},
+  "verdicts": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["criterion", "verdict", "evidence", "correction"], "properties": {
+    "criterion": {"type": "string"},
+    "verdict": {"type": "string", "enum": ["Verified", "Rejected", "Not verified"]},
+    "evidence": {"type": "string", "description": "What you checked yourself, with file and place"},
+    "correction": {"type": "string", "description": "What is needed to pass. Empty only if Verified"}}}},
+  "needs_owner": {"type": "string", "description": "Empty, or the one question that only the owner can answer"}}}

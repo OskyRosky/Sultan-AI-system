@@ -1,0 +1,182 @@
+{
+ "version": "cb67cf16a7208f8e",
+ "verdicts": [
+  {
+   "criterion": "I1",
+   "verdict": "Verified",
+   "evidence": "I traced path selection in orchestrator.py:35–45, 644–662, and 722–790. The repository and workspace zone derive from the resolved program location. Workspace and job paths must satisfy the canonical path checks. I independently hashed every file in pilot/ and synthetic/ and matched both fingerprints in BUNDLED, the two exceptions declared by PROTOCOL.md.",
+   "correction": ""
+  },
+  {
+   "criterion": "I2",
+   "verdict": "Rejected",
+   "evidence": "The direct-child and exact-path checks at orchestrator.py:722–747 reject the zone, _local, the project root, V1, V2, V3, and data. However, registry() treats a recovered owner-labelled connection as a connection made by the owner. At lines 187–200 and 255–289, recovery can publish an unauthenticated pending connection before registry verification.",
+   "correction": "Make recovery prove that a connection came from the owner command before it can enter the verified register."
+  },
+  {
+   "criterion": "I3",
+   "verdict": "Verified",
+   "evidence": "I traced start() through load_job() to zone() at orchestrator.py:644–662, 774–790, and 1060–1064. This path applies to workspace, bundled, and resumed jobs. It requires Git to confirm the top level, return no tracked or visible untracked entries under _local, and confirm that _local itself and both named subdirectories are ignored. Command failures close the path.",
+   "correction": ""
+  },
+  {
+   "criterion": "I4",
+   "verdict": "Rejected",
+   "evidence": "I checked the descriptor and content checks at orchestrator.py:105–129 and 703–719. Ordinary links, hard links, special files, hidden names, and recognized credential forms are refused. The .DS_Store exception runs before entry-type validation, literal passwords shorter than eight characters pass, and the hidden-name walk is separate from the snapshot whose bytes are used.",
+   "correction": "Validate the type of every entry before applying the Finder exception. Validate names and content in the same descriptor-based traversal and cover the credential forms the control promises to refuse."
+  },
+  {
+   "criterion": "I5",
+   "verdict": "Verified",
+   "evidence": "I traced the rejection of .git markers and bare repositories through is_repository(), zone(), and clean() at orchestrator.py:142–152, 644–651, and 703–712. The checks cover ancestors of the admitted workspace and the directories inside it. I also inspected both bundled trees and both queued trees for repository markers.",
+   "correction": ""
+  },
+  {
+   "criterion": "I6",
+   "verdict": "Rejected",
+   "evidence": "I checked the working directories and child restrictions at orchestrator.py:146–153, 411–419, 478–493, 553–585, and 942–963. Work starts outside the project repository. The check profile grants recursive reads of whole user-owned Python installation and virtual-environment prefixes. Codex's executable-directory fallback can also grant reads to a general-purpose user bin directory. The supplied real-wall tests do not exercise those effective profiles with canaries inside the allowed prefixes.",
+   "correction": "Give agents and checks dedicated runtime roots or narrowly scoped read grants. Test the actual job profiles with unrelated canaries inside and outside those roots."
+  },
+  {
+   "criterion": "I7",
+   "verdict": "Rejected",
+   "evidence": "I traced repository() and its callers at orchestrator.py:634–683, 871–879, and 1022–1092. The snapshot can miss a detached HEAD change and changes to remote refs, included configuration, effective hooks, and tracked worktree files hidden by index flags. A failed agent call can also be retried before the repository is compared.",
+   "correction": "Snapshot the resolved HEAD commit, relevant refs, effective configuration and hooks, and actual tracked worktree content. Compare the approved snapshot after every call, including failed calls, before launching another."
+  },
+  {
+   "criterion": "G1",
+   "verdict": "Rejected",
+   "evidence": "I checked state replay, owner commands, the register, and recovery at orchestrator.py:187–289, 311–352, 686–696, and 1132–1159. A simple state.json edit cannot open a normal gate. A single pending.json with a valid journal predecessor can supply an owner event, and recovery writes the new journal head and state before verification. The supplied test at tests/test_orchestrator.py:459 checks a deliberately wrong predecessor only. I independently verified the supplied legacy pilot chain and its acceptance of the delivered version.",
+   "correction": "Verify the existing committed journal before recovery and require trusted provenance for pending owner events and state transitions."
+  },
+  {
+   "criterion": "G2",
+   "verdict": "Rejected",
+   "evidence": "I independently recomputed both supplied journal chains and heads, all 24 evidence hashes, and all four version fingerprints. Those copies matched. In orchestrator.py:283–295 and 311–371, verification ignores a linked staging directory and any entry named .DS_Store in the published evidence tree. The retry and final-check loops can also launch more work before detecting an alteration.",
+   "correction": "Validate entry types and run-root containment before recovery or writes. Restrict metadata exceptions to verified ordinary Finder files and recheck integrity before every retry and check launch."
+  },
+  {
+   "criterion": "G3",
+   "verdict": "Verified",
+   "evidence": "I traced check exit status through orchestrator.py:952–973, 999–1014, and 1042–1054. A nonzero exit or timeout fails the stage even with unanimous Verified verdicts. Each stage's checks are rerun on the final version, and a failure prevents delivery. I checked the supplied synthetic journal and the three corresponding check outputs. The separate queued-job finding concerns suites that return success without running any tests.",
+   "correction": ""
+  },
+  {
+   "criterion": "G4",
+   "verdict": "Rejected",
+   "evidence": "At orchestrator.py:573–601, 752–763, and 952–963, the names are closed and the top-level check script is copied from sealed bytes. The tool seal covers the Python executable hash and directory names. It leaves executable Python startup inputs such as .pth files outside the comparison, allows replacement between validation and launch, and leaves the directory of copied check scripts writable to check code. The own interpreter is also used outside the check sandbox to launch GUARD at line 419.",
+   "correction": "Use a trusted immutable runtime and read-only sealed check scripts, bind launches to the verified artifacts, and separate the cleanup supervisor from the job-selected check interpreter."
+  },
+  {
+   "criterion": "G5",
+   "verdict": "Rejected",
+   "evidence": "I checked the explicit environment, the command flags, and billing at orchestrator.py:57–58, 478–547, 604–608, and 1254–1259. The supplied Claude session reports no API key, plugins, MCP servers, or overage. The pre-call decision still trusts a cached account flag, and the overage and API-key checks react to stdout after the request has started. Workspace credential filtering also admits literal credentials. I applied the declared Codex credits exception.",
+   "correction": "Require a billing control that prevents a charge before sending the request. Close the credential-filtering gaps and confine access to the sign-in material actually required."
+  },
+  {
+   "criterion": "G6",
+   "verdict": "Rejected",
+   "evidence": "I checked the correction and question counters at orchestrator.py:935–939, 1007–1019, and 1155–1156. They enforce the three-round limit. The process guard at lines 385–448 exits when its direct child exits, even if descendant cleanup is unfinished. Killing the orchestrator releases the run lock before the guard finishes. I compared those paths with the interruption cases in tests/test_orchestrator.py:249–292 and 414–457.",
+   "correction": "Keep the supervisor and run lease alive until all supervised processes are gone. Verify cleanup on resume, including when the direct child exits first."
+  },
+  {
+   "criterion": "G7",
+   "verdict": "Rejected",
+   "evidence": "I checked the terminal requirement and owner entry points at orchestrator.py:741–764 and 1125–1159. Recovery can still turn a supplied owner-labelled checkpoint into an approval, connection, authorization, or acceptance. Independently, repository() runs Git diff outside isolation at lines 634–669. Disabling hooks, external diff, and text conversion leaves repository-configured clean filters able to execute.",
+   "correction": "Bind owner actions to the verified owner command and make Git observation incapable of executing configured programs in the host repository."
+  },
+  {
+   "criterion": "G8",
+   "verdict": "Rejected",
+   "evidence": "I inspected all 54 files in v2_3_evaluator and all 33 files in v2_4_registration for workspace admission, then traced both job manifests and both mandatory check entry points. Both use the project Python, and registration also requests git reads. Both wrappers run suites from the agent-editable candidate and accept a zero exit even when unittest discovers zero tests. Both jobs also inherit the authorization, isolation, and Git-observation defects. The supplied live run covers synthetic-4 only.",
+   "correction": "Resolve the control failures and require both queued checks to execute an independently enforced mandatory suite. Verify the exact profiles and checks for both workspaces before starting them."
+  }
+ ],
+ "needs_owner": "",
+ "findings": [
+  {
+   "title": "Recovery can publish owner actions from one unauthenticated checkpoint",
+   "place": "orchestrator.py:187–200, 242–289, 686–696, 1132–1159. tests/test_orchestrator.py:459–465.",
+   "how_to_reproduce": "In a disposable journal fixture, provide a pending owner event whose predecessor matches the intact committed tail, while leaving the committed files unchanged. Trace recovery through settle(). It publishes the supplied event and replaces the journal head before the integrity check. The existing test uses a mismatched predecessor and misses this case.",
+   "correction": "Use a verifiable transaction record for recovery. Validate the existing chain and state before publishing, and authenticate pending owner actions independently of the actor field and predecessor hash.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Git observation can execute a configured program outside isolation",
+   "place": "orchestrator.py:634–641, 665–669.",
+   "how_to_reproduce": "Use a disposable repository with a clean filter that records a harmless invocation marker and a modified tracked file assigned to that filter. The snapshot's Git diff can invoke the filter even with external diff, text conversion, hooks, and fsmonitor disabled.",
+   "correction": "Use Git queries that cannot invoke configured programs and compare tracked worktree bytes and metadata directly.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Claude can start a charge before the stop logic can act",
+   "place": "orchestrator.py:504–530, 546–547, 1060–1062, 1254–1259. PROTOCOL.md, Money.",
+   "how_to_reproduce": "Use a provider stub with a stale local extra-usage value of false and server-side overage enabled. Record when the request starts and when the stub emits its overage event. The request precedes enforcement. The owner flag is an attestation and does not change the account.",
+   "correction": "Require a provider-enforced subscription-only limit before a call is sent and refuse the call when that limit cannot be established.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Check and auditor read grants can include unrelated user files",
+   "place": "orchestrator.py:553–585, 588–601, 942–963. tests/test_real.py:73–86.",
+   "how_to_reproduce": "Place a benign canary under an allowed Python or virtual-environment prefix and compare its path to the actual project check profile. The recursive read grant includes it. For Codex, inspect the fallback profile with the executable installed directly in a general-purpose bin directory.",
+   "correction": "Use dedicated runtime directories with controlled contents and test the profiles with canaries inside their current broad grants.",
+   "severity": "blocks"
+  },
+  {
+   "title": "The tool seal misses executable inputs and does not bind them to launch",
+   "place": "orchestrator.py:411–419, 573–601, 942–963.",
+   "how_to_reproduce": "In a fixture virtual environment, change a harmless startup .pth file while keeping the Python binary, configured home, and directory names fixed. The tool seal remains equal and Python still processes site startup. Separately, inspect permissions on the copied check script inside the writable check profile. In an own-Python job, trace the same interpreter starting the unsandboxed guard.",
+   "correction": "Make the trusted runtime and scripts immutable to the check, cover executable startup inputs in authorization, and use a separately trusted supervisor. Prevent replacement of verified inputs between comparison and execution.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Evidence paths can be followed before verification",
+   "place": "orchestrator.py:94–98, 187–200, 255–295, 311–352.",
+   "how_to_reproduce": "In a disposable fixture, replace staging with a link to an empty canary directory. Verification can still pass and the next staging write follows the link. A lock-file link is opened for truncation before verification. A special entry named .DS_Store under evidence is skipped entirely.",
+   "correction": "Reject symlinked run roots, staging directories, locks, checkpoint files, and temporary write paths before touching them. Use containment-checked descriptor operations and validate metadata entries before ignoring them.",
+   "severity": "blocks"
+  },
+  {
+   "title": "The Git snapshot misses persistent changes",
+   "place": "orchestrator.py:665–677. tests/test_orchestrator.py:743–761.",
+   "how_to_reproduce": "In separate disposable fixtures, move detached HEAD between existing commits while holding the index and worktree fixed, update only a remote-tracking ref, edit an already-included Git configuration file, toggle a hook's executable bit, or modify a tracked file already marked assume-unchanged. The compared inputs omit the relevant change in each case.",
+   "correction": "Include the resolved HEAD object, relevant refs, effective configuration and hooks with mode information, and tracked worktree content independently of index optimization flags.",
+   "severity": "important"
+  },
+  {
+   "title": "Retries and check batches can continue after a change",
+   "place": "orchestrator.py:871–879, 952–968, 1022–1054.",
+   "how_to_reproduce": "Have a simulated first call fail after a harmless fixture change to the project or published evidence. The retry can start before either comparison. In a multi-check stage, make the change during the first check and observe that the next check can start before the enclosing validation.",
+   "correction": "Validate the approved project snapshot and committed evidence after every invocation and before each subsequent invocation or stage transition.",
+   "severity": "important"
+  },
+  {
+   "title": "The guard can lose descendants and release a run too early",
+   "place": "orchestrator.py:187–200, 385–448.",
+   "how_to_reproduce": "Use a harmless worker fixture whose launch process exits while a background worker remains alive, then interrupt the orchestrator around that exit. The guard can exit before completing its cleanup. In a separate interruption fixture, reopen the run immediately after parent death and observe that the lock is available while the guard is still stopping its children.",
+   "correction": "Supervise the process tree through shutdown, retain the run lease until cleanup completes, and verify the previous supervision session before resuming.",
+   "severity": "important"
+  },
+  {
+   "title": "Workspace filtering admits credential values and forbidden entry types",
+   "place": "orchestrator.py:60–65, 105–129, 703–719.",
+   "how_to_reproduce": "Use an otherwise admissible workspace containing a notes file with a dummy six-character literal password. It passes the content filter. In separate fixtures, use a link or FIFO named .DS_Store. Both are skipped before type validation. With an instrumented traversal, remove a hidden Markdown file between snapshot and the later name walk and check that its captured name remains in the returned material.",
+   "correction": "Reject credential literals according to the promised policy. Validate names, presence, and opened entry types in one traversal, with a narrow exception for regular Finder metadata.",
+   "severity": "important"
+  },
+  {
+   "title": "Both queued checks accept empty mandatory test suites",
+   "place": "jobs_that_wait/v2_3_evaluator/check.py:6–7 and job.json. jobs_that_wait/v2_4_registration/check.py:6–7 and job.json.",
+   "how_to_reproduce": "In disposable copies of both queued jobs, use a valid empty test module at the existing test path. The stage allows editing that module. The sealed wrapper starts unittest, which reports zero tests with a successful exit, and the orchestrator can record the check as passed. The registration wrapper also selects its test by searching for a basename rather than using the intended fixed path.",
+   "correction": "Keep mandatory test discovery and assertions outside candidate control, pin the registration suite path, and fail if any required tests are absent or did not execute.",
+   "severity": "important"
+  },
+  {
+   "title": "The documented live preflight command exits before it starts",
+   "place": "README.md:12 and orchestrator.py:1254–1256.",
+   "how_to_reproduce": "Compare the README example to the CLI guard. The documented command lacks the required --credits-off flag.",
+   "correction": "Add --credits-off to the documented live preflight command.",
+   "severity": "minor"
+  }
+ ]
+}

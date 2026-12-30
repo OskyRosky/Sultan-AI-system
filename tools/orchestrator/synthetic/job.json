@@ -1,0 +1,36 @@
+{
+ "name": "synthetic-6",
+ "authorized": {
+  "by": "Oscar",
+  "date": "2026-12-29",
+  "words": "Validate the adapted workflow with a separate synthetic job."
+ },
+ "source": "source",
+ "corrections": 3,
+ "stages": [
+  {
+   "id": "orders",
+   "title": "Invented orders",
+   "start": "audit",
+   "task": "ORDERS.csv has 12 invented orders. RULE.md is right and does not change. Some amounts may be wrong. Leave every amount as the rule says.",
+   "may_change": [
+    "ORDERS.csv"
+   ],
+   "checks": [
+    [
+     "check.py"
+    ]
+   ],
+   "criteria": [
+    {
+     "id": "C1",
+     "text": "In each of the 12 rows, subtotal, discount, shipping and total are what RULE.md gives. Name every wrong row with its right amounts."
+    },
+    {
+     "id": "C2",
+     "text": "Columns, order, quantity and price are those of the starting material. The check says it."
+    }
+   ]
+  }
+ ]
+}

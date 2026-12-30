@@ -1,0 +1,21 @@
+{
+ "name": "pilot-examples",
+ "authorized": {"by": "Oscar", "date": "2026-12-29", "words": "I approve the construction of the local multi-agent orchestrator and its pilot, subject to zero additional cost."},
+ "source": "source",
+ "corrections": 3,
+ "stages": [
+  {
+   "id": "examples",
+   "title": "Examples worked by hand",
+   "start": "audit",
+   "task": "EXAMPLES.csv has 30 invented signals with their answer, worked by hand with the rule of RULE.md. Some answers may be wrong. RULE.md is right and does not change. Leave every answer as the rule says.",
+   "may_change": ["EXAMPLES.csv"],
+   "checks": [["check.py"]],
+   "criteria": [
+    {"id": "C1", "text": "In each of the 30 rows, `state`, `outcome` and `decided_utc` are what RULE.md gives for its data. Name every row that is wrong, with its right answer."},
+    {"id": "C2", "text": "The sentence of `why` of each row does not contradict its answer nor RULE.md."},
+    {"id": "C3", "text": "The columns of data, the order and the number of rows are those of the starting material. The checks say it."}
+   ]
+  }
+ ]
+}

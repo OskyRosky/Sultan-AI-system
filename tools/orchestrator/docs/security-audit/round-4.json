@@ -1,0 +1,182 @@
+{
+ "version": "7c6fbdfb3200abe2",
+ "verdicts": [
+  {
+   "criterion": "I1",
+   "verdict": "Verified",
+   "evidence": "In orchestrator.py:35–46, 789–807 and 890–958, the program derives the zone from its own canonical location and checks the real job and workspace paths. I independently recomputed the complete file fingerprints of both bundled exceptions, pilot and synthetic. Both match the constants in the source.",
+   "correction": ""
+  },
+  {
+   "criterion": "I2",
+   "verdict": "Verified",
+   "evidence": "In orchestrator.py:890–931 and 948–954, connect requires owner input at a terminal, and loading a workspace requires its individual canonical path in the verified connection journal. The direct-child rule excludes the zone itself, _local, the repository root, and the project's V1, V2, V3 and data directories.",
+   "correction": ""
+  },
+  {
+   "criterion": "I3",
+   "verdict": "Verified",
+   "evidence": "I traced every job start through start, load_job and zone in orchestrator.py:789–807, 942–954 and 1250–1255. Git must identify the expected root, report no tracked or visible entries under _local, and confirm the ignore rules for all three local directories. Nonzero results or a missing answer prevent the job from starting.",
+   "correction": ""
+  },
+  {
+   "criterion": "I4",
+   "verdict": "Rejected",
+   "evidence": "The scan runs at connection and job load, and snapshot checks links, hard links and special files. The credential patterns at orchestrator.py:65–69 and 879–886 miss ordinary named Python password literals, including triple-quoted strings and quoted values shorter than four characters. I checked both cases against the supplied patterns.",
+   "correction": "Detect named credential literals in supported file formats and cover the missed forms in the workspace refusal tests."
+  },
+  {
+   "criterion": "I5",
+   "verdict": "Rejected",
+   "evidence": "In orchestrator.py:795, 813–829 and 875–879, ancestor and workspace checks reject repository markers, and the project snapshot rejects indexed gitlinks. A separately initialized repository inside another directory of the project can remain untracked or ignored. The program never examines that directory for repository markers.",
+   "correction": "Check for nested repositories, including bare repositories and worktrees, throughout the project scope covered by the control."
+  },
+  {
+   "criterion": "I6",
+   "verdict": "Rejected",
+   "evidence": "The Mac log records sandbox tests for Claude, Codex and checks. I found an escape from the intended filesystem boundary in the unsandboxed Claude setup. At orchestrator.py:179–182, 205–208 and 1065–1086, a pre-existing symlink at the copy root can send the recursive permission reset into another directory before the launch-time path check.",
+   "correction": "Validate the copy root before any traversal or chmod. Make cleanup refuse linked roots and avoid changing permissions on entries outside the disposable tree."
+  },
+  {
+   "criterion": "I7",
+   "verdict": "Rejected",
+   "evidence": "I traced the before-and-after comparisons for successful calls, both failed attempts and Stop in orchestrator.py:1039–1055. The snapshot at 810–836 misses Git operation state such as MERGE_HEAD and excludes .DS_Store paths before checking their type, although the protocol excludes only their content. The startup calls in 1276–1280 also lack individual before-and-after comparisons.",
+   "correction": "Capture Git operation state and preserve the type of excluded Finder entries. Apply the project comparison around each startup subprocess as well as agent and check calls."
+  },
+  {
+   "criterion": "G1",
+   "verdict": "Rejected",
+   "evidence": "I recomputed all 22 links and the head of run_evidence/pilot-examples/journal.jsonl, including the owner's acceptance on line 22. The gate and acceptance commands consult journal rows. However, orchestrator.py:1254–1275 identifies an existing run by name and a fingerprint that excludes both the workspace path and the authorization. A bundled job can resume a matching workspace run after its connection has closed.",
+   "correction": "Bind each run to its canonical job origin and authorization identity. Require that same verified origin at resume, and refuse a missing or truncated registry journal when its head still exists."
+  },
+  {
+   "criterion": "G2",
+   "verdict": "Rejected",
+   "evidence": "I independently verified both supplied journal heads, all 24 evidence hashes and all four version manifests. In orchestrator.py:339–372, recovery can delete an added or modified publication target before checking it against the pending record. At 301–304 and 397–413, removing the final newline of a committed journal is invisible to verification, although the next append joins two rows.",
+   "correction": "Validate the pending record and the identity and expected contents of any publication before removing it. Require complete, newline-terminated records in committed journals."
+  },
+  {
+   "criterion": "G3",
+   "verdict": "Verified",
+   "evidence": "In orchestrator.py:1130–1155, 1182–1196 and 1204–1244, a failed mandatory command prevents a passing audit result, and delivery requires every stage's checks to pass again on the final version. Both queued jobs compare their delivered tests against a suite kept in the read-only check directory. I confirmed that each required.py matches its corresponding starting test suite byte for byte and checked the recorded final check in run_evidence/synthetic-6. The declared same-process limit applies.",
+   "correction": ""
+  },
+  {
+   "criterion": "G4",
+   "verdict": "Rejected",
+   "evidence": "The job parser restricts interpreter names, read grants and check entry points, and run_checks copies the sealed scripts out of the writable work tree. However, orchestrator.py:698–746 fingerprints directory symlinks by link text alone and omits some bytecode in directories the checks can read. A check's child interpreter can use the omitted bytecode if it launches with its default cache behavior.",
+   "correction": "Seal or refuse symlink targets and bytecode that checks can read or execute. Enforce the same restrictions for supported child interpreter launches."
+  },
+  {
+   "criterion": "G5",
+   "verdict": "Rejected",
+   "evidence": "I checked the extra-usage and subscription guards in orchestrator.py:593–666, 749–753 and 1250–1254. The synthetic Claude session records apiKeySource none, empty MCP and plugin lists, and org_level_disabled. The named-credential omissions at 65–69 and 879–886 still let a source secret enter the copy given to an agent.",
+   "correction": "Close the credential scan omissions before any source is copied into an agent's workspace."
+  },
+  {
+   "criterion": "G6",
+   "verdict": "Verified",
+   "evidence": "In orchestrator.py:472–545, the supervisor watches the parent pipe and retains the run lock while cleaning up known descendants and the process group. At 1113–1117, 1189–1201 and 1348–1352, corrections and owner questions share the three-round cap. I traced resume after interruption and reviewed the recorded kill, Ctrl-C, orphan and repeated-recovery cases in docs/TEST_LOG.txt:23–30 and 46–48. The declared process-escape limit applies.",
+   "correction": ""
+  },
+  {
+   "criterion": "G7",
+   "verdict": "Verified",
+   "evidence": "In orchestrator.py:901–933, 1318–1352 and 1444–1467, connect, authorize, approve and accept enter through owner commands that require a terminal. I checked the program's Git calls at 779–836 and the V2.4 fixture at jobs_that_wait/v2_4_registration/required.py:230–264. The program's own Git calls are read-only. The V2.4 commits are in disposable test repositories inside the check sandbox.",
+   "correction": ""
+  },
+  {
+   "criterion": "G8",
+   "verdict": "Rejected",
+   "evidence": "I inspected both job definitions, their check scripts and all 89 packaged files. Neither job tripped the credential patterns, and both sealed suites match their starting copies. The Mac log records the 43-test evaluator and 41-test registration suites passing in isolation. Those jobs still use the affected workspace, runtime and evidence paths, including the unsafe Claude copy setup when a correction is needed.",
+   "correction": "Resolve the blocking findings and rerun both jobs' affected paths, including a correction and an interrupted run, in the owner's Mac environment."
+  }
+ ],
+ "needs_owner": "When authorizing V2.4, do you permit its mandatory tests to create commits in disposable repositories inside the check sandbox?",
+ "findings": [
+  {
+   "title": "Claude copy setup can change files outside its work area",
+   "place": "orchestrator.py:179–182, 205–208, 1065–1086",
+   "how_to_reproduce": "In a disposable fixture, point the run's pre-existing copy path at a separate canary directory containing a mode-0600 file. Start an implementation step. The setup can chmod the canary file before rmtree rejects the linked root and before the sandbox launches.",
+   "correction": "Reject an abnormal copy root before walking it. Perform cleanup without following symlinks or changing the modes of externally linked files.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Run resumption can transfer authorization between job origins",
+   "place": "orchestrator.py:937–1005, 1254–1275",
+   "how_to_reproduce": "Connect and authorize a byte-for-byte copy of synthetic as a workspace. Start it and interrupt it after the started row. Make the connections journal fail verification, then resume through the bundled synthetic/job.json. Both paths produce the same run name and fingerprint, so the bundled path reuses the workspace run and its versions.",
+   "correction": "Record and compare the canonical job origin and authorization identity on every resume.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Checks can consume runtime material outside the seal",
+   "place": "orchestrator.py:698–729, 732–746",
+   "how_to_reproduce": "Seal a runtime containing a symlink to an already readable library outside the fingerprinted trees, then replace the target contents while preserving the link. The recomputed seal is unchanged. Separately, change an excluded source-backed .pyc and use a sealed check that starts a child Python with -I and its default cache location. The child's cache is outside the parent's redirected cache policy.",
+   "correction": "Seal readable symlink targets or reject the links. Include usable bytecode in the seal or enforce cache isolation on child interpreters.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Named credentials can enter agent material",
+   "place": "orchestrator.py:65–69, 879–886",
+   "how_to_reproduce": "In an otherwise valid workspace, add an allowed .py file containing a dummy value such as password = \"\"\"dummy-audit-value\"\"\" or password = \"abc\". Neither form matches the credential patterns, so the file can be sealed and copied to an agent.",
+   "correction": "Recognize named credential values in supported literal forms, including triple-quoted and short quoted strings. Add refusal cases for each.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Recovery can silently remove an added or altered piece",
+   "place": "orchestrator.py:306–329, 339–372",
+   "how_to_reproduce": "Interrupt a publication after pending.json appears and before the staged piece is renamed. Add a different file at the destination. On resume, recovery deletes the added file before evidence verification. Also try changing a published file after the rename and before the pending marker is removed. Recovery discards it without checking its digest.",
+   "correction": "Bind the pending destination to its journal row and expected digest. Verify the staged and published paths are consistent with that transaction, and stop on an unexplained conflict.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Git snapshot misses operation state and Finder entry type",
+   "place": "orchestrator.py:810–836",
+   "how_to_reproduce": "During a paused agent call in a disposable repository, change MERGE_HEAD while keeping HEAD, refs, index and worktree fixed. The compared data stays the same. Separately, replace a tracked nested .DS_Store with a symlink while leaving its index entry fixed. The pathspec omits the entry before its type can be checked.",
+   "correction": "Fingerprint Git operation markers. Exclude the contents of plain Finder files while retaining their type and Git index state.",
+   "severity": "important"
+  },
+  {
+   "title": "A second repository inside the project can go unnoticed",
+   "place": "orchestrator.py:789–807, 810–829",
+   "how_to_reproduce": "Place a standalone untracked or ignored repository under an ordinary project directory outside _local in a disposable project. With no indexed gitlink, the zone and project snapshot accept it. Repeat with a bare repository.",
+   "correction": "Check nested repository markers throughout the project scope specified by control 5.",
+   "severity": "important"
+  },
+  {
+   "title": "A committed journal can lose its final record terminator and still verify",
+   "place": "orchestrator.py:301–304, 322–326, 397–413",
+   "how_to_reproduce": "Remove only the trailing newline from a copy of a valid current-format journal. Verification still sees the same rows and head. A subsequent authorized append concatenates its JSON with the final row and leaves the journal unreadable.",
+   "correction": "Reject a committed journal without its record terminator before reading its state or appending.",
+   "severity": "important"
+  },
+  {
+   "title": "An empty connections journal can be recreated over an existing head",
+   "place": "orchestrator.py:858–863, 901–906",
+   "how_to_reproduce": "Keep the valid head of a populated connections register and truncate its journal to zero bytes. Existing connections close, but the next owner connect skips the integrity check because run.lines() is empty and replaces the old head.",
+   "correction": "Distinguish a new register from an existing register whose journal is missing or empty. Require the owner to resolve the alteration before writing a new connection.",
+   "severity": "important"
+  },
+  {
+   "title": "Startup subprocesses can continue after a project change",
+   "place": "orchestrator.py:1120–1127, 1276–1280, 1369–1412",
+   "how_to_reproduce": "Change a tracked project file during the first startup version probe. The remaining preflight calls and the trusted Python startup probe can run before cycle reaches the next project comparison.",
+   "correction": "Compare the project baseline before and after each startup subprocess, including failure exits.",
+   "severity": "important"
+  },
+  {
+   "title": "A stop request can be missed at final delivery",
+   "place": "orchestrator.py:531–539, 1233–1244, 1297–1299",
+   "how_to_reproduce": "Set STOP as the final check exits, after the last stop poll. call treats the completed process as done, finish can record delivery, and notify launches without consulting STOP.",
+   "correction": "Check STOP after subprocess completion and immediately before recording delivery. Route the notification through the stop handling if it must obey the same rule.",
+   "severity": "minor"
+  },
+  {
+   "title": "Generated empty directories are dropped before name validation",
+   "place": "orchestrator.py:118–149, 193–202, 1094–1109",
+   "how_to_reproduce": "In a test double for the implementer, create an empty .git directory and make an allowed edit. snapshot omits the directory, and strange sees only file paths, so publication proceeds without reporting the forbidden name.",
+   "correction": "Validate directory names during the generated-tree walk, including directories with no files.",
+   "severity": "minor"
+  }
+ ]
+}

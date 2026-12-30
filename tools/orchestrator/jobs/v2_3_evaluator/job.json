@@ -1,0 +1,64 @@
+{
+ "name": "v2-3-evaluator-audit",
+ "source": "source",
+ "python": "project",
+ "reads": [],
+ "corrections": 3,
+ "stages": [
+  {
+   "id": "evaluator",
+   "title": "Audit of the 48-hour evaluator of V2.3, adapted to the owner's hours",
+   "start": "audit",
+   "task": "The handoff is `AUDIT_HANDOFF.md`. The proposed files are `validation.py`, `signals_evidence.py` and `test_validation.py` in `V2/02 Data Platform/market`; those of the repository today are in `baseline/`, to be compared. The owner's conditions are the rows of 2026-12-29 of `V2/99 History/V2_DECISION_LOG.md`, and criterion 9 is in `V2/99 History/V2_3_SIGNALS.md`. Audit the evaluator against the criteria, and correct only what the audit rejects. This judges the evaluator, before any window is judged with it: it does not judge criterion 9 itself. The signal engine and rule 1.0 do not change. The orchestrator runs the checks, not the implementer: their raw output is evidence. They run in the Python of the project, which has NumPy, pandas and psycopg2; the auditor's own may not. No database is available and none may be asked for. Never calculate, look up nor guess what price did after a real signal. An agreement here is not the owner's acceptance nor authorization. The check also runs a sealed copy of the present tests over your code: they have to go on passing, with their names, and you can add others. If a correction needs one of them to change, do not change the code to please it: ask the owner.",
+   "may_change": [
+    "V2/02 Data Platform/market/validation.py",
+    "V2/02 Data Platform/market/signals_evidence.py",
+    "V2/02 Data Platform/market/test_validation.py",
+    "AUDIT_HANDOFF.md"
+   ],
+   "checks": [
+    [
+     "check.py"
+    ]
+   ],
+   "criteria": [
+    {
+     "id": "E1",
+     "text": "The runs that are exempt are fixed in the code beforehand and are only those outside 9:00 to 20:30 Costa Rica. Nothing lets anybody choose an exemption after the window. An exempt run that takes place and is not sound still fails."
+    },
+    {
+     "id": "E2",
+     "text": "Each candle of the night has to be final and treated by its signals within 30 minutes of the start of that day. Exactly 30 minutes passes and one second more fails. The start is the boot or, if the Mac was on or asleep, the first run after 6:00, and no combination of boot, sleep and runs lets a late night pass."
+    },
+    {
+     "id": "E3",
+     "text": "A run of 9:30, 10:10, 14:10 or 18:10 that is missing, late or failed makes the window fail."
+    },
+    {
+     "id": "E4",
+     "text": "A window with fewer than two complete nights does not pass, whatever its start. The start of the handoff, the run of 10:10, does hold two."
+    },
+    {
+     "id": "E5",
+     "text": "Only the two approved lists of `install_job.py` are accepted as the installed schedule."
+    },
+    {
+     "id": "E6",
+     "text": "Windows 1 and 2 stay failed with their files. Each later window has its own page and its own counts, and one that has its verdict cannot be written over."
+    },
+    {
+     "id": "E7",
+     "text": "Against `baseline/`, nothing else was made easier to pass: every condition of rounds 7 to 11 is still asked for, except what the owner's hours exempt. The former tests keep their content, except what the handoff declares."
+    },
+    {
+     "id": "E8",
+     "text": "`signals_evidence.py` only reads the database, gives `validation.judge` the data that it needs, `boot_at` included, and writes no price, hit nor miss after a signal."
+    },
+    {
+     "id": "E9",
+     "text": "The checks end with exit code 0, and each new condition has a test that would fail without it."
+    }
+   ]
+  }
+ ]
+}

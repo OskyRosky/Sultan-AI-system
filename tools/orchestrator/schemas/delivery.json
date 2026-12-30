@@ -1,0 +1,5 @@
+{"type": "object", "additionalProperties": false, "required": ["summary", "changes", "disputes", "needs_owner"], "properties": {
+  "summary": {"type": "string", "description": "What was done, in a few sentences"},
+  "changes": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["file", "what"], "properties": {"file": {"type": "string"}, "what": {"type": "string"}}}},
+  "disputes": {"type": "array", "description": "Rejections that you think are wrong, with the reason. Usually empty", "items": {"type": "object", "additionalProperties": false, "required": ["criterion", "why"], "properties": {"criterion": {"type": "string"}, "why": {"type": "string"}}}},
+  "needs_owner": {"type": "string", "description": "Empty, or the one question that only the owner can answer"}}}

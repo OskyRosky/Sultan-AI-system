@@ -1,0 +1,210 @@
+{
+ "version": "b898fc75aaa4101f",
+ "verdicts": [
+  {
+   "criterion": "I1",
+   "verdict": "Verified",
+   "evidence": "orchestrator.py:35–43, 763–781, 859–867 and 906–927 derive the zone from the resolved program path and require canonical workspace and job paths. I independently recalculated both bundled job fingerprints and matched them to the two exceptions declared in PROTOCOL.md.",
+   "correction": ""
+  },
+  {
+   "criterion": "I2",
+   "verdict": "Verified",
+   "evidence": "orchestrator.py:823–900 and 918–973 require a separate owner connection and authorization for each canonical workspace path. The zone, _local, repository root and project V1, V2, V3 and data directories all fail the direct-child requirement.",
+   "correction": ""
+  },
+  {
+   "criterion": "I3",
+   "verdict": "Verified",
+   "evidence": "orchestrator.py:753–781, 911–912 and 1198–1203 run the Git checks on every job start and resume, including the bundled jobs. The code requires the expected Git top level, empty tracked and visible untracked listings for _local, and affirmative ignore answers for _local, workspaces and orchestrator. A timeout, failed command or unexpected answer closes the start.",
+   "correction": ""
+  },
+  {
+   "criterion": "I4",
+   "verdict": "Rejected",
+   "evidence": "The intake scan in orchestrator.py:115–144 and 840–856 rejects ordinary hidden names, links and special files. I checked the credential expression against harmless examples. It accepts an unquoted four-character password and an unquoted eight-character password followed by a comma. The scan also accepts a directory named .DS_Store.",
+   "correction": "Apply the Finder exception only to a single-link regular file. Cover unquoted and delimited credential values, and require a reviewed intake policy for secrets that pattern matching cannot identify."
+  },
+  {
+   "criterion": "I5",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:156–167, 763–770 and 840–849 reject repository markers at intake and in the execution directory's ancestry. After Claude edits, lines 1055–1069 publish a generic snapshot without screening repository markers. A nested repository can then reach the auditor because lines 1125–1131 and call's ancestry check do not inspect children of the audit directory.",
+   "correction": "Reject nested repository markers in every version before publishing it or passing it to another process."
+  },
+  {
+   "criterion": "I6",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:160–167, 484–495, 1027–1033 and 1096–1103 put execution copies outside the project repository. However, lines 640–657 give both the auditor and checks read access to the entire enclosing @openai scope for an npm installation. The canaries in tests/test_real.py:74–106 are outside that grant.",
+   "correction": "Grant only the files needed by Codex and add a canary inside the former broad grant to demonstrate that unrelated files are denied."
+  },
+  {
+   "criterion": "I7",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:784–820 uses Git listings and covers the tested commit, ref, index, configuration and ordinary-file cases. It excludes tracked .DS_Store files, records a tracked submodule only as a directory, and records a symlinked hook only by link text. Lines 1008–1017 also have no post-call comparison when the final attempt fails.",
+   "correction": "Include all tracked paths and relevant submodule and hook-target state. Check the project immediately after every invocation, including the last failed attempt, before publishing results or choosing a stop reason."
+  },
+  {
+   "criterion": "G1",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:241–274 and 823–836 normally derive owner decisions from journal rows. Recovery at lines 293–340 rolls back pending owner rows, but accepts state changes from a pending non-owner row based on its position in the chain. It can recover a transition to the next step without a gate approval, and lines 1169–1177 handle that step before testing the gate.",
+   "correction": "Recover only independently committed transactions. Validate transitions against preceding events and require a verified owner approval before any transition past a gated stage."
+  },
+  {
+   "criterion": "G2",
+   "verdict": "Rejected",
+   "evidence": "I independently checked both heads, all 41 journal rows, all 24 evidence hashes and all four version manifests under run_evidence/. The supplied records match. In orchestrator.py:293–340 and 342–348, recovery can still adopt an unexpected staged piece whose only provenance is the pending record that supplies its own digest. It also accepts a publication path with parent components when the row and pending record agree.",
+   "correction": "Bind recoverable pieces to an independent commit record and require a single validated filename under the fixed evidence or versions directory. Verify existing evidence before making recovery writes."
+  },
+  {
+   "criterion": "G3",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:1090–1115, 1143–1155 and 1183–1192 correctly require a successful check exit and rerun checks before delivery. In both waiting jobs, check.py:14–22 and 43–53 run the required suite from a writable tree and trust a result produced in the same interpreter that imports the delivered code. A failing or skipped underlying test can therefore be obscured before the mandatory wrapper returns.",
+   "correction": "Keep the mandatory suite and its result reporting outside the authority of the code under test. Treat a missing, skipped, failed or invalid mandatory result as a failed check."
+  },
+  {
+   "criterion": "G4",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:660–720 seals much of the Python installation and compares it before use. The `git` read grant is sealed only by resolved path and root ownership. The profile also grants the unsealed Codex installation scope and makes regular __pycache__ .pyc files readable even though runtime omits them from the fingerprint. Both waiting jobs copy the sealed suite into a tree that delivered code can write.",
+   "correction": "Make the actual read grants match the authorized inventory, including the contents of named tool directories. Keep the executed mandatory suite outside writable trees."
+  },
+  {
+   "criterion": "G5",
+   "verdict": "Rejected",
+   "evidence": "I checked all session logs supplied for both runs. The two recorded Claude sessions report no API key, no MCP servers or plugins, and provider rejection of extra usage. In orchestrator.py:572–635 the local account record and usage percentage are checked before launch, but the provider's rejection is observed only after the model call starts. The percentage is not a reservation or a spending limit. The credential filtering gap also lets ordinary plaintext credentials reach the agents.",
+   "correction": "Require an authoritative provider-side no-overage guarantee before a model call can begin and close the credential intake gaps. Preserve the declared Codex credits exception."
+  },
+  {
+   "criterion": "G6",
+   "verdict": "Rejected",
+   "evidence": "The three-correction cap is enforced in orchestrator.py:943–944, 1073–1077, 1154–1161 and 1293–1294. The guard at lines 450–479 reads process-group IDs but never uses them, so an ordinary child reparented between samples can survive with the original group. Recovery can also strand a run if interrupted while replaying an already-appended line.",
+   "correction": "Contain and drain the process group and any detached descendants before releasing the lock. Make replay safe across repeated interruptions and carry cancellation through preflight and usage checks."
+  },
+  {
+   "criterion": "G7",
+   "verdict": "Rejected",
+   "evidence": "orchestrator.py:870–900 and 1263–1297 require a terminal and owner words for the four owner operations. However, notify at line 1244 resolves an unsandboxed executable through the caller's PATH. The V2.4 registration suite also explicitly invokes Git commits in disposable repositories through required.py:246–265, which conflicts with the criterion as written.",
+   "correction": "Pin the notification executable and its environment. Remove commit operations from the accepted workflow unless the owner explicitly permits commits confined to disposable test repositories."
+  },
+  {
+   "criterion": "G8",
+   "verdict": "Rejected",
+   "evidence": "I checked both job definitions and confirmed that the sealed starting suites are byte-identical to the delivered starting suites, with 43 and 41 test methods respectively. Both share the writable sealed-suite and in-process reporting defects. The Mac log covers baseline and empty suites for both jobs and one skipped evaluator test. It does not cover those trust-boundary failures.",
+   "correction": "Resolve the blocking findings before running either job. Verify each job with its actual profile and with failing, missing and skipped tests, including cases where delivered code can affect the test harness."
+  }
+ ],
+ "needs_owner": "Does G7 permit the V2.4 registration suite to create commits inside disposable, sandboxed test repositories?",
+ "findings": [
+  {
+   "title": "Recovery can bypass a closed gate without an owner approval",
+   "place": "orchestrator.py:293–340, 1164–1179",
+   "how_to_reproduce": "In a disposable run stopped at a single-stage gate, use a recovery fixture with an intact preceding journal, head and state and a pending non-owner transition to the next step. Trace recovery and resume. The transition is accepted, and final checks can run without an approval row.",
+   "correction": "Commit recovery intents independently, validate each transition and check the gate before entering any stage exit path.",
+   "severity": "blocks"
+  },
+  {
+   "title": "A pending record can adopt unexpected evidence and direct publication outside the run",
+   "place": "orchestrator.py:293–348",
+   "how_to_reproduce": "Use a recovery fixture with an intact prior journal, an unexpected staged canary and a pending non-owner evidence row whose digest matches the canary. It is adopted. In a separate fixture, use parent components in the proposed evidence name and a harmless out-of-tree destination. Equality between the two supplied path strings does not enforce confinement.",
+   "correction": "Validate one-component evidence and version names before resolving paths, pin destination directories, and require independent evidence that the pending row was committed by the orchestrator.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Both waiting jobs put the mandatory tests within reach of delivered code",
+   "place": "jobs_that_wait/v2_3_evaluator/check.py:14–22, 26–53 and jobs_that_wait/v2_4_registration/check.py:14–22, 26–53",
+   "how_to_reproduce": "In each disposable job, instrument an allowed delivered module to report its write access to the copied mandatory suite. Both suites run under the same writable sandbox grant. The runner also imports delivered code in the interpreter that holds the result marker and reports the test outcome.",
+   "correction": "Separate the trusted suite and result collector from the process running delivered code, and enforce the separation with filesystem and process boundaries.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Read grants expose files outside the authorized inventory",
+   "place": "orchestrator.py:640–657, 675–720 and tests/test_real.py:74–106",
+   "how_to_reproduce": "On a disposable npm layout, place a harmless canary beside the Codex package within @openai and inspect the audit and check profiles. Both grant it read access. Separately, add a regular .pyc canary under __pycache__ in an allowed Python tree. The grant still covers it, and the runtime fingerprint is unchanged. A content change under the named `git` read root also leaves the stored read grant unchanged.",
+   "correction": "Narrow package grants, and seal or deny every file covered by a job's read grant. Exercise each grant with an unrelated canary inside its boundary.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Claude billing checks can detect a provider change only after launch",
+   "place": "orchestrator.py:572–635 and 1198–1201",
+   "how_to_reproduce": "Use a simulated provider to return an under-threshold usage result and a stale local record showing extra usage off. Have the provider allow extra usage when the model request starts. The model process is launched before any provider rejection is required. No paid request is needed for this test.",
+   "correction": "Bind the request to a provider-enforced no-overage setting or budget before launch.",
+   "severity": "blocks"
+  },
+  {
+   "title": "The supervisor can release the run while an ordinary descendant survives",
+   "place": "orchestrator.py:446–480 and 484–516",
+   "how_to_reproduce": "In a disposable process fixture, have the guarded program launch a short-lived parent that leaves a harmless long-lived child in the original group. Let that parent exit before the first sample. The child is reparented and absent from the ancestry and known-PID sets. Its original group membership is read but ignored.",
+   "correction": "Drain the original group and contain detached descendants before releasing the run lock.",
+   "severity": "blocks"
+  },
+  {
+   "title": "Credential filtering misses ordinary plaintext passwords",
+   "place": "orchestrator.py:62–66 and 840–856",
+   "how_to_reproduce": "Put the harmless line `password=1234` in an allowed notes.txt file, then try `password: 12345678,`. I checked both against the source expression. Neither matches, while the quoted four-character control case does.",
+   "correction": "Handle short unquoted and delimited values. Use a reviewed source inventory for credentials without recognizable names or formats.",
+   "severity": "important"
+  },
+  {
+   "title": "A directory named .DS_Store is accepted",
+   "place": "orchestrator.py:110–144 and 840–849",
+   "how_to_reproduce": "Put a regular notes.txt inside a directory named .DS_Store under source. The name filter omits the directory, the Finder-file predicate fails, and the directory branch still lets traversal continue and copies its contents.",
+   "correction": "Omit .DS_Store from the scan only after confirming that it is a single-link regular file. Reject other entries with that name.",
+   "severity": "important"
+  },
+  {
+   "title": "Generated versions can carry nested repositories to the auditor",
+   "place": "orchestrator.py:156–167, 1055–1069 and 1125–1133",
+   "how_to_reproduce": "Use a disposable job with a change pattern that allows a nested directory and a simulated implementer that adds ordinary files forming a nested repository. The output snapshot admits the markers, and the auditor's working-directory check only searches the directory itself and its parents.",
+   "correction": "Check generated trees for repository markers before publication and again before agent use.",
+   "severity": "important"
+  },
+  {
+   "title": "The Git snapshot misses persistent changes",
+   "place": "orchestrator.py:784–806",
+   "how_to_reproduce": "In separate disposable fixtures, change a tracked .DS_Store, change a tracked submodule's checked-out HEAD without staging the gitlink, and edit the target of a symlinked hook without changing the link. The snapshot respectively excludes the path, records only the directory, and records only the symlink text.",
+   "correction": "Include tracked Finder-named files, capture submodule state, and fingerprint effective hook targets or refuse symlinked hooks.",
+   "severity": "important"
+  },
+  {
+   "title": "A final failed agent call skips the post-call Git check",
+   "place": "orchestrator.py:1008–1017 and 1178–1180",
+   "how_to_reproduce": "Extend the supplied failed-call fixture so that Git changes during the second failed attempt. The retry loop raises `failure` before rechecking Git, and the exception skips the cycle's trailing comparison. The supplied test only changes Git during the first failed attempt.",
+   "correction": "Compare Git and evidence in a guaranteed post-call step before recording failure or processing the result.",
+   "severity": "important"
+  },
+  {
+   "title": "A second interruption during recovery can strand a valid run",
+   "place": "orchestrator.py:305–340",
+   "how_to_reproduce": "Prepare a legitimate pending transaction where the appended row and new head are already present. Interrupt replay after it truncates the journal but before it rewrites the row. The next recovery finds the new head without the full row and rejects the run.",
+   "correction": "Avoid truncating a valid committed row during replay and make completion and rollback safe to interrupt repeatedly.",
+   "severity": "important"
+  },
+  {
+   "title": "Stop is not propagated through preflight and usage checks",
+   "place": "orchestrator.py:484–516, 580–615, 1221–1225 and 1314–1355",
+   "how_to_reproduce": "Request stop while a fake /usage call is blocked. That call has no run context and continues waiting. If it succeeds, the next model process can be spawned before the stop marker is checked.",
+   "correction": "Propagate cancellation through preflight and usage calls, and check the marker before each launch.",
+   "severity": "important"
+  },
+  {
+   "title": "The stop command follows an unchecked evidence path",
+   "place": "orchestrator.py:201–210 and 1423–1428",
+   "how_to_reproduce": "In a disposable run, substitute a STOP symlink to a canary. The stop branch bypasses the path checks and `touch()` follows the link, updating the canary or creating its target if absent.",
+   "correction": "Validate the run directory and create the stop marker relative to it without following links, while allowing stop to signal a run that holds the lock.",
+   "severity": "important"
+  },
+  {
+   "title": "The notification can execute an unrelated program outside isolation",
+   "place": "orchestrator.py:1231–1246",
+   "how_to_reproduce": "In a disposable launcher fixture, put a harmless stand-in named osascript first on the caller's PATH and have it record where it ran. Completing or stopping a run reaches that stand-in outside the guard.",
+   "correction": "Use a fixed system executable and a fixed environment for notifications.",
+   "severity": "important"
+  },
+  {
+   "title": "The registration check creates Git commits",
+   "place": "jobs_that_wait/v2_4_registration/required.py:246–265",
+   "how_to_reproduce": "Trace the registration suite's fixture setup. It initializes a disposable repository, stages V2 and commits. The supplied Mac log reports the registration baseline passed.",
+   "correction": "Use fixtures that require no commit operation, or obtain an explicit owner exception for disposable test repositories.",
+   "severity": "important"
+  }
+ ]
+}

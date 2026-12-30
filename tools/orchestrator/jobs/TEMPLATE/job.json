@@ -1,0 +1,29 @@
+{
+ "name": "name-of-the-job",
+ "source": "source",
+ "corrections": 3,
+ "python": "project",
+ "reads": [],
+ "stages": [
+  {
+   "id": "one",
+   "title": "What it is",
+   "start": "audit",
+   "task": "What has to be done, and what cannot change.",
+   "may_change": [
+    "path/of/the/files.py"
+   ],
+   "checks": [
+    [
+     "check.py"
+    ]
+   ],
+   "criteria": [
+    {
+     "id": "C1",
+     "text": "Something that can be proved, and how"
+    }
+   ]
+  }
+ ]
+}

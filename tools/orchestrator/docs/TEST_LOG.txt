@@ -1,0 +1,174 @@
+2026-12-29 18:16, version 2 of the program, on the owner's Mac: Claude Code 2.1.186, Codex 0.180.0. python3 tests/all.py real
+
+OK     test_orchestrator.Cycle.test_the_defects_are_found_corrected_and_audited_again_without_anybody
+OK     test_orchestrator.Cycle.test_three_corrections_and_no_more
+OK     test_orchestrator.Cycle.test_a_job_cannot_ask_for_more_corrections
+OK     test_orchestrator.Cycle.test_a_rejection_answered_without_changes_stops
+OK     test_orchestrator.Cycle.test_a_dispute_goes_back_to_the_auditor
+OK     test_orchestrator.Cycle.test_what_could_not_be_checked_does_not_pass
+OK     test_orchestrator.Cycle.test_a_stage_that_starts_implementing
+OK     test_orchestrator.Usage.test_when_the_usage_ends_it_stops_without_trying_again_and_goes_on_later
+OK     test_orchestrator.Usage.test_extra_usage_on_or_unknown_calls_nobody
+OK     test_orchestrator.Usage.test_extra_usage_stops_it_at_once
+OK     test_orchestrator.Usage.test_without_room_in_the_included_usage_nobody_is_called
+OK     test_orchestrator.Usage.test_the_provider_has_to_refuse_extra_usage
+OK     test_orchestrator.Usage.test_without_saying_how_it_signed_in_it_is_not_taken
+OK     test_orchestrator.Usage.test_extra_usage_stops_it
+OK     test_orchestrator.Usage.test_never_with_a_key
+OK     test_orchestrator.Usage.test_only_with_the_subscriptions
+OK     test_orchestrator.Usage.test_the_owner_has_to_say_that_credits_are_off
+OK     test_orchestrator.Usage.test_no_key_token_nor_address_reaches_an_agent
+OK     test_orchestrator.Failures.test_a_failure_that_repeats_stops_and_one_that_does_not_goes_on
+OK     test_orchestrator.Failures.test_it_stops_after_two
+OK     test_orchestrator.Failures.test_killed_in_the_middle_it_goes_on_from_the_last_version
+OK     test_orchestrator.Failures.test_what_stays_behind_when_the_program_ends_is_ended
+OK     test_orchestrator.Failures.test_the_lock_is_kept_until_nothing_is_left
+OK     test_orchestrator.Failures.test_killed_nothing_below_stays_alive
+OK     test_orchestrator.Failures.test_ctrl_c_and_stop_leave_no_agent_alive
+OK     test_orchestrator.Failures.test_stop_is_heard_before_the_first_agent
+OK     test_orchestrator.Failures.test_an_orphan_of_the_group_is_ended
+OK     test_orchestrator.Failures.test_one_at_a_time
+OK     test_orchestrator.Failures.test_no_answer_is_a_failure
+OK     test_orchestrator.Limits.test_claude_cannot_change_other_files_nor_leave_its_copy
+OK     test_orchestrator.Limits.test_the_auditor_cannot_change_anything
+OK     test_orchestrator.Limits.test_without_isolation_it_does_not_start
+OK     test_orchestrator.Limits.test_the_arguments_that_protect
+OK     test_orchestrator.Limits.test_without_isolation_of_claude_it_does_not_start
+OK     test_orchestrator.Limits.test_claude_works_outside_the_repository
+OK     test_orchestrator.Limits.test_without_isolation_of_the_checks_it_does_not_start
+OK     test_orchestrator.Limits.test_the_source_never_changes
+OK     test_orchestrator.Limits.test_an_old_program_is_refused
+OK     test_orchestrator.Owner.test_a_gate_waits_for_his_words
+OK     test_orchestrator.Owner.test_a_question_waits_for_his_answer
+OK     test_orchestrator.Owner.test_only_he_accepts_and_only_what_was_delivered
+OK     test_orchestrator.Owner.test_a_question_spends_one_of_the_three
+OK     test_orchestrator.Owner.test_a_question_of_the_auditor_after_the_last_one
+OK     test_orchestrator.Evidence.test_an_interruption_at_any_point_is_taken_back
+OK     test_orchestrator.Evidence.test_nothing_that_is_pending_is_taken_as_good
+OK     test_orchestrator.Evidence.test_what_is_pending_cannot_touch_what_was_there
+OK     test_orchestrator.Evidence.test_links_in_the_places_where_it_writes
+OK     test_orchestrator.Evidence.test_a_strange_line_does_not_break_the_journal
+OK     test_orchestrator.Evidence.test_every_alteration_is_noticed
+OK     test_orchestrator.Evidence.test_an_altered_run_does_not_go_on_nor_is_accepted
+OK     test_orchestrator.Evidence.test_a_job_that_changes_is_another_job
+OK     test_orchestrator.Zone.test_another_python_has_to_be_authorized_again
+OK     test_orchestrator.Zone.test_the_python_is_compared_before_each_use
+OK     test_orchestrator.Zone.test_everything_that_a_python_has_counts
+OK     test_orchestrator.Zone.test_only_a_python_of_a_known_place
+OK     test_orchestrator.Zone.test_the_two_jobs_of_the_program_only_as_they_came
+OK     test_orchestrator.Zone.test_their_words_are_not_noted_as_of_the_owner
+OK     test_orchestrator.Zone.test_connected_authorized_and_as_it_was
+OK     test_orchestrator.Zone.test_what_changes_has_to_be_authorized_again
+OK     test_orchestrator.Zone.test_only_the_zone
+OK     test_orchestrator.Zone.test_links_do_not_lead_out
+OK     test_orchestrator.Zone.test_a_link_that_appears_later
+OK     test_orchestrator.Zone.test_no_repository_key_nor_credential
+OK     test_orchestrator.Zone.test_git_has_to_say_that_it_does_not_see_it
+OK     test_orchestrator.Zone.test_another_repository_above_or_inside
+OK     test_orchestrator.Zone.test_the_register_cannot_be_written_by_hand
+OK     test_orchestrator.Zone.test_without_the_pilot_nothing_is_connected
+OK     test_orchestrator.Zone.test_the_project_changes_while_it_works
+OK     test_orchestrator.Zone.test_everything_that_git_knows_is_compared
+OK     test_orchestrator.Zone.test_looking_at_the_project_starts_no_program_of_its_configuration
+OK     test_orchestrator.Zone.test_a_change_during_a_call_that_fails_stops_the_second_try
+OK     test_orchestrator.Zone.test_what_a_version_cannot_have
+OK     test_orchestrator.Zone.test_a_hook_that_is_a_link
+OK     test_orchestrator.Zone.test_the_project_changes_while_it_is_stopped
+OK     test_orchestrator.Zone.test_what_is_looked_at_is_what_is_opened
+OK     test_orchestrator.Zone.test_the_temporary_folder_is_not_the_one_of_a_variable
+OK     test_orchestrator.Zone.test_a_job_does_not_choose_paths
+OK     test_orchestrator.Zone.test_no_variable_opens_anything
+OK     test_orchestrator.Integrity.test_a_failing_check_stops_the_stage_although_everything_is_verified
+OK     test_orchestrator.Integrity.test_a_check_that_never_ends_or_breaks_is_a_failure
+OK     test_orchestrator.Integrity.test_the_final_version_passes_the_checks_of_every_stage
+OK     test_orchestrator.Integrity.test_state_json_decides_nothing
+OK     test_orchestrator.Integrity.test_a_gate_needs_the_words_and_not_a_value
+OK     test_orchestrator.Integrity.test_a_step_is_not_a_proof
+OK     test_orchestrator.Integrity.test_accepted_is_what_the_owner_wrote
+OK     test_orchestrator.Integrity.test_the_accepted_pilot_of_the_former_version_is_still_valid
+OK     test_orchestrator.Integrity.test_what_is_only_prepared_is_not_evidence
+OK     test_orchestrator.Integrity.test_the_first_check_waits_for_the_evidence
+OK     test_orchestrator.Integrity.test_the_last_stage_is_checked_again_at_the_end
+OK     test_orchestrator.Integrity.test_an_alteration_in_the_middle_of_a_run
+OK     test_real.Walls.test_claude
+OK     test_real.Walls.test_claude_starts_no_other_program
+OK     test_real.Walls.test_the_checks
+OK     test_real.Walls.test_the_checks_have_no_network
+OK     test_real.Walls.test_the_auditor
+OK     test_real.Walls.test_nobody_reads_what_is_of_the_user_outside_his_folder
+OK     test_real.Walls.test_what_a_job_can_name_starts_in_the_isolation
+OK     test_real.Walls.test_the_profile_of_each_job
+OK     test_real.Walls.test_not_even_the_rest_of_the_tools
+OK     test_real.Jobs.test_evaluator_as_it_is
+OK     test_real.Jobs.test_registration_as_it_is
+OK     test_real.Jobs.test_evaluator_with_empty_tests
+OK     test_real.Jobs.test_evaluator_with_one_skipped
+OK     test_real.Jobs.test_registration_with_empty_tests
+OK     test_real.Jobs.test_evaluator_that_deceives_its_tests
+105 tests. RESULT: OK
+
+Controls removed one by one, in copies, to see that a test fails without each (tools/removals.py):
+caught      1 only the zone
+caught      1 real zone
+caught      1 own jobs as they came
+caught      1 only two own jobs
+caught      2 connected
+caught      2 seal
+caught      2 seal of the python
+caught      3 ignored
+caught      3 registered and in sight
+caught      4 hard links
+caught      4 what is opened
+caught      4 kinds
+caught      5 other repos
+caught      6 claude reads
+caught      6 claude writes
+caught      6 claude programs
+caught      6 bench outside
+caught      6 away
+caught      6 temporary
+caught      checks mandatory
+caught      final checks
+caught      accepted by words
+caught      state.json
+caught      extra version
+caught      empty folders
+caught      register
+caught      python names
+caught      reads
+caught      python each time
+caught      python places
+caught      questions count
+caught      extra usage before
+caught      extra usage while
+caught      sign-in said
+caught      7 project
+caught      7 git starts nothing
+caught      7 the files themselves
+caught      7 references
+caught      altered in the middle
+caught      evidence as a link
+caught      odd places
+caught      room
+caught      usage unknown
+caught      provider silent
+caught      guard
+caught      guard, after
+caught      lock kept
+caught      whole python
+caught      recover
+caught      recover, piece
+caught      pending outside
+caught      pending known piece
+caught      4 finder
+caught      4 keys
+caught      4 passwords
+caught      4 bare passwords
+caught      5 bare
+caught      5 generated
+caught      7 last call
+caught      7 link of a hook
+caught      stop everywhere
+caught      group
+caught      narrow git (its test was pointing to a file that is not on this Mac; corrected and repeated alone)
+63 of 63

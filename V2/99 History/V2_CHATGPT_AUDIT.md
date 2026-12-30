@@ -7,7 +7,7 @@
 | --- | --- | --- |
 | Evaluator of the 48 hours for the owner's hours | `_local/archive/sultan-validation/AUDIT_HANDOFF.md` | The third window of V2.3 |
 | V2.4, version 2, with the answers to your findings | `_local/archive/sultan-evaluation-v2/workspace/V2/99 History/V2_4_REGISTRATION_HANDOFF.md` | The registration. The run of 2017 to 2025 needs also the owner's commit and authorization |
-| Orchestrator | `_local/orchestrator/docs/AUDIT_HANDOFF.md` | Nothing by itself: the pilot is the owner's |
+| Orchestrator | `tools/orchestrator/docs/SECURITY_AUDIT.md` (in Git) | Nothing by itself: the pilot is the owner's |
 
 - Part 3, the final audit of V2.3, waits for a window that passes. The second one ends on 2026-12-30 and will fail for its run of 7:10.
 - You are the independent auditor. Oscar is the owner: he alone accepts, authorizes, commits and pushes.
