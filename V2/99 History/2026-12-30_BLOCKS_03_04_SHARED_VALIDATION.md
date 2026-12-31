@@ -1,6 +1,6 @@
 # V2 — Blocks 3 and 4: preparation of the shared 48 hours (2026-12-30)
 
-**Author: Claude, implementer. Audited the same day by ChatGPT, with one finding in E-A and one in E-B. [Corrected](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION_CORRECTIONS.md), and that page is the one in force where they differ.** Block 3: **10 of 15**. Block 4: **9 of 14**. Build: **43 of 56.** Nothing changes. Nothing was installed, and no outcome was calculated.
+**Author: Claude, implementer. Audited the same day by ChatGPT, with one finding in E-A and one in E-B. [Corrected](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION_CORRECTIONS.md), and that page is the one in force where they differ. E-A and E-B APPROVED the same day: closed.** Block 3: **10 of 15**. Block 4: **9 of 14**. Build: **43 of 56.** Nothing changes. Nothing was installed, and no outcome was calculated.
 
 ## 1. Summary
 

@@ -1,6 +1,6 @@
 # One installation and one window of 48 hours, for Blocks 3 and 4
 
-**Nothing of this is installed.** It waits for the two tests in progress, ChatGPT's audit and Oscar's words.
+**Nothing of this is installed.** ChatGPT approved it on 2026-12-30. It waits for the two tests in progress and Oscar's words.
 
 ## What is installed, all at once
 

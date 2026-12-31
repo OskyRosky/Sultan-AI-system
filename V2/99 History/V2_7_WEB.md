@@ -2,7 +2,7 @@
 
 - Chat: Web
 - Type: Implementation
-- Status: decisions W-1 to W-5 approved by the owner on 2026-12-29. **The implementation is not authorized. Nothing is built**
+- Status: decisions W-1 to W-5 approved by the owner on 2026-12-29. **Steps 1 to 5 authorized on 2026-12-30, only with invented data and disposable databases.** Real data, his server and the results of V2.4 are not authorized
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Brief of the chat: [V2 Web](chat_prompts/V2_WEB_CHAT_PROMPT.md). Requirements of the owner: `MASTER_STATUS.md` §5
 
@@ -207,6 +207,8 @@ It proves the design, not the owner's database, which has not been touched. His 
 | 6. Results | Empty at first; filled when V2.4 is accepted | The figures equal those of V2.4 |
 | 7. Audit | ChatGPT, then the owner's acceptance | — |
 
+**Exception of the owner, 2026-12-30:** steps 1 to 5 may start before V2.3 is accepted, with invented data and disposable databases only. What follows stays for real data.
+
 **Dependencies:** steps 1 to 5 need V2.3 accepted; step 6 needs V2.4. Showing the signals of up to 2025 needs its registration, and those of 2026 its opening.
 
 ## Gates
@@ -216,7 +218,7 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | Gate | Date | By | Statement |
 | --- | --- | --- | --- |
 | Scoped | 2026-12-29 | Claude (Build) | Drafted at the owner's request. Corrected the same day after round 12; reviewed in rounds 12 to 14 |
-| Authorized | — | — | Not given |
+| Authorized | 2026-12-30 | Owner | "I authorize the implementation of V2.7, steps 1 to 5 of its sequence, at zero cost, only with invented data and disposable databases. As an exception to its dependencies, it may start before V2.3 is accepted, and the design of step 2 may use invented values instead of real ones." Until that day: not given. Not included, and each needs new words: any connection to his real database, roles or functions on his server, real signals or results, step 6 beyond its empty state, acceptance, spending, publication, commit or push |
 | Delivered | — | — | Not given |
 | Accepted | — | — | Not given |
 

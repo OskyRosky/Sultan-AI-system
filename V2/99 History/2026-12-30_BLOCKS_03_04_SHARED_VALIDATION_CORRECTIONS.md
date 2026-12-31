@@ -1,6 +1,6 @@
 # V2 — Blocks 3 and 4: corrections of the shared 48 hours (2026-12-30)
 
-**Author: Claude, implementer. Review of ChatGPT, 2026-12-30, relayed by Oscar at 16:48: E-A APPROVED; in E-B the return is corrected, and one defect was left. Corrected below, PENDING ITS REVIEW.** Only the two findings of ChatGPT on [the preparation](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION.md). Official state, without change: Block 3, **10 of 15**; Block 4, **9 of 14**; Build, **43 of 56.** Nothing was installed.
+**Author: Claude, implementer. CLOSED: E-A and E-B APPROVED by ChatGPT, 2026-12-30. [Final verdicts](#final-verdicts).** Only the two findings of ChatGPT on [the preparation](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION.md). Official state, without change: Block 3, **10 of 15**; Block 4, **9 of 14**; Build, **43 of 56.** Nothing was installed.
 
 ## E-A. A later run hid what an earlier one had left out
 
@@ -70,6 +70,24 @@ Changed: `install.py` and `test_install.py`. Nothing installed, no commit, no pu
 | Id | Decision |
 | --- | --- |
 | E-A | **APPROVED by ChatGPT, 2026-12-30.** `judge_window_4.py` judges the follow-up in the shared window |
-| E-B | Pending: can `install.py` be used when Oscar authorizes it? Only the job that cannot be unloaded is left to be looked at |
+| E-B | **APPROVED by ChatGPT, 2026-12-30.** `install.py` can be used when Oscar authorizes it |
 
 Time: about 8 minutes of 15. Additional cost: 0 USD. No other agent, no commit, no push.
+
+## Final verdicts
+
+**ChatGPT, independent auditor, 2026-12-30, relayed by Oscar at 19:52 and written by Claude.**
+
+| Decision | Verdict | File approved, SHA-256 |
+| --- | --- | --- |
+| E-A, evaluator of the follow-up | **APPROVED** | `judge_window_4.py`, `728c67b04d3981708436c656c7b009751c70da6456706d553c4c47e73905242a` |
+| E-B, installation and way back | **APPROVED** | `install.py`, `82861a034e340c6ab50a29187d6d8ad8533467e9de55e0d3a45f2a707e1736e7` |
+
+**The technical preparation of the shared validation is closed.** It is not a verdict on any criterion: Block 3, 10 of 15; Block 4, 9 of 14; Build, 43 of 56. Nothing is installed, and the installation waits for its day and for Oscar's words.
+
+| When, Costa Rica | What |
+| --- | --- |
+| 2027-01-01, from 10:42 | Window 3 is judged. Second snapshot, once the last candles have their second read; then 2026, with Oscar's words |
+| 2027-01-03, from 18:40 to 20:15 | The seven days end. Then the installation, with Oscar's words |
+| 2027-01-04, 10:10, to 2027-01-06, 10:12 | Shared window of 48 hours |
+| 2027-01-06, from 10:42 | It is judged |

@@ -1,10 +1,11 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.68
+- Document revision: 0.70
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
-  progress, V2.2 accepted and V2.3 in progress, all on 2026-12-27.
+  progress, V2.2 accepted and V2.3 in progress, all on 2026-12-27. V2.7 in
+  progress since 2026-12-30, only with invented data.
 - Predecessor: V1 closed as Proof of Concept, owner acceptance 2026-12-12,
   closure commit `0795c67`. Full record in `V1/99 History/`.
 
@@ -132,7 +133,7 @@ Four conditions are recorded separately and none implies another:
 | Planning open | V2.0 prepares decisions, scopes and criteria. It builds nothing and carries no implementation authorization. | Open since 2026-12-26 (§1) |
 | Diagnostic work permitted | Verify health and freshness of the two current pairs, read-only; inventory hypotheses, features and tests; draft the Motor C event-classification contract as a document. Done at the owner's request and logged in the V2.0 record. It moves no block out of `Not started`. | Permitted |
 | Technical dependency met | The inputs a block needs exist (§9). V2.1 depends technically on D1 only, met 2026-12-26; V2.7 can use fixtures and depends on none of the three. | Per block, §9 |
-| Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided, and only for blocks inside the first delivery. | V2.1 (2026-12-26 and 27), V2.2 and V2.3 (2026-12-27) |
+| Implementation authorized | The owner's dated go-ahead for one named block, in that block's record. Possible only after D1, D2 and D3 are all recorded as decided, and only for blocks inside the first delivery. | V2.1 (2026-12-26 and 27), V2.2 and V2.3 (2026-12-27), V2.7 steps 1 to 5 with invented data only (2026-12-30) |
 
 The three decisions are recorded, so the owner may authorize a block of the first
 delivery. On 2026-12-26 he authorized Stage A of V2.1, at zero cost, and nothing else.
@@ -216,8 +217,8 @@ methodology, not only the numbers. Whoever opens it should see what is being
 analyzed, why, and under what rules a long or short position would be opened.
 For the first delivery this means the rules for bullish and bearish signals.
 
-Required by the owner for the first delivery, 2026-12-26. Planning only; the block is
-not authorized:
+Required by the owner for the first delivery, 2026-12-26. Steps 1 to 5 of the block are
+authorized since 2026-12-30, with invented data and disposable databases only:
 
 - A 4h/1D selector on every asset view.
 - Visible volume, with the reference each signal was compared with.
@@ -359,12 +360,12 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | In pause until 2027-01-01: the second snapshot, in the owner's normal hours, and then his words for the opening. V2.3: the change of its engine, for the follow-up. A second computer, for criterion 14 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
-| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | Scoped | Owner: authorization. W-1 to W-5 approved | [V2_7_WEB.md](V2_7_WEB.md) |
+| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | In progress | Claude: contract, functions and two designs, with invented data. Then the owner: which design. Real data: other words of his, not before 2027-01-06 | [V2_7_WEB.md](V2_7_WEB.md) |
 
 `Outside` means outside the first delivery and not committed: such a block
 cannot be authorized. The technical dependency column is not authorization.
 Every implementation block also needs D1, D2 and D3 decided and its own dated
-owner authorization (§3). V2.1, V2.2 and V2.3 have it.
+owner authorization (§3). V2.1, V2.2 and V2.3 have it, and V2.7 for steps 1 to 5 with invented data.
 
 Requirement carried into the V2.1 scope (its criteria B4 to B7): for
 every eligible asset, on 4-hour and daily candles, price and volume must be inspectable
@@ -402,6 +403,8 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.70 | 2026-12-30 | V2.7: the owner authorizes steps 1 to 5 with invented data and disposable databases, before V2.3 is accepted. Phase In progress; 0 of 12 delivered and 0 of 12 Verified. Nothing of Build changes: 43 of 56 Verified, as before. |
+| 0.69 | 2026-12-30 | V2.3 and V2.4: ChatGPT approves E-A and E-B. The technical preparation of the shared 48 hours is closed, and nothing is installed: it waits for 2027-01-03 at 18:40 and the owner's words. 43 of 56 Verified, as before. |
 | 0.68 | 2026-12-30 | V2.3 and V2.4: ChatGPT approves the evaluator of the follow-up, E-A. In the installation, E-B, nothing is touched if launchd does not confirm that the job is unloaded: corrected, not reviewed. 43 of 56 Verified, as before. |
 | 0.67 | 2026-12-30 | V2.3 and V2.4: the two findings of ChatGPT on the shared 48 hours corrected: each run is judged by itself, and a return that fails leaves files, database and schedule together, or the job stopped. Not reviewed nor installed. 43 of 56 Verified, as before. |
 | 0.66 | 2026-12-30 | V2.3 and V2.4: the evaluator of the follow-up and one installation of S7, the follow-up and the run of 9:05, with backup and way back, built and tested on copies. Not audited nor installed. 43 of 56 Verified, as before. |
