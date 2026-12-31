@@ -1,8 +1,8 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { Evidence, Job, MarketRow, Run, Series, Signal, Timeframe } from "@/lib/contract";
-import { assetHealth, gaps, health, overview, STEP, tile } from "../calculate";
+import type { Evidence, Job, MarketAsset, MarketRow, Run, Series, Signal, Timeframe } from "@/lib/contract";
+import { assetHealth, gaps, health, overview, side, STEP } from "../calculate";
 import type { Source } from "../source";
 
 /** SYNTHETIC. Invented prices, calculated by a copy of the engine of Build. Made by `scripts/make_demo.py`. */
@@ -36,15 +36,15 @@ export const demo: Source = {
   now: async () => (await all()).status.at,
   market: async () => (await all()).market,
   signals, series,
-  async overview() {
-    const { market, runs } = await all();
-    const tiles = { "4h": [], "1d": [] } as Record<Timeframe, ReturnType<typeof tile>[]>;
-    const found: Signal[] = [];
+  async overview(minimum) {
+    const { market, runs } = await all(), found: Signal[] = [], assets = new Map<string, MarketAsset>();
     for (const r of market) {
-      tiles[r.timeframe].push(tile(r, await series(r.pair, "4h")));
-      found.push(...(await signals(r.pair, r.timeframe)));
+      const mine = await signals(r.pair, r.timeframe), a = assets.get(r.pair) ?? { pair: r.pair, contract: r.contract, sides: {} as MarketAsset["sides"] };
+      a.sides[r.timeframe] = side(r, await series(r.pair, r.timeframe), mine, minimum);
+      assets.set(r.pair, a);
+      found.push(...mine);
     }
-    return overview(market, tiles, found, runs);
+    return overview(market, [...assets.values()], minimum, found, runs);
   },
   async health() {
     const { market, runs } = await all();

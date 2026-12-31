@@ -12,7 +12,8 @@ export interface Source {
   market(): Promise<MarketRow[]>;
   signals(pair: string, timeframe: Timeframe): Promise<Signal[]>;
   series(pair: string, timeframe: Timeframe): Promise<Series>;
-  overview(): Promise<Overview>;
+  /** `minimum`: the least high volume, as rule 1.0 writes it. */
+  overview(minimum: number | null): Promise<Overview>;
   health(): Promise<Health>;
   asset(pair: string): Promise<AssetHealth>;
 }

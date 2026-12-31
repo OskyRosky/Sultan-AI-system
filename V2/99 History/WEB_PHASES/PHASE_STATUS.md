@@ -1,0 +1,67 @@
+# V2.7 Web — Status of the 13 phases
+
+- Claude (Web), 2026-12-31, 15:05 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
+- Three different things, never one for another: what was **tested or audited**, what the owner **thinks** of it, and what he **formally accepts**, in his words and with a date.
+
+| Phase | Delivered | Audit of ChatGPT | The owner's opinion | Formal acceptance |
+| --- | --- | --- | --- | --- |
+| 0. Analysis of V1 | 2026-12-31 | 6 of 6 confirmed | — | **Accepted**, 2026-12-31 |
+| 1. General design | 2026-12-31 | Favorable | Very satisfied | **Accepted**, 2026-12-31 |
+| 2. Navigation and interaction | 2026-12-31 | Favorable, and its two corrections confirmed | Very satisfied | **Accepted**, 2026-12-31 |
+| 3. Market | [2026-12-31](03_MARKET/03_VALIDATION_AND_EVIDENCE.md) | Pending | — | Not given |
+| 4. Asset view | [Proposed](04_ASSET_VIEW/00_PROPOSAL.md), not authorized | — | — | — |
+| 5. Candle charts | Not started | — | — | — |
+| 6. Volume | Not started | — | — | — |
+| 7. Technical analysis | Not started | — | — | — |
+| 8. Signals | Not started | — | — | — |
+| 9. Methodology | Not started | — | — | — |
+| 10. Monitoring | Not started | — | — | — |
+| 11. Results | Not started | — | — | — |
+| 12. Integration and audit | Not started | — | — | — |
+
+Delivered: 4 of 13. Formally accepted: 3 of 13. His words: "I accept Phases 0, 1 and 2, subject only to that pending verification of the corrected application on my Mac." 2026-12-31. Condition met at 14:42. Phases 5, 6, 8, 9 and 10 already have a first version, made in phases 1 and 2.
+
+## Phase 0: the 5 of 6
+
+It was counted as 5 of 6 on that day, and the sixth was not named. The six criteria are those that ChatGPT wrote at the end of the assignment of the phase, on 2026-12-31. Each one has its evidence in the repository.
+
+| # | Criterion | Evidence | State |
+| --- | --- | --- | --- |
+| 1 | V1 working in Chrome | [Page](00_V1_ANALYSIS/04_DELIVERY_AND_EVIDENCE.md) and [picture from his Mac](00_V1_ANALYSIS/screenshots/10_mac_chrome_history_4h.jpg). Open again on his Mac the same day at 14:02 | Delivered |
+| 2 | Complete visual analysis | [8 of 8 pages, desktop and phone](00_V1_ANALYSIS/01_V1_VISUAL_ANALYSIS.md) | Delivered |
+| 3 | Complete technical analysis | [Technologies, data, chart and measures](00_V1_ANALYSIS/02_V1_TECHNICAL_ANALYSIS.md) | Delivered |
+| 4 | Reusable components identified | [Table with a decision for each one](00_V1_ANALYSIS/02_V1_TECHNICAL_ANALYSIS.md) | Delivered |
+| 5 | Design proposal for V2 | [Direction, and what to retain, improve, expand and replace](00_V1_ANALYSIS/03_V2_RECOMMENDATIONS.md) | Delivered |
+| 6 | Documents and evidence in History | Four pages and 18 pictures in [00_V1_ANALYSIS](00_V1_ANALYSIS/) | Delivered |
+
+- No outstanding criterion was found, and none was invented. **Closed the same day: ChatGPT confirms 6 of 6 with this evidence.**
+
+## Phase 1: what was asked for
+
+| # | Asked for | Evidence |
+| --- | --- | --- |
+| 1 | A real application in Chrome, on port 3001, with V1 intact | [Validation](01_GENERAL_DESIGN/04_VALIDATION_AND_EVIDENCE.md) |
+| 2 | Five sections, dark and light, phone, in Spanish | 19 pictures, and the checks of the browser |
+| 3 | Synthetic data labelled; operational view without data | Checks of both views |
+| 4 | Read-only backend, ready for PostgreSQL and without connecting it | [Architecture](01_GENERAL_DESIGN/02_ARCHITECTURE.md) |
+| 5 | Methodology from the official documents | Fingerprint of rule 1.0 checked each time |
+| 6 | Four pages, status and board | [01_GENERAL_DESIGN](01_GENERAL_DESIGN/) |
+
+Delivered 6 of 6. The adjustments of its audit were made in phase 2.
+
+## Phase 2: what was asked for
+
+| # | Asked for | Evidence |
+| --- | --- | --- |
+| 1 | Interactive charts in two pages | [Validation](02_NAVIGATION_AND_INTERACTION/03_VALIDATION_AND_EVIDENCE.md) |
+| 2 | Health of the 29 assets, in 4h and 1D | The same, and correction 2 |
+| 3 | Methodology of the whole system, with diagrams | The same, and correction 1 |
+| 4 | Pivots, cut of the data and `on_chart` | The drawing, judged by the engine of Build |
+| 5 | Only synthetic data | Checks of both views |
+| 6 | Open on his Mac, documents, status and board | [Picture from his Mac](02_NAVIGATION_AND_INTERACTION/screenshots/8_mac_chrome.jpg) |
+
+Delivered 6 of 6. The lists of phases 1 and 2 were made by Claude from the assignments, which had no numbered criteria.
+
+## Phase 3
+
+Its seven criteria, with the evidence of each one, are in [03_VALIDATION_AND_EVIDENCE.md](03_MARKET/03_VALIDATION_AND_EVIDENCE.md).

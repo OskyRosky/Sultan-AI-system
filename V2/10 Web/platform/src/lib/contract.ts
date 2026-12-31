@@ -14,7 +14,7 @@ export type Answer<T> =
   | { view: View; synthetic: false; available: false; asOf: null; reason: string };
 
 export interface MarketRow {
-  pair: string; timeframe: Timeframe; data_state: DataState; unread_reason: string | null; waiting: number | null;
+  pair: string; contract: string; timeframe: Timeframe; data_state: DataState; unread_reason: string | null; waiting: number | null;
   candle: string | null; closed_at: string | null; last_closed_at: string | null; behind: number | null;
   condition: Condition | null; enough_history: boolean | null; candle_signal: Side | "both" | "none" | null;
   close: number | null; volume: number | null; volume_mean: number | null; volume_ratio: number | null;
@@ -36,11 +36,22 @@ export interface Series {
   first: string; total: number; expected: number; gaps: { from: string; to: string; missing: number }[]; row: MarketRow;
 }
 
-export interface Tile { pair: string; close: number | null; change: number | null; condition: Condition | null; state: DataState; spark: number[] }
+/** A change of price between two closed candles of the same series. `from`: the close it is compared with. Null, and why, if that exact candle is not there. */
+export interface Move { value: number | null; from: string | null; why: "gap" | "history" | null }
+/** `away`: how far the zone is from the close, in %. Below zero, the zone is below; 0, the price is inside. */
+export interface Zone { low: number; high: number; away: number }
+export interface MarketSignal { key: string; side: Side; state: string; verification: string; published: string }
+/** One asset in one timeframe, as Market shows it. What its state does not allow to show is null already here, and not in the page. */
+export interface MarketSide {
+  timeframe: Timeframe; state: DataState; reason: string | null; behind: number | null; closedAt: string | null; nextAt: string | null;
+  close: number | null; moves: { d1: Move; d7: Move; d30: Move }; condition: Condition | null; enoughHistory: boolean | null;
+  volumeRatio: number | null; volumeHigh: boolean | null; support: Zone | null; resistance: Zone | null; signals: MarketSignal[]; spark: (number | null)[];
+}
+export interface MarketAsset { pair: string; contract: string; sides: Record<Timeframe, MarketSide> }
 export interface Breadth { timeframe: Timeframe; rising: number; ranging: number; indeterminate: number; falling: number; unread: number }
 
 export interface Overview {
-  assets: number; seriesCurrent: number; seriesTotal: number; tiles: Record<Timeframe, Tile[]>; breadth: Breadth[];
+  assets: number; seriesCurrent: number; seriesTotal: number; market: MarketAsset[]; minimum: number | null; breadth: Breadth[];
   signals: Signal[]; signalsCurrent: number; signalsUnconfirmed: number; lastRun: Run | null; failedRuns: number;
 }
 
@@ -68,7 +79,7 @@ export interface Evidence {
 
 /** Where an explanation in Spanish comes from. `same`: that part of the document is still the one it was written from. Null: it cannot be read. */
 export interface Origin { file: string; place: string; same: boolean | null }
-export type OriginId = "mission" | "motors" | "version" | "delivery" | "milestones" | "flags" | "assets" | "final" | "steps" | "signals" | "daily" | "corrections" | "schedule" | "access" | "reserve" | "question" | "reading" | "principles" | "rule";
+export type OriginId = "mission" | "prototype" | "motors" | "version" | "delivery" | "milestones" | "flags" | "assets" | "final" | "steps" | "signals" | "daily" | "corrections" | "schedule" | "access" | "reserve" | "question" | "reading" | "principles" | "rule";
 export interface Artifact { file: string; title: string; role: string; group: string; kind: "documento" | "código"; fingerprint: string | null; bytes: number }
 export interface Methodology {
   rule: { file: string; approved: string; fingerprint: string; matches: boolean; elements: { name: string; text: string }[]; broken: string[]; results: { name: string; text: string }[] };

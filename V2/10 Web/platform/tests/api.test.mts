@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import http from "node:http";
 import test from "node:test";
-import { assetHealth } from "../src/server/calculate.ts";
+import { assetHealth, overview, side } from "../src/server/calculate.ts";
+import { FILTER, match, NAME, read, SORTS, sorted, START, worth, write } from "../src/lib/market.ts";
 
 const URL_ = process.env.SULTAN_URL ?? "http://127.0.0.1:3001";
 const get = async (p: string) => { const r = await fetch(URL_ + p); return { status: r.status, cache: r.headers.get("cache-control"), body: await r.json().catch(() => null) }; };
@@ -46,6 +47,112 @@ test("General adds what the series say", async () => {
   for (const b of o.breadth) assert.equal(b.rising + b.falling + b.ranging + b.indeterminate + b.unread, 29);
   for (const k of ["positions", "pnl", "profit", "fearGreed", "probability"]) assert.ok(!(k in o), k);
 });
+/* Phase 3, Market. */
+type Any = any; // eslint-disable-line
+const DAY = 86400, LONG: Record<string, number> = { "4h": 14400, "1d": 86400 };
+const board = async () => (await ask("overview", "demo")).body.data as Any;
+const seriesOf = async (pair: string, tf: string) => (await get(`/api/v1/series?view=demo&pair=${pair}&timeframe=${tf}`)).body.data as Any;
+const rowOf = (pair: string, tf: string) => market.market.find((r: Any) => r.pair === pair && r.timeframe === tf);
+
+test("Market: exactly the 29 assets of Build, and 58 asset and timeframe", async () => {
+  const o = await board(), pairs = o.market.map((a: Any) => a.pair);
+  assert.equal(pairs.length, 29); assert.equal(new Set(pairs).size, 29);
+  assert.deepEqual([...pairs].sort(), [...new Set(market.market.map((r: Any) => r.pair))].sort());
+  assert.equal(o.market.flatMap((a: Any) => Object.keys(a.sides)).length, 58);
+  for (const a of o.market) { assert.deepEqual(Object.keys(a.sides).sort(), ["1d", "4h"]); assert.ok(NAME[a.pair.replace("USDT", "")], a.pair); for (const tf of ["4h", "1d"]) assert.equal(a.sides[tf].timeframe, tf); }
+  assert.equal(o.minimum, 1.5);
+});
+test("Market: every figure is the one of its series, and each change is between two closes at the exact hour", async () => {
+  let changes = 0;
+  for (const a of (await board()).market) for (const tf of ["4h", "1d"]) {
+    const x = a.sides[tf], r = rowOf(a.pair, tf), { series: s, signals } = await seriesOf(a.pair, tf), id = `${a.pair} ${tf}`, shown = ["current", "waiting", "old"].includes(r.data_state);
+    assert.deepEqual([x.state, x.closedAt, x.condition, x.close, x.volumeRatio], [r.data_state, r.closed_at, r.condition, r.close, r.volume_ratio], id);
+    for (const [k, lo, hi] of [["support", r.support_low, r.support_high], ["resistance", r.resistance_low, r.resistance_high]] as const) {
+      if (lo === null) { assert.equal(x[k], null, id); continue; }
+      assert.deepEqual([x[k].low, x[k].high], [lo, hi], id);
+      const far = r.close > hi ? (hi - r.close) / r.close : r.close < lo ? (lo - r.close) / r.close : 0; assert.ok(Math.abs(x[k].away - far * 100) < 1e-9, id);
+    }
+    assert.deepEqual(x.signals.map((g: Any) => [g.key, g.state, g.verification]), signals.filter((g: Any) => g.current && g.state !== "silenced").sort((p: Any, q: Any) => q.published_at.localeCompare(p.published_at) || p.side.localeCompare(q.side)).map((g: Any) => [g.key, g.state, g.verification]), id);
+    if (!shown) continue;
+    const at = Date.parse(r.candle) / 1000, close = new Map<number, number>(s.t.map((t: number, i: number) => [t, s.c[i]]));
+    assert.ok(Math.abs(close.get(at)! / r.close - 1) < 1e-5, `${id}: the last close`);
+    for (const [k, days] of [["d1", 1], ["d7", 7], ["d30", 30]] as const) {
+      const then = close.get(at - days * DAY); changes++;
+      assert.equal(Date.parse(x.moves[k].from) / 1000, at - days * DAY + LONG[tf], `${id} ${k}: the hour of the close that it is compared with`);
+      if (then === undefined) assert.deepEqual([x.moves[k].value, x.moves[k].why], [null, "gap"], id); else assert.ok(Math.abs(x.moves[k].value - ((close.get(at)! - then) / then) * 100) < 1e-9, `${id} ${k}`);
+    }
+    x.spark.forEach((v: number | null, i: number) => assert.equal(v, close.get(at - (x.spark.length - 1 - i) * LONG[tf]) ?? null, `${id}: the line, place ${i}`));
+  }
+  assert.equal(changes, 54 * 3, "58 series, and 4 that by their state give no figure");
+});
+test("Market: each state of the data allows what the contract says, and nothing else", async () => {
+  const seen = new Set<string>();
+  for (const a of (await board()).market) for (const tf of ["4h", "1d"]) {
+    const x = a.sides[tf], figures = [x.close, x.condition, x.volumeRatio, x.volumeHigh, x.support, x.resistance, ...Object.values(x.moves).map((m: Any) => m.value)]; seen.add(x.state);
+    if (x.state === "old, only its date") { assert.ok(figures.every((v) => v === null) && x.behind === null && x.reason === null && x.nextAt === null && x.closedAt); assert.deepEqual([x.spark, x.signals], [[], []]); }
+    if (x.state === "no definitive reading") { assert.ok(figures.every((v) => v === null) && x.reason); assert.deepEqual(x.spark, []); }
+    if (x.state === "waiting") assert.ok(x.close !== null && x.behind === 1 && x.nextAt > x.closedAt);
+    if (x.state === "old") assert.ok(x.close !== null && x.behind >= 2);
+  }
+  assert.equal(seen.size, 5, "the demonstration has the five states");
+});
+test("Market: a missing candle of reference gives no change, and neither a neighbour, a zero nor another timeframe takes its place", async () => {
+  const { series: s, signals } = await seriesOf("BNBUSDT", "4h"), r = rowOf("BNBUSDT", "4h"), end = Date.parse(r.candle) / 1000;
+  const without = (...gone: number[]) => { const keep = s.t.map((t: number) => !gone.includes(t)), cut = (k: string) => s[k].filter((_: Any, i: number) => keep[i]); return { ...s, t: cut("t"), c: cut("c") }; };
+  const whole = side(r, s, signals, 1.5), one = side(r, without(end - 7 * DAY), signals, 1.5);
+  assert.deepEqual([one.moves.d7.value, one.moves.d7.why], [null, "gap"]); assert.deepEqual([one.moves.d1, one.moves.d30], [whole.moves.d1, whole.moves.d30]);
+  const all = side(r, without(end - DAY, end - 7 * DAY, end - 30 * DAY), signals, 1.5).moves; assert.ok(Object.values(all).every((m) => m.value === null && m.why === "gap"));
+  const young = side(r, { ...without(...s.t.filter((t: number) => t < end - 10 * DAY)), first: new Date((end - 10 * DAY) * 1000).toISOString() }, signals, 1.5).moves; assert.deepEqual([young.d7.why, young.d30.value, young.d30.why], [null, null, "history"]);
+  const hole = side(r, without(end - 3 * 14400), signals, 1.5).spark; assert.equal(hole.at(-4), null); assert.equal(hole.filter((v) => v === null).length, 1);
+  const list = [{ pair: "AUSDT", contract: "spot", sides: { "4h": one, "1d": one } }, { pair: "BUSDT", contract: "spot", sides: { "4h": whole, "1d": whole } }];
+  for (const dir of ["asc", "desc"] as const) assert.equal(sorted(list, "cambio7", dir, "4h")[1].pair, "AUSDT", "without a figure, at the end");
+});
+test("Market: 4h and 1D do not mix", async () => {
+  const o = await board(), differ = o.market.filter((a: Any) => a.sides["4h"].condition !== a.sides["1d"].condition), eth = o.market.find((a: Any) => a.pair === "ETHUSDT").sides;
+  assert.ok(differ.length > 5); assert.deepEqual([eth["4h"].condition, eth["1d"].condition], [null, rowOf("ETHUSDT", "1d").condition]);
+  for (const a of o.market) for (const [tf, k] of [["4h", "condicion4h"], ["1d", "condicion1d"]] as const) for (const other of ["4h", "1d"] as const) assert.equal(worth(a, k, other), worth(a, k, tf), "the column of a condition does not depend on the timeframe that is open");
+});
+test("Market: the reserve. With the hidden signals or without them, the same answer, order and counts", async () => {
+  const rows = market.market, some: Any[] = [], every: Any[] = [], A: Any[] = [], B: Any[] = [];
+  for (const pair of [...new Set(rows.map((r: Any) => r.pair))] as string[]) {
+    const x: Any = { pair, contract: "spot", sides: {} }, y: Any = { pair, contract: "spot", sides: {} };
+    for (const tf of ["4h", "1d"]) {
+      const { series: s, signals } = await seriesOf(pair, tf), now = signals.filter((g: Any) => g.current), past = signals.filter((g: Any) => !g.current);
+      const invented = ["bullish", "bearish"].map((d) => ({ ...(signals[0] ?? { key: "x", published_at: "2026-06-01T00:00:00Z", verification: "verified" }), side: d, state: "issued", key: `hidden-${d}`, current: false, published_at: "2026-12-20T00:00:00Z" }));
+      x.sides[tf] = side(rowOf(pair, tf), s, now, 1.5); y.sides[tf] = side(rowOf(pair, tf), s, [...invented, ...past, ...now], 1.5); some.push(...now); every.push(...invented, ...past, ...now);
+    }
+    A.push(x); B.push(y);
+  }
+  assert.ok(every.length > some.length + 100);
+  assert.deepEqual(overview(rows, B, 1.5, every, market.runs), overview(rows, A, 1.5, some, market.runs));
+  for (const marco of ["4h", "1d"] as const) {
+    for (const senal of Object.keys(FILTER.senal) as (keyof typeof FILTER.senal)[]) assert.deepEqual(B.filter((a) => match(a, { ...START, marco, senal })).map((a) => a.pair), A.filter((a) => match(a, { ...START, marco, senal })).map((a) => a.pair));
+    for (const k of SORTS) for (const dir of ["asc", "desc"] as const) assert.deepEqual(sorted(B, k, dir, marco).map((a) => a.pair), sorted(A, k, dir, marco).map((a) => a.pair));
+  }
+  const said = JSON.stringify((await board()).market); assert.doesNotMatch(said, /on_chart|reserv|hidden|silenced/i);
+});
+test("Market: filters, alone and together, and every order, against another way of calculating them", async () => {
+  const all = (await board()).market as Any[], words: Any = { alza: "rising", lateral: "ranging", indeterminada: "indeterminate", baja: "falling" }, keys = (x: object) => Object.keys(x) as Any[]; let tried = 0;
+  for (const marco of ["4h", "1d"] as const) for (const condicion of keys(FILTER.condicion)) for (const senal of keys(FILTER.senal)) for (const volumen of keys(FILTER.volumen)) for (const datos of keys(FILTER.datos)) {
+    const want = all.filter((a) => { const s = a.sides[marco], on = s.state === "current";
+      return (!condicion || (condicion === "sin" ? !(on && s.condition) : on && s.condition === words[condicion])) && (!senal || (senal === "ninguna" ? !s.signals.length : s.signals.some((g: Any) => g.side === (senal === "alcista" ? "bullish" : "bearish")))) && (!volumen || (on && s.volumeRatio !== null && s.volumeRatio >= 1.5 === (volumen === "alto"))) && (!datos || (datos === "aldia" ? on : datos === "atrasado" ? s.state.startsWith("old") : ["waiting", "no definitive reading"].includes(s.state))); });
+    assert.deepEqual(all.filter((a) => match(a, { ...START, marco, condicion, senal, volumen, datos })), want); tried++;
+  }
+  assert.equal(tried, 2 * 6 * 4 * 3 * 4);
+  for (const b of (await board()).breadth) for (const [k, c] of [["rising", "alza"], ["ranging", "lateral"], ["indeterminate", "indeterminada"], ["falling", "baja"], ["unread", "sin"]] as const) assert.equal(all.filter((a) => match(a, { ...START, marco: b.timeframe, condicion: c })).length, b[k], `${b.timeframe} ${k}`);
+  for (const [text, pairs] of [["btc", ["BTCUSDT"]], ["  Bitcoin ", ["BCHUSDT", "BTCUSDT"]], ["ETHER", ["ETCUSDT", "ETHUSDT"]], ["xmr/usdt", ["XMRUSDT"]], ["usdt", null], ["zzz", []], ["<b>", []]] as const) assert.deepEqual(all.filter((a) => match(a, { ...START, buscar: text })).map((a) => a.pair).sort(), pairs ?? all.map((a) => a.pair).sort(), text);
+  for (const marco of ["4h", "1d"] as const) for (const k of SORTS) for (const dir of ["asc", "desc"] as const) {
+    const got = sorted(all, k, dir, marco), v = got.map((a) => worth(a, k, marco)), last = v.findIndex((x) => x === null), known = last < 0 ? v : v.slice(0, last);
+    assert.equal(new Set(got).size, 29); assert.ok(last < 0 || v.slice(last).every((x) => x === null), `${k}: what has no figure up to date goes last`);
+    for (let i = 1; i < known.length; i++) assert.ok(dir === "asc" ? known[i - 1]! <= known[i]! : known[i - 1]! >= known[i]!, `${k} ${dir}`);
+  }
+});
+test("Market: the address keeps the view, and only takes values of its lists", () => {
+  const x = { ...START, vista: "tabla", marco: "1d", orden: "cambio30", dir: "desc", buscar: "bit coin&x=1", condicion: "alza", senal: "ninguna", volumen: "alto", datos: "aldia", color: "volumen" } as const;
+  assert.deepEqual(read(new URLSearchParams(write(x))), x); assert.equal(write(START), "");
+  assert.deepEqual(read(new URLSearchParams("vista=x&marco=5m&color=<script>&orden=__proto__&dir=up&condicion=constructor&senal=toString&volumen=9&datos=null")), START);
+  assert.equal(read(new URLSearchParams({ buscar: "a".repeat(500) })).buscar.length, 40);
+});
 test("what is not in the closed lists is refused, always with the same answer", async () => {
   for (const q of ["pair=XXX&timeframe=4h", "pair=btcusdt&timeframe=4h", "pair=BTCUSDT&timeframe=5h", "pair=../market&timeframe=4h", "pair=&timeframe=", "pair=BTCUSDT'--&timeframe=4h"]) {
     const a = await get(`/api/v1/series?view=demo&${q}`);
@@ -67,7 +174,7 @@ test("the methodology is read from the frozen rule and its fingerprint is the ap
 });
 test("every explanation names its part of a document, and all are still the ones it was written from", async () => {
   const m = (await get("/api/v1/methodology")).body.data;
-  assert.equal(Object.keys(m.origins).length, 19);
+  assert.equal(Object.keys(m.origins).length, 20);
   for (const [id, o] of Object.entries(m.origins) as [string, { same: boolean | null; file: string }][]) assert.equal(o.same, true, `${id}: ${o.file}`);
   assert.equal(m.inventory.length, 26);
   for (const a of m.inventory) { const raw = readFileSync(new URL(`../../../../${a.file}`, import.meta.url)); assert.equal(a.fingerprint, createHash("sha256").update(raw).digest("hex"), a.file); assert.equal(a.bytes, raw.length); }
@@ -92,6 +199,13 @@ test("the health of the 29 assets, in 4h and 1D, says only what a producer left"
     }
   }
   assert.ok(warned > 5);
+});
+test("health tells what is observed, and gives nobody the blame nor a cause that is not recorded", async () => {
+  const said = [JSON.stringify((await get("/api/v1/health?view=demo")).body.data)];
+  for (const pair of new Set(market.market.map((r: { pair: string }) => r.pair)) as Set<string>) said.push(JSON.stringify((await get(`/api/v1/asset?view=demo&pair=${pair}`)).body.data));
+  const all = said.join("\n");
+  assert.doesNotMatch(all, /Binance|exchange|segunda lectura|se corrigi|porque/i);
+  for (const x of ["Hueco de 3 velas en los datos guardados", "Hay velas sin confirmar", "La causa no está registrada", "El motivo no está registrado"]) assert.ok(all.includes(x), x);
 });
 test("without a record of the producer the state is `none`, and never a good one", () => {
   const m = market.market.find((r: { pair: string; timeframe: string }) => r.pair === "BTCUSDT" && r.timeframe === "4h"), t = [Date.parse(m.last_closed_at) / 1000 - 14400];

@@ -7,6 +7,7 @@ import type { OriginId } from "@/lib/contract";
 export const ORIGINS: Record<OriginId, { file: string; place: string; from?: string; until?: string; print: string }> = {
   mission: { file: "V1/01 Blueprint + Memo/Blueprint_Maestro_Trading.docx", place: "secciones 1 y 2", print: "e4a3ea3400f71e4aee11b1099aba8d55d3c6da1b0c33017a3b382e1587e76e36" },
   motors: { file: "V1/01 Blueprint + Memo/Blueprint_Maestro_Trading.docx", place: "sección 3.3", print: "e4a3ea3400f71e4aee11b1099aba8d55d3c6da1b0c33017a3b382e1587e76e36" },
+  prototype: { file: "V2/99 History/WEB_PHASES/00_V1_ANALYSIS/02_V1_TECHNICAL_ANALYSIS.md", place: "Where the data comes from", from: "## Where the data comes from", print: "2ae873aea407310e7c6e1be573a08bac582b63ffaee78a5771fd5ba851efdb3b" },
   version: { file: "V2/99 History/MASTER_STATUS.md", place: "sección 1", from: "## 1. What V2 is", until: "| Version", print: "894d9e9b9e5fc566f02c2a3152e1fa8f72ab3bb869a0960b0f26f89ff14f25f4" },
   delivery: { file: "V2/99 History/MASTER_STATUS.md", place: "sección 1, First delivery", from: "### First delivery", print: "aabb8477d516e9c0f90dde44ccb1babdd1df816cafce2ea56e09a7b4dbf8b2cb" },
   milestones: { file: "V2/99 History/MASTER_STATUS.md", place: "sección 2, Five distinct milestones", from: "### Five distinct milestones", print: "f834cff7ca00033c250549600c34b51f8cc49810e135cfd571dcaac9055dcc5e" },

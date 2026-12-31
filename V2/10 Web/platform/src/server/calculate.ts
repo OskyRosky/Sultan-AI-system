@@ -1,4 +1,4 @@
-import type { AssetHealth, AssetSide, Breadth, CoverageRow, Evidence, Health, Job, MarketRow, Overview, Run, Series, Signal, Stage, Tile, Timeframe } from "@/lib/contract";
+import type { AssetHealth, AssetSide, Breadth, CoverageRow, Evidence, Health, Job, MarketAsset, MarketRow, MarketSide, Move, Overview, Run, Series, Signal, Stage, Timeframe, Zone } from "@/lib/contract";
 
 /** Counts and sums over what a source gives. No rule of trading lives here: conditions, zones and signals arrive already decided by the engine. */
 export const STEP: Record<Timeframe, number> = { "4h": 14400, "1d": 86400 };
@@ -18,26 +18,43 @@ export function breadth(rows: MarketRow[], timeframe: Timeframe): Breadth {
   return b;
 }
 
-/** The change of 24 hours: the last close against the one 24 hours before. Null if either candle is missing or the series is not up to date. */
-export function tile(row: MarketRow, s: Series): Tile {
-  const n = s.t.length - 1;
-  const before = s.t.lastIndexOf(s.t[n] - 86400);
-  const ok = row.data_state === "current" && before >= 0;
-  return { pair: row.pair, close: row.close, change: ok ? (s.c[n] / s.c[before] - 1) * 100 : null, condition: row.condition, state: row.data_state, spark: row.close === null ? [] : s.c.slice(-42) };
+const HOLD = { value: null, from: null, why: null } as const;
+/** From one closed candle to another of the same series, at the exact hour. A candle nearby does not serve, and nothing is filled in. */
+function moved(s: Series, end: number, days: number): Move {
+  const n = s.t.indexOf(end), at = end - days * 86400, i = s.t.indexOf(at), from = new Date((at + STEP[s.timeframe]) * 1000).toISOString();
+  if (n < 0) return HOLD;
+  return i >= 0 ? { value: (s.c[n] / s.c[i] - 1) * 100, from, why: null } : { value: null, from, why: at < Date.parse(s.first) / 1000 ? "history" : "gap" };
+}
+const zone = (close: number | null, low: number | null, high: number | null): Zone | null =>
+  close === null || low === null || high === null ? null : { low, high, away: close > high ? (high / close - 1) * 100 : close < low ? (low / close - 1) * 100 : 0 };
+
+/** Market, one asset in one timeframe. The states and what each one allows are of V2_7_CONTRACT.md: old, only its date, gives its date; not definitive, its reason. */
+export function side(r: MarketRow, s: Series, signals: Signal[], minimum: number | null): MarketSide {
+  const shown = r.data_state === "current" || r.data_state === "waiting" || r.data_state === "old", dated = r.data_state === "old, only its date", end = r.candle ? Date.parse(r.candle) / 1000 : NaN, step = STEP[r.timeframe];
+  const slots = r.timeframe === "4h" ? 42 : 30, at = new Map(s.t.map((t, i) => [t, i])), close = shown ? r.close : null;
+  return {
+    timeframe: r.timeframe, state: r.data_state, reason: r.data_state === "no definitive reading" ? r.unread_reason : null, behind: dated ? null : r.behind, closedAt: r.closed_at, nextAt: r.data_state === "waiting" ? r.last_closed_at : null,
+    close, moves: shown ? { d1: moved(s, end, 1), d7: moved(s, end, 7), d30: moved(s, end, 30) } : { d1: HOLD, d7: HOLD, d30: HOLD },
+    condition: shown ? r.condition : null, enoughHistory: shown ? r.enough_history : null,
+    volumeRatio: shown ? r.volume_ratio : null, volumeHigh: !shown || r.volume_ratio === null || minimum === null ? null : r.volume_ratio >= minimum,
+    support: zone(close, r.support_low, r.support_high), resistance: zone(close, r.resistance_low, r.resistance_high),
+    signals: dated ? [] : signals.filter((x) => x.current && x.state !== "silenced").sort((a, b) => b.published_at.localeCompare(a.published_at) || a.side.localeCompare(b.side)).map((x) => ({ key: x.key, side: x.side, state: x.state, verification: x.verification, published: x.published_at })),
+    spark: shown ? Array.from({ length: slots }, (_, k) => { const i = at.get(end - (slots - 1 - k) * step); return i === undefined ? null : s.c[i]; }) : [],
+  };
 }
 
-export function overview(rows: MarketRow[], tiles: Record<Timeframe, Tile[]>, signals: Signal[], runs: Run[]): Overview {
+export function overview(rows: MarketRow[], market: MarketAsset[], minimum: number | null, signals: Signal[], runs: Run[]): Overview {
   const now = signals.filter((s) => s.current);
   return {
     assets: new Set(rows.map((r) => r.pair)).size, seriesCurrent: rows.filter((r) => r.data_state === "current").length, seriesTotal: rows.length,
-    tiles, breadth: [breadth(rows, "4h"), breadth(rows, "1d")],
+    market, minimum, breadth: [breadth(rows, "4h"), breadth(rows, "1d")],
     signals: now.sort((a, b) => b.published_at.localeCompare(a.published_at) || a.pair.localeCompare(b.pair)),
     signalsCurrent: now.filter((s) => s.state === "issued").length, signalsUnconfirmed: now.filter((s) => s.state === "not verified now").length,
     lastRun: runs.at(-1) ?? null, failedRuns: runs.slice(-35).filter((r) => r.status === "failed").length,
   };
 }
 
-const WHY: Record<string, string> = { "second read": "Una vela espera su segunda lectura", structure: "Falta calcular la estructura", signals: "Faltan calcular las señales", clock: "El reloj no coincide con la última corrida" };
+const WHY: Record<string, string> = { "second read": "Hay velas sin confirmar", structure: "Falta calcular la estructura", signals: "Faltan calcular las señales", clock: "El reloj no coincide con la última corrida" };
 
 /** The problems of one series, in the words of the screen. */
 function troubles(s: Series): Health["incidents"] {
@@ -45,7 +62,7 @@ function troubles(s: Series): Health["incidents"] {
   if (r.data_state.startsWith("old")) out.push({ level: "bad", where, what: `Datos atrasados: faltan ${r.behind ?? "varias"} velas por leer`, at: r.closed_at });
   else if (r.data_state === "waiting") out.push({ level: "warn", where, what: "Cerró una vela y todavía no se lee", at: r.closed_at });
   else if (r.data_state === "no definitive reading") out.push({ level: "warn", where, what: WHY[r.unread_reason ?? ""] ?? "Sin lectura definitiva", at: r.closed_at });
-  for (const g of s.gaps) out.push({ level: "warn", where, what: `Hueco de ${g.missing} velas que Binance no tiene`, at: g.from });
+  for (const g of s.gaps) out.push({ level: "warn", where, what: `Hueco de ${g.missing} velas en los datos guardados`, at: g.from });
   return out;
 }
 const worst = (a: Health["incidents"][number], b: Health["incidents"][number]) => (a.level === b.level ? (b.at ?? "").localeCompare(a.at ?? "") : a.level === "bad" ? -1 : 1);
@@ -66,21 +83,21 @@ export function assetHealth(pair: string, of: Record<Timeframe, { series: Series
     const work = (id: "indicators" | "structure", through: string | null, valid: boolean): Stage => {
       const producer = "market.calculations y market.valid_results", left = less(through, saved);
       if (through === null || left === null) return nothing(id, producer);
-      if (!valid) return { id, state: "warn", word: "Calculado, hoy no válido", detail: "Una de sus velas no tiene segunda lectura, o se corrigió después del cálculo.", producer };
+      if (!valid) return { id, state: "warn", word: "Calculado, hoy no válido", detail: "El productor ya no lo da por válido. La causa no está registrada.", producer };
       return left > 0 ? { id, state: "warn", word: `Pendiente de ${candles(left)}`, detail: "Hay velas descargadas que todavía no se han calculado.", producer } : { id, state: "ok", word: "Calculado", detail: "Hasta la última vela descargada.", producer };
     };
     const stages: Stage[] = [
       late === null ? nothing("download", "market.candles") : { id: "download", state: late <= 0 ? "ok" : late === 1 ? "warn" : "bad", word: late <= 0 ? "Al día" : `Faltan ${candles(late)}`.replace("Faltan 1", "Falta 1"), detail: late <= 0 ? "Llegó la última vela que cerró." : "No han llegado. El motivo no está registrado.", producer: "market.candles" },
       e === null ? nothing("availability", "market.candles") : { id: "availability", state: missing ? "warn" : "ok", word: missing ? `Incompleta: ${candles(missing)} menos` : "Completa", detail: `Entre su primera vela y la última descargada.`, producer: "market.candles" },
-      e === null || saved === null ? nothing("verification", "market.candles, segunda lectura") : e.disputed ? { id: "verification", state: "bad", word: `${candles(e.disputed)} en disputa`, detail: "Las dos lecturas no coinciden.", producer: "market.candles, segunda lectura" } : e.waiting ? { id: "verification", state: "warn", word: `${candles(e.waiting)} sin confirmar`, detail: "Falta la segunda lectura que la hace definitiva.", producer: "market.candles, segunda lectura" } : { id: "verification", state: "ok", word: "Confirmadas", detail: "Todas las velas descargadas tienen dos lecturas iguales.", producer: "market.candles, segunda lectura" },
+      e === null || saved === null ? nothing("verification", "market.candles, confirmación") : e.disputed ? { id: "verification", state: "bad", word: `${candles(e.disputed)} en disputa`, detail: "Constan lecturas distintas de la misma vela.", producer: "market.candles, confirmación" } : e.waiting ? { id: "verification", state: "warn", word: `${candles(e.waiting)} sin confirmar`, detail: `Todavía no ${e.waiting === 1 ? "consta como definitiva" : "constan como definitivas"}. La causa no está registrada.`, producer: "market.candles, confirmación" } : { id: "verification", state: "ok", word: "Confirmadas", detail: "Todas las velas descargadas constan como definitivas.", producer: "market.candles, confirmación" },
       work("indicators", e?.indicators_through ?? null, e?.indicators_valid ?? false),
       work("structure", e?.structure_through ?? null, e?.structure_valid ?? false),
       (() => {
         const producer = "market.signal_work y market.signal_inputs", left = less(e?.signals_through ?? null, saved);
         if (!e || e.signals_read === null) return nothing("signals", producer);
-        if (!e.signals_read) return { id: "signals", state: "warn", word: "No la procesó", detail: "La corrida no encontró una lectura definitiva.", producer };
+        if (!e.signals_read) return { id: "signals", state: "warn", word: "No la procesó", detail: "La corrida registró que no la leyó. La causa no está registrada.", producer };
         if (left === null) return nothing("signals", producer);
-        if (r.data_state === "no definitive reading") return { id: "signals", state: "warn", word: "Procesada, hoy no verificable", detail: "La corrida la leyó. Hoy una de sus velas no es definitiva.", producer };
+        if (r.data_state === "no definitive reading") return { id: "signals", state: "warn", word: "Procesada, hoy no verificable", detail: "La corrida la leyó. Hoy la serie no consta como definitiva.", producer };
         return left > 0 ? { id: "signals", state: "warn", word: `Pendiente de ${candles(left)}`, detail: "Hay velas descargadas que el motor aún no ha leído.", producer } : { id: "signals", state: "ok", word: "Procesada", detail: "Hasta la última vela descargada.", producer };
       })(),
     ];
@@ -99,7 +116,7 @@ export function health(rows: MarketRow[], series: Series[], runs: Run[]): Health
   incidents.sort(worst);
   const last = runs.at(-1), bad = coverage.filter((c) => c.state !== "current").length;
   const feeds: Health["feeds"] = [
-    { name: "Velas de Binance", detail: `${coverage.length} series, 4 horas y 1 día`, state: bad ? "warn" : "ok", at: last?.at ?? null },
+    { name: "Descarga de velas", detail: `${coverage.length} series, 4 horas y 1 día`, state: bad ? "warn" : "ok", at: last?.at ?? null },
     { name: "Indicadores y estructura", detail: "Volumen, condición y zonas", state: coverage.some((c) => c.state === "no definitive reading") ? "warn" : "ok", at: last?.at ?? null },
     { name: "Motor de señales", detail: "Regla 1.0", state: last?.status === "ok" ? "ok" : "bad", at: last?.at ?? null },
   ];

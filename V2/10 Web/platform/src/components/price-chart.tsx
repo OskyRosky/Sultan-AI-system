@@ -222,7 +222,7 @@ export function PriceChart({ series, signals = NONE, layers, range, selected, on
           const j = p[0]?.dataIndex ?? -1, i = from[j] ?? -1;
           if (j < 0) return "";
           const head = `<b>${date(at[j] * 1000)}, ${time(at[j] * 1000)}</b><span style="color:${mut}"> · ${time(at[j] * 1000, "UTC")} UTC</span>`;
-          if (i < 0) return j >= real ? "" : `${head}<br><span style="color:${warn}">Binance no tiene esta vela</span>`;
+          if (i < 0) return j >= real ? "" : `${head}<br><span style="color:${warn}">Esta vela no está en los datos</span>`;
           const row = (a: string, b: string) => `<tr><td style="color:${mut};padding-right:18px">${a}</td><td style="text-align:right">${b}</td></tr>`;
           const mean = s.m[i], kind = KIND[s.k[i] as keyof typeof KIND], here = shown.filter((x) => slot(x.candle) === j);
           return `${head}<table style="margin-top:6px">${row("Apertura", price(s.o[i]))}${row("Máximo", price(s.h[i]))}${row("Mínimo", price(s.l[i]))}${row("Cierre", price(s.c[i]))}${row("Volumen", amount(s.v[i]))}${row("Contra su media", ratio(mean ? s.v[i] / mean : null))}${row("Condición", kind ? CONDITION[kind] : "Sin historia suficiente")}${here.map((x) => row("Señal", SIDE[x.side])).join("")}</table>`;

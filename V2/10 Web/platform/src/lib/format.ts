@@ -16,7 +16,9 @@ export function amount(x: number | null | undefined): string {
 }
 /** R3: two decimals, cut and never rounded up: 1.499 is not 1.50, which is the limit of the rule. */
 export const ratio = (x: number | null | undefined) => (x === null || x === undefined ? "—" : (Math.floor(x * 100 + 1e-9) / 100).toFixed(2) + "×");
-export const percent = (x: number | null | undefined, d = 1) => (x === null || x === undefined ? "—" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(d)}%`);
+/** The sign of what is read: a change that is written 0.0% has none. */
+export const signOf = (x: number, d = 1) => Math.sign(Number(x.toFixed(d)));
+export const percent = (x: number | null | undefined, d = 1) => (x === null || x === undefined ? "—" : `${["−", "", "+"][signOf(x, d) + 1]}${Math.abs(x).toFixed(d)}%`);
 
 const ZONE = "America/Costa_Rica";
 const f = (o: Intl.DateTimeFormatOptions, zone: string) => new Intl.DateTimeFormat("es-CR", { timeZone: zone, hourCycle: "h23", ...o });
@@ -34,5 +36,5 @@ export const SIDE: Record<Side, string> = { bullish: "Alcista", bearish: "Bajist
 export const STATE: Record<string, string> = { issued: "Emitida", "not verified now": "Registrada", silenced: "Silenciada", withdrawn: "Retirada" };
 export const VERIFICATION: Record<string, string> = { verified: "Verificada", "verified in part": "Verificada en parte", "not verified now": "No verificada ahora" };
 export const DATA: Record<DataState, string> = { current: "Al día", waiting: "Espera lectura", old: "Atrasada", "old, only its date": "Vieja", "no definitive reading": "Sin lectura definitiva" };
-export const UNREAD: Record<string, string> = { "second read": "una vela espera su segunda lectura", structure: "la estructura no está calculada", signals: "las señales no están calculadas", clock: "el reloj no coincide con la última corrida" };
+export const UNREAD: Record<string, string> = { "second read": "hay velas sin confirmar", structure: "la estructura no está calculada", signals: "las señales no están calculadas", clock: "el reloj no coincide con la última corrida" };
 export const CONTEXT: Record<string, string> = { agree: "De acuerdo", disagree: "En desacuerdo", "no daily direction": "Sin dirección diaria", unavailable: "No disponible" };

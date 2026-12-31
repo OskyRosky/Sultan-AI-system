@@ -12,9 +12,9 @@ import { useAnswer } from "./use-answer";
 const LOOK = { ok: ["text-up", CircleCheck], warn: ["text-warn", CircleAlert], bad: ["text-down", CircleX], none: ["text-mut", CircleHelp] } as const;
 /** Four questions, apart. */
 const ASKS: { name: string; ask: string; ids: [StageId, string][] }[] = [
-  { name: "Descarga", ask: "¿Llegó de Binance?", ids: [["download", ""]] },
+  { name: "Descarga", ask: "¿Llegó la última vela?", ids: [["download", ""]] },
   { name: "Disponibilidad", ask: "¿Está completa?", ids: [["availability", ""]] },
-  { name: "Verificación", ask: "¿Se leyó dos veces igual?", ids: [["verification", ""]] },
+  { name: "Verificación", ask: "¿Está confirmada?", ids: [["verification", ""]] },
   { name: "Procesamiento", ask: "¿Ya se trabajó con ella?", ids: [["indicators", "Indicadores"], ["structure", "Estructura y zonas"], ["signals", "Motor de señales"]] },
 ];
 const n = (x: number) => x.toLocaleString("en-US");
@@ -48,14 +48,14 @@ function Detail({ h }: { h: AssetHealth }) {
         <div><h3 className="title">Incidencias de {base(h.pair)}</h3>
           {h.incidents.length ? <ul className="mt-2 divide-y divide-line text-[14px]">{h.incidents.map((x, i) => { const [tone, Icon] = LOOK[x.level]; return <li key={i} className="flex gap-3 py-2.5"><Icon className={clsx("mt-0.5 size-[18px] shrink-0", tone)} aria-hidden /><div><b className="font-semibold">{x.where}</b><div className="text-soft">{x.what}</div><div className="note">{when(x.at)}</div></div></li>; })}</ul> : <p className="note mt-2">Ninguna.</p>}</div>
         <div><h3 className="title">Huecos históricos</h3>
-          {holes.length ? <ul className="mt-2 divide-y divide-line text-[14px]">{holes.map((g) => <li key={g.tf + g.from} className="py-2.5"><b className="font-semibold text-warn">{g.missing} velas de {g.tf === "4h" ? "4 horas" : "1 día"}</b><div className="text-soft">{when(g.from)} a {when(g.to)}</div><div className="mt-1">{g.why ? <>Motivo: {g.why.text}<span className="note block">Fuente: {g.why.source}</span></> : <span className="text-soft">Motivo: sin documentar. Se sabe que Binance no tiene esas velas, no por qué.</span>}</div></li>)}</ul> : rest ? null : <p className="note mt-2">Ninguno. Están todas las velas desde la primera.</p>}
+          {holes.length ? <ul className="mt-2 divide-y divide-line text-[14px]">{holes.map((g) => <li key={g.tf + g.from} className="py-2.5"><b className="font-semibold text-warn">{g.missing} velas de {g.tf === "4h" ? "4 horas" : "1 día"}</b><div className="text-soft">{when(g.from)} a {when(g.to)}</div><div className="mt-1">{g.why ? <>Motivo: {g.why.text}<span className="note block">Fuente: {g.why.source}</span></> : <span className="text-soft">Motivo: sin documentar. Solo consta que no están en los datos guardados.</span>}</div></li>)}</ul> : rest ? null : <p className="note mt-2">Ninguno. Están todas las velas desde la primera.</p>}
           {rest > 0 ? <p className="mt-2 text-[14px] text-soft">{n(rest)} velas más faltan antes del periodo del gráfico. Aquí no llega su fecha.</p> : null}</div>
       </div>
     </div>
   );
 }
 
-const Late = ({ s }: { s: AssetSide }) => s.overall === "current" ? null : <div className="note mt-0.5">{s.reason ? `Porque ${UNREAD[s.reason] ?? "falta una lectura"}.` : s.behind ? `${s.behind === 1 ? "Falta 1 vela" : `Faltan ${s.behind} velas`} por leer.` : ""}</div>;
+const Late = ({ s }: { s: AssetSide }) => s.overall === "current" ? null : <div className="note mt-0.5">{s.reason ? (UNREAD[s.reason] ? `Según el productor: ${UNREAD[s.reason]}.` : "El productor no dice el motivo.") : s.behind ? `${s.behind === 1 ? "Falta 1 vela" : `Faltan ${s.behind} velas`} por leer.` : ""}</div>;
 
 function Told({ s, g }: { s: AssetSide; g: Stage }) {
   const [tone, Icon] = LOOK[g.state];

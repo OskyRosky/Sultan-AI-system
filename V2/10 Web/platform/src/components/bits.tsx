@@ -14,8 +14,8 @@ export const Page = ({ title, children, tools }: { title: string; children: Reac
 
 const LINES: Record<Condition, string> = { rising: "M2 12 12 3", falling: "M2 3 12 12", ranging: "M2 5.5h10M2 9.5h10", indeterminate: "M2 7.5h2M6 7.5h2M10 7.5h2" };
 const TONE: Record<Condition, string> = { rising: "text-up", falling: "text-down", ranging: "text-side", indeterminate: "text-mut" };
-export const ConditionMark = ({ c, label = true }: { c: Condition | null; label?: boolean }) =>
-  c ? <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><svg viewBox="0 0 14 15" className={clsx("size-3.5", TONE[c])} aria-hidden><path d={LINES[c]} stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" /></svg>{label ? CONDITION[c] : <span className="sr-only">{CONDITION[c]}</span>}</span> : <span className="text-mut">—</span>;
+export const ConditionMark = ({ c, label = true, dim }: { c: Condition | null; label?: boolean; dim?: boolean }) =>
+  c ? <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><svg viewBox="0 0 14 15" className={clsx("size-3.5", dim ? "text-mut" : TONE[c])} aria-hidden><path d={LINES[c]} stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" /></svg>{label ? CONDITION[c] : <span className="sr-only">{CONDITION[c]}</span>}</span> : <span className="text-mut">—</span>;
 
 export const SideMark = ({ side, className }: { side: Side; className?: string }) => (
   <span className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap font-semibold", side === "bullish" ? "text-up" : "text-down", className)}>
@@ -23,14 +23,14 @@ export const SideMark = ({ side, className }: { side: Side; className?: string }
 );
 
 /** State and verification: always two labels, in words. "Verificada" only when the engine says `verified`. */
-export const Tags = ({ s }: { s: Signal }) => (
+export const Tags = ({ s }: { s: Pick<Signal, "state" | "verification"> }) => (
   <span className="inline-flex flex-wrap gap-1.5"><span className="tag">{STATE[s.state] ?? "Desconocido"}</span>
     <span className={clsx("tag", s.verification === "verified" ? "ok" : "part")}>{VERIFICATION[s.verification] ?? "Desconocida"}</span></span>
 );
 
 export function DataNote({ r }: { r: MarketRow }) {
   if (r.data_state === "current") return <span className="text-mut">Al día. Última vela: {when(r.closed_at, true)}</span>;
-  const more = r.data_state === "no definitive reading" ? `: ${UNREAD[r.unread_reason ?? ""] ?? "falta una lectura"}` : r.behind ? `: faltan ${r.behind} ${r.behind === 1 ? "vela" : "velas"}` : "";
+  const more = r.data_state === "no definitive reading" ? `${UNREAD[r.unread_reason ?? ""] ? `: ${UNREAD[r.unread_reason ?? ""]}` : ""}` : r.behind ? `: faltan ${r.behind} ${r.behind === 1 ? "vela" : "velas"}` : "";
   return <span className="font-medium text-warn">{DATA[r.data_state]}{more}. Última leída: {when(r.closed_at, true)}</span>;
 }
 
