@@ -11,7 +11,8 @@
 | Browser, `tests/browser_check.py` | Chromium | 95 of 95 |
 | Drawing of the rule, `scripts/check_drawing.py` | Engine of Build, only read | Both sides are a signal of rule 1.0 |
 | Known vulnerabilities, `npm audit` of production | Registry | 0 |
-| Build and start with `START_V2.command` | The owner's Mac | Pending: his screen was locked |
+| Build and start with `START_V2.command` | The owner's Mac | Correct, 2026-12-31 14:00 |
+| The five sections, and selecting a period by dragging in Precios históricos | Chrome, on the owner's Mac | Correct, 14:01. The owner saw it too: "ahora sí". [Picture from his Mac](screenshots/8_mac_chrome.jpg) |
 
 ## Each point of the assignment
 
