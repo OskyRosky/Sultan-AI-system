@@ -1,11 +1,13 @@
 /** The backend, asked over HTTP. Needs the platform running: `npm run start`, and then `npm test`. INVENTED DATA. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import http from "node:http";
 import test from "node:test";
 import { assetHealth, overview, side } from "../src/server/calculate.ts";
-import { FILTER, match, NAME, read, SORTS, sorted, START, worth, write } from "../src/lib/market.ts";
+import { dailyReason, unverified } from "../src/lib/format.ts";
+import { closeOf, daysOf } from "../src/lib/days.ts";
+import { called, doubtful, FILTER, listed, match, NAME, pageOf, read, SORTS, sorted, START, valid, worth, write } from "../src/lib/market.ts";
 
 const URL_ = process.env.SULTAN_URL ?? "http://127.0.0.1:3001";
 const get = async (p: string) => { const r = await fetch(URL_ + p); return { status: r.status, cache: r.headers.get("cache-control"), body: await r.json().catch(() => null) }; };
@@ -135,10 +137,10 @@ test("Market: filters, alone and together, and every order, against another way 
   const all = (await board()).market as Any[], words: Any = { alza: "rising", lateral: "ranging", indeterminada: "indeterminate", baja: "falling" }, keys = (x: object) => Object.keys(x) as Any[]; let tried = 0;
   for (const marco of ["4h", "1d"] as const) for (const condicion of keys(FILTER.condicion)) for (const senal of keys(FILTER.senal)) for (const volumen of keys(FILTER.volumen)) for (const datos of keys(FILTER.datos)) {
     const want = all.filter((a) => { const s = a.sides[marco], on = s.state === "current";
-      return (!condicion || (condicion === "sin" ? !(on && s.condition) : on && s.condition === words[condicion])) && (!senal || (senal === "ninguna" ? !s.signals.length : s.signals.some((g: Any) => g.side === (senal === "alcista" ? "bullish" : "bearish")))) && (!volumen || (on && s.volumeRatio !== null && s.volumeRatio >= 1.5 === (volumen === "alto"))) && (!datos || (datos === "aldia" ? on : datos === "atrasado" ? s.state.startsWith("old") : ["waiting", "no definitive reading"].includes(s.state))); });
+      return (!condicion || (condicion === "sin" ? !(on && s.condition) : on && s.condition === words[condicion])) && (!senal || (senal === "ninguna" ? !s.signals.length : senal === "sinverificar" ? s.signals.some((g: Any) => g.state === "not verified now") : s.signals.some((g: Any) => g.state === "issued" && g.side === (senal === "alcista" ? "bullish" : "bearish")))) && (!volumen || (on && s.volumeRatio !== null && s.volumeRatio >= 1.5 === (volumen === "alto"))) && (!datos || (datos === "aldia" ? on : datos === "atrasado" ? s.state.startsWith("old") : ["waiting", "no definitive reading"].includes(s.state))); });
     assert.deepEqual(all.filter((a) => match(a, { ...START, marco, condicion, senal, volumen, datos })), want); tried++;
   }
-  assert.equal(tried, 2 * 6 * 4 * 3 * 4);
+  assert.equal(tried, 2 * 6 * 5 * 3 * 4);
   for (const b of (await board()).breadth) for (const [k, c] of [["rising", "alza"], ["ranging", "lateral"], ["indeterminate", "indeterminada"], ["falling", "baja"], ["unread", "sin"]] as const) assert.equal(all.filter((a) => match(a, { ...START, marco: b.timeframe, condicion: c })).length, b[k], `${b.timeframe} ${k}`);
   for (const [text, pairs] of [["btc", ["BTCUSDT"]], ["  Bitcoin ", ["BCHUSDT", "BTCUSDT"]], ["ETHER", ["ETCUSDT", "ETHUSDT"]], ["xmr/usdt", ["XMRUSDT"]], ["usdt", null], ["zzz", []], ["<b>", []]] as const) assert.deepEqual(all.filter((a) => match(a, { ...START, buscar: text })).map((a) => a.pair).sort(), pairs ?? all.map((a) => a.pair).sort(), text);
   for (const marco of ["4h", "1d"] as const) for (const k of SORTS) for (const dir of ["asc", "desc"] as const) {
@@ -146,6 +148,22 @@ test("Market: filters, alone and together, and every order, against another way 
     assert.equal(new Set(got).size, 29); assert.ok(last < 0 || v.slice(last).every((x) => x === null), `${k}: what has no figure up to date goes last`);
     for (let i = 1; i < known.length; i++) assert.ok(dir === "asc" ? known[i - 1]! <= known[i]! : known[i - 1]! >= known[i]!, `${k} ${dir}`);
   }
+});
+test("Market: only a signal that is issued is in force. One that is recorded and not verified now is another thing in counts, filters and order", async () => {
+  const o = await board(), eth = o.market.find((a: Any) => a.pair === "ETHUSDT"), sol = o.market.find((a: Any) => a.pair === "SOLUSDT"), of = (senal: Any, marco: Any = "4h") => o.market.filter((a: Any) => match(a, { ...START, marco, senal })).map((a: Any) => a.pair);
+  assert.deepEqual(eth.sides["4h"].signals.map((g: Any) => [g.state, g.verification, g.doubt]), [["not verified now", "not verified now", "candles"], ["not verified now", "not verified now", "candles"]]);
+  assert.ok(!of("alcista").includes("ETHUSDT") && !of("bajista").includes("ETHUSDT") && !of("ninguna").includes("ETHUSDT")); assert.deepEqual([of("sinverificar"), of("sinverificar", "1d")], [["ETHUSDT"], []]);
+  const all = o.market.flatMap((a: Any) => [a.sides["4h"], a.sides["1d"]]).flatMap((s: Any) => s.signals);
+  assert.deepEqual([o.signalsCurrent, o.signalsUnverified], [all.filter(valid).length, all.filter(doubtful).length]); assert.deepEqual([o.signalsCurrent, o.signalsUnverified], [7, 2]);
+  assert.equal(worth(eth, "senal", "4h"), null, "it has no date of a signal in force"); for (const dir of ["asc", "desc"] as const) assert.ok(sorted(o.market, "senal", dir, "4h").findIndex((a: Any) => a.pair === "ETHUSDT") >= 6);
+  assert.deepEqual(sol.sides["4h"].signals.map((g: Any) => [g.state, g.verification, g.doubt]), [["issued", "verified in part", "daily context"]]); assert.ok(of("bajista").includes("SOLUSDT"));
+});
+test("a signal that is verified in part says which part, only with the evidence of the producer", async () => {
+  assert.equal(unverified({ verification: "verified", doubt: null }), null);
+  assert.equal(unverified({ verification: "verified in part", doubt: "daily context" })!.parts, "el contexto de 1 día"); assert.equal(unverified({ verification: "verified in part", doubt: "volume" })!.parts, "el aviso de volumen");
+  assert.equal(unverified({ verification: "verified in part", doubt: "daily context,volume" })!.parts, "el contexto de 1 día y el aviso de volumen"); assert.equal(unverified({ verification: "not verified now", doubt: "candles" })!.parts, "sus velas");
+  for (const doubt of [null, "", "something new", "volume,something new"]) assert.equal(unverified({ verification: "verified in part", doubt })!.parts, "el productor no dice qué parte", String(doubt));
+  for (const f of readdirSync(new URL("../src/server/demo/data/", import.meta.url)).filter((x) => x.endsWith("USDT.json"))) for (const s of JSON.parse(readFileSync(new URL(`../src/server/demo/data/${f}`, import.meta.url), "utf-8")).signals) if (s.timeframe === "4h") assert.ok(dailyReason(s.daily_reason), s.daily_reason);
 });
 test("Market: the address keeps the view, and only takes values of its lists", () => {
   const x = { ...START, vista: "tabla", marco: "1d", orden: "cambio30", dir: "desc", buscar: "bit coin&x=1", condicion: "alza", senal: "ninguna", volumen: "alto", datos: "aldia", color: "volumen" } as const;
@@ -231,4 +249,27 @@ test("the source has no address, key nor package of a database or an exchange", 
   const p = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf-8"));
   assert.ok(!Object.keys({ ...p.dependencies, ...p.devDependencies }).some((n) => /^(pg|postgres|ccxt|binance|prisma|knex)/.test(n)));
   for (const v of Object.values({ ...p.dependencies, ...p.devDependencies })) assert.match(v as string, /^\d+\.\d+\.\d+$/);
+});
+
+test("Asset: the daily candle of a 4h one. Never one that had not closed at that moment", () => {
+  const T = (x: string) => Date.parse(x) / 1000, day = "2026-12-22T00:00:00Z";
+  for (const [open, known] of [["2026-12-22T00:00:00Z", "2026-12-21T00:00:00Z"], ["2026-12-22T12:00:00Z", "2026-12-21T00:00:00Z"], ["2026-12-22T16:00:00Z", "2026-12-21T00:00:00Z"], ["2026-12-22T20:00:00Z", day]]) { const d = daysOf(T(open)); assert.deepEqual([d.own, d.known], [T(day), T(known)], open); }
+  for (let t = T("2026-01-01T00:00:00Z"); t < T("2027-01-01T00:00:00Z"); t += 14400) { const d = daysOf(t); assert.equal(d.at, t + 14400); assert.ok(closeOf(d.known) <= d.at && closeOf(d.known) + 86400 > d.at, "the last one that had closed"); assert.ok(d.own <= t && t < closeOf(d.own)); assert.equal(d.own === d.known, d.at === closeOf(d.own)); }
+});
+test("Asset: that day is the one that the engine recorded in every 4h signal, and 1D signals have none", async () => {
+  let n = 0;
+  for (const pair of [...new Set(market.market.map((r: Any) => r.pair))] as string[]) for (const tf of ["4h", "1d"]) for (const s of (await seriesOf(pair, tf)).signals) {
+    if (tf === "1d") { assert.equal(s.daily_candle, null); continue; }
+    const d = daysOf(Date.parse(s.candle) / 1000); assert.equal(Date.parse(s.daily_candle) / 1000, d.known, s.key); assert.equal(Date.parse(s.published_at) / 1000, d.at, s.key); assert.ok(closeOf(d.known) <= Date.parse(s.published_at) / 1000); n++;
+  }
+  assert.ok(n > 60, String(n));
+});
+test("Asset: before and next follow Market, and the address keeps how Market was", async () => {
+  const all = (await board()).market as Any[];
+  for (const vista of ["mapa", "tabla"] as const) for (const x of [{ ...START, vista }, { ...START, vista, marco: "1d", orden: "cambio30", dir: "desc", color: "cambio7", condicion: "alza" }] as const) {
+    const got = listed(all, x).map((a) => a.pair), some = all.filter((a) => match(a, x)).map((a) => a.pair); assert.deepEqual([...got].sort(), some.sort());
+    const by = vista === "tabla" ? x.orden : x.color, way = vista === "tabla" ? x.dir : "desc"; assert.deepEqual(got, sorted(all.filter((a) => match(a, x)), by, way, x.marco).map((a) => a.pair));
+  }
+  const m = write({ ...START, vista: "tabla", buscar: "a&b=c d", condicion: "alza" }), q = new URLSearchParams(pageOf("BTCUSDT", m).split("?")[1]); assert.deepEqual([q.get("activo"), q.get("m")], ["BTCUSDT", m]); assert.equal(read(new URLSearchParams(q.get("m")!)).buscar, "a&b=c d"); assert.equal(pageOf("BTCUSDT"), "/activo?activo=BTCUSDT");
+  assert.ok(called("ETHUSDT", "Éther") && called("ETHUSDT", "eth/usdt") && called("ETHUSDT", "") && !called("ETHUSDT", "btc"));
 });

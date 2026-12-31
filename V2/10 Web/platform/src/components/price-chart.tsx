@@ -9,6 +9,7 @@ import { Hand, RotateCcw, SquareDashedMousePointer, ZoomIn, ZoomOut } from "luci
 import * as React from "react";
 import type { Series, Signal } from "@/lib/contract";
 import { amount, CONDITION, date, price, ratio, SIDE, time } from "@/lib/format";
+import { doubtful, valid } from "@/lib/market";
 import { useShell } from "./shell";
 
 echarts.use([BarChart, CandlestickChart, LineChart, ScatterChart, AxisPointerComponent, DataZoomComponent, GridComponent, MarkAreaComponent, MarkLineComponent, TooltipComponent, CanvasRenderer]);
@@ -19,6 +20,10 @@ export type Range = keyof typeof RANGES;
 type Mode = "select" | "pan";
 const STEP = { "4h": 14400, "1d": 86400 }, KIND = { u: "rising", d: "falling", r: "ranging", i: "indeterminate" } as const;
 const NONE: Signal[] = [], LEFT = 8, LEAST = 20, SLIDER = 30;
+
+/** Candles that are pointed at from another chart. `known`: it had closed. `open`: it had not. `from` and `to`: openings of the first and of the last. */
+export interface Mark { from: number; to: number; kind: "known" | "open"; label: string }
+const NO_MARKS: Mark[] = [];
 
 /** The reserve: with `on_chart` false, neither its mark nor its levels are drawn. It is told in words, beside the chart. */
 export const drawable = (s: Signal) => s.on_chart === true;
@@ -34,14 +39,16 @@ const Tool = ({ name, Icon, act, on, off }: { name: string; Icon: typeof Hand; a
  * Moving: drag selects a period, or moves if that mode is on (Shift changes it for once). Wheel: zoom; sideways, or with Shift: moves. Pinch: zoom.
  * One finger moves, two zoom. Keyboard: arrows, + and -, 0. A click without moving is of the signals.
  */
-export function PriceChart({ series, signals = NONE, layers, range, selected, onSelect, label }: {
-  series: Series; signals?: Signal[]; layers: Layers; range: Range; selected?: Signal | null; onSelect?: (key: string) => void; label: string;
+export function PriceChart({ series, signals = NONE, layers, range, selected, onSelect, onHover, marks = NO_MARKS, label }: {
+  series: Series; signals?: Signal[]; layers: Layers; range: Range; selected?: Signal | null; onSelect?: (key: string) => void; onHover?: (open: number | null) => void; marks?: Mark[]; label: string;
 }) {
   const box = React.useRef<HTMLDivElement>(null), band = React.useRef<HTMLDivElement>(null), chart = React.useRef<echarts.ECharts | null>(null);
   const { theme } = useShell();
   const [mode, setMode] = React.useState<Mode>("select"), [seen, setSeen] = React.useState({ a: 0, b: 0, home: true });
   const pick = React.useRef(onSelect), way = React.useRef(mode), size = React.useRef(0), win = React.useRef({ a: 0, b: 1 }), home = React.useRef({ a: 0, b: 1 }), of = React.useRef(""), shownFor = React.useRef<string | null>(null), right = React.useRef(76);
   pick.current = onSelect;
+  const point = React.useRef(onHover), times = React.useRef<number[]>([]), [spots, setSpots] = React.useState<{ x: number; wide: number }[]>([]), [wide, setWide] = React.useState(0);
+  point.current = onHover;
   way.current = mode;
 
   const grid = React.useMemo(() => {
@@ -51,6 +58,7 @@ export function PriceChart({ series, signals = NONE, layers, range, selected, on
     return { step, start, real, at, from, slot: (iso: string) => Math.round((Date.parse(iso) / 1000 - start) / step) };
   }, [series]);
   size.current = grid.at.length;
+  times.current = grid.at.slice(0, grid.real);
 
   const frame = React.useRef(0);
   const tell = React.useCallback(() => {
@@ -74,10 +82,14 @@ export function PriceChart({ series, signals = NONE, layers, range, selected, on
     const el = box.current;
     if (!el) return;
     const c = (chart.current = echarts.init(el, undefined, { renderer: "canvas" }));
-    const watch = new ResizeObserver(() => c.resize());
+    const watch = new ResizeObserver(() => { c.resize(); setWide(el.clientWidth); });
     watch.observe(el);
     c.on("click", (p) => { const k = (p.data as { key?: string } | undefined)?.key; if (k) pick.current?.(k); });
     c.on("mouseover", (p) => { if ((p.data as { key?: string } | undefined)?.key) el.dataset.hot = "1"; });
+    let last: number | null = null;
+    const hover = (t: number | null) => { if (t !== last) { last = t; point.current?.(t); } };
+    c.on("updateAxisPointer", (e) => { const j = (e as { axesInfo?: { axisDim: string; value: number }[] }).axesInfo?.find((x) => x.axisDim === "x")?.value; hover(j === undefined ? null : (times.current[j] ?? null)); });
+    c.getZr().on("globalout", () => hover(null));
     c.on("mouseout", () => { delete el.dataset.hot; });
     c.on("datazoom", (e) => {                                              // the lower bar moves it by itself
       const x = (e as { batch?: { start?: number; end?: number }[]; start?: number; end?: number }), z = x.batch?.[0] ?? x, n = size.current - 1;
@@ -172,10 +184,10 @@ export function PriceChart({ series, signals = NONE, layers, range, selected, on
       if (lo !== null && hi !== null) areas.push([{ xAxis: last, yAxis: lo, name, itemStyle: { color: tone, opacity: 0.3 }, label: { show: !(far && one), color: ink, position: ["100%", name === "Soporte" ? "100%" : 0], offset: [0, name === "Soporte" ? 3 : -17], align: "right", verticalAlign: "top", fontSize: 12, fontWeight: 600, backgroundColor: panel, padding: [1, 3] } }, { xAxis: at.length - 1, yAxis: hi }]);
     const shown = layers.signals ? signals.filter((x) => drawable(x) && slot(x.candle) >= 0 && x.state !== "silenced") : [];
     if (one) {
-      const a = slot(one.candle), b = Math.min(a + 432000 / grid.step, at.length - 1), tone = one.side === "bullish" ? up : down;
+      const a = slot(one.candle), b = Math.min(a + 432000 / grid.step, at.length - 1), tone = doubtful(one) ? warn : one.side === "bullish" ? up : down;
       areas.push([{ xAxis: Math.max(0, a - 6), yAxis: one.zone_low, name: "", itemStyle: { color: tone, opacity: 0.34 } }, { xAxis: b, yAxis: one.zone_high }]);
       // Points along the way, so that a level is cut at the edge of what is seen, and not lost, and the scale of prices makes room for it.
-      for (const [name, y, tint] of [["Objetivo", one.target, tone], ["Invalidación", one.invalidation, one.side === "bullish" ? down : up]] as const) {
+      for (const [name, y, tint] of [["Objetivo", one.target, tone], ["Invalidación", one.invalidation, doubtful(one) ? warn : one.side === "bullish" ? down : up]] as const) {
         lines.push({ type: "line", name, silent: true, z: 5, symbol: "none", lineStyle: { color: tint, type: "dashed", width: 1.5 }, data: Array.from({ length: b - a + 1 }, (_, i) => [a + i, y]), markArea: { silent: true, animation: false, z: 8, data: [[{ xAxis: a, yAxis: y, name, itemStyle: { color: "transparent" }, label: { formatter: name, position: [-14, -8], align: "right", verticalAlign: "top", color: ink, fontSize: 12, fontWeight: 600, backgroundColor: panel, padding: [1, 4] } }, { xAxis: b, yAxis: y }]] } });
       }
     }
@@ -191,7 +203,7 @@ export function PriceChart({ series, signals = NONE, layers, range, selected, on
     list.push(...lines);
     if (shown.length) list.push({
       type: "scatter", name: "Señales", z: 6, cursor: "pointer",
-      data: shown.map((x) => { const j = slot(x.candle), i = from[j], bull = x.side === "bullish", on = x.key === one?.key; return { key: x.key, value: [j, bull ? s.l[i] : s.h[i]], symbol: "triangle", symbolRotate: bull ? 0 : 180, symbolOffset: [0, bull ? 13 : -13], symbolSize: on ? 18 : 12, itemStyle: { color: x.state === "issued" ? (bull ? up : down) : panel, borderColor: on ? ink : x.state === "issued" ? panel : bull ? up : down, borderWidth: on ? 2.5 : 1.5 } }; }),
+      data: shown.map((x) => { const j = slot(x.candle), i = from[j], bull = x.side === "bullish", on = x.key === one?.key; return { key: x.key, value: [j, bull ? s.l[i] : s.h[i]], symbol: "triangle", symbolRotate: bull ? 0 : 180, symbolOffset: [0, bull ? 13 : -13], symbolSize: on ? 18 : 12, itemStyle: { color: valid(x) ? (bull ? up : down) : panel, borderColor: doubtful(x) ? warn : on ? ink : valid(x) ? panel : bull ? up : down, borderType: doubtful(x) ? "dashed" : "solid", borderWidth: on ? 2.5 : 1.5 } }; }),
     });
     if (layers.volume) {
       const g = grids.push({ left: LEFT, right: edge, top: `${tops[1]}%`, height: `${tops[2]}%` }) - 1;
@@ -225,11 +237,19 @@ export function PriceChart({ series, signals = NONE, layers, range, selected, on
           if (i < 0) return j >= real ? "" : `${head}<br><span style="color:${warn}">Esta vela no está en los datos</span>`;
           const row = (a: string, b: string) => `<tr><td style="color:${mut};padding-right:18px">${a}</td><td style="text-align:right">${b}</td></tr>`;
           const mean = s.m[i], kind = KIND[s.k[i] as keyof typeof KIND], here = shown.filter((x) => slot(x.candle) === j);
-          return `${head}<table style="margin-top:6px">${row("Apertura", price(s.o[i]))}${row("Máximo", price(s.h[i]))}${row("Mínimo", price(s.l[i]))}${row("Cierre", price(s.c[i]))}${row("Volumen", amount(s.v[i]))}${row("Contra su media", ratio(mean ? s.v[i] / mean : null))}${row("Condición", kind ? CONDITION[kind] : "Sin historia suficiente")}${here.map((x) => row("Señal", SIDE[x.side])).join("")}</table>`;
+          return `${head}<table style="margin-top:6px">${row("Apertura", price(s.o[i]))}${row("Máximo", price(s.h[i]))}${row("Mínimo", price(s.l[i]))}${row("Cierre", price(s.c[i]))}${row("Volumen", amount(s.v[i]))}${row("Contra su media", ratio(mean ? s.v[i] / mean : null))}${row("Condición", kind ? CONDITION[kind] : "Sin historia suficiente")}${here.map((x) => row(doubtful(x) ? "Registrada, no verificada ahora" : "Señal", SIDE[x.side])).join("")}</table>`;
         },
       },
     } as echarts.EChartsCoreOption, true);
   }, [series, signals, layers, range, selected, theme, grid, tell, far]);
+
+  // The marks go over the chart, so that passing over the other one does not draw this one again.
+  React.useEffect(() => {
+    const c = chart.current;
+    if (!c || !marks.length) { setSpots((x) => (x.length ? [] : x)); return; }
+    const px = (i: number) => c.convertToPixel({ xAxisIndex: 0 }, i) as number, step = px(1) - px(0);
+    setSpots(marks.map((m) => { const a = (m.from - grid.start) / grid.step, b = (m.to - grid.start) / grid.step, w = Math.max(9, (b - a + 1) * step); const l = px(a) - step / 2, r = px(b) + step / 2, two = marks.length > 1; return { x: (two && m.kind === "known" ? r - w : two ? l : (l + r) / 2 - w / 2) - LEFT, wide: w }; }));   // two of them never one over the other
+  }, [marks, seen, wide, grid, layers, range, theme]);
 
   const first = grid.at[Math.max(0, Math.round(seen.a))], end = grid.at[Math.min(grid.real - 1, Math.round(seen.b))], keys = (e: React.KeyboardEvent) => {
     const w = win.current.b - win.current.a, act = ({ ArrowLeft: () => move(-w * 0.1), ArrowRight: () => move(w * 0.1), "+": () => zoom(0.7), "=": () => zoom(0.7), "-": () => zoom(1 / 0.7), "0": reset } as Record<string, () => void>)[e.key];
@@ -248,6 +268,9 @@ export function PriceChart({ series, signals = NONE, layers, range, selected, on
       </div>
       <div className="relative min-h-0 flex-1">
         <div ref={box} data-mode={mode} role="group" tabIndex={0} aria-label={`${label}. Flechas para moverse, más y menos para el zoom, cero para restablecer.`} onKeyDown={keys} onDoubleClick={reset} className="chart h-full w-full" />
+        <div aria-hidden className="pointer-events-none absolute bottom-[52px] top-3.5 overflow-hidden" style={{ left: LEFT, right: right.current }}>{spots.length === marks.length ? marks.map((m, i) => (
+          <div key={m.kind} data-mark={m.kind} data-from={m.from} data-to={m.to} className={clsx("absolute inset-y-0 rounded-sm", m.kind === "known" ? "border-[1.5px] border-accent bg-[color-mix(in_oklab,var(--accent)_16%,transparent)]" : "border-[1.5px] border-dashed border-warn")} style={{ left: spots[i].x, width: spots[i].wide }}>
+            <span className={clsx("absolute whitespace-nowrap rounded bg-panel px-1.5 text-[12px] font-semibold", m.kind === "known" ? "top-0 text-accent" : "top-5 text-warn")} style={spots[i].x > 190 ? { right: "calc(100% + 5px)" } : { left: "calc(100% + 5px)" }}>{m.label}</span></div>)) : null}</div>
         <div ref={band} aria-hidden className="pointer-events-none absolute inset-y-2 bottom-8 hidden border-x border-accent bg-[color-mix(in_oklab,var(--accent)_16%,transparent)]" />
       </div>
     </div>

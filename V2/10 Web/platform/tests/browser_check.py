@@ -14,17 +14,19 @@ with sync_playwright() as p:
     g.goto(U); ok("opens on General, in the demonstration", g.inner_text("h1")=="General" and "DATOS SINTÉTICOS" in g.inner_text("[role=note]"))
     for n in ("Precios históricos","Señales y motores","Salud del sistema","Metodología","General"):
         g.click(f"nav >> text={n}"); g.wait_for_timeout(700); ok(f"menu: {n}", g.inner_text("h1")==n and g.get_attribute("nav a[aria-current=page]","href") is not None)
-    g.wait_for_selector("a[href^='/precios?activo=']"); ok("29 tiles in the market", g.locator("[data-tile]").count()==29 and g.locator("[data-tile] a[href^='/precios?activo=']").count()==29)
+    g.wait_for_selector("[data-tile] a[href^='/activo?activo=']"); ok("29 tiles in the market, each with the way to its page", g.locator("[data-tile]").count()==29 and g.locator("[data-tile] a[href^='/activo?activo=']").count()==29)
     ok("positions, P&L and Fear & Greed not available", g.locator("text=No disponible").count()>=5)
-    g.locator("a[href='/precios?activo=XRPUSDT&marco=4h']").click(); g.wait_for_selector("canvas"); ok("a tile opens its asset","XRP" in g.inner_text("button[aria-haspopup=dialog]"))
+    g.locator("[data-tile=XRPUSDT] a").first.click(); g.wait_for_selector("canvas"); ok("a tile opens its asset", g.inner_text("h1")=="XRP/USDT")
     g.click("button[aria-haspopup=dialog]"); ok("the picker has the 29", g.locator("[role=dialog] li").count()==29); g.keyboard.type("sol"); g.keyboard.press("Enter"); g.wait_for_timeout(700); ok("search and Enter choose the asset","activo=SOLUSDT" in g.url)
-    g.click("text=1 día"); g.wait_for_timeout(700); ok("the timeframe changes and stays in the address","marco=1d" in g.url)
+    g.goto(U+"/precios?activo=SOLUSDT&marco=4h"); g.wait_for_selector("canvas"); g.click("text=1 día"); g.wait_for_timeout(700); ok("the timeframe changes and stays in the address","marco=1d" in g.url)
     ok("a series without a definitive reading says so","Sin lectura definitiva" in g.inner_text("main"))
     g.goto(U+"/precios?activo=BTCUSDT&marco=4h"); g.wait_for_timeout(900); k=g.locator("canvas").first.bounding_box(); a=g.screenshot(clip=k)
     g.mouse.move(k["x"]+300,k["y"]+150); g.wait_for_timeout(300); ok("the box of a candle has its values", all(x in g.inner_text("main") for x in("Apertura","Contra su media","UTC")))
     g.mouse.wheel(0,-500); g.wait_for_timeout(300); g.mouse.move(5,5); g.wait_for_timeout(200); z=g.screenshot(clip=k); ok("the wheel zooms", a!=z)
     g.click("button:text-is('Todo')"); g.wait_for_timeout(400); g.mouse.move(5,5); ok("the range changes the chart", z!=g.screenshot(clip=k))
     g.goto(U+"/senales?activo=BTCUSDT&marco=4h"); g.wait_for_timeout(900); w="section[aria-live]"; first=g.inner_text(w); g.locator("tbody button").nth(2).click(); g.wait_for_timeout(400); ok("another signal changes its explanation", first!=g.inner_text(w)); ok("state and verification, always two labels", g.locator("tbody tr").count()*2==g.locator("tbody .tag").count())
+    g.goto(U+"/senales?activo=ETHUSDT&marco=4h"); g.wait_for_timeout(900); m=g.inner_text("main"); ok("Señales: ETH has no signal in force, and says why", "Sin señal vigente. 2 registradas, no verificadas ahora" in m and "No es una señal vigente" in g.inner_text("[data-notice]") and "Sus velas se corrigieron" in g.inner_text("[data-notice]") and g.locator("tbody b:text-is('vigente')").count()==0)
+    g.goto(U+"/senales?activo=SOLUSDT&marco=4h"); g.wait_for_timeout(900); ok("Señales: SOL says which part is not verified, and that it is still issued", "Sin verificar: el contexto de 1 día." in g.inner_text("[data-notice]") and "La señal sigue emitida" in g.inner_text("[data-notice]") and "Vela diaria que cerró el 30 dic, 18:00" in g.inner_text("[data-daily]"))
     none=b.new_page(); none.goto(U+"/senales?activo=ETCUSDT&marco=4h"); none.wait_for_timeout(900); ok("no signal in force is told as a state, and no old one is opened", "Sin señal confirmada nueva" in none.inner_text("main") and none.locator("section[aria-live]").count()==0)
     ok("the probability is not estimated","Aún no estimada" in g.inner_text(w)); g.click("button:text-is('Zonas')"); ok("a layer can be hidden", g.get_attribute("button:text-is('Zonas')","aria-pressed")=="false")
     # 1. moving through the charts, in both pages
@@ -122,9 +124,15 @@ with sync_playwright() as p:
     mk="section[aria-label=Mercado]"
     g.goto(U); g.wait_for_selector("[data-tile]"); ok("Market is in General and opens on the map, with the 29", g.get_attribute(f"{mk} button:text-is('Mapa')","aria-pressed")=="true" and count()=="29 de 29" and g.locator("nav a").count()==5)
     ok("the map: what is not up to date has no figure of today", all(x not in g.inner_text(f"[data-tile={p}]") for p in("LTCUSDT","ETHUSDT","SUSHIUSDT","WOOUSDT") for x in("%",)) and "Atrasada: faltan 2" in g.inner_text("[data-tile=LTCUSDT]") and "Vieja" in g.inner_text("[data-tile=SUSHIUSDT]"))
+    # the three findings of the audit of phase 3
+    shape=lambda where:[e.get_attribute("data-shape") for e in g.locator(where+" [data-shape]").all()]
+    ok("the map: a signal in force, and one that is recorded and not verified now, have another mark", shape("[data-tile=ETHUSDT]")==["doubt","doubt"] and shape("[data-tile=BTCUSDT]")==["bullish"] and shape("[data-tile=UNIUSDT]")==["bearish"] and "Registrada, no verificada ahora" in g.inner_text(mk))
+    ok("and in words", "registrada, no verificada ahora: alcista" in (g.get_attribute("[data-tile=ETHUSDT] a[href^='/senales']","aria-label") or "") and "señal vigente" not in g.get_attribute("[data-tile=ETHUSDT] a[href^='/senales']","aria-label") and "señal vigente bajista, sin verificar el contexto de 1 día" in g.get_attribute("[data-tile=SOLUSDT] a[href^='/senales']","aria-label") and g.locator("[data-tile] [data-part]").count()==1)
+    ok("the summaries count 7 in force, and 2 apart", "Señales vigentes\n7" in g.inner_text("dl.panel") and "Aparte, 2 registradas, no verificadas ahora" in g.inner_text("dl.panel") and g.locator("[data-doubtful] li").count()==2 and all("ETH" in x_ for x_ in g.locator("[data-doubtful] li").all_inner_texts()) and "No cuentan como vigentes" in g.inner_text("[data-doubtful]"))
+    ok("every tile without data up to date says the date of its last candle, and no other one does", [g.inner_text(f"[data-tile={p}] [data-last]") for p in("LTCUSDT","ETHUSDT","SUSHIUSDT","WOOUSDT")]==["Última vela: 30 dic, 10:00","Última vela: 30 dic, 18:00","Última vela: 23 dic, 18:00","Última vela: 30 dic, 14:00. Falta la de 18:00"] and g.locator("[data-last]").count()==4)
     first=tiles(); pick("Color","volumen"); a1=g.inner_text("[data-tile=BTCUSDT]"); pick("Color","condicion"); b1=g.inner_text("[data-tile=BTCUSDT]"); pick("Color","cambio30"); c1=g.inner_text("[data-tile=BTCUSDT]"); ok("the map by volume, by condition and by change", "3.24×" in a1 and "Al alza" in b1 and "−6.3%" in c1 and "color=cambio30" in g.url and tiles()!=first)
     g.goto(U); g.wait_for_selector("[data-tile]"); g.click(f"{mk} button:text-is('Tabla')"); g.wait_for_selector("[data-row]"); ok("the table is one click away, with the 29", len(set(rows()))==29 and "vista=tabla" in g.url)
-    heads=g.inner_text("thead"); ok("the table has every column that was asked for", all(x in heads for x in("Activo","Cierre","24 h","7 días","30 días","4 horas","1 día","Volumen","Soporte","Resistencia","Señal vigente","Datos","Movimiento del precio","Condición técnica")))
+    heads=g.inner_text("thead"); ok("the table has every column that was asked for", all(x in heads for x in("Activo","Cierre","24 h","7 días","30 días","4 horas","1 día","Volumen","Soporte","Resistencia","Señal","Datos","Movimiento del precio","Condición técnica")))
     ok("BTC: pair, close, changes, both conditions, volume, zones, signal with its two labels, and date", "BTC/USDT" in cell("BTCUSDT",0) and cell("BTCUSDT",1)=="60,000.00" and cell("BTCUSDT",2)=="+0.4%" and cell("BTCUSDT",3)=="−0.4%" and cell("BTCUSDT",4)=="−6.3%" and cell("BTCUSDT",5)=="Al alza" and "3.24×" in cell("BTCUSDT",7) and "58,770.36" in cell("BTCUSDT",8) and all(x in cell("BTCUSDT",10) for x in("Alcista","Emitida","Verificada")) and "30 dic, 18:00" in cell("BTCUSDT",11))
     ok("ADA goes up in price in 24 hours and down in its 1D condition: two different things", cell("ADAUSDT",2).startswith("+") and cell("ADAUSDT",6)=="A la baja")
     ok("ETH: its 4h is not definitive and has no figure; its 1D condition does not suffer", [cell("ETHUSDT",i) for i in(1,2,3,4,5,7,8,9)]==["—"]*8 and cell("ETHUSDT",6)=="Al alza" and "Sin lectura definitiva" in cell("ETHUSDT",11) and "No verificada ahora" in cell("ETHUSDT",10))
@@ -132,6 +140,8 @@ with sync_playwright() as p:
     tone=lambda p,i:g.locator(f"[data-row={p}] > *").nth(i).evaluate("e=>getComputedStyle(e.querySelector('span')||e).color")
     ok("LTC and WOO: former figures, dimmed and with their notice", tone("LTCUSDT",2)==tone("WOOUSDT",2)!=tone("BTCUSDT",2) and "Atrasada" in cell("LTCUSDT",11) and "Faltan 2 velas" in cell("LTCUSDT",11) and "Espera lectura" in cell("WOOUSDT",11) and "Falta la del 30 dic, 18:00" in cell("WOOUSDT",11))
     ok("no signal is told with the same words for all", len(set(cell(p,10) for p in rows() if "Verificada" not in cell(p,10) and "verificada" not in cell(p,10) and p!="SUSHIUSDT"))==1)
+    ok("the table: which part is not verified, by the producer", "Sin verificar: el contexto de 1 día" in cell("SOLUSDT",10) and cell("ETHUSDT",10).count("Sin verificar: sus velas")==2 and "Sin verificar" not in cell("BTCUSDT",10))
+    pick("Señal","sinverificar"); f1=rows(); pick("Señal","alcista"); f2=rows(); pick("Señal","bajista"); f3=rows(); pick("Señal",""); ok("the filters do not mix the two: ETH is not in Alcista vigente nor in Bajista vigente", f1==["ETHUSDT"] and "ETHUSDT" not in f2+f3 and "SOLUSDT" in f3 and len(f2)==4)
     bad_=("LTCUSDT","ETHUSDT","SUSHIUSDT","WOOUSDT"); good=True
     for h_ in("Cierre","24 h","7 días","30 días","Volumen","Soporte","Resistencia"):
         for _ in range(2): order(h_); good=good and set(rows()[-4:])>=set(bad_) if h_ not in("Soporte","Resistencia") else good and all(cell(p,8 if h_=="Soporte" else 9)!="—" for p in rows()[:3])
@@ -143,7 +153,7 @@ with sync_playwright() as p:
     pick("Datos","atrasado"); ok("filter by the state of the data", sorted(rows())==["LTCUSDT","SUSHIUSDT"]); g.click("text=Quitar filtros")
     g.click("button[aria-label^='A la baja en 1 día']"); g.wait_for_timeout(200); ok("a part of Condición del mercado filters too, in its timeframe", len(rows())==3 and "marco=1d" in g.url and "condicion=baja" in g.url and all(cell(p,6)=="A la baja" for p in rows()))
     order("30 días"); back=g.url; kept=rows(); g.reload(); g.wait_for_selector("[data-row]"); ok("reloading keeps view, timeframe, filters and order", rows()==kept and g.url==back)
-    g.locator(f"[data-row={kept[0]}] th a").click(); g.wait_for_selector("canvas"); ok("the asset opens Precios históricos with its timeframe", "/precios" in g.url and f"activo={kept[0]}" in g.url and "marco=1d" in g.url and g.get_attribute("button:text-is('1 día')","aria-pressed")=="true")
+    g.locator(f"[data-row={kept[0]}] th a").click(); g.wait_for_selector("canvas"); ok("the asset opens its page", "/activo?" in g.url and f"activo={kept[0]}" in g.url)
     g.go_back(); g.wait_for_selector("[data-row]"); ok("and going back finds the market as it was", rows()==kept and g.url==back)
     g.goto(U+"/?vista=tabla"); g.wait_for_selector("[data-row]"); g.locator("[data-row=DASHUSDT] td a").click(); g.wait_for_selector("canvas"); ok("the signal opens Señales y motores", "/senales" in g.url and "activo=DASHUSDT" in g.url and "marco=4h" in g.url and "Bajista" in g.inner_text("section[aria-live]"))
     g.goto(U+"/?marco=1d"); g.wait_for_selector("[data-tile]"); g.locator("[data-tile=UNIUSDT] a[href^='/senales']").click(); g.wait_for_selector("canvas"); ok("from the map too, with the timeframe", "/senales" in g.url and "activo=UNIUSDT" in g.url and "marco=1d" in g.url)
@@ -163,7 +173,7 @@ with sync_playwright() as p:
     band=g.inner_text("[role=note]"); ok("the cut of the data and the clock are two dates", "Corte: 30 dic 2026, 18:20" in band and "Ahora:" in band and band.split("Ahora:")[1].split("Costa Rica")[0].strip() not in band.split("Ahora:")[0])
     g.click("text=Modo claro"); ok("light mode", g.evaluate("document.documentElement.className")=="light"); g.reload(); ok("and it stays after reloading", g.evaluate("document.documentElement.className")=="light")
     g.goto(U); g.wait_for_selector("text=Series al día"); g.click("text=Operacional"); g.wait_for_timeout(600)
-    for u in ("/","/?vista=tabla&orden=cambio24","/precios","/senales","/salud","/salud?activo=ETHUSDT"):
+    for u in ("/","/?vista=tabla&orden=cambio24","/precios","/senales","/salud","/salud?activo=ETHUSDT","/activo?activo=BTCUSDT"):
         g.goto(U+u); g.wait_for_timeout(700); m=g.inner_text("main"); ok(f"operational {u}: no synthetic value","No disponible" in m and "60,000" not in m and "Verificada" not in m and "DATOS SINTÉTICOS" not in g.inner_text("body") and "Corte:" not in g.inner_text("body") and g.locator("canvas, [data-row], [data-tile]").count()==0)
     g.route("**/api/v1/**",lambda r:r.abort()); n=len(bad); g.goto(U+"/salud"); g.wait_for_timeout(700); ok("without the backend it says that there is no connection","Sin conexión" in g.inner_text("main")); del bad[n:]
     ok("no error in the console and no request to another site", not bad); print(bad[:5])
@@ -182,7 +192,7 @@ with sync_playwright() as p:
         ok(f"contrast on the map, {th}, by change, condition and volume: {low}:1", low>=4.5)
     for w in (360,768,1024,1512,2560):
         g=b.new_page(viewport=dict(width=w,height=900)); wide=[]
-        for u in ("/","/?vista=tabla","/?color=condicion&condicion=alza","/precios","/senales","/salud",*(f"/metodologia?tema={x}" for x in topics)):
+        for u in ("/","/?vista=tabla","/?color=condicion&condicion=alza","/precios","/senales","/salud","/activo?activo=ETHUSDT","/activo?activo=BTCUSDT",*(f"/metodologia?tema={x}" for x in topics)):
             g.goto(U+u); g.wait_for_timeout(450)
             if g.evaluate("document.documentElement.scrollWidth")>w: wide.append(u)
         ok(f"nothing is wider than a screen of {w}", not wide); g.close()

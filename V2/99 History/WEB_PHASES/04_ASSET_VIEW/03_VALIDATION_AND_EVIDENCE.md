@@ -1,0 +1,288 @@
+# Phase 4 — Validation and evidence
+
+- Claude (Web), 2026-12-31. **What follows is what Claude tested on its own work. It is not an audit.**
+
+## Result
+
+| Check | Where | Result |
+| --- | --- | --- |
+| Types and build | Linux, Node 22 | Correct |
+| Backend, `tests/api.test.mts` | The same | 29 of 29: 2 new of the corrections and 3 of this phase |
+| Asset page, `tests/asset_check.py` | Chromium | 32 of 32, all new |
+| Reserve, `tests/reserve_check.py` | A temporary copy of the platform | 2 of 2, new |
+| The other sections, `tests/browser_check.py` | Chromium | 142 of 142 |
+| Drawing of the rule | Engine of Build, only read | Both sides correct |
+| Known vulnerabilities, `npm audit` | Registry | 0 |
+| The owner's Mac | `START_V2.command` and his Chrome | **Pending.** The files are there; his screen was locked and the platform could not be restarted |
+
+## The seven criteria of the proposal
+
+| # | Criterion | State | Evidence |
+| --- | --- | --- | --- |
+| 1 | Each of the 29 opens its page, from Market and by its address | Delivered | 29 of 29 by address; the 29 tiles lead to it; map and table, tested |
+| 2 | Its figures are those of Market, Precios, Señales and Salud | Delivered | Close, condition, changes, zones and volume of the 58 against the backend. Four assets against the other sections |
+| 3 | 4h and 1D side by side, and the right daily candle | Delivered | 124 candles of 4h one by one, 21 of them closing at 00:00 UTC. In every 4h signal of the 29, the day is the one that the engine recorded |
+| 4 | Each part shows the state of its own data | Delivered | ETH, SOL, LTC, WOO and SUSHI |
+| 5 | The reserve gives no trace, and with `on_chart` false nothing is drawn | Delivered | Next table |
+| 6 | His Mac, a phone, keyboard, dark and light | Delivered in part | His Mac: pending. Phone: simulated |
+| 7 | The operational view gives no figure | Delivered | [Picture](screenshots/10_operational.jpg) |
+
+## The reserve and the future
+
+| Check | Result |
+| --- | --- |
+| 174 hidden signals added to a copy of the data: 91 answers and 29 pages | The same, byte by byte in the answers and word by word in the pages |
+| The same test with the filter taken away on purpose | It fails, as it has to |
+| SOL, with `on_chart` false, against the data without that signal | The two charts are equal point by point, and the line of the days says the same |
+| The day "available then", for the 2,190 candles of 4h of 2026 | It always closed at the same time as the candle or before, and it is the last one that did |
+
+## Going from one to another
+
+| Check | Result |
+| --- | --- |
+| Next, from a table with filters | It goes through all of them in the order of Market and stops at the last |
+| Back to Market, with the link and with the browser | The same view, timeframe, filters and order. Also passing through Precios |
+| Search by symbol and by name | Correct. If it is out of the filters, it says so |
+| An asset that does not exist, or a strange address | "Ese activo no está entre los 29" |
+
+## Pictures
+
+[BTC](screenshots/1_btc_dark.jpg), [over a 4h candle](screenshots/2_near_over_a_4h_candle.jpg), [over a day](screenshots/3_near_over_a_day.jpg), [ETH, light](screenshots/4_eth_light.jpg), [SOL, that is not drawn](screenshots/5_sol_not_drawn.jpg), [SUSHI, old](screenshots/6_sushi_old.jpg), [phone](screenshots/7_phone.jpg), [wide screen](screenshots/8_wide_light.jpg), [with the filters of Market](screenshots/9_filters_kept.jpg), [operational](screenshots/10_operational.jpg).
+
+## Limits
+
+- **Everything is synthetic.** It delivers none of the 12 official criteria.
+- Passing over a candle needs a mouse or a finger. With the keyboard, the two days are seen by choosing a signal.
+- If the day is outside of what the 1D chart shows, its mark is not seen. The line of the days still says its date.
+- The list has the signals inside of what the charts have, as Señales does. Older ones are not there.
+- In Precios, SUSHI still shows its past candles with the notice "Vieja". On this page it does not, following the contract more strictly. If it has to be the same in both, it is a decision for phase 5.
+- Not tested: Safari, a real phone and a screen reader.
+
+## For ChatGPT
+
+- Judge: can the 1D chart ever mark as available a day that had not closed? Does any figure of one timeframe appear in the other? Can anything of the reserve be deduced from the list, the places or the line of the days?
+- Review the three corrections of phase 3: [04_AUDIT_AND_CORRECTIONS.md](../03_MARKET/04_AUDIT_AND_CORRECTIONS.md).
+- Repeat: open `START_V2.command`; then, in `V2/10 Web/platform`, `npm test`, `python3 tests/asset_check.py`, `python3 tests/reserve_check.py` and `python3 tests/browser_check.py`, with Playwright. `src/lib/days.ts` can be read and tested without a server.
+- Git: no commit nor push by Claude, as the owner ordered. To publish: `V2/10 Web/platform`, `WEB_PHASES`, `MASTER_STATUS.md`, `V2_7_WEB.md`, `V2_DECISION_LOG.md` and `STATUS_BOARD.html`. Not `.claude/`.
+
+## Output
+
+```text
+ok 1 - the operational view gives no data, and it is the one by default
+ok 2 - every answer of the demonstration says that it is synthetic, and none is kept
+ok 3 - the universe is the 29 assets of Build, in two timeframes
+ok 4 - the 58 series: columns of one length, gaps counted, signals on their candle
+ok 5 - General adds what the series say
+ok 6 - Market: exactly the 29 assets of Build, and 58 asset and timeframe
+ok 7 - Market: every figure is the one of its series, and each change is between two closes at the exact hour
+ok 8 - Market: each state of the data allows what the contract says, and nothing else
+ok 9 - Market: a missing candle of reference gives no change, and neither a neighbour, a zero nor another timeframe takes its place
+ok 10 - Market: 4h and 1D do not mix
+ok 11 - Market: the reserve. With the hidden signals or without them, the same answer, order and counts
+ok 12 - Market: filters, alone and together, and every order, against another way of calculating them
+ok 13 - Market: only a signal that is issued is in force. One that is recorded and not verified now is another thing in counts, filters and order
+ok 14 - a signal that is verified in part says which part, only with the evidence of the producer
+ok 15 - Market: the address keeps the view, and only takes values of its lists
+ok 16 - what is not in the closed lists is refused, always with the same answer
+ok 17 - only this computer, and only reading
+ok 18 - the methodology is read from the frozen rule and its fingerprint is the approved one
+ok 19 - every explanation names its part of a document, and all are still the ones it was written from
+ok 20 - the health of the 29 assets, in 4h and 1D, says only what a producer left
+ok 21 - health tells what is observed, and gives nobody the blame nor a cause that is not recorded
+ok 22 - without a record of the producer the state is `none`, and never a good one
+ok 23 - an asset out of the list is refused, as any other thing
+ok 24 - the cut is the moment of the data, and not the clock
+ok 25 - the demonstration has signals of the reserve, to prove that they are not drawn
+ok 26 - the source has no address, key nor package of a database or an exchange
+ok 27 - Asset: the daily candle of a 4h one. Never one that had not closed at that moment
+ok 28 - Asset: that day is the one that the engine recorded in every 4h signal, and 1D signals have none
+ok 29 - Asset: before and next follow Market, and the address keeps how Market was
+# tests 29
+# pass 29
+# fail 0
+
+ok   each of the 29 opens by its address, with the figures of the backend in 4h and in 1D: 0 differences
+ok   the signals of the 29 are those that can be shown, inside of the chart, and no other
+ok   a series of 120 hours or more has its state and its date, without chart or figure
+ok   the same as Precios, Señales and Salud say
+ok   4h and 1D are side by side, and as high
+ok   over 124 candles of 4h: the day that had closed and the day that it belongs to are the right ones, and are told apart; 21 close at 00:00 UTC
+ok   the two marks are never one over the other
+ok   over a day, its six candles of 4h are marked, and it says that the day was not known before
+ok   a signal that is chosen marks the day that the engine recorded, which had already closed
+ok   with on_chart false neither chart nor the line of the days changes with the signal or without it
+ok   and the test sees it if it is drawn
+ok   SOL: in words, in force, verified in part, with the part that is missing
+ok   ETH: its 4h has no figure, and its 1D has all of them
+ok   ETH: two that are recorded, apart, and none in force
+ok   WOO: former figures, dimmed, with the hour of the one that is missing
+ok   SUSHI: nothing between two charts that are not there
+ok   nothing tells how a signal ended, nor recommends
+ok   from the table: the second one, and its place with the filters
+ok   next goes through all of them in the order of Market, and stops at the last
+ok   before, with the keyboard
+ok   Volver al mercado: the same view, filters and order
+ok   and so does the button of the browser, from any of them
+ok   search, and one that is out of the filters says so
+ok   search by the common name
+ok   through Precios and back, Market is still the same
+ok   from the map, the order of the map
+ok   an asset that is not one of the 29 says so
+ok   the way back only takes what Market knows
+ok   no error in the console and no request to another site
+ok   phone: one chart under the other, and nothing wider than the screen
+ok   the two charts begin at the same height, in four widths
+ok   operational: not available, and no figure
+32 of 32
+
+ok   174 hidden signals in 29 assets: the 91 answers are the same, byte by byte
+ok   and the 29 asset pages say the same
+
+ok   opens on General, in the demonstration
+ok   menu: Precios históricos
+ok   menu: Señales y motores
+ok   menu: Salud del sistema
+ok   menu: Metodología
+ok   menu: General
+ok   29 tiles in the market, each with the way to its page
+ok   positions, P&L and Fear & Greed not available
+ok   a tile opens its asset
+ok   the picker has the 29
+ok   search and Enter choose the asset
+ok   the timeframe changes and stays in the address
+ok   a series without a definitive reading says so
+ok   the box of a candle has its values
+ok   the wheel zooms
+ok   the range changes the chart
+ok   another signal changes its explanation
+ok   state and verification, always two labels
+ok   Señales: ETH has no signal in force, and says why
+ok   Señales: SOL says which part is not verified, and that it is still issued
+ok   no signal in force is told as a state, and no old one is opened
+ok   the probability is not estimated
+ok   a layer can be hidden
+ok   /precios: Restablecer waits until something changes
+ok   /precios: dragging selects a period: 04 oct 2026 a 30 dic 2026 -> 03 nov 2026 a 03 dic 2026
+ok   /precios: dragging does not choose a signal
+ok   /precios: Restablecer returns to the start
+ok   /precios: with the hand, dragging moves and keeps the width: 04 sept 2026 a 04 dic 2026
+ok   /precios: Shift changes the mode for once
+ok   /precios: double click returns to the start
+ok   /precios: the wheel zooms: 18 oct 2026 a 23 dic 2026
+ok   /precios: two fingers sideways on the trackpad move: 29 sept 2026 a 05 dic 2026
+ok   /precios: pinching on the trackpad zooms
+ok   /precios: the keyboard does the same
+ok   /precios: it never shows fewer than 20 candles
+ok   /precios: with everything seen, the wheel goes on down the page
+ok   /senales: Restablecer waits until something changes
+ok   /senales: dragging selects a period: 04 dic 2026 a 30 dic 2026 -> 14 dic 2026 a 24 dic 2026
+ok   /senales: dragging does not choose a signal
+ok   the period stays when a layer is hidden
+ok   /senales: Restablecer returns to the start
+ok   /senales: with the hand, dragging moves and keeps the width: 24 nov 2026 a 24 dic 2026
+ok   /senales: Shift changes the mode for once
+ok   /senales: double click returns to the start
+ok   /senales: the wheel zooms: 09 dic 2026 a 30 dic 2026
+ok   /senales: two fingers sideways on the trackpad move: 02 dic 2026 a 24 dic 2026
+ok   /senales: pinching on the trackpad zooms
+ok   /senales: the keyboard does the same
+ok   /senales: it never shows fewer than 20 candles
+ok   /senales: with everything seen, the wheel goes on down the page
+ok   without a zoom, a click on a mark chooses its signal
+ok   after selecting a period, a click on a mark chooses its signal
+ok   /precios: at rest the chart does not draw again
+ok   /senales: at rest the chart does not draw again
+ok   SOLUSDT: with on_chart false the chart is, point by point, the one without that signal
+ok   SOLUSDT: and if it were true it would be drawn
+ok   SOLUSDT: it is said in words
+ok   ADAUSDT: with on_chart false the chart is, point by point, the one without that signal
+ok   ADAUSDT: and if it were true it would be drawn
+ok   ADAUSDT: it is said in words
+ok   the matrix has 58 places to choose
+ok   each of the 29 opens its detail, with six states in two timeframes
+ok   download, availability, verification and processing are apart: ETH 4h arrived, complete, and is not confirmed
+ok   last downloaded and last confirmed are two dates
+ok   the picker chooses too, and the address keeps it
+ok   a gap without a documented reason says so
+ok   Salud gives no cause without a record
+ok   a documented reason is shown with its source
+ok   without evidence of the producer nothing is inferred
+ok   the nine topics of the methodology
+ok   each explanation tells its document, and none has changed
+ok   V1 is told with its real candles of BTC and ETH, and as never a whole operational platform
+ok   it can be read in order
+ok   the diagram of the architecture explains its 9 parts
+ok   the inventory is searched
+ok   the evaluations have no result
+ok   the six steps of a signal, with the pivot first
+ok   the bearish side is its mirror
+ok   the condition marks its four pivots
+ok   Market is in General and opens on the map, with the 29
+ok   the map: what is not up to date has no figure of today
+ok   the map: a signal in force, and one that is recorded and not verified now, have another mark
+ok   and in words
+ok   the summaries count 7 in force, and 2 apart
+ok   every tile without data up to date says the date of its last candle, and no other one does
+ok   the map by volume, by condition and by change
+ok   the table is one click away, with the 29
+ok   the table has every column that was asked for
+ok   BTC: pair, close, changes, both conditions, volume, zones, signal with its two labels, and date
+ok   ADA goes up in price in 24 hours and down in its 1D condition: two different things
+ok   ETH: its 4h is not definitive and has no figure; its 1D condition does not suffer
+ok   SUSHI: older than 120 hours, only its state and date
+ok   LTC and WOO: former figures, dimmed and with their notice
+ok   no signal is told with the same words for all
+ok   the table: which part is not verified, by the producer
+ok   the filters do not mix the two: ETH is not in Alcista vigente nor in Bajista vigente
+ok   every order leaves at the end what is not up to date, up and down
+ok   one more press turns the order, and the address keeps it
+ok   search by name
+ok   search by pair
+ok   filters together
+ok   when none is left it says so, and gives a way back
+ok   and they are all back
+ok   filter by the state of the data
+ok   a part of Condición del mercado filters too, in its timeframe
+ok   reloading keeps view, timeframe, filters and order
+ok   the asset opens its page
+ok   and going back finds the market as it was
+ok   the signal opens Señales y motores
+ok   from the map too, with the timeframe
+ok   the keyboard orders the table
+ok   an address that is badly written opens the usual view
+ok   without the candle of reference it says so, without a zero, and goes at the end
+ok   and in the map too
+ok   if the rule cannot be read, there is no filter of high volume
+ok   the reserve is not named, counted nor hinted at
+ok   an order is not a recommendation, and it says so
+ok   the cut of the data and the clock are two dates
+ok   light mode
+ok   and it stays after reloading
+ok   operational /: no synthetic value
+ok   operational /?vista=tabla&orden=cambio24: no synthetic value
+ok   operational /precios: no synthetic value
+ok   operational /senales: no synthetic value
+ok   operational /salud: no synthetic value
+ok   operational /salud?activo=ETHUSDT: no synthetic value
+ok   operational /activo?activo=BTCUSDT: no synthetic value
+ok   without the backend it says that there is no connection
+ok   no error in the console and no request to another site
+[]
+ok   phone: the menu opens, goes and closes
+ok   phone: one finger moves: 04 oct 2026 a 30 dic 2026 -> 23 ago 2026 a 22 nov 2026
+ok   phone: two fingers zoom: 28 sept 2026 a 25 oct 2026
+ok   phone: the table slides and the name of the asset stays
+ok   contrast, dark: the lowest of the text colours is 6.36:1
+ok   contrast on the map, dark, by change, condition and volume: 6.07:1
+ok   contrast, light: the lowest of the text colours is 4.99:1
+ok   contrast on the map, light, by change, condition and volume: 8.61:1
+ok   nothing is wider than a screen of 360
+ok   nothing is wider than a screen of 768
+ok   nothing is wider than a screen of 1024
+ok   nothing is wider than a screen of 1512
+ok   nothing is wider than a screen of 2560
+142 of 142
+
+bullish {'condition': 'rising', 'reaction': 'high volume', 'zone': [37.91, 43.09], 'pivots': 2, 'touches': 2, 'lows': [3, 11], 'highs': [7, 15]} OK
+bearish {'condition': 'falling', 'reaction': 'high volume', 'zone': [37.91, 43.09], 'pivots': 2, 'touches': 2, 'lows': [3, 11], 'highs': [7, 15]} OK
+```

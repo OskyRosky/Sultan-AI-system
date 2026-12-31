@@ -27,7 +27,7 @@ export interface Signal {
   origin: string; rule: string; condition: Condition;
   zone_low: number; zone_high: number; zone_pivots: number; zone_touches: number; close: number;
   volume: number; volume_mean: number; volume_ratio: number; distance: number; invalidation: number; target: number;
-  daily_context: string | null; daily_reason: string | null; late: boolean; corrected: boolean;
+  daily_candle: string | null; daily_context: string | null; daily_reason: string | null; late: boolean; corrected: boolean;
 }
 
 /** Columns, and not one object for each candle: a tenth of the weight. `k`: condition after each close (u, d, r, i, -). */
@@ -40,7 +40,8 @@ export interface Series {
 export interface Move { value: number | null; from: string | null; why: "gap" | "history" | null }
 /** `away`: how far the zone is from the close, in %. Below zero, the zone is below; 0, the price is inside. */
 export interface Zone { low: number; high: number; away: number }
-export interface MarketSignal { key: string; side: Side; state: string; verification: string; published: string }
+/** `doubt`: which part the producer cannot verify now. */
+export interface MarketSignal { key: string; side: Side; state: string; verification: string; doubt: string | null; published: string }
 /** One asset in one timeframe, as Market shows it. What its state does not allow to show is null already here, and not in the page. */
 export interface MarketSide {
   timeframe: Timeframe; state: DataState; reason: string | null; behind: number | null; closedAt: string | null; nextAt: string | null;
@@ -52,7 +53,7 @@ export interface Breadth { timeframe: Timeframe; rising: number; ranging: number
 
 export interface Overview {
   assets: number; seriesCurrent: number; seriesTotal: number; market: MarketAsset[]; minimum: number | null; breadth: Breadth[];
-  signals: Signal[]; signalsCurrent: number; signalsUnconfirmed: number; lastRun: Run | null; failedRuns: number;
+  signals: Signal[]; signalsCurrent: number; signalsUnverified: number; lastRun: Run | null; failedRuns: number;
 }
 
 export interface Run { at: string; status: "ok" | "failed"; seconds: number }

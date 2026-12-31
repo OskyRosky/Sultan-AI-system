@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { CircleOff } from "lucide-react";
 import * as React from "react";
 import type { Condition, MarketRow, Side, Signal } from "@/lib/contract";
-import { CONDITION, DATA, SIDE, STATE, UNREAD, VERIFICATION, when } from "@/lib/format";
+import { CONDITION, DATA, SIDE, STATE, UNREAD, unverified, VERIFICATION, when } from "@/lib/format";
 import { useShell } from "./shell";
 import type { Loaded } from "./use-answer";
 
@@ -17,9 +17,13 @@ const TONE: Record<Condition, string> = { rising: "text-up", falling: "text-down
 export const ConditionMark = ({ c, label = true, dim }: { c: Condition | null; label?: boolean; dim?: boolean }) =>
   c ? <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><svg viewBox="0 0 14 15" className={clsx("size-3.5", dim ? "text-mut" : TONE[c])} aria-hidden><path d={LINES[c]} stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" /></svg>{label ? CONDITION[c] : <span className="sr-only">{CONDITION[c]}</span>}</span> : <span className="text-mut">—</span>;
 
-export const SideMark = ({ side, className }: { side: Side; className?: string }) => (
-  <span className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap font-semibold", side === "bullish" ? "text-up" : "text-down", className)}>
-    <svg viewBox="0 0 12 12" className="size-[0.8em]" aria-hidden>{side === "bullish" ? <path d="M6 1 11 10.5H1Z" fill="currentColor" /> : <path d="M6 11 1 1.5h10Z" fill="none" stroke="currentColor" strokeWidth="1.8" />}</svg>{SIDE[side]}</span>
+/** Bullish: a full triangle that points up. Bearish: an empty one that points down. Recorded and not verified now: the same direction, cut and in the colour of the notices. */
+export const Shape = ({ side, doubt, className }: { side: Side; doubt?: boolean; className?: string }) => {
+  const d = side === "bullish" ? "M6 1.2 11 10.4H1Z" : "M6 10.8 1 1.6h10Z";
+  return <svg viewBox="0 0 12 12" className={clsx(doubt ? "text-warn" : side === "bullish" ? "text-up" : "text-down", className)} data-shape={doubt ? "doubt" : side} aria-hidden>{doubt ? <path d={d} fill="none" stroke="currentColor" strokeWidth="1.3" strokeDasharray="2.1 1.4" /> : side === "bullish" ? <path d={d} fill="currentColor" /> : <path d={d} fill="var(--panel)" stroke="currentColor" strokeWidth="1.8" />}</svg>;
+};
+export const SideMark = ({ side, doubt, className }: { side: Side; doubt?: boolean; className?: string }) => (
+  <span className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap font-semibold", doubt ? "text-soft" : side === "bullish" ? "text-up" : "text-down", className)}><Shape side={side} doubt={doubt} className="size-[0.8em]" />{SIDE[side]}</span>
 );
 
 /** State and verification: always two labels, in words. "Verificada" only when the engine says `verified`. */
@@ -27,6 +31,11 @@ export const Tags = ({ s }: { s: Pick<Signal, "state" | "verification"> }) => (
   <span className="inline-flex flex-wrap gap-1.5"><span className="tag">{STATE[s.state] ?? "Desconocido"}</span>
     <span className={clsx("tag", s.verification === "verified" ? "ok" : "part")}>{VERIFICATION[s.verification] ?? "Desconocida"}</span></span>
 );
+/** Which part is not verified, by the producer. Nothing, if everything is. */
+export function Missing({ s, className }: { s: Pick<Signal, "verification" | "doubt">; className?: string }) {
+  const m = unverified(s);
+  return m ? <span title={m.why} data-doubt className={clsx("block text-[12.5px] text-warn", className)}>Sin verificar: {m.parts}</span> : null;
+}
 
 export function DataNote({ r }: { r: MarketRow }) {
   if (r.data_state === "current") return <span className="text-mut">Al día. Última vela: {when(r.closed_at, true)}</span>;

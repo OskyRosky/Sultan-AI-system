@@ -1,6 +1,6 @@
 # V2.7 Web — Status of the 13 phases
 
-- Claude (Web), 2026-12-31, 15:05 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
+- Claude (Web), 2026-12-31, 16:00 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
 - Three different things, never one for another: what was **tested or audited**, what the owner **thinks** of it, and what he **formally accepts**, in his words and with a date.
 
 | Phase | Delivered | Audit of ChatGPT | The owner's opinion | Formal acceptance |
@@ -8,8 +8,8 @@
 | 0. Analysis of V1 | 2026-12-31 | 6 of 6 confirmed | — | **Accepted**, 2026-12-31 |
 | 1. General design | 2026-12-31 | Favorable | Very satisfied | **Accepted**, 2026-12-31 |
 | 2. Navigation and interaction | 2026-12-31 | Favorable, and its two corrections confirmed | Very satisfied | **Accepted**, 2026-12-31 |
-| 3. Market | [2026-12-31](03_MARKET/03_VALIDATION_AND_EVIDENCE.md) | Pending | — | Not given |
-| 4. Asset view | [Proposed](04_ASSET_VIEW/00_PROPOSAL.md), not authorized | — | — | — |
+| 3. Market | [2026-12-31](03_MARKET/03_VALIDATION_AND_EVIDENCE.md) | Three findings, 15:19: [corrected](03_MARKET/04_AUDIT_AND_CORRECTIONS.md), and not reviewed again yet | — | Not given |
+| 4. Asset view | [2026-12-31](04_ASSET_VIEW/03_VALIDATION_AND_EVIDENCE.md) | Pending | — | Not given |
 | 5. Candle charts | Not started | — | — | — |
 | 6. Volume | Not started | — | — | — |
 | 7. Technical analysis | Not started | — | — | — |
@@ -19,7 +19,7 @@
 | 11. Results | Not started | — | — | — |
 | 12. Integration and audit | Not started | — | — | — |
 
-Delivered: 4 of 13. Formally accepted: 3 of 13. His words: "I accept Phases 0, 1 and 2, subject only to that pending verification of the corrected application on my Mac." 2026-12-31. Condition met at 14:42. Phases 5, 6, 8, 9 and 10 already have a first version, made in phases 1 and 2.
+Delivered: 5 of 13. Formally accepted: 3 of 13. His words: "I accept Phases 0, 1 and 2, subject only to that pending verification of the corrected application on my Mac." 2026-12-31. Condition met at 14:42. Phases 5, 6, 8, 9 and 10 already have a first version, made in phases 1 and 2.
 
 ## Phase 0: the 5 of 6
 
@@ -65,3 +65,9 @@ Delivered 6 of 6. The lists of phases 1 and 2 were made by Claude from the assig
 ## Phase 3
 
 Its seven criteria, with the evidence of each one, are in [03_VALIDATION_AND_EVIDENCE.md](03_MARKET/03_VALIDATION_AND_EVIDENCE.md).
+
+ChatGPT, that day: "The design and functionality are satisfactory", with three findings: signals that are not verified now, which part is not verified, and the date of the last candle. They are in [04_AUDIT_AND_CORRECTIONS.md](03_MARKET/04_AUDIT_AND_CORRECTIONS.md).
+
+## Phase 4
+
+Its seven criteria, with the evidence of each one, are in [03_VALIDATION_AND_EVIDENCE.md](04_ASSET_VIEW/03_VALIDATION_AND_EVIDENCE.md).

@@ -37,7 +37,7 @@ export function Shell({ children, ...first }: { children: React.ReactNode; theme
   React.useEffect(() => setOpen(false), [path]);
   const value = React.useMemo(() => ({ view, theme, setView }), [view, theme, setView]);
   const flip = () => { const t = theme === "dark" ? "light" : "dark"; keep("theme", t); setTheme(t); };
-  const here = NAV.find((n) => (n.href === "/" ? path === "/" : path.startsWith(n.href)));
+  const here = NAV.find((n) => (n.href === "/" ? path === "/" || path === "/activo" : path.startsWith(n.href)));
   return (
     <Context.Provider value={value}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-panel focus:p-3">Ir al contenido</a>
@@ -51,7 +51,7 @@ export function Shell({ children, ...first }: { children: React.ReactNode; theme
           <div id="menu" className={clsx("flex-1 flex-col px-3 pb-4 lg:flex", open ? "flex" : "hidden")}>
             <nav aria-label="Secciones"><ul className="flex flex-col gap-1">
               {NAV.map(({ href, label, Icon }) => (
-                <li key={href}><Link href={href} aria-current={here?.href === href ? "page" : undefined} className={clsx("flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium", here?.href === href ? "bg-raise text-ink" : "text-soft hover:bg-raise/60 hover:text-ink")}>
+                <li key={href}><Link href={href} aria-current={here?.href !== href ? undefined : path === href ? "page" : "true"} className={clsx("flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium", here?.href === href ? "bg-raise text-ink" : "text-soft hover:bg-raise/60 hover:text-ink")}>
                   <Icon className={clsx("size-[18px] shrink-0", here?.href === href ? "text-accent" : "text-mut")} aria-hidden />{label}</Link></li>
               ))}
             </ul></nav>

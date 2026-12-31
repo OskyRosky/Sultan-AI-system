@@ -1,5 +1,9 @@
 import type { Condition, MarketAsset, MarketSide, Move, Side, Timeframe } from "./contract";
 
+/** A signal is valid only when the engine says `issued` (V2_3_SIGNALS.md). One that is recorded and cannot be verified now is another thing, and never counts as one in force. */
+export const valid = (s: { state: string }) => s.state === "issued";
+export const doubtful = (s: { state: string }) => s.state === "not verified now";
+
 /** The common name of each asset, only to be able to search it. The list of the 29 is of Build (V2_1_ASSET_LIST.md), and comes from the backend. */
 export const NAME: Record<string, string> = {
   ADA: "Cardano", AVAX: "Avalanche", BCH: "Bitcoin Cash", BNB: "BNB", BTC: "Bitcoin", DASH: "Dash", DOGE: "Dogecoin", DOT: "Polkadot", ETC: "Ethereum Classic", ETH: "Ethereum",
@@ -11,7 +15,7 @@ export const VIEWS = ["mapa", "tabla"] as const, COLORS = ["cambio24", "cambio7"
 export const SORTS = ["activo", "precio", "cambio24", "cambio7", "cambio30", "condicion4h", "condicion1d", "volumen", "soporte", "resistencia", "senal", "datos"] as const;
 export const FILTER = {
   condicion: { "": "Todas", alza: "Al alza", lateral: "Lateral", indeterminada: "Indeterminada", baja: "A la baja", sin: "Sin lectura al día" },
-  senal: { "": "Todas", alcista: "Alcista", bajista: "Bajista", ninguna: "Sin señal en 5 días" },
+  senal: { "": "Todas", alcista: "Alcista vigente", bajista: "Bajista vigente", sinverificar: "Registrada, sin verificar", ninguna: "Sin señal en 5 días" },
   volumen: { "": "Todo", alto: "Alto", ordinario: "Ordinario" },
   datos: { "": "Todos", aldia: "Al día", espera: "Por leer o por confirmar", atrasado: "Atrasados" },
 } as const;
@@ -37,12 +41,14 @@ const WORD: Record<Condition, keyof typeof FILTER.condicion> = { rising: "alza",
 const SIDES: Record<Side, string> = { bullish: "alcista", bearish: "bajista" };
 export const fresh = (s: MarketSide) => s.state === "current";
 
+/** By its symbol, its pair or its common name. */
+export const called = (pair: string, text: string) => { const base = pair.replace(/USDT$/, ""), t = plain(text); return !t || [base, pair, `${base}/USDT`, NAME[base] ?? ""].some((n) => plain(n).includes(t)); };
 /** The filters, one after another. A figure that is not up to date answers for nothing: it is found by the state of its data, by its signal or by its name. */
 export function match(a: MarketAsset, x: Query): boolean {
-  const s = a.sides[x.marco], on = fresh(s), base = a.pair.replace(/USDT$/, ""), text = plain(x.buscar);
-  if (text && ![base, a.pair, `${base}/USDT`, NAME[base] ?? ""].some((n) => plain(n).includes(text))) return false;
+  const s = a.sides[x.marco], on = fresh(s);
+  if (!called(a.pair, x.buscar)) return false;
   if (x.condicion && (on && s.condition ? WORD[s.condition] : "sin") !== x.condicion) return false;
-  if (x.senal && !(x.senal === "ninguna" ? s.signals.length === 0 : s.signals.some((g) => SIDES[g.side] === x.senal))) return false;
+  if (x.senal && !(x.senal === "ninguna" ? s.signals.length === 0 : x.senal === "sinverificar" ? s.signals.some(doubtful) : s.signals.some((g) => valid(g) && SIDES[g.side] === x.senal))) return false;
   if (x.volumen && !(on && s.volumeHigh === (x.volumen === "alto"))) return false;
   if (x.datos && (on ? "aldia" : s.state.startsWith("old") ? "atrasado" : "espera") !== x.datos) return false;
   return true;
@@ -64,7 +70,7 @@ export function worth(a: MarketAsset, by: Sort, tf: Timeframe): number | string 
     case "volumen": return now(s.volumeRatio);
     case "soporte": return now(away(s.support));
     case "resistencia": return now(away(s.resistance));
-    case "senal": return s.signals[0]?.published ?? null;
+    case "senal": return s.signals.find(valid)?.published ?? null;
     case "datos": return STATE.indexOf(s.state);
   }
 }
@@ -76,5 +82,12 @@ export function sorted(list: MarketAsset[], by: Sort, dir: "asc" | "desc", tf: T
     return (typeof x.v === "string" ? x.v.localeCompare(String(y.v)) : x.v - Number(y.v)) * way || x.a.pair.localeCompare(y.a.pair);
   }).map((x) => x.a);
 }
+/** What Market shows, in its order: the map by its colour, the table by its column. The asset page goes forwards and backwards in it. */
+export function listed(all: MarketAsset[], x: Query): MarketAsset[] {
+  const some = all.filter((a) => match(a, x));
+  return x.vista === "mapa" ? sorted(some, BY_COLOR[x.color](x.marco), "desc", x.marco) : sorted(some, x.orden, x.dir, x.marco);
+}
+/** The page of an asset. `m`: how Market was, to go back to it. */
+export const pageOf = (pair: string, m = "") => `/activo?activo=${pair}${m ? `&m=${encodeURIComponent(m)}` : ""}`;
 export const move = (s: MarketSide, c: Color): Move | null => (c === "cambio24" ? s.moves.d1 : c === "cambio7" ? s.moves.d7 : c === "cambio30" ? s.moves.d30 : null);
 export const BY_COLOR: Record<Color, (tf: Timeframe) => Sort> = { cambio24: () => "cambio24", cambio7: () => "cambio7", cambio30: () => "cambio30", condicion: (tf) => (tf === "4h" ? "condicion4h" : "condicion1d"), volumen: () => "volumen" };

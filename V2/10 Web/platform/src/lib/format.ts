@@ -38,3 +38,23 @@ export const VERIFICATION: Record<string, string> = { verified: "Verificada", "v
 export const DATA: Record<DataState, string> = { current: "Al día", waiting: "Espera lectura", old: "Atrasada", "old, only its date": "Vieja", "no definitive reading": "Sin lectura definitiva" };
 export const UNREAD: Record<string, string> = { "second read": "hay velas sin confirmar", structure: "la estructura no está calculada", signals: "las señales no están calculadas", clock: "el reloj no coincide con la última corrida" };
 export const CONTEXT: Record<string, string> = { agree: "De acuerdo", disagree: "En desacuerdo", "no daily direction": "Sin dirección diaria", unavailable: "No disponible" };
+
+const PART: Record<string, [string, string]> = {
+  candles: ["sus velas", "Sus velas se corrigieron o perdieron su segunda lectura, y no se ha vuelto a calcular."],
+  "daily context": ["el contexto de 1 día", "Su contexto de 1 día se apoya en velas diarias que se corrigieron o perdieron su segunda lectura."],
+  volume: ["el aviso de volumen", "Su aviso de volumen se apoya en velas diarias que se corrigieron o perdieron su segunda lectura."],
+};
+/** Which part is not verified, as the producer says it (`doubt`). A part that is not in the list, or none at all, is told as it is. */
+export function unverified(s: { verification: string; doubt: string | null }): { parts: string; why: string } | null {
+  if (s.verification === "verified") return null;
+  const all = (s.doubt ?? "").split(",").map((x) => x.trim()).filter(Boolean), known = all.filter((x) => PART[x]);
+  if (!known.length || known.length < all.length) return { parts: "el productor no dice qué parte", why: "El productor no dice qué parte falta." };
+  return { parts: known.map((x) => PART[x][0]).join(" y "), why: known.map((x) => PART[x][1]).join(" ") };
+}
+/** Why the daily context has its label, only with the words that the engine uses. */
+export function dailyReason(x: string | null): string | null {
+  const fixed: Record<string, string> = { "daily candle not confirmed": "Esa vela diaria no estaba confirmada", "daily candle missing": "Falta esa vela diaria", "fewer than 150 earlier daily candles": "Había menos de 150 velas diarias anteriores", "signals on both sides": "Ese día dio señales de los dos lados", "daily candles not verified now": "Sus velas diarias no se pueden verificar ahora", "bullish signal": "Ese día dio una señal alcista", "bearish signal": "Ese día dio una señal bajista" };
+  if (!x) return null;
+  const m = /^(rising|falling|ranging|indeterminate), no new signal$/.exec(x);
+  return m ? `Ese día cerró ${{ rising: "al alza", falling: "a la baja", ranging: "lateral", indeterminate: "sin dirección clara" }[m[1] as Condition]}` : (fixed[x] ?? null);
+}

@@ -5,7 +5,7 @@ import { CircleAlert, CircleCheck, CircleHelp, CircleX } from "lucide-react";
 import * as React from "react";
 import type { AssetHealth, AssetSide, Stage, StageId, Timeframe } from "@/lib/contract";
 import { base, DATA, date, UNREAD, when } from "@/lib/format";
-import { AssetSelect } from "./asset-picker";
+import { AssetSelect, ToAsset } from "./asset-picker";
 import { Off } from "./bits";
 import { useAnswer } from "./use-answer";
 
@@ -23,14 +23,14 @@ export function AssetPanel({ pair, take }: { pair: string; take: (pair: string) 
   const got = useAnswer<AssetHealth>("asset", { pair });
   return (
     <section className="panel" aria-label="Detalle del activo">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 pt-4"><h2 className="title">Detalle de</h2><AssetSelect pair={pair} timeframe="4h" take={take} />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 pt-4"><h2 className="title">Detalle de</h2><AssetSelect pair={pair} timeframe="4h" take={take} /><ToAsset pair={pair} />
         {got.kind === "ok" ? <p className="note">{(["download", "signals"] as const).map((k) => { const j = got.data.jobs[k], name = k === "download" ? "Corrida de descarga" : "Corrida de señales"; return <span key={k} className="mr-5">{name}: {j ? `${j.status === "ok" ? "terminó bien" : j.status === "failed" ? "terminó con error" : "en curso"}, ${when(j.at)}` : "sin evidencia"}</span>; })}Son de todos los activos a la vez.</p> : null}</div>
-      {got.kind === "ok" ? <Detail h={got.data} /> : got.kind === "loading" ? <p className="grid min-h-[420px] place-items-center text-mut" role="status">Cargando…</p> : <div className="grid min-h-[200px] place-items-center"><Off>{got.kind === "off" ? "No disponible" : "Sin conexión"}</Off></div>}
+      {got.kind === "ok" ? <AssetDetail h={got.data} /> : got.kind === "loading" ? <p className="grid min-h-[420px] place-items-center text-mut" role="status">Cargando…</p> : <div className="grid min-h-[200px] place-items-center"><Off>{got.kind === "off" ? "No disponible" : "Sin conexión"}</Off></div>}
     </section>
   );
 }
 
-function Detail({ h }: { h: AssetHealth }) {
+export function AssetDetail({ h }: { h: AssetHealth }) {
   const two = (["4h", "1d"] as Timeframe[]).map((t) => h.sides[t]), holes = two.flatMap((s) => s.gaps.map((g) => ({ ...g, tf: s.timeframe }))), rest = two.reduce((k, s) => k + s.missing, 0) - holes.reduce((k, g) => k + g.missing, 0);
   return (
     <div className="fade mt-4 grid border-t border-line xl:grid-cols-[minmax(0,1fr)_380px]">

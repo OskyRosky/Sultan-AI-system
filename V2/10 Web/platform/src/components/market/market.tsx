@@ -5,7 +5,7 @@ import { Grid2x2, Search, SlidersHorizontal, Table2, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
 import type { MarketAsset } from "@/lib/contract";
-import { BY_COLOR, FILTER, filtered, match, type Query, read, sorted, write } from "@/lib/market";
+import { FILTER, filtered, listed, type Query, read, write } from "@/lib/market";
 import { Legend, MarketMap } from "./map";
 import { MarketTable } from "./table";
 
@@ -26,7 +26,7 @@ const Pick = ({ name, value, options, set }: { name: string; value: string; opti
 
 export function Market({ all, minimum, x, set }: { all: MarketAsset[]; minimum: number | null; x: Query; set: (c: Partial<Query>) => void }) {
   const map = x.vista === "mapa", n = filtered(x), [open, setOpen] = React.useState(n > 0), show = open || !map || n > 0;
-  const list = React.useMemo(() => { const some = all.filter((a) => match(a, x)); return map ? sorted(some, BY_COLOR[x.color](x.marco), "desc", x.marco) : sorted(some, x.orden, x.dir, x.marco); }, [all, x, map]);
+  const list = React.useMemo(() => listed(all, x), [all, x]), back = write(x);
   const clear = () => set({ buscar: "", condicion: "", senal: "", volumen: "", datos: "" });
   return (
     <section className="panel flex min-w-0 flex-col py-5" aria-label="Mercado">
@@ -45,7 +45,7 @@ export function Market({ all, minimum, x, set }: { all: MarketAsset[]; minimum: 
           {n ? <button type="button" onClick={clear} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-[14px] text-accent hover:bg-raise"><X className="size-4" aria-hidden />Quitar filtros</button> : null}
         </div>) : null}
       {list.length === 0 ? <div className="grid min-h-[260px] flex-1 place-items-center px-5 text-center"><div><p className="text-soft">Ningún activo cumple esos filtros.</p><button type="button" onClick={clear} className="mt-3 min-h-9 rounded-lg bg-ink px-4 font-medium text-bg">Ver los {all.length}</button></div></div>
-        : map ? <div className="flex flex-1 flex-col px-5"><MarketMap whole={list.length === all.length} list={list} tf={x.marco} color={x.color} /><Legend color={x.color} tf={x.marco} minimum={minimum} /></div>
+        : map ? <div className="flex flex-1 flex-col px-5"><MarketMap whole={list.length === all.length} list={list} tf={x.marco} color={x.color} back={back} /><Legend color={x.color} tf={x.marco} minimum={minimum} /></div>
         : <><MarketTable list={list} x={x} set={set} /><p className="note px-5 pt-3.5">Cierre, cambios, volumen, zonas, señal y datos son de la serie de {x.marco === "4h" ? "4 horas" : "1 día"}. El <b className="font-medium text-soft">cambio</b> dice cuánto se movió el precio, entre cierres exactos. La <b className="font-medium text-soft">condición</b> es la de la regla 1.0, y puede no coincidir. El orden solo ordena: no recomienda nada.</p></>}
     </section>
   );

@@ -3,9 +3,10 @@
 import clsx from "clsx";
 import Link from "next/link";
 import * as React from "react";
-import type { Breadth, Overview } from "@/lib/contract";
+import type { Breadth, Overview, Signal } from "@/lib/contract";
 import { base, when } from "@/lib/format";
-import { Blank, Off, Page, SideMark, Tags } from "../bits";
+import { doubtful, valid } from "@/lib/market";
+import { Blank, Missing, Off, Page, SideMark, Tags } from "../bits";
 import type { Query } from "@/lib/market";
 import { Market, useQuery } from "../market/market";
 import { useShell } from "../shell";
@@ -16,11 +17,11 @@ const FIELDS = [["rising", "Al alza", "up"], ["ranging", "Lateral", "side"], ["i
 export function General() {
   const got = useAnswer<Overview>("overview"), o = got.kind === "ok" ? got.data : null, { setView } = useShell(), [x, set] = useQuery(), table = x.vista === "tabla" && got.kind === "ok";
   const none = got.kind === "loading" ? "Cargando…" : got.kind === "off" ? got.reason : "El servidor no respondió.";
-  const ups = o?.signals.filter((s) => s.state === "issued" && s.side === "bullish").length ?? 0;
+  const ups = o?.signals.filter((s) => valid(s) && s.side === "bullish").length ?? 0;
   const health = o?.lastRun?.status !== "ok" ? "Con error" : o.seriesCurrent < o.seriesTotal ? "Con avisos" : "En orden";
   const kpi: [string, React.ReactNode, React.ReactNode][] = [
     ["Series al día", o ? <>{o.seriesCurrent}<small className="text-[17px] font-medium text-mut"> de {o.seriesTotal}</small></> : null, o ? `${o.assets} activos en 4 horas y 1 día` : null],
-    ["Señales vigentes", o ? o.signalsCurrent : null, o ? `${ups} alcistas, ${o.signalsCurrent - ups} bajistas` : null],
+    ["Señales vigentes", o ? o.signalsCurrent : null, o ? <>{ups} alcistas, {o.signalsCurrent - ups} bajistas{o.signalsUnverified ? <span className="block" data-unverified>Aparte, {o.signalsUnverified} {o.signalsUnverified === 1 ? "registrada, no verificada" : "registradas, no verificadas"} ahora</span> : null}</> : null],
     ["Estado del sistema", o ? <Link href="/salud" className={clsx("underline-offset-4 hover:underline", health === "En orden" ? "text-up" : health === "Con avisos" ? "text-warn" : "text-down")}>{health}</Link> : null, o ? `Última corrida: ${when(o.lastRun?.at ?? null)}` : null],
     ["Posiciones abiertas", null, "No hay gestión de posiciones"],
     ["Profit & Loss", null, "No hay operaciones que medir"],
@@ -43,15 +44,19 @@ export function General() {
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
-        <section className="panel"><div className="flex items-baseline justify-between px-5 pt-4"><h2 className="title">Señales de los últimos cinco días</h2><Link href="/senales" className="text-[14px] text-accent underline-offset-4 hover:underline">Ver en el gráfico</Link></div>
-          {o ? (o.signals.length ? <ul className="mt-2 divide-y divide-line">{o.signals.filter((s) => s.state !== "silenced").slice(0, 8).map((s) => (
-            <li key={s.key}><Link href={`/senales?activo=${s.pair}&marco=${s.timeframe}`} className="grid grid-cols-[52px_92px_1fr] items-center gap-x-3 px-5 py-2.5 hover:bg-raise/50 sm:grid-cols-[52px_92px_112px_1fr]"><b className="font-semibold">{base(s.pair)}</b><SideMark side={s.side} /><span className="text-[13.5px] text-soft max-sm:hidden">{when(s.published_at)}</span><span className="justify-self-end text-right"><Tags s={s} /></span></Link></li>))}</ul> : <p className="note p-5">Sin señal confirmada en los últimos cinco días.</p>) : <Blank className="min-h-[220px]" why={none} />}</section>
+        <section className="panel"><div className="flex items-baseline justify-between px-5 pt-4"><h2 className="title">Señales vigentes</h2><Link href="/senales" className="text-[14px] text-accent underline-offset-4 hover:underline">Ver en el gráfico</Link></div>
+          {o ? (o.signals.some((s) => valid(s) || doubtful(s)) ? <><Signals list={o.signals.filter(valid).slice(0, 8)} />{o.signalsUnverified ? <div data-doubtful><h3 className="border-t border-line bg-raise/50 px-5 py-1.5 text-[13.5px] font-semibold text-soft">Registradas, no verificadas ahora. No cuentan como vigentes</h3><Signals list={o.signals.filter(doubtful)} /></div> : null}</> : <p className="note p-5">Sin señal confirmada en los últimos cinco días.</p>) : <Blank className="min-h-[220px]" why={none} />}</section>
         <section className="panel p-5"><h2 className="title">Profit &amp; Loss</h2>
           <Blank axes className="mt-4 h-[300px]" why="Aparecerá cuando exista paper trading autorizado. Hoy está fuera del alcance." /></section>
       </div>
     </Page>
   );
 }
+
+const Signals = ({ list }: { list: Signal[] }) => (
+  <ul className="mt-2 divide-y divide-line">{list.map((s) => (
+    <li key={s.key}><Link href={`/senales?activo=${s.pair}&marco=${s.timeframe}`} className="grid grid-cols-[52px_92px_1fr] items-center gap-x-3 px-5 py-2.5 hover:bg-raise/50 sm:grid-cols-[52px_92px_112px_1fr]"><b className="font-semibold">{base(s.pair)}</b><SideMark side={s.side} doubt={doubtful(s)} /><span className="text-[13.5px] text-soft max-sm:hidden">{when(s.published_at)}</span><span className="justify-self-end text-right"><Tags s={s} /><Missing s={s} className="mt-0.5" /></span></Link></li>))}</ul>
+);
 
 const PART = { rising: "alza", ranging: "lateral", indeterminate: "indeterminada", falling: "baja", unread: "sin" } as const;
 /** How many assets are in each condition. A part filters the market. */

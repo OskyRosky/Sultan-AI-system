@@ -38,7 +38,7 @@ export function side(r: MarketRow, s: Series, signals: Signal[], minimum: number
     condition: shown ? r.condition : null, enoughHistory: shown ? r.enough_history : null,
     volumeRatio: shown ? r.volume_ratio : null, volumeHigh: !shown || r.volume_ratio === null || minimum === null ? null : r.volume_ratio >= minimum,
     support: zone(close, r.support_low, r.support_high), resistance: zone(close, r.resistance_low, r.resistance_high),
-    signals: dated ? [] : signals.filter((x) => x.current && x.state !== "silenced").sort((a, b) => b.published_at.localeCompare(a.published_at) || a.side.localeCompare(b.side)).map((x) => ({ key: x.key, side: x.side, state: x.state, verification: x.verification, published: x.published_at })),
+    signals: dated ? [] : signals.filter((x) => x.current && x.state !== "silenced").sort((a, b) => b.published_at.localeCompare(a.published_at) || a.side.localeCompare(b.side)).map((x) => ({ key: x.key, side: x.side, state: x.state, verification: x.verification, doubt: x.doubt, published: x.published_at })),
     spark: shown ? Array.from({ length: slots }, (_, k) => { const i = at.get(end - (slots - 1 - k) * step); return i === undefined ? null : s.c[i]; }) : [],
   };
 }
@@ -49,7 +49,7 @@ export function overview(rows: MarketRow[], market: MarketAsset[], minimum: numb
     assets: new Set(rows.map((r) => r.pair)).size, seriesCurrent: rows.filter((r) => r.data_state === "current").length, seriesTotal: rows.length,
     market, minimum, breadth: [breadth(rows, "4h"), breadth(rows, "1d")],
     signals: now.sort((a, b) => b.published_at.localeCompare(a.published_at) || a.pair.localeCompare(b.pair)),
-    signalsCurrent: now.filter((s) => s.state === "issued").length, signalsUnconfirmed: now.filter((s) => s.state === "not verified now").length,
+    signalsCurrent: now.filter((s) => s.state === "issued").length, signalsUnverified: now.filter((s) => s.state === "not verified now").length,
     lastRun: runs.at(-1) ?? null, failedRuns: runs.slice(-35).filter((r) => r.status === "failed").length,
   };
 }
