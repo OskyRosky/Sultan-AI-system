@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -45,6 +46,9 @@ FILES = {
     "test_validation.py": ("f5995626b9a137fcdf554cb9fe24fa9a65cf7a44d3e2976931f9af9ebc85b42b", "720642688a19bbf8de50db29eef9293a3d88cba216b267bffd0678f02ed76549"),
     "test_update.py": ("8bd231f88699d150a8f0182b7c198fcc288344e3ada5b7415b9c8a8e2770924a", "8fcb8c23376a989bf9c808d74fd6cf70e3ce2331e8ccc2db7c1cdc15411fca28"),
 }
+
+
+NOT_THERE, TRIES = 113, 40                                               # what `launchctl print` answers for a job that is not loaded; twenty seconds
 
 
 class Stop(Exception):
@@ -145,8 +149,17 @@ def launchctl(*args):
 
 
 def stop_job(install_job):
-    """Out of launchd, and its file out of the folder that is read when the session begins: until it is installed again nothing starts it. With the lock taken, so nothing is cut in the middle."""
+    """Out of launchd, and its file out of the folder that is read when the session begins: until it is installed again nothing starts it. With the lock taken, so nothing is cut in the middle.
+
+    Only when launchd says that it does not have it. While it has it, or says anything else, it stops here: files, database and that file stay as they are."""
     launchctl("bootout", f"gui/{os.getuid()}/{install_job.NAME}")
+    for _ in range(TRIES):                                               # bootout may need a moment to finish
+        said = launchctl("print", f"gui/{os.getuid()}/{install_job.NAME}").returncode
+        if said == NOT_THERE:
+            break
+        time.sleep(0.5)
+    else:
+        raise Stop(f"launchd {'still has the job' if said == 0 else 'does not say whether it has the job'}: it cannot be stopped safely. Files, database and its plist were not touched")
     Path(install_job.PLIST).unlink(missing_ok=True)
 
 

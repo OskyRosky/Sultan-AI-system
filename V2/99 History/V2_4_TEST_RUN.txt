@@ -1,17 +1,17 @@
-V2.4. Raw output of block_tests.py, 2026-12-30 21:34 UTC. Made by the program; only the folders of the computer were taken out.
+V2.4. Raw output of block_tests.py, 2026-12-30 22:52 UTC. Made by the program; only the folders of the computer were taken out.
 postgres (PostgreSQL) 16.15, disposable. Python 3.11.9, NumPy 2.4.4, pandas 3.0.2.
 
-OK  30 tests, 0 skipped, exit code 0, 50 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
-OK  38 tests, 0 skipped, exit code 0, 62 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
-OK  15 tests, 0 skipped, exit code 0, 79 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
-OK  9 tests, 0 skipped, exit code 0, 35 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
+OK  30 tests, 0 skipped, exit code 0, 48 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
+OK  38 tests, 0 skipped, exit code 0, 60 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
+OK  15 tests, 0 skipped, exit code 0, 78 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
+OK  9 tests, 0 skipped, exit code 0, 36 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
 OK  38 tests, 0 skipped, exit code 0, 39 s  Results, publication and follow-up, on the engine with its patch: test_database
 OK  8 tests, 0 skipped, exit code 0, 85 s  The second snapshot and the opening of 2026, in an invented repository: test_second_snapshot
 OK  16 tests, 0 skipped, exit code 0, 57 s  The daily job with the follow-up as its last step: test_integration
 OK  12 tests, 0 skipped, exit code 0, 4 s  The shared window of 48 hours: the evaluator of the follow-up: test_window_4
-OK  63 tests, 0 skipped, exit code 0, 64 s  The engine as it would be installed, all of it together, with the run of 9:05: test_signals test_integration test_market test_punctuality
+OK  63 tests, 0 skipped, exit code 0, 63 s  The engine as it would be installed, all of it together, with the run of 9:05: test_signals test_integration test_market test_punctuality
 OK  83 tests, 0 skipped, exit code 0, 48 s  The same, its evaluator of the 48 hours: test_validation
-OK  8 tests, 0 skipped, exit code 0, 124 s  The installation, and the way back, on a copy: test_install
+OK  9 tests, 0 skipped, exit code 0, 136 s  The installation, and the way back, on a copy: test_install
 
 Fingerprints of the files tested:
 cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  V2/02 Data Platform/market/schema.sql
@@ -34,9 +34,9 @@ d1122a3bdda39f68b69969151bef3abdd8a13fc575686535b002764a7c3f66f5  V2/06 Evaluati
 2a1ab8e0a5a0f227b021c77e3a0a3d538e34c5f09eb6b53f074d94138ead40ec  V2/06 Evaluation/test_evaluation.py
 ad90f8dcafe0911fb523b55fd820c671e75c04a495664727aeb52c80dde55c04  V2/06 Evaluation/test_second_snapshot.py
 49e3e66be4d62e12dc73b5fbbd49262c1072e1fc94762f2acf89ca3ebee80172  V2/06 Evaluation/volume.py
-ae3da0553d13f250041c8983ea4adb020e549f7bfc0d8c91f72ed25084d7219e  V2/99 History/SHARED_48H/install.py
+82861a034e340c6ab50a29187d6d8ad8533467e9de55e0d3a45f2a707e1736e7  V2/99 History/SHARED_48H/install.py
 728c67b04d3981708436c656c7b009751c70da6456706d553c4c47e73905242a  V2/99 History/SHARED_48H/judge_window_4.py
-46c1ebd0b30ca0336b60ad02ed0629cde2a8d90712de6a1d082ca765a363a46a  V2/99 History/SHARED_48H/test_install.py
+dd23e9b8ada341f4868a82e18c66eda4995cb04936380875640d711eed9e3e4b  V2/99 History/SHARED_48H/test_install.py
 4761dcfccff872ec989c8d977989dd163d66308d46d7b4e447bf3a3f2552e64a  V2/99 History/SHARED_48H/test_window_4.py
 f1c7e81adbb643d05b00b014d38f86e91074f440d96931b55764d00f2806474a  V2/99 History/V2_3_PROPOSAL_S7/signals.patch
 31c6b88b0f6d40d9196fe86290a9a120c48b1bbd6d1b0aed6b19141258dd1cf2  V2/99 History/V2_3_PROPOSAL_S7/test_proposal.py
@@ -44,7 +44,7 @@ b011b458ea33b52ea5b5dc132bc9f9440c416733139cea096b48fdf0f480c30d  V2/99 History/
 3b318681ca97fa743b193a21ed95e75d65979fba97386365b55271639c1957de  V2/99 History/V2_4_INTEGRATION/followup.patch
 0b69748ba4bcf7a8d4afda14ee8a19fc01b18a67783497f9eb5bc9e9ef2f880d  V2/99 History/V2_4_INTEGRATION/test_integration.py
 
-==================== OK  30 tests, 0 skipped, exit code 0, 50 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
+==================== OK  30 tests, 0 skipped, exit code 0, 48 s  Engine, lock and report, without database, part 1 of 4: test_evaluation.Outcomes test_evaluation.Statistics test_evaluation.Groups test_evaluation.Corrections test_evaluation.Registration
 test_invalid_data_is_an_error_and_never_an_outcome (test_evaluation.Outcomes.test_invalid_data_is_an_error_and_never_an_outcome) ... ok
 test_nothing_outside_the_window_is_accepted (test_evaluation.Outcomes.test_nothing_outside_the_window_is_accepted) ... ok
 test_the_30_examples_written_before (test_evaluation.Outcomes.test_the_30_examples_written_before) ... ok
@@ -78,12 +78,12 @@ test_the_form_of_the_report_is_there_before_the_results (test_evaluation.Registr
 test_the_same_result_from_another_process (test_evaluation.Registration.test_the_same_result_from_another_process) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 49.090s
+Ran 30 tests in 46.687s
 
 OK
 
 
-==================== OK  38 tests, 0 skipped, exit code 0, 62 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
+==================== OK  38 tests, 0 skipped, exit code 0, 60 s  Engine, lock and report, without database, part 2 of 4: test_evaluation.Lock
 test_2026_stays_closed (test_evaluation.Lock.test_2026_stays_closed) ... ok
 test_a_committed_revocation_stays_whatever_a_later_commit_says (test_evaluation.Lock.test_a_committed_revocation_stays_whatever_a_later_commit_says)
 ChatGPT's: authorized, revoked with a commit, and the first entry put back with another. Also with the entry or the file taken away in between, and with the revocation in a branch. ... ok
@@ -146,12 +146,12 @@ test_what_is_loaded_after_the_permit_counts_too (test_evaluation.Lock.test_what_
 test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes (test_evaluation.Lock.test_with_everything_it_runs_once_and_is_reproduced_with_the_same_bytes) ... ok
 
 ----------------------------------------------------------------------
-Ran 38 tests in 61.435s
+Ran 38 tests in 59.708s
 
 OK
 
 
-==================== OK  15 tests, 0 skipped, exit code 0, 79 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
+==================== OK  15 tests, 0 skipped, exit code 0, 78 s  Engine, lock and report, without database, part 3 of 4: test_evaluation.Register
 test_a_cut_history_closes (test_evaluation.Register.test_a_cut_history_closes) ... ok
 test_a_failure_of_git_is_never_an_empty_register (test_evaluation.Register.test_a_failure_of_git_is_never_an_empty_register)
 Every question to Git, one by one and with each way of failing, at the beginning and with a run already made. Codex's was one of them. ... ok
@@ -174,12 +174,12 @@ test_what_is_committed_has_to_be_its_beginning (test_evaluation.Register.test_wh
 test_what_recovers_does_not_forgive_an_alteration (test_evaluation.Register.test_what_recovers_does_not_forgive_an_alteration) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 78.276s
+Ran 15 tests in 76.824s
 
 OK
 
 
-==================== OK  9 tests, 0 skipped, exit code 0, 35 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
+==================== OK  9 tests, 0 skipped, exit code 0, 36 s  Engine, lock and report, without database, part 4 of 4: test_evaluation.Opening
 test_a_reproduction_goes_in_with_the_same (test_evaluation.Opening.test_a_reproduction_goes_in_with_the_same)
 Codex's: another opening, authorized and right, of the same registration. It stops before any window. ... ok
 test_a_short_snapshot_stops_it_without_any_case_of_2026 (test_evaluation.Opening.test_a_short_snapshot_stops_it_without_any_case_of_2026)
@@ -198,7 +198,7 @@ test_what_was_checked_is_what_is_used (test_evaluation.Opening.test_what_was_che
 Codex's: the opening replaced after the permit, and a development result that is not the last one. ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 34.158s
+Ran 9 tests in 34.952s
 
 OK
 
@@ -267,7 +267,7 @@ Codex's: an opening from before the audit of development, and from before the se
 test_what_is_stored_is_what_was_recorded (test_database.Publication.test_what_is_stored_is_what_was_recorded) ... ok
 
 ----------------------------------------------------------------------
-Ran 38 tests in 38.429s
+Ran 38 tests in 37.693s
 
 OK
 
@@ -284,7 +284,7 @@ test_the_assets_and_their_markets_are_the_audited_ones (test_second_snapshot.Sec
 test_what_binance_corrected_is_said_without_its_values (test_second_snapshot.Second.test_what_binance_corrected_is_said_without_its_values) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 84.535s
+Ran 8 tests in 84.221s
 
 OK
 
@@ -309,7 +309,7 @@ test_second_read_waits (test_integration.Integration.test_second_read_waits) ...
 test_short_network_failure_is_retried (test_integration.Integration.test_short_network_failure_is_retried) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 56.047s
+Ran 16 tests in 56.189s
 
 OK
 
@@ -333,12 +333,12 @@ test_what_the_other_evaluator_says_counts (test_window_4.Window.test_what_the_ot
 A scheduled run that never took place is in no log: that one asks for it. ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 2.996s
+Ran 12 tests in 3.076s
 
 OK
 
 
-==================== OK  63 tests, 0 skipped, exit code 0, 64 s  The engine as it would be installed, all of it together, with the run of 9:05: test_signals test_integration test_market test_punctuality
+==================== OK  63 tests, 0 skipped, exit code 0, 63 s  The engine as it would be installed, all of it together, with the run of 9:05: test_signals test_integration test_market test_punctuality
 test_both_sides_of_a_candle (test_signals.Examples.test_both_sides_of_a_candle) ... ok
 test_daily_context (test_signals.Examples.test_daily_context) ... ok
 test_levels (test_signals.Examples.test_levels) ... ok
@@ -409,7 +409,7 @@ test_perfect_week (test_punctuality.Rule.test_perfect_week) ... ok
 test_states (test_punctuality.Rule.test_states) ... ok
 
 ----------------------------------------------------------------------
-Ran 63 tests in 63.108s
+Ran 63 tests in 62.006s
 
 OK
 
@@ -548,15 +548,17 @@ test_what_is_known_to_be_wrong_is_said_at_once (test_validation.Judge.test_what_
 In the middle of the window, one minute after it happened. Only what has not ended yet may wait. ... ok
 
 ----------------------------------------------------------------------
-Ran 83 tests in 46.921s
+Ran 83 tests in 46.745s
 
 OK
 
 
-==================== OK  8 tests, 0 skipped, exit code 0, 124 s  The installation, and the way back, on a copy: test_install
+==================== OK  9 tests, 0 skipped, exit code 0, 136 s  The installation, and the way back, on a copy: test_install
 test_a_check_before_its_day_touches_nothing (test_install.Install.test_a_check_before_its_day_touches_nothing)
 Without the key of V1, without the database and with the lock as it was. ... ok
 test_a_failure_in_the_middle_goes_back_by_itself (test_install.Install.test_a_failure_in_the_middle_goes_back_by_itself) ... ok
+test_a_job_that_cannot_be_unloaded_stops_everything (test_install.Install.test_a_job_that_cannot_be_unloaded_stops_everything)
+ChatGPT's: bootout fails and launchd keeps the job. Also when launchd does not say whether it has it. Installing and going back. ... ok
 test_a_return_that_fails_leaves_files_database_and_schedule_together (test_install.Install.test_a_return_that_fails_leaves_files_database_and_schedule_together)
 ChatGPT's: the database cannot be put back, and the files of before were already there. And the same the other way round. ... ok
 test_an_installation_that_fails_and_cannot_go_back_does_not_start_the_job (test_install.Install.test_an_installation_that_fails_and_cannot_go_back_does_not_start_the_job) ... ok
@@ -567,6 +569,6 @@ test_what_is_not_together_is_never_started (test_install.Install.test_what_is_no
 Neither the way back nor the return to what there was can be made: the job stays stopped, also for the next session. Later, it goes back. ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 123.958s
+Ran 9 tests in 135.357s
 
 OK

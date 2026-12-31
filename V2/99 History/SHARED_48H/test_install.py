@@ -38,6 +38,11 @@ said, plist = Path(os.environ["HOME"], "launchctl.txt"), Path(os.environ["HOME"]
 with open(said, "a") as f:
     f.write(sys.argv[1] + "\\n")
 here, refuses = said.with_name("loaded"), said.with_name("refuses")
+stays = said.with_name("stays")
+if sys.argv[1] == "bootout" and stays.exists():
+    sys.exit("Boot-out failed: 5: invented")
+if sys.argv[1] == "print" and stays.exists() and stays.read_text():
+    sys.exit(int(stays.read_text()))
 if sys.argv[1] == "bootout":
     here.unlink(missing_ok=True)
 if sys.argv[1] == "print" and not here.exists():
@@ -223,6 +228,23 @@ class Install(unittest.TestCase):
         code, said = self.run_it("apply", WORDS)
         self.assertEqual((code, "files and database are right together" in said, "all is as it was" in said), (1, True, False), said)
         self.assertFalse(self.starts()[1])
+        self.same_but_runs()
+
+    def test_a_job_that_cannot_be_unloaded_stops_everything(self):
+        """ChatGPT's: bootout fails and launchd keeps the job. Also when launchd does not say whether it has it. Installing and going back."""
+        quick = "install.TRIES = 2"
+        for step in ("apply", "rollback"):
+            now, kept = self.all(), sorted(p for p in (self.root / "_local").rglob("*"))
+            for answer, why in (("", "still has the job"), ("1", "does not say whether it has the job")):
+                with self.subTest(step, why=why):
+                    (self.home / "stays").write_text(answer)
+                    before = self.starts()
+                    code, said = self.run_it(step, WORDS, change=quick)
+                    self.assertEqual((code, why in said, "were not touched" in said), (1, True, True), said)
+                    self.assertEqual(self.all(), now)                        # files, every row, functions and plist
+                    self.assertEqual((self.starts(), before[1], sorted(p for p in (self.root / "_local").rglob("*"))), (before, True, kept))
+                    (self.home / "stays").unlink()
+            self.assertEqual(self.run_it(step, WORDS)[0], 0)                 # and once it can be unloaded, it goes on
         self.same_but_runs()
 
     def test_a_check_before_its_day_touches_nothing(self):

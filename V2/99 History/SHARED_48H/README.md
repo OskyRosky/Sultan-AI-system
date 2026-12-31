@@ -32,6 +32,7 @@ On Oscar's Mac, from the root of the repository, with the Python of the daily jo
 | It fails before the first run, launchd included | It goes back by itself, and the job of before is installed again |
 | Verification | Files by fingerprint; version 3; the 8 tables protected; **every signal and event of before the same**; no candle lost; a run that ended well with its follow-up; the five hours in launchd |
 | First run bad, for instance without network | It says NOT VERIFIED and changes nothing else: the next run may repair it, and `verify` says so |
+| launchd does not let the job go | It stops, in `apply` and in `rollback`, before touching files, database or plist |
 | Going back | The database first, with what there is set aside until the copy is the same, table by table; then the files. If one of the two fails, both stay as they were |
 | **THE JOB IS LEFT STOPPED** | Files and database are not of the same version, or that cannot be known. Nothing starts it by itself. It is not to be installed by hand: `rollback` again, once the cause is gone |
 | **What going back costs** | The live signals decided after the installation. They are kept in another copy, `before_going_back_*.dump`. The candles are downloaded again |

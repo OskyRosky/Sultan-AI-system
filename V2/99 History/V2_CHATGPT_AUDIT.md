@@ -2,7 +2,7 @@
 
 ## To be judged now: the shared 48 hours
 
-E-A, the evaluator of the follow-up, and E-B, the installation: your two findings, [corrected](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION_CORRECTIONS.md). [The preparation](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION.md). Nothing of it is installed.
+E-A, the evaluator of the follow-up: **approved.** To be judged, E-B, the installation: only your last finding, the job that cannot be unloaded, [corrected](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION_CORRECTIONS.md). [The preparation](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION.md). Nothing of it is installed.
 
 ## Block 3, present state, 2026-12-30: 10 of 15
 

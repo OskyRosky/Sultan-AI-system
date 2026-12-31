@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.67
+- Document revision: 0.68
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -402,6 +402,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.68 | 2026-12-30 | V2.3 and V2.4: ChatGPT approves the evaluator of the follow-up, E-A. In the installation, E-B, nothing is touched if launchd does not confirm that the job is unloaded: corrected, not reviewed. 43 of 56 Verified, as before. |
 | 0.67 | 2026-12-30 | V2.3 and V2.4: the two findings of ChatGPT on the shared 48 hours corrected: each run is judged by itself, and a return that fails leaves files, database and schedule together, or the job stopped. Not reviewed nor installed. 43 of 56 Verified, as before. |
 | 0.66 | 2026-12-30 | V2.3 and V2.4: the evaluator of the follow-up and one installation of S7, the follow-up and the run of 9:05, with backup and way back, built and tested on copies. Not audited nor installed. 43 of 56 Verified, as before. |
 | 0.65 | 2026-12-30 | V2.3: ChatGPT verifies the evaluator for window 3 and approves S7; one day after S7 is not enough, so one window of 48 hours is planned after it, shared with the follow-up of V2.4. 10 of 15 and 43 of 56 Verified, as before. |

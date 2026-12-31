@@ -1,6 +1,6 @@
 # V2 — Blocks 3 and 4: corrections of the shared 48 hours (2026-12-30)
 
-**Author: Claude, implementer. PENDING INDEPENDENT REVIEW.** Only the two findings of ChatGPT on [the preparation](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION.md). Official state, without change: Block 3, **10 of 15**; Block 4, **9 of 14**; Build, **43 of 56.** Nothing was installed.
+**Author: Claude, implementer. Review of ChatGPT, 2026-12-30, relayed by Oscar at 16:48: E-A APPROVED; in E-B the return is corrected, and one defect was left. Corrected below, PENDING ITS REVIEW.** Only the two findings of ChatGPT on [the preparation](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION.md). Official state, without change: Block 3, **10 of 15**; Block 4, **9 of 14**; Build, **43 of 56.** Nothing was installed.
 
 ## E-A. A later run hid what an earlier one had left out
 
@@ -49,11 +49,27 @@ The sums of the views are compared only at the end, because a view tells only wh
 
 Changed: `SHARED_48H/judge_window_4.py`, `install.py`, `test_window_4.py`, `test_install.py` and `README.md`; `V2_4_TEST_RUN.txt`, `MASTER_STATUS.md`, `V2_CHATGPT_AUDIT.md` and the board. New: this page.
 
+## Second review: the job that cannot be unloaded
+
+**Finding of ChatGPT, confirmed:** `stop_job()` did not look at whether `launchctl bootout` had worked, and took the plist away with the job still loaded.
+
+| | |
+| --- | --- |
+| Now | After `bootout`, launchd is asked until it answers that it does not have the job, 20 seconds at most. Only that answer counts |
+| If it still has it, or does not say | It stops there: files, database and plist are not touched, and no backup is begun. The same in `apply` and in `rollback` |
+| Test | `test_a_job_that_cannot_be_unloaded_stops_everything`: both answers, installing and going back. The same files, rows, functions and plist, and the job still loaded. Once it can be unloaded, it goes on |
+| Without the correction | The test fails. Also if any error of launchd is taken as "unloaded" |
+| Whole suite of Block 4 | 321 of 321, none skipped. The 320 above are of before this correction |
+
+Limit: 113 is what `launchctl print` answers on macOS for a job that it does not have. It has only been tried with the invented one; with any other number the installation stops, and changes nothing.
+
+Changed: `install.py` and `test_install.py`. Nothing installed, no commit, no push, no cost.
+
 ## For the review
 
 | Id | Decision |
 | --- | --- |
-| E-A | Can `judge_window_4.py` judge the follow-up in the shared window? |
-| E-B | Can `install.py` be used when Oscar authorizes it? |
+| E-A | **APPROVED by ChatGPT, 2026-12-30.** `judge_window_4.py` judges the follow-up in the shared window |
+| E-B | Pending: can `install.py` be used when Oscar authorizes it? Only the job that cannot be unloaded is left to be looked at |
 
 Time: about 8 minutes of 15. Additional cost: 0 USD. No other agent, no commit, no push.
