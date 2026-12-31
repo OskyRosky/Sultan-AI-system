@@ -1,0 +1,53 @@
+import "server-only";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import type { MarketRow, Run, Series, Signal, Timeframe } from "@/lib/contract";
+import { gaps, health, overview, STEP, tile } from "../calculate";
+import type { Source } from "../source";
+
+/** SYNTHETIC. Invented prices, calculated by a copy of the engine of Build. Made by `scripts/make_demo.py`. */
+type RawSeries = Omit<Series, "pair" | "timeframe" | "expected" | "gaps" | "row">;
+interface Raw { pair: string; series: Record<Timeframe, RawSeries>; signals: (Omit<Signal, "key" | "current"> & { can_be_shown: boolean })[] }
+interface RawMarket { synthetic: true; status: { at: string }; market: MarketRow[]; runs: Run[] }
+
+const DIR = path.join(process.cwd(), "src/server/demo/data");
+const kept = new Map<string, Promise<unknown>>();
+function read<T>(name: string): Promise<T> {
+  let x = kept.get(name);
+  if (!x) kept.set(name, (x = fs.readFile(path.join(DIR, `${name}.json`), "utf-8").then(JSON.parse)));
+  return x as Promise<T>;
+}
+const all = () => read<RawMarket>("market");
+
+async function signals(pair: string, timeframe: Timeframe): Promise<Signal[]> {
+  const { status } = await all();
+  return (await read<Raw>(pair)).signals.filter((s) => s.can_be_shown && s.timeframe === timeframe)
+    .map(({ can_be_shown: _, ...s }) => ({ ...s, key: `${s.pair}-${s.timeframe}-${s.side}-${Date.parse(s.candle) / 1000}`, current: s.published_at <= status.at && Date.parse(status.at) < Date.parse(s.window_end) }));
+}
+async function series(pair: string, timeframe: Timeframe): Promise<Series> {
+  const row = (await all()).market.find((r) => r.pair === pair && r.timeframe === timeframe)!;
+  const s = (await read<Raw>(pair)).series[timeframe];
+  return { pair, timeframe, ...s, expected: (s.t[s.t.length - 1] - Date.parse(s.first) / 1000) / STEP[timeframe] + 1, gaps: gaps(s.t, timeframe), row };
+}
+
+export const demo: Source = {
+  synthetic: true,
+  unavailable: async () => null,
+  now: async () => (await all()).status.at,
+  market: async () => (await all()).market,
+  signals, series,
+  async overview() {
+    const { market, runs } = await all();
+    const tiles = { "4h": [], "1d": [] } as Record<Timeframe, ReturnType<typeof tile>[]>;
+    const found: Signal[] = [];
+    for (const r of market) {
+      tiles[r.timeframe].push(tile(r, await series(r.pair, "4h")));
+      found.push(...(await signals(r.pair, r.timeframe)));
+    }
+    return overview(market, tiles, found, runs);
+  },
+  async health() {
+    const { market, runs } = await all();
+    return health(market, await Promise.all(market.map((r) => series(r.pair, r.timeframe))), runs);
+  },
+};

@@ -1,0 +1,32 @@
+{
+  "name": "sultan-v2-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sultan AI Trading System V2, web platform. Local only.",
+  "scripts": {
+    "dev": "NEXT_TELEMETRY_DISABLED=1 next dev -H 127.0.0.1 -p 3001",
+    "build": "NEXT_TELEMETRY_DISABLED=1 next build",
+    "start": "NEXT_TELEMETRY_DISABLED=1 next start -H 127.0.0.1 -p 3001",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types tests/*.test.mts"
+  },
+  "engines": { "node": ">=20.9.0" },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.2.8",
+    "clsx": "2.1.1",
+    "echarts": "6.1.0",
+    "lucide-react": "1.87.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "postcss": "8.5.34",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}

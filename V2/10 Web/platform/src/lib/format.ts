@@ -1,0 +1,38 @@
+import type { Condition, DataState, Side } from "./contract";
+
+/** R1: two decimals from 1,000 on; five significant figures below. */
+export function price(x: number | null | undefined): string {
+  if (x === null || x === undefined) return "—";
+  if (Math.abs(x) >= 1000) return x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (x === 0) return "0";
+  const d = Math.max(0, 4 - Math.floor(Math.log10(Math.abs(x))));
+  return x.toFixed(Math.min(d, 12));
+}
+/** R2: one decimal, in thousands, millions or billions. */
+export function amount(x: number | null | undefined): string {
+  if (x === null || x === undefined) return "—";
+  for (const [n, s] of [[1e12, " B"], [1e9, " mil M"], [1e6, " M"], [1e3, " mil"]] as const) if (Math.abs(x) >= n) return (x / n).toFixed(1) + s;
+  return x.toFixed(1);
+}
+/** R3: two decimals, cut and never rounded up: 1.499 is not 1.50, which is the limit of the rule. */
+export const ratio = (x: number | null | undefined) => (x === null || x === undefined ? "—" : (Math.floor(x * 100 + 1e-9) / 100).toFixed(2) + "×");
+export const percent = (x: number | null | undefined, d = 1) => (x === null || x === undefined ? "—" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(d)}%`);
+
+const ZONE = "America/Costa_Rica";
+const f = (o: Intl.DateTimeFormatOptions, zone: string) => new Intl.DateTimeFormat("es-CR", { timeZone: zone, hourCycle: "h23", ...o });
+const day = (zone: string, year: boolean) => f({ day: "2-digit", month: "short", ...(year ? { year: "numeric" } : {}) }, zone);
+const hour = (zone: string) => f({ hour: "2-digit", minute: "2-digit" }, zone);
+const clean = (s: string) => s.replace(/\./g, "").replace(/ de /g, " ").replace(/-/g, " ");
+export const date = (x: string | number | Date, year = true, zone = ZONE) => clean(day(zone, year).format(new Date(x)));
+export const time = (x: string | number | Date, zone = ZONE) => hour(zone).format(new Date(x));
+/** Costa Rica, and UTC beside it. */
+export const when = (x: string | null, utc = false) => (x ? `${date(x, false)}, ${time(x)}${utc ? ` (${time(x, "UTC")} UTC)` : ""}` : "—");
+
+export const base = (pair: string) => pair.replace(/USDT$/, "");
+export const CONDITION: Record<Condition, string> = { rising: "Al alza", falling: "A la baja", ranging: "Lateral", indeterminate: "Indeterminada" };
+export const SIDE: Record<Side, string> = { bullish: "Alcista", bearish: "Bajista" };
+export const STATE: Record<string, string> = { issued: "Emitida", "not verified now": "Registrada", silenced: "Silenciada", withdrawn: "Retirada" };
+export const VERIFICATION: Record<string, string> = { verified: "Verificada", "verified in part": "Verificada en parte", "not verified now": "No verificada ahora" };
+export const DATA: Record<DataState, string> = { current: "Al día", waiting: "Espera lectura", old: "Atrasada", "old, only its date": "Vieja", "no definitive reading": "Sin lectura definitiva" };
+export const UNREAD: Record<string, string> = { "second read": "una vela espera su segunda lectura", structure: "la estructura no está calculada", signals: "las señales no están calculadas", clock: "el reloj no coincide con la última corrida" };
+export const CONTEXT: Record<string, string> = { agree: "De acuerdo", disagree: "En desacuerdo", "no daily direction": "Sin dirección diaria", unavailable: "No disponible" };
