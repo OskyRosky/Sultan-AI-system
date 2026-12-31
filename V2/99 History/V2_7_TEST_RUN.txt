@@ -1,0 +1,104 @@
+V2.7, step 1. Raw output of V2/10 Web/database/test_web.py, 2026-12-31 03:10 UTC. INVENTED DATA, disposable servers.
+postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1). Python 3.13.18, NumPy 2.5.3, pandas 3.0.5. Linux, and not the owner's Mac.
+
+OK  19 tests, 0 skipped, 0 failed  The engine as it is, and the empty tables of V2.4
+OK  19 tests, 1 skipped, 0 failed  The engine with S7, and the empty tables of V2.4
+
+Fingerprints of the files tested:
+434a35e7472f89065d4bffaaa7072d04e633aff93293726e2e19e9c5fd0982cd  V2/10 Web/database/roles.sql
+6688bd6872c54f5812a480acae8c1bcd7373bb29949042da6ade41ac12ddea8d  V2/10 Web/database/web.sql
+27cd9773b991081812f0be9a58ce9c03e14ea9bb0e3ab36dc535d4784c615fc5  V2/10 Web/database/disposable.py
+42efd21649775ebb6a1787cd424b8734d2f4b0da7859e7acde56cef358d8888f  V2/10 Web/database/test_web.py
+cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  V2/02 Data Platform/market/schema.sql
+841244ca39ec274e3a652a2d7766b2624bdf03b0097772c185a59d8de0cc0520  V2/02 Data Platform/market/signals.sql
+92a3f2965d4c7caeeff35e55249647d9886f5ee6ad63b3e3661dc05c3591fd15  V2/02 Data Platform/market/signals.py
+2bf9e680127dd52206f1216c3e3016130ae0f177c1279ab9488902c788898fab  V2/02 Data Platform/market/structure.py
+f1c7e81adbb643d05b00b014d38f86e91074f440d96931b55764d00f2806474a  V2/99 History/V2_3_PROPOSAL_S7/signals.patch
+a7b666bb9234fff726182fff52e82baf57e8358e1d22e4938367bf8f31e645e1  V2/06 Evaluation/results.sql
+
+==================== OK  19 tests, 0 skipped, 0 failed  The engine as it is, and the empty tables of V2.4
+test_a_sequence_open_to_everybody_is_noticed (__main__.Permissions.test_a_sequence_open_to_everybody_is_noticed) ... ok
+test_attacks_on_the_filter (__main__.Permissions.test_attacks_on_the_filter) ... ok
+test_attempts_with_the_read_only_setting_off (__main__.Permissions.test_attempts_with_the_read_only_setting_off) ...       182 attempts refused with 42501; 9 sequences, none moved
+ok
+test_each_function_of_the_web (__main__.Permissions.test_each_function_of_the_web) ... ok
+test_effective_privileges_in_the_catalogue (__main__.Permissions.test_effective_privileges_in_the_catalogue) ... ok
+test_nobody_else_gains_or_loses (__main__.Permissions.test_nobody_else_gains_or_loses) ...       8,561 permissions of others compared; 12 new, all of sultan_web_owner
+ok
+test_the_change_of_the_engine_does_not_break_it (__main__.Permissions.test_the_change_of_the_engine_does_not_break_it)
+signals.sql drops its views when its text changes, as S7 will. The web keeps working, and does not stop that change. ... ok
+test_what_postgresql_gives_to_everybody (__main__.Permissions.test_what_postgresql_gives_to_everybody)
+Declared in V2_7_WEB.md, and not taken away: large objects are refused in a READ ONLY transaction, which is what the server will use. ... ok
+test_a_visible_signal_that_names_a_hidden_one (__main__.Reserve.test_a_visible_signal_that_names_a_hidden_one) ...       signals that name a hidden one: 306 answers equal with 184 hidden signals and without them
+ok
+test_each_moment (__main__.Reserve.test_each_moment) ...       one second before a signal ends: 306 answers equal with 182 hidden signals and without them
+      a series stopped for 119 hours: 306 answers equal with 188 hidden signals and without them
+      for 121 hours: 306 answers equal with 193 hidden signals and without them
+      a clock behind the last run: 306 answers equal with 187 hidden signals and without them
+ok
+test_the_lock (__main__.Reserve.test_the_lock)
+Each fault closes: with it the answers are those of 2026 closed. With a valid opening, the reserved signals do appear. ...       34 faults of the lock, all closed; with a valid opening, 193 signals of 2026 appear
+ok
+test_the_same_answers_with_and_without_them (__main__.Reserve.test_the_same_answers_with_and_without_them) ...       nothing open: 306 answers equal with 182 hidden signals and without them
+      with the registration of V2.4: 306 answers equal with 182 hidden signals and without them
+ok
+test_values_that_nobody_knows (__main__.Reserve.test_values_that_nobody_knows) ... ok
+test_a_gap_is_told (__main__.Values.test_a_gap_is_told) ... ok
+test_levels_are_those_of_the_first_issuance (__main__.Values.test_levels_are_those_of_the_first_issuance) ... ok
+test_market_says_what_the_engine_says (__main__.Values.test_market_says_what_the_engine_says) ...       58 series against the engine: {'current': 50, 'no definitive reading': 2, 'waiting': 3, 'old': 1, 'old, only its date': 2}
+ok
+test_states_of_the_invented_signals (__main__.Values.test_states_of_the_invented_signals) ... ok
+test_the_daily_candle_was_closed (__main__.Values.test_the_daily_candle_was_closed) ... ok
+test_time (__main__.Values.test_time) ...       web.market(): 0.21 s
+      web.signals(NULL, NULL, FALSE): 0.04 s
+      web.candles('BTCUSDT', '4h', NULL, 500): 0.15 s
+ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 340.472s
+
+OK
+
+
+==================== OK  19 tests, 1 skipped, 0 failed  The engine with S7, and the empty tables of V2.4
+test_a_sequence_open_to_everybody_is_noticed (__main__.Permissions.test_a_sequence_open_to_everybody_is_noticed) ... ok
+test_attacks_on_the_filter (__main__.Permissions.test_attacks_on_the_filter) ... ok
+test_attempts_with_the_read_only_setting_off (__main__.Permissions.test_attempts_with_the_read_only_setting_off) ...       188 attempts refused with 42501; 9 sequences, none moved
+ok
+test_each_function_of_the_web (__main__.Permissions.test_each_function_of_the_web) ... ok
+test_effective_privileges_in_the_catalogue (__main__.Permissions.test_effective_privileges_in_the_catalogue) ... ok
+test_nobody_else_gains_or_loses (__main__.Permissions.test_nobody_else_gains_or_loses) ...       8,581 permissions of others compared; 12 new, all of sultan_web_owner
+ok
+test_the_change_of_the_engine_does_not_break_it (__main__.Permissions.test_the_change_of_the_engine_does_not_break_it)
+signals.sql drops its views when its text changes, as S7 will. The web keeps working, and does not stop that change. ... skipped 'this engine has S7 already'
+test_what_postgresql_gives_to_everybody (__main__.Permissions.test_what_postgresql_gives_to_everybody)
+Declared in V2_7_WEB.md, and not taken away: large objects are refused in a READ ONLY transaction, which is what the server will use. ... ok
+test_a_visible_signal_that_names_a_hidden_one (__main__.Reserve.test_a_visible_signal_that_names_a_hidden_one) ...       signals that name a hidden one: 306 answers equal with 184 hidden signals and without them
+ok
+test_each_moment (__main__.Reserve.test_each_moment) ...       one second before a signal ends: 306 answers equal with 182 hidden signals and without them
+      a series stopped for 119 hours: 306 answers equal with 188 hidden signals and without them
+      for 121 hours: 306 answers equal with 193 hidden signals and without them
+      a clock behind the last run: 306 answers equal with 187 hidden signals and without them
+ok
+test_the_lock (__main__.Reserve.test_the_lock)
+Each fault closes: with it the answers are those of 2026 closed. With a valid opening, the reserved signals do appear. ...       34 faults of the lock, all closed; with a valid opening, 193 signals of 2026 appear
+ok
+test_the_same_answers_with_and_without_them (__main__.Reserve.test_the_same_answers_with_and_without_them) ...       nothing open: 306 answers equal with 182 hidden signals and without them
+      with the registration of V2.4: 306 answers equal with 182 hidden signals and without them
+ok
+test_values_that_nobody_knows (__main__.Reserve.test_values_that_nobody_knows) ... ok
+test_a_gap_is_told (__main__.Values.test_a_gap_is_told) ... ok
+test_levels_are_those_of_the_first_issuance (__main__.Values.test_levels_are_those_of_the_first_issuance) ... ok
+test_market_says_what_the_engine_says (__main__.Values.test_market_says_what_the_engine_says) ...       58 series against the engine: {'current': 50, 'no definitive reading': 2, 'waiting': 3, 'old': 1, 'old, only its date': 2}
+ok
+test_states_of_the_invented_signals (__main__.Values.test_states_of_the_invented_signals) ... ok
+test_the_daily_candle_was_closed (__main__.Values.test_the_daily_candle_was_closed) ... ok
+test_time (__main__.Values.test_time) ...       web.market(): 0.17 s
+      web.signals(NULL, NULL, FALSE): 0.04 s
+      web.candles('BTCUSDT', '4h', NULL, 500): 0.15 s
+ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 344.879s
+
+OK (skipped=1)
