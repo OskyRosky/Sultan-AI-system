@@ -48,3 +48,10 @@ summary { list-style: none; } summary::-webkit-details-marker { display: none; }
 .scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 @media (prefers-reduced-motion: no-preference) { .fade { animation: fade 0.18s ease-out; } }
 @keyframes fade { from { opacity: 0.4; } }
+
+/* The cursor says what dragging does. Over a signal, it is always the one of clicking. */
+.chart { touch-action: pan-y; user-select: none; }
+.chart[data-mode="select"]:not([data-hot]) > div:first-child { cursor: crosshair !important; }
+.chart[data-mode="pan"]:not([data-hot]) > div:first-child { cursor: grab !important; }
+.chart[data-drag="pan"] > div:first-child { cursor: grabbing !important; }
+.chart[data-drag="select"] > div:first-child { cursor: crosshair !important; }

@@ -5,6 +5,8 @@ import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
 import * as React from "react";
 import type { CoverageRow, Health, Run } from "@/lib/contract";
 import { base, DATA, date, time, UNREAD, when } from "@/lib/format";
+import { AssetPanel } from "../asset-health";
+import { useChoice } from "../asset-picker";
 import { Page, Wait } from "../bits";
 import { useAnswer } from "../use-answer";
 
@@ -12,7 +14,7 @@ const TONE = { ok: "text-up", warn: "text-warn", bad: "text-down" }, WORD = { ok
 const level = (c: CoverageRow) => (c.state === "current" ? "ok" : c.state.startsWith("old") ? "bad" : "warn") as keyof typeof TONE;
 
 export function HealthPage() {
-  const got = useAnswer<Health>("health");
+  const got = useAnswer<Health>("health"), { pair, choose } = useChoice();
   return (
     <Page title="Salud del sistema">
       <Wait from={got}>{(h) => {
@@ -23,13 +25,15 @@ export function HealthPage() {
               <li key={f.name} className="relative flex gap-3.5 border-line px-5 py-4 max-md:border-b max-md:last:border-0 md:border-r md:last:border-0"><Icon className={clsx("mt-0.5 size-6 shrink-0", TONE[f.state])} aria-hidden /><div><div className="title">{f.name}</div><div className="note">{f.detail}</div><div className="mt-1.5 text-[14px]"><b className={clsx("font-semibold", TONE[f.state])}>{WORD[f.state]}</b><span className="text-soft"> · {when(f.at)}</span></div></div>{i < 2 ? <span aria-hidden className="absolute -right-[7px] top-1/2 z-10 size-3 -translate-y-1/2 rotate-45 border-r border-t border-line bg-panel max-md:hidden" /> : null}</li>); })}</ol>
 
             <section className="panel p-5">
-              <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1"><h2 className="title">Actualización de los activos</h2><span className="text-[14px] text-soft">{ok} de {h.coverage.length} series al día</span></div>
+              <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1"><h2 className="title">Actualización de los activos</h2><span className="text-[14px] text-soft">{ok} de {h.coverage.length} series al día</span><span className="note">Elige un activo para ver su detalle.</span></div>
               <div className="scroll mt-4"><div className="grid min-w-[900px] gap-1" style={{ gridTemplateColumns: `64px repeat(${pairs.length}, minmax(0, 1fr))` }}>
-                <span />{pairs.map((p) => <span key={p} className="pb-1 text-center text-[12px] text-soft [writing-mode:vertical-rl] justify-self-center rotate-180">{base(p)}</span>)}
-                {(["4h", "1d"] as const).map((tf) => <React.Fragment key={tf}><span className="self-center text-[14px] text-soft">{tf === "4h" ? "4 horas" : "1 día"}</span>{pairs.map((p) => { const c = h.coverage.find((x) => x.pair === p && x.timeframe === tf)!, l = level(c), say = `${base(p)}, ${tf === "4h" ? "4 horas" : "1 día"}: ${DATA[c.state]}${c.reason ? `, ${UNREAD[c.reason] ?? ""}` : ""}`; return <span key={p} role="img" aria-label={say} title={say} className="grid h-10 place-items-center rounded" style={{ background: l === "ok" ? "color-mix(in oklab, var(--up) 34%, var(--panel))" : l === "warn" ? "var(--warn)" : "var(--down)" }}>{l === "ok" ? null : <b className="text-[15px] text-bg">{l === "warn" ? "!" : "×"}</b>}</span>; })}</React.Fragment>)}
+                <span />{pairs.map((p) => <span key={p} aria-hidden className={clsx("rotate-180 justify-self-center pb-1 text-center text-[12px] [writing-mode:vertical-rl]", p === pair ? "font-semibold text-ink" : "text-soft")}>{base(p)}</span>)}
+                {(["4h", "1d"] as const).map((tf) => <React.Fragment key={tf}><span className="self-center text-[14px] text-soft">{tf === "4h" ? "4 horas" : "1 día"}</span>{pairs.map((p) => { const c = h.coverage.find((x) => x.pair === p && x.timeframe === tf)!, l = level(c), say = `${base(p)}, ${tf === "4h" ? "4 horas" : "1 día"}: ${DATA[c.state]}${c.reason ? `, ${UNREAD[c.reason] ?? ""}` : ""}`; return <button key={p} type="button" aria-label={say} title={say} aria-pressed={p === pair} onClick={() => choose({ pair: p })} className={clsx("grid h-10 place-items-center rounded hover:brightness-125", p === pair && "outline outline-2 -outline-offset-2 outline-[var(--ink)]")} style={{ background: l === "ok" ? "color-mix(in oklab, var(--up) 34%, var(--panel))" : l === "warn" ? "var(--warn)" : "var(--down)" }}>{l === "ok" ? null : <b className="text-[15px] text-bg">{l === "warn" ? "!" : "×"}</b>}</button>; })}</React.Fragment>)}
               </div></div>
               <p className="mt-3 flex flex-wrap gap-x-5 text-[13.5px] text-soft">{[["color-mix(in oklab, var(--up) 34%, var(--panel))", "Al día"], ["var(--warn)", "Falta una lectura"], ["var(--down)", "Atrasada"]].map(([c, n]) => <span key={n} className="inline-flex items-center gap-2"><i className="size-3 rounded-sm" style={{ background: c }} />{n}</span>)}</p>
             </section>
+
+            <AssetPanel pair={pair} take={(p) => choose({ pair: p })} />
 
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
               <section className="panel p-5"><div className="flex flex-wrap items-baseline gap-x-5"><h2 className="title">Corridas programadas, 14 días</h2><span className="text-[14px] text-soft">{good} de {h.runs.length} terminaron bien</span></div><Runs runs={h.runs} /></section>

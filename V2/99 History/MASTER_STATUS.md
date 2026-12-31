@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.70
+- Document revision: 0.72
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -360,7 +360,7 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | In pause until 2027-01-01: the second snapshot, in the owner's normal hours, and then his words for the opening. V2.3: the change of its engine, for the follow-up. A second computer, for criterion 14 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
-| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | In progress | Claude: contract, functions and two designs, with invented data. Then the owner: which design. Real data: other words of his, not before 2027-01-06 | [V2_7_WEB.md](V2_7_WEB.md) |
+| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | In progress | ChatGPT: audit of phase 2, navigation and interaction, delivered with invented data. Then the owner: phase 3. Real data: other words of his, not before 2027-01-06 | [V2_7_WEB.md](V2_7_WEB.md) |
 
 `Outside` means outside the first delivery and not committed: such a block
 cannot be authorized. The technical dependency column is not authorization.
@@ -403,6 +403,8 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.72 | 2026-12-31 | V2.7: phase 2, navigation and interaction, delivered with invented data: charts that zoom and move, the health of each of the 29 assets, the methodology of the whole system and the adjustments of the audit of phase 1. The block stays In progress; 0 of 12 delivered and 0 of 12 Verified. Nothing of Build changes. |
+| 0.71 | 2026-12-31 | V2.7: the owner divides the web in phases, in `WEB_PHASES/`. Phase 0, analysis of V1, and phase 1, general design, delivered with invented data: the platform opens at `http://127.0.0.1:3001`. The block stays In progress; 0 of 12 delivered and 0 of 12 Verified. Nothing of Build changes. |
 | 0.70 | 2026-12-30 | V2.7: the owner authorizes steps 1 to 5 with invented data and disposable databases, before V2.3 is accepted. Phase In progress; 0 of 12 delivered and 0 of 12 Verified. Nothing of Build changes: 43 of 56 Verified, as before. |
 | 0.69 | 2026-12-30 | V2.3 and V2.4: ChatGPT approves E-A and E-B. The technical preparation of the shared 48 hours is closed, and nothing is installed: it waits for 2027-01-03 at 18:40 and the owner's words. 43 of 56 Verified, as before. |
 | 0.68 | 2026-12-30 | V2.3 and V2.4: ChatGPT approves the evaluator of the follow-up, E-A. In the installation, E-B, nothing is touched if launchd does not confirm that the job is unloaded: corrected, not reviewed. 43 of 56 Verified, as before. |

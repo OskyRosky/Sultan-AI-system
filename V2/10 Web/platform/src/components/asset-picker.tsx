@@ -7,6 +7,7 @@ import * as React from "react";
 import type { MarketRow, Timeframe } from "@/lib/contract";
 import { base, price } from "@/lib/format";
 import { ConditionMark } from "./bits";
+import { useShell } from "./shell";
 import { useAnswer } from "./use-answer";
 
 /** Asset and timeframe live in the address, so that a view can be reopened. */
@@ -16,7 +17,7 @@ export function useChoice(): { pair: string; timeframe: Timeframe; choose: (x: {
   return { pair, timeframe, choose: (x) => router.replace(`${path}?activo=${x.pair ?? pair}&marco=${x.timeframe ?? timeframe}`, { scroll: false }) };
 }
 
-export function Picker({ pair, timeframe, choose }: ReturnType<typeof useChoice>) {
+export function AssetSelect({ pair, timeframe, take: chosen }: { pair: string; timeframe: Timeframe; take: (pair: string) => void }) {
   const market = useAnswer<MarketRow[]>("market"), [open, setOpen] = React.useState(false), [text, setText] = React.useState("");
   const root = React.useRef<HTMLDivElement>(null), off = market.kind !== "ok";
   React.useEffect(() => {
@@ -26,9 +27,8 @@ export function Picker({ pair, timeframe, choose }: ReturnType<typeof useChoice>
     return () => removeEventListener("pointerdown", out);
   }, [open]);
   const rows = market.kind === "ok" ? market.data.filter((r) => r.timeframe === timeframe && r.pair.includes(text.trim().toUpperCase())) : [];
-  const take = (p: string) => { choose({ pair: p }); setOpen(false); setText(""); };
+  const take = (p: string) => { chosen(p); setOpen(false); setText(""); };
   return (
-    <div className="flex flex-wrap items-center gap-3">
       <div ref={root} className="relative" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
         <button type="button" disabled={off} onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog" className="panel flex min-h-10 items-center gap-3 px-3.5 text-[16px] font-semibold disabled:text-mut">{base(pair)}<span className="text-[14px] font-normal text-mut">/ USDT</span><ChevronDown className="size-4 text-mut" aria-hidden /></button>
         {open ? (
@@ -39,7 +39,15 @@ export function Picker({ pair, timeframe, choose }: ReturnType<typeof useChoice>
               {rows.length === 0 ? <li className="note p-3">Ningún activo con ese nombre.</li> : null}</ul>
           </div>) : null}
       </div>
-      <div className="seg" role="group" aria-label="Temporalidad">{(["4h", "1d"] as const).map((t) => <button key={t} type="button" disabled={off} aria-pressed={t === timeframe} onClick={() => choose({ timeframe: t })}>{t === "4h" ? "4 horas" : "1 día"}</button>)}</div>
+  );
+}
+
+export function Picker({ pair, timeframe, choose }: ReturnType<typeof useChoice>) {
+  const { view } = useShell();
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <AssetSelect pair={pair} timeframe={timeframe} take={(p) => choose({ pair: p })} />
+      <div className="seg" role="group" aria-label="Temporalidad">{(["4h", "1d"] as const).map((t) => <button key={t} type="button" disabled={view === "operational"} aria-pressed={t === timeframe} onClick={() => choose({ timeframe: t })}>{t === "4h" ? "4 horas" : "1 día"}</button>)}</div>
     </div>
   );
 }

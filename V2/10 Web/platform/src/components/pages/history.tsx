@@ -25,7 +25,7 @@ export function History() {
                 <dl className="flex flex-wrap gap-x-6 gap-y-1 text-[14px]">{[["Apertura", price(s.o[n])], ["Máximo", price(s.h[n])], ["Mínimo", price(s.l[n])], ["Volumen", amount(s.v[n])], ["Contra su media", ratio(r.volume_ratio)]].map(([a, b]) => <div key={a}><dt className="text-[13px] text-mut">{a}</dt><dd className="font-medium">{b}</dd></div>)}</dl>
                 <div className="ml-auto"><Seg items={Object.keys(RANGES) as Range[]} value={range} set={setRange} label="Rango" /></div>
               </div>
-              <div className="h-[clamp(420px,62vh,680px)] px-2 pb-2 pt-3"><PriceChart series={s} layers={LAYERS} range={range} label={`Velas y volumen de ${s.pair}`} /></div>
+              <div className="h-[clamp(460px,66vh,720px)] px-2 pb-2 pt-3"><PriceChart series={s} layers={LAYERS} range={range} label={`Velas y volumen de ${s.pair}`} /></div>
               <p className="border-t border-line px-5 py-3 text-[14px]"><DataNote r={r} /></p>
             </section>
             <aside className="flex flex-col gap-5 max-xl:grid max-xl:grid-cols-2 max-md:grid-cols-1">

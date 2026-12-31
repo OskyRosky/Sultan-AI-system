@@ -48,8 +48,31 @@ export interface Run { at: string; status: "ok" | "failed"; seconds: number }
 export interface CoverageRow { pair: string; timeframe: Timeframe; state: DataState; reason: string | null; first: string; last: string | null; present: number; missing: number; coverage: number; behind: number | null }
 export interface Health { runs: Run[]; coverage: CoverageRow[]; incidents: { level: "bad" | "warn"; where: string; what: string; at: string | null }[]; feeds: { name: string; detail: string; state: "ok" | "warn" | "bad"; at: string | null }[] }
 
+/** What a producer of Build left written. `none`: it left nothing, and then nothing is said. */
+export type StageState = "ok" | "warn" | "bad" | "none";
+export type StageId = "download" | "availability" | "verification" | "indicators" | "structure" | "signals";
+export interface Stage { id: StageId; state: StageState; word: string; detail: string; producer: string }
+export interface AssetSide {
+  timeframe: Timeframe; overall: DataState; reason: string | null; behind: number | null;
+  lastDownloaded: string | null; lastConfirmed: string | null; first: string; present: number; expected: number; missing: number;
+  stages: Stage[]; gaps: { from: string; to: string; missing: number; why: { text: string; source: string } | null }[];
+}
+export interface AssetHealth { pair: string; jobs: { download: Job | null; signals: Job | null }; sides: Record<Timeframe, AssetSide>; incidents: Health["incidents"] }
+export interface Job { status: string; at: string }
+/** One series, as its producers left it. Null: that producer wrote nothing about it. */
+export interface Evidence {
+  pair: string; timeframe: Timeframe; last_saved: string | null; last_final: string | null; waiting: number; disputed: number;
+  indicators_through: string | null; indicators_valid: boolean; structure_through: string | null; structure_valid: boolean;
+  signals_read: boolean | null; signals_new_through: string | null; signals_through: string | null;
+}
+
+/** Where an explanation in Spanish comes from. `same`: that part of the document is still the one it was written from. Null: it cannot be read. */
+export interface Origin { file: string; place: string; same: boolean | null }
+export type OriginId = "mission" | "motors" | "version" | "delivery" | "milestones" | "flags" | "assets" | "final" | "steps" | "signals" | "daily" | "corrections" | "schedule" | "access" | "reserve" | "question" | "reading" | "principles" | "rule";
+export interface Artifact { file: string; title: string; role: string; group: string; kind: "documento" | "código"; fingerprint: string | null; bytes: number }
 export interface Methodology {
   rule: { file: string; approved: string; fingerprint: string; matches: boolean; elements: { name: string; text: string }[]; broken: string[]; results: { name: string; text: string }[] };
   blocks: { id: string; work: string; phase: string; delivery: string }[];
-  documents: { file: string; title: string; role: string; fingerprint: string; bytes: number }[];
+  origins: Record<OriginId, Origin>;
+  inventory: Artifact[];
 }

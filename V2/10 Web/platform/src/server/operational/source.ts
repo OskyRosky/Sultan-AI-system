@@ -11,5 +11,5 @@ const closed = async (): Promise<never> => { throw new Error("The operational so
 export const operational: Source = {
   synthetic: false,
   unavailable: async () => REASON,
-  now: closed, market: closed, signals: closed, series: closed, overview: closed, health: closed,
+  now: closed, market: closed, signals: closed, series: closed, overview: closed, health: closed, asset: closed,
 };

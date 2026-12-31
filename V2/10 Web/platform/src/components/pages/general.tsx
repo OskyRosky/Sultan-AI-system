@@ -30,10 +30,10 @@ export function General() {
         <div key={name} className={clsx("border-line px-5 py-4", i < 4 ? "max-xl:border-b xl:border-r" : "max-md:col-span-2")}><dt className="text-[14px] text-soft">{name}</dt><dd className="mt-1 text-[28px] font-semibold leading-9">{value ?? <span className="align-middle text-[15px] font-normal"><Off /></span>}</dd><dd className="note">{more ?? (i < 3 ? "Sin fuente conectada" : null)}</dd></div>))}</dl>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="panel p-5">
+        <section className="panel flex flex-col p-5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2"><h2 className="title">Mercado, últimas 24 horas</h2><span className="note">Color: cambio del precio. Símbolo: condición.</span>
             <div className="seg ml-auto" role="group" aria-label="Condición en">{(["4h", "1d"] as const).map((t) => <button key={t} type="button" aria-pressed={t === tf} onClick={() => setTf(t)}>{t === "4h" ? "4 horas" : "1 día"}</button>)}</div></div>
-          {o ? <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-2">{[...o.tiles[tf]].sort((a, b) => (b.change ?? -1e9) - (a.change ?? -1e9)).map((t) => <li key={t.pair}><MarketTile t={t} tf={tf} /></li>)}</ul> : <Blank axes className="mt-4 h-[380px]" why={none} />}
+          {o ? <ul className="mt-4 grid flex-1 auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 min-[112rem]:grid-cols-8">{[...o.tiles[tf]].sort((a, b) => (b.change ?? -1e9) - (a.change ?? -1e9)).map((t) => <li key={t.pair}><MarketTile t={t} tf={tf} /></li>)}</ul> : <Blank axes className="mt-4 min-h-[380px] flex-1" why={none} />}
         </section>
         <div className="grid content-start gap-5 max-xl:grid-cols-2 max-md:grid-cols-1">
           <section className="panel p-5"><h2 className="title">Condición del mercado</h2>
@@ -59,11 +59,11 @@ function MarketTile({ t, tf }: { t: Tile; tf: Timeframe }) {
   const tone = t.change === null ? "var(--raise)" : t.change >= 0 ? "var(--up)" : "var(--down)", deep = t.change === null ? 100 : Math.min(46, 9 + Math.abs(t.change) * 7);
   const lo = Math.min(...t.spark), hi = Math.max(...t.spark), line = t.spark.map((x, i) => `${(i / (t.spark.length - 1)) * 100},${20 - ((x - lo) / (hi - lo || 1)) * 18}`).join(" ");
   return (
-    <Link href={`/precios?activo=${t.pair}&marco=${tf}`} className="block h-full rounded-lg px-3 py-2.5 hover:outline hover:outline-2 hover:outline-[var(--soft)]" style={{ background: `color-mix(in oklab, ${tone} ${deep}%, var(--panel))` }}>
+    <Link href={`/precios?activo=${t.pair}&marco=${tf}`} className="flex h-full min-h-[104px] flex-col rounded-lg px-3 py-2.5 hover:outline hover:outline-2 hover:outline-[var(--soft)]" style={{ background: `color-mix(in oklab, ${tone} ${deep}%, var(--panel))` }}>
       <span className="flex items-center justify-between"><b className="text-[15px] font-semibold">{base(t.pair)}</b><ConditionMark c={t.state === "current" ? t.condition : null} label={false} /></span>
       {t.change === null ? <span className="mt-1 block text-[13px] text-soft">{t.close === null ? "Sin lectura al día" : "Dato atrasado"}</span> : <span className="block text-[17px] font-semibold leading-6">{percent(t.change)}</span>}
-      {t.spark.length > 1 && t.change !== null ? <svg viewBox="0 0 100 22" preserveAspectRatio="none" className="my-0.5 h-5 w-full" aria-hidden><polyline points={line} fill="none" stroke="var(--ink)" strokeOpacity="0.75" strokeWidth="1.4" vectorEffect="non-scaling-stroke" /></svg> : null}
-      <span className="block truncate text-[13px] text-soft">{price(t.close)}</span>
+      {t.spark.length > 1 && t.change !== null ? <svg viewBox="0 0 100 22" preserveAspectRatio="none" className="my-1 min-h-5 w-full flex-1" aria-hidden><polyline points={line} fill="none" stroke="var(--ink)" strokeOpacity="0.75" strokeWidth="1.4" vectorEffect="non-scaling-stroke" /></svg> : null}
+      <span className="mt-auto block truncate text-[13px] text-soft">{price(t.close)}</span>
     </Link>
   );
 }

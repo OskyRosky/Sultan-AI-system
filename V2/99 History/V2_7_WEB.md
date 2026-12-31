@@ -2,7 +2,7 @@
 
 - Chat: Web
 - Type: Implementation
-- Status: decisions W-1 to W-5 approved by the owner on 2026-12-29. **Steps 1 to 5 authorized on 2026-12-30, only with invented data and disposable databases.** Real data, his server and the results of V2.4 are not authorized
+- Status: decisions W-1 to W-5 approved by the owner on 2026-12-29. **Steps 1 to 5 authorized on 2026-12-30, only with invented data and disposable databases.** From 2026-12-31 the owner divides the work in [phases](WEB_PHASES/): 0, analysis of V1; 1, general design; and 2, navigation and interaction: delivered and not accepted. Real data, his server and the results of V2.4 are not authorized
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Brief of the chat: [V2 Web](chat_prompts/V2_WEB_CHAT_PROMPT.md). Requirements of the owner: `MASTER_STATUS.md` §5
 
@@ -218,7 +218,7 @@ Dated entries only. `By` names who gave the gate, not who typed it.
 | Gate | Date | By | Statement |
 | --- | --- | --- | --- |
 | Scoped | 2026-12-29 | Claude (Build) | Drafted at the owner's request. Corrected the same day after round 12; reviewed in rounds 12 to 14 |
-| Authorized | 2026-12-30 | Owner | "I authorize the implementation of V2.7, steps 1 to 5 of its sequence, at zero cost, only with invented data and disposable databases. As an exception to its dependencies, it may start before V2.3 is accepted, and the design of step 2 may use invented values instead of real ones." Until that day: not given. Not included, and each needs new words: any connection to his real database, roles or functions on his server, real signals or results, step 6 beyond its empty state, acceptance, spending, publication, commit or push |
+| Authorized | 2026-12-30 | Owner | "I authorize the implementation of V2.7, steps 1 to 5 of its sequence, at zero cost, only with invented data and disposable databases. As an exception to its dependencies, it may start before V2.3 is accepted, and the design of step 2 may use invented values instead of real ones." Until that day: not given. Not included, and each needs new words: any connection to his real database, roles or functions on his server, real signals or results, step 6 beyond its empty state, acceptance, spending, publication, commit or push. **By phases, 2026-12-31:** Phase 0, analysis of V1. Phase 1, general design of the platform in five sections: "Oscar autoriza la implementación completa de la Fase 1." Only invented data; "No conectar la base real, exchanges ni credenciales." Phase 2, navigation and interaction: "Completar toda la fase en una sola entrega, sin gates internos. No hacer commit ni push." "Continuar exclusivamente con datos sintéticos etiquetados." The designs A and B of 2026-12-30 were rejected by him. It changes neither the scope of the real data, nor the 12 criteria, nor the reserve of 2026 |
 | Delivered | — | — | Not given |
 | Accepted | — | — | Not given |
 

@@ -1,5 +1,5 @@
 import "server-only";
-import type { Health, MarketRow, Overview, Series, Signal, Timeframe, View } from "@/lib/contract";
+import type { AssetHealth, Health, MarketRow, Overview, Series, Signal, Timeframe, View } from "@/lib/contract";
 import { demo } from "./demo/source";
 import { operational } from "./operational/source";
 
@@ -14,6 +14,7 @@ export interface Source {
   series(pair: string, timeframe: Timeframe): Promise<Series>;
   overview(): Promise<Overview>;
   health(): Promise<Health>;
+  asset(pair: string): Promise<AssetHealth>;
 }
 
 export const source = (view: View): Source => (view === "demo" ? demo : operational);

@@ -1,14 +1,14 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { MarketRow, Run, Series, Signal, Timeframe } from "@/lib/contract";
-import { gaps, health, overview, STEP, tile } from "../calculate";
+import type { Evidence, Job, MarketRow, Run, Series, Signal, Timeframe } from "@/lib/contract";
+import { assetHealth, gaps, health, overview, STEP, tile } from "../calculate";
 import type { Source } from "../source";
 
 /** SYNTHETIC. Invented prices, calculated by a copy of the engine of Build. Made by `scripts/make_demo.py`. */
 type RawSeries = Omit<Series, "pair" | "timeframe" | "expected" | "gaps" | "row">;
 interface Raw { pair: string; series: Record<Timeframe, RawSeries>; signals: (Omit<Signal, "key" | "current"> & { can_be_shown: boolean })[] }
-interface RawMarket { synthetic: true; status: { at: string }; market: MarketRow[]; runs: Run[] }
+interface RawMarket { synthetic: true; status: { at: string }; market: MarketRow[]; runs: Run[]; jobs: { update: Job | null; signals: Job | null }; evidence: Evidence[] }
 
 const DIR = path.join(process.cwd(), "src/server/demo/data");
 const kept = new Map<string, Promise<unknown>>();
@@ -49,5 +49,9 @@ export const demo: Source = {
   async health() {
     const { market, runs } = await all();
     return health(market, await Promise.all(market.map((r) => series(r.pair, r.timeframe))), runs);
+  },
+  async asset(pair) {
+    const { evidence, jobs } = await all(), of = async (tf: Timeframe) => ({ series: await series(pair, tf), evidence: evidence.find((e) => e.pair === pair && e.timeframe === tf) ?? null });
+    return assetHealth(pair, { "4h": await of("4h"), "1d": await of("1d") }, { download: jobs.update, signals: jobs.signals });
   },
 };
