@@ -12,11 +12,11 @@ import { useAnswer } from "./use-answer";
 export interface Now { price: Forming | null; candle: Forming | null; dim: boolean; waiting: boolean }
 const EVERY = 10000, DIM = 30000, GONE = 60000, NOTHING: Now = { price: null, candle: null, dim: false, waiting: false };
 
-/** It is asked every ten seconds, only for what is on the screen and with the page in sight. Each answer grows old here too, by itself, although no other one arrives. */
+/** If the last question failed, or its answer did not arrive, there is none, as in the server. It is asked every ten seconds, only for what is on the screen and with the page in sight. Each answer grows old here too, by itself, although no other one arrives. */
 export function useLive(pair: string, timeframe: Timeframe): Now {
   const got = useAnswer<LiveNow>("live", { pair, timeframe }, EVERY), [, turn] = React.useReducer((x: number) => x + 1, 0);
   const passed = got.kind === "ok" ? Date.now() - got.at : 0;
-  const good = (x: Forming | null) => (x && passed >= 0 && x.age + passed <= GONE && passed < x.left ? x : null);
+  const good = (x: Forming | null) => (x && got.kind === "ok" && !got.lost && passed >= 0 && x.age + passed <= GONE && passed < x.left ? x : null);
   const d = got.kind === "ok" ? got.data : null, price = good(d?.price ?? null), candle = good(d?.candle ?? null), dim = !!price && price.age + passed > DIM;
   React.useEffect(() => {
     const ends = [price, candle].flatMap((x) => (x ? [x.left - passed, GONE - x.age - passed + 1, DIM - x.age - passed + 1] : [])).filter((x) => x > 0);

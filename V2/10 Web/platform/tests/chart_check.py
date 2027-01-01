@@ -100,6 +100,16 @@ with sync_playwright() as p:
     x=say("BTCUSDT","4h"); y=say("ETHUSDT","4h"); z=say("SUSHIUSDT","4h"); E=whole("ETHUSDT","4h"); ok("a candle that is not confirmed is never the price", "Al día" in x[0] and "inventado" not in x[0] and "Falta confirmar" in y[0] and y[1]==E["c"][-2] and E["state"][-1]=="p")
     g.goto(U+"/precios?activo=ETHUSDT&marco=4h"); g.wait_for_selector(".chart canvas"); g.wait_for_timeout(300); ok("and it has its label in the line", "Sin confirmar" in line())
     g.goto(U+"/precios?activo=SUSHIUSDT&marco=4h"); g.wait_for_selector(".chart canvas"); g.click("button:text-is('Todo')"); g.wait_for_selector("[data-held]:has-text('completa')",timeout=40000); ok("SUSHI: its whole history stays, dimmed, and it says that its state is invented", "Atrasado: faltan 42 velas. No es el precio de ahora" in z[0] and "inventado para la demostración: no dice nada de SUSHI" in z[0] and held()>13000 and g.locator("[data-last-close]").evaluate("e=>getComputedStyle(e).color")==g.evaluate("(()=>{const e=document.createElement('i');e.style.color='var(--mut)';document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c})()"))
+    # the price of now: what grows old, and what fails after a good one
+    q=c.new_page(); way=[None]
+    def live(r):
+        if way[0]=="fail": r.fulfill(status=503,body="{}"); return
+        a=r.fetch(); j=a.json()
+        if way[0]: [j["data"][k].__setitem__("age",way[0]) for k in("price","candle")]
+        r.fulfill(response=a,json=j)
+    q.route("**/api/v1/live?**",live); q.goto(U+"/precios?activo=BTCUSDT&marco=4h"); q.wait_for_selector("[data-live=on]"); firm=q.get_attribute("[data-last-close]","title"); again=lambda:(q.evaluate("dispatchEvent(new Event('focus'))"),q.wait_for_timeout(500)); got=[]
+    for w in(31000,59000,61000,None,"fail",None): way[0]=w; again(); got.append(q.get_attribute("[data-live]","data-live"))
+    ok("the price of now: dimmed from 30 seconds on, gone after 60, gone at once if the question fails, and back with the next one. The closed one does not change", got==["dim","dim","off","on","off","on"] and q.get_attribute("[data-last-close]","title")==firm); print(got) if got!=["dim","dim","off","on","off","on"] else None; q.close()
     # 10. speed, with everything
     JS="""async()=>{const el=document.querySelector('.chart'),r=el.getBoundingClientRect(),f=(o)=>el.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,clientX:r.x+r.width*.5,clientY:r.y+80,...o})),go=async(o,n)=>{const t=[];for(let i=0;i<n;i++){const a=performance.now();f(o);await new Promise(q=>requestAnimationFrame(()=>setTimeout(q)));t.push(performance.now()-a)}t.sort((a,b)=>a-b);return t[n>>1]};return [await go({deltaY:-30},25),await go({deltaX:60},25),await go({deltaY:60},25)].map(Math.round)}"""
     go("/precios?activo=BTCUSDT&marco=4h"); g.click("button:text-is('Todo')"); g.wait_for_selector("[data-held]:has-text('completa')",timeout=40000); g.wait_for_timeout(500); v=g.evaluate(JS); ok(f"with 20,520 candles, each step of zoom in, moving and zoom out: {v[0]}, {v[1]} and {v[2]} ms", max(v)<120)

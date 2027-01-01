@@ -1,13 +1,16 @@
 /** The backend, asked over HTTP. Needs the platform running: `npm run start`, and then `npm test`. INVENTED DATA. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import http from "node:http";
+import { tmpdir } from "node:os";
+import { join as path } from "node:path";
 import test from "node:test";
 import { assetHealth, overview, side } from "../src/server/calculate.ts";
 import { CONTEXT, contextOf, dailyReason, unverified } from "../src/lib/format.ts";
 import { at, before, change, exact, join, measure, minus, ofDate, renew, rounds } from "../src/lib/candles.ts";
-import { formed, Live } from "../src/server/live.ts";
+import { formed, Live, REST } from "../src/server/live.ts";
+import { inFile, type Memory, type Rest } from "../src/server/live-rest.ts";
 import { page as rowsToPage } from "../src/server/prices.ts";
 import { closeOf, daysOf } from "../src/lib/days.ts";
 import { called, doubtful, FILTER, listed, match, NAME, pageOf, read, SORTS, sorted, START, valid, worth, write } from "../src/lib/market.ts";
@@ -396,13 +399,48 @@ test("Price of now: one question for everybody every ten seconds, also if it fai
   w.pass(9999); assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.age, 9999); assert.equal(w.urls.length, 1); w.pass(1); await live.get("BTCUSDT", "spot", "4h"); assert.equal(w.urls.length, 2);
   await quiet(async () => { const f = bench(() => new Response("", { status: 500 })); for (let i = 0; i < 20; i++) { assert.equal(await f.live.get("BTCUSDT", "spot", "4h"), null); f.w.pass(1000); } assert.equal(f.w.urls.length, 2); });
 });
-test("Price of now: without a new answer it grows old, and after 60 seconds there is none", async () => {
-  let good = true; const { w, live } = bench(() => (good ? Response.json(kline(w.now)) : new Response("", { status: 500 })));
-  await quiet(async () => {
-    await live.get("BTCUSDT", "spot", "4h"); good = false; w.pass(31000); assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.age, 31000); w.pass(29000); assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.age, 60000); w.pass(1); assert.equal(await live.get("BTCUSDT", "spot", "4h"), null); good = true; w.pass(10000); assert.ok(await live.get("BTCUSDT", "spot", "4h"));
-    good = false; w.now += 3600000; assert.equal(await live.get("BTCUSDT", "spot", "4h"), null, "the computer slept: the count stopped, and the clock did not");
-    good = true; w.pass(10000); assert.ok(await live.get("BTCUSDT", "spot", "4h")); good = false; w.now -= 5000; assert.equal(await live.get("BTCUSDT", "spot", "4h"), null, "the clock went back: nobody knows how old it is");
-  });
+test("Price of now: if it cannot be asked, it grows old, and after 60 seconds there is none", async () => {
+  const { w, live } = bench(() => Response.json(kline(w.now))); await live.get("BTCUSDT", "spot", "4h"); w.pass(5000);
+  for (let i = 0; i < 299; i++) await live.get(`A${i}USDT`, "spot", "4h"); assert.equal(w.urls.length, 300, "there is no room for more in this minute");
+  w.pass(26000); assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.age, 31000); w.pass(28999); assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.age, 59999);
+  w.pass(1); await live.get("B1USDT", "spot", "4h"); assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.age, 60000); w.pass(1); assert.equal(await live.get("BTCUSDT", "spot", "4h"), null); assert.equal(w.urls.filter((x) => x.includes("BTCUSDT")).length, 1);
+});
+test("Price of now: a good answer and then a failure. There is none at once, it is not the one of before, and it comes back with the next good one", async () => {
+  const html = () => new Response("<html>"), old = () => Response.json(kline(NOON - FOUR));
+  for (const [what, fail, rest] of [["429", () => new Response("", { status: 429 }), REST], ["418", () => new Response("", { status: 418, headers: { "retry-after": "90" } }), 90000], ["500", () => new Response("", { status: 500 }), 10000], ["503", () => new Response("", { status: 503 }), 10000], ["not JSON", html, 10000], ["the candle before", old, 10000], ["no network", () => { throw new TypeError("fetch failed"); }, 10000]] as [string, () => Response, number][]) {
+    let bad = false; const { w, live } = bench(() => (bad ? fail() : Response.json(kline(w.now))));
+    await quiet(async () => {
+      assert.ok(await live.get("BTCUSDT", "spot", "4h"), what); bad = true; w.pass(9999); assert.ok(await live.get("BTCUSDT", "spot", "4h"), "it has not been asked again yet");
+      w.pass(1); assert.equal(await live.get("BTCUSDT", "spot", "4h"), null, `${what}: at once`); assert.equal(w.urls.length, 2); w.pass(1); assert.equal(await live.get("BTCUSDT", "spot", "4h"), null, `${what}: and it goes on`); assert.equal(w.urls.length, 2);
+      bad = false; w.pass(rest - 2); assert.equal(await live.get("BTCUSDT", "spot", "4h"), null); assert.equal(w.urls.length, 2); w.pass(1); assert.ok(await live.get("BTCUSDT", "spot", "4h"), `${what}: it comes back`); assert.equal(w.urls.length, 3);
+    });
+  }
+});
+test("Price of now: a good answer and then silence. After 3 seconds there is none", async () => {
+  let silent = false, tick = 0; const from = performance.now(), count = () => tick + performance.now() - from, urls: string[] = [];
+  const live = new Live((u, { signal }) => { urls.push(u); return silent ? new Promise((_, no) => signal.addEventListener("abort", () => no(new Error("aborted")))) : Promise.resolve(Response.json(kline(NOON + count()))); }, { now: () => NOON + count(), tick: count });
+  await quiet(async () => { assert.ok(await live.get("BTCUSDT", "spot", "4h")); silent = true; tick += 10000; const t0 = Date.now(); assert.equal(await live.get("BTCUSDT", "spot", "4h"), null); assert.ok(Date.now() - t0 > 2900); silent = false; tick += 10000; assert.ok(await live.get("BTCUSDT", "spot", "4h")); assert.equal(urls.length, 3); });
+});
+test("Price of now: a rest is of all the assets, also of those that had a good answer", async () => {
+  let bad = false; const { w, live } = bench(() => (bad ? new Response("", { status: 429 }) : Response.json(kline(w.now))));
+  await quiet(async () => { await live.get("ETHUSDT", "spot", "4h"); w.pass(5000); bad = true; await live.get("BTCUSDT", "spot", "4h"); assert.equal(await live.get("ETHUSDT", "spot", "4h"), null); assert.equal(w.urls.length, 2); });
+});
+test("Price of now: closing and opening the web does not skip a rest of Binance", async () => {
+  const dir = mkdtempSync(path(tmpdir(), "rest-")), file = path(dir, "a/b/rest.json");
+  try {
+    await quiet(async () => {
+      const w = { now: NOON, tick: 0, n: 0, status: 418 }, web = () => { const from = w.tick; return new Live(async () => { w.n++; return w.status === 200 ? Response.json(kline(w.now)) : new Response("", { status: w.status, headers: { "retry-after": "300" } }); }, { now: () => w.now, tick: () => w.tick - from }, inFile(file, () => w.now, REST)); }, pass = (ms: number) => { w.now += ms; w.tick += ms; };
+      assert.equal(await web().get("BTCUSDT", "spot", "4h"), null); assert.equal(w.n, 1); w.status = 200;
+      assert.deepEqual(JSON.parse(readFileSync(file, "utf-8")), { at: NOON, until: NOON + 300000 }); assert.equal(statSync(file).mode & 0o777, 0o600); assert.equal(statSync(path(dir, "a/b")).mode & 0o777, 0o700); assert.deepEqual(readdirSync(path(dir, "a/b")), ["rest.json"]);
+      pass(100000); const two = web(); assert.equal(await two.get("BTCUSDT", "spot", "4h"), null); pass(199999); assert.equal(await two.get("XMRUSDT", "perpetual", "4h"), null); assert.equal(await web().get("ETHUSDT", "spot", "1d"), null); assert.equal(w.n, 1, "nobody has asked"); pass(1); assert.ok(await two.get("BTCUSDT", "spot", "4h"));
+      assert.ok(await web().get("BTCUSDT", "spot", "4h"), "a rest that has ended does not count"); const n = w.n;
+      const other = web(); w.status = 429; pass(10000); await web().get("BTCUSDT", "spot", "4h"); w.status = 200; assert.equal(w.n, n + 1); assert.equal(await other.get("BTCUSDT", "spot", "4h"), null, "another web that is open hears of it too"); assert.equal(w.n, n + 1);
+      w.now -= 7200000; const late = web(); assert.equal(await late.get("BTCUSDT", "spot", "4h"), null, "the clock went back"); pass(299999); assert.equal(await late.get("BTCUSDT", "spot", "4h"), null); pass(1); assert.ok(await late.get("BTCUSDT", "spot", "4h"), "and it is counted again only once"); w.now += 7200000;
+      for (const text of ["", "{", "{}", JSON.stringify({ at: 5, until: 1 })]) { writeFileSync(file, text); const m = w.n, doubt = web(); assert.equal(await doubt.get("BTCUSDT", "spot", "4h"), null, `a file that says nothing: ${text}`); pass(59999); assert.equal(await doubt.get("BTCUSDT", "spot", "4h"), null); assert.equal(w.n, m); pass(1); assert.ok(await doubt.get("BTCUSDT", "spot", "4h")); }
+    });
+    const saved: Rest[] = [], slow: Memory = { read: async () => null, write: async (x) => { await new Promise((r) => setTimeout(r, saved.length ? 1 : 15)); saved.push(x); } };
+    await quiet(async () => { let n = 0; const live = new Live(async () => new Response("", { status: 429, headers: { "retry-after": String([400, 70, 100][n++]) } }), { now: () => NOON, tick: () => 0 }, slow); await Promise.all(["A", "B", "C"].map((x) => live.get(`${x}1USDT`, "spot", "4h"))); }); assert.equal(saved.at(-1)!.until, NOON + 400000, "three at once: the longest one stays");
+  } finally { rmSync(dir, { recursive: true }); }
 });
 test("Price of now: when its candle closes it stops at once, at 00:00 UTC in 4h and in 1D", async () => {
   const end = Date.parse("2027-01-03T00:00:00Z"); let late = false; const { w, live } = bench((u) => { const tf = u.includes("1d") ? "1d" as const : "4h" as const; return Response.json(kline(late ? end - 1 : w.now, tf)); });

@@ -1,11 +1,16 @@
 import "server-only";
+import path from "node:path";
 import type { Timeframe, View } from "@/lib/contract";
 import { demoClock, inventedBinance } from "./demo/live";
-import { Live } from "./live";
+import { Live, REST } from "./live";
+import { inFile } from "./live-rest";
 import type { PriceSource } from "./price-source";
 
+/** Outside of Git, beside the key of the web and apart from what is of Build. */
+const FILE = path.join(process.env.SULTAN_REPO ?? path.resolve(/* turbopackIgnore: true */ process.cwd(), "../../.."), "_local/web_live/binance_rest.json"), now = () => Date.now();
+
 /** One for the demonstration, that asks nobody, and another one for Binance. The second is only reached when the prices of PostgreSQL are connected: see the route. */
-const both: Record<View, Live> = { demo: new Live(inventedBinance, demoClock), operational: new Live((url, init) => fetch(url, init), { now: () => Date.now(), tick: () => performance.now() }) };
+const both: Record<View, Live> = { demo: new Live(inventedBinance, demoClock), operational: new Live((url, init) => fetch(url, init), { now, tick: () => performance.now() }, inFile(FILE, now, REST)) };
 
 /** Spot or perpetual, as the contract of prices says. It does not change, so the database is not asked every ten seconds. */
 const markets: Record<View, Map<string, string>> = { demo: new Map(), operational: new Map() };

@@ -1,6 +1,6 @@
 # Phase 5 — Audit of ChatGPT and corrections
 
-- Audit relayed by the owner on 2026-12-31, 20:06 Costa Rica. Corrections by Claude (Web) the same day. **ChatGPT has not reviewed them yet, and the phase is not formally accepted.**
+- Audit relayed by the owner on 2026-12-31, 20:06 Costa Rica. Corrections by Claude (Web) the same day. **ChatGPT confirms them, relayed that day at 22:08:** the separation of Spot and Perpetuo, the refresh by itself and the types. **The phase is not formally accepted yet.**
 
 ## What ChatGPT verified by itself
 

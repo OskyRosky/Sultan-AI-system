@@ -80,14 +80,17 @@ def main():
             time.sleep(.1)
         binance()
         asked = lambda: [json.loads(x) for x in Path(f"{fake}.log").read_text().splitlines()] if Path(f"{fake}.log").exists() else []
-        web = subprocess.Popen(["node", "--require", str(HERE / "fake_binance.cjs"), str(ROOT / "node_modules/next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", "3097"], cwd=ROOT, env={**os.environ, "SULTAN_REPO": home, "FAKE_BINANCE": str(fake)}, stdout=log.open("w"), stderr=subprocess.STDOUT, start_new_session=True)
-        try:
+        def start():
+            w = subprocess.Popen(["node", "--require", str(HERE / "fake_binance.cjs"), str(ROOT / "node_modules/next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", "3097"], cwd=ROOT, env={**os.environ, "SULTAN_REPO": home, "FAKE_BINANCE": str(fake)}, stdout=log.open("a"), stderr=subprocess.STDOUT, start_new_session=True)
             for _ in range(80):
                 try:
                     get("prices")
                     break
                 except Exception:
                     time.sleep(.25)
+            return w
+        web = start()
+        try:
             r = get("live?pair=BTCUSDT")
             ok("without the real prices connected, Binance is not asked either", r["available"] is False and not asked())
             on()
@@ -206,37 +209,51 @@ def main():
                 # --- 5. Binance fails
                 out = []
                 for mode in (500, 429, 418, "html", "before", "down", "silence"):
-                    time.sleep(10)
+                    binance()
+                    g.wait_for_selector("[data-live=on]", timeout=75000)           # first a good one, and then the failure
+                    firm = close()
                     binance(mode=mode, after=1)
                     had = len(asked())
-                    g.wait_for_timeout(300)
-                    g.goto(f"{B}/precios?activo=ETHUSDT&marco=4h" if mode in (429,) else f"{B}/precios?activo=XMRUSDT&marco=1d" if mode == 418 else g.url)
-                    g.wait_for_selector("canvas")
                     t0 = time.time()
-                    while g.locator("[data-live=off]").count() == 0 and time.time() - t0 < 75:
-                        g.wait_for_timeout(300)
-                    while len(asked()) == had and time.time() - t0 < 75:
-                        g.wait_for_timeout(200)
-                    g.wait_for_timeout(3500 if mode == "silence" else 400)
-                    out.append((mode, len(asked()) > had and g.locator("[data-live=off]").count() == 1 and "Precio actual no disponible" in text("[data-live]") and re.fullmatch(r"[\d.]+", close() or "") is not None, round(time.time() - t0)))
+                    while g.locator("[data-live=off]").count() == 0 and time.time() - t0 < 30:
+                        g.wait_for_timeout(100)
+                    took = time.time() - t0
+                    out.append((mode, len(asked()) > had and took < (26 if mode == "silence" else 23) and "Precio actual no disponible" in text("[data-live]") and close() == firm and g.locator("[data-forming]").count() == 0, round(took)))
                     if mode in (429, 418):                                       # nobody asks for 60 seconds, for any asset
                         n = len(asked())
+                        g.goto(f"{B}/precios?activo=XMRUSDT&marco=1d" if mode == 418 else f"{B}/precios?activo=ETHUSDT&marco=4h")
+                        g.wait_for_selector("canvas")
                         g.wait_for_timeout(12000)
-                        out.append((f"{mode}, rest", len(asked()) == n, 12))
-                        time.sleep(50)
+                        out.append((f"{mode}, rest, and for the others", len(asked()) == n and g.locator("[data-live=off]").count() == 1, 12))
                 binance()
-                ok("5. 500, 429, 418, something that is not JSON, the candle before, without network and without answer: 'Precio actual no disponible', and the closed prices stay", all(x[1] for x in out))
+                ok("5. after a good answer: 500, 429, 418, something that is not JSON, the candle before, without network and without answer. 'Precio actual no disponible' at the next question, and the closed price does not change", all(x[1] for x in out))
                 print("      ", out)
                 g.goto(f"{B}/precios?activo=BTCUSDT&marco=4h")
                 g.wait_for_selector("[data-live=on]", timeout=70000)
-                binance(mode=500)
-                t0, dim = time.time(), None
-                while g.locator("[data-live=off]").count() == 0 and time.time() - t0 < 80:
-                    if dim is None and g.locator("[data-live=dim]").count():
-                        dim = time.time() - t0
-                    g.wait_for_timeout(250)
-                gone = time.time() - t0
-                ok(f"5. without a new answer: dimmed from {dim or 0:.0f} s on, and gone at {gone:.0f} s", dim and 18 < dim < 34 and 48 < gone < 63)
+                firm = close()
+                g.route("**/api/v1/live?**", lambda r: r.abort())
+                t0 = time.time()
+                while g.locator("[data-live=off]").count() == 0 and time.time() - t0 < 30:
+                    g.wait_for_timeout(100)
+                ok(f"5. the page cannot reach its own server: the price of now goes in {time.time() - t0:.0f} s, and the closed one stays", time.time() - t0 < 13 and close() == firm)
+                g.unroute("**/api/v1/live?**")
+                g.wait_for_selector("[data-live=on]", timeout=15000)
+                ok("and it comes back by itself", True)
+
+                # --- a rest of Binance, and the web is closed and opened
+                binance(mode=418, after=75)
+                g.wait_for_selector("[data-live=off]", timeout=15000)
+                t0, n = time.time(), len(asked())
+                os.killpg(web.pid, 15)
+                web.wait()
+                binance()
+                web = start()
+                g.goto(f"{B}/precios?activo=BTCUSDT&marco=4h")
+                g.wait_for_selector("canvas")
+                g.wait_for_timeout(max(0, (t0 + 70 - time.time()) * 1000))
+                still, rest = len(asked()) == n and g.locator("[data-live=off]").count() == 1 and close() == firm, Path(home) / "_local/web_live/binance_rest.json"
+                g.wait_for_selector("[data-live=on]", timeout=30000)
+                ok("closing and opening the web does not skip the rest that Binance asked for: nobody asks until it ends, and then it comes back", still and set(json.loads(rest.read_text())) == {"at", "until"} and rest.stat().st_mode & 0o777 == 0o600)
 
                 # --- 7. the change of candle at 00:00 UTC
                 mid = datetime.fromtimestamp((int(now["at"].timestamp()) // 86400 + 1) * 86400, UTC)

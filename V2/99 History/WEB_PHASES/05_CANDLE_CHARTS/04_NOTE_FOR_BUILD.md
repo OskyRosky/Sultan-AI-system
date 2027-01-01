@@ -20,8 +20,9 @@
 | # | State |
 | --- | --- |
 | 1, 2, 6, 8, 9 | Passed on his Mac |
-| 10 | The candles, the same before and after. The web has no permission to look at the other tables |
-| 3, 4, 5, 7 | Passed on a disposable server and with a false Binance. Not provoked on his Mac |
+| 4 | In part: `waiting`, seen by itself at 22:09 |
+| 10 | In part: the candles, the same before and after. The web has no permission to look at the other tables |
+| 3, 5, 7 | Passed on a disposable server and with a false Binance. Not provoked on his Mac |
 
 Detail: [the ten tests](../M4_PRICE_OF_NOW/01_IMPLEMENTATION_AND_EVIDENCE.md).
 
