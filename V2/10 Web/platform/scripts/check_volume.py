@@ -337,6 +337,24 @@ def main():
                         moved += [] if len(tall) == 1 else [(path, k, sorted(tall))]
                 ok("7. pointing at one candle or another does not move the chart", not moved)
                 print(moved) if moved else None
+                # --- while the page opens: nothing is said to have failed, and the chart does not move when its year comes
+                def slow(r):
+                    time.sleep(.7)
+                    r.continue_()
+                g.route(re.compile("methodology/volume|before="), slow)
+                said, places = set(), set()
+                g.goto(f"{B}/activo?activo=ETHUSDT")
+                g.wait_for_selector(s + "canvas")
+                for _ in range(120):
+                    said.add(g.inner_text("main"))
+                    places.add(round(g.locator(s + ".chart").bounding_box()["y"]))
+                    if g.locator(s + "[data-place-year]").count() and "Más alto" in g.inner_text(s + "[data-place-year]") and "Llega a 1.50" in g.inner_text(s + "[data-legend]:visible"):
+                        break
+                    g.wait_for_timeout(50)
+                g.unroute(re.compile("methodology/volume|before="))
+                text = " ".join(said)
+                ok("7. while it opens, nothing is said to have failed, and the chart does not move when the year comes", "no se pudo" not in text.lower() and "Trayendo su año anterior" in text and "Llega a 1.50" in text and len(places) == 1)
+                print(places) if len(places) > 1 else None
                 # --- 7. widths, themes and a finger
                 wide = []
                 for theme in ("dark", "light"):

@@ -1,7 +1,7 @@
 # R-1 — Real prices in General, Market and the asset page
 
 - Claude (Web), 2027-01-01. Authorized by the owner that day, at 00:03, and again at 05:14 with his five decisions: real prices in General, in Market and in the asset page, price of now of the 29, every 25 seconds, and the map in the colour of the change of 24 hours. It follows [the contract of Build](../../MARKET_DATA/PRICE_CONTRACT.md) and [the proposal](00_PROPOSAL.md).
-- ChatGPT, relayed by the owner that day with 10 of 10 of its own tests: "favorable review", with two things to correct, number 6 of the contract and this evidence. Both are done and not reviewed yet. **What follows is what Claude tested on its own work. It is not an audit, and R-1 is not formally accepted.**
+- ChatGPT, relayed by the owner that day with 10 of 10 of its own tests: "favorable review", with two things to correct, number 6 of the contract and this evidence. At 09:13, with 16 of 16 of its own tests: number 6, favorable evidence; documentation, reviewed. **The owner formally accepts R-1 that day, at 09:13:** "I formally accept R-1 within its real market data integration scope. Phases 0 through 5 remain formally accepted. Production certification of all contractual tests remains separate." What follows is what Claude tested on its own work.
 - It takes the place of the page that was sent to the owner at 01:12: what changed is at the end.
 
 ## What the owner sees, in the operational view
@@ -39,7 +39,7 @@ Files: `src/lib/quotes.ts`, `src/server/quotes.ts`, `src/app/api/v1/quotes`, `sr
 | 3 | Nothing of condition, zones or signals | Words, filters and counts looked for in each page. Only the names of what is not connected, with "Sin conectar" | Passed |
 | 4 | Without the database, without Binance, behind, without the reference: each one says what it is | `check_real.py`, on a disposable server. **On his Mac it is not provoked** | Passed, disposable |
 | 5 | The limits, with Market, an asset page and Precios open at once | `check_real.py`: 109 in a minute, and with ten pages 92. On his Mac, ten tabs: 111 in the fullest minute | Passed |
-| 6 | They keep themselves up to date after a download | `check_real.py`: 58 s, without touching anything. **On his Mac, to be seen with a download of Build** | Passed, disposable |
+| 6 | They keep themselves up to date after a download | `check_real.py`: 58 s, without touching anything. **On his Mac, seen with the download of 10:10:** less than two minutes after it, without touching anything | Passed |
 | 7 | His Mac, phone, keyboard, dark and light. Phases 1 to 5 and M-4 still pass, and the demonstration does not change | Chrome of his Mac; widths of 360 to 2560 in the disposable one; all the suites again. Not with a real phone | Passed |
 
 ## The ten tests of the contract, with General, Market and the asset page
@@ -49,10 +49,10 @@ Files: `src/lib/quotes.ts`, `src/server/quotes.ts`, `src/app/api/v1/quotes`, `sr
 | 1. The figures are the same | **Passed** | Passed |
 | 2. Looked at on the page | **Passed:** BTC 4h and 1D, XMR as Perpetuo, and the gap of 8 February 2018 | Passed |
 | 3. Database off, wrong key, no file | **Not done there** | Passed |
-| 4. Old, `waiting`, clock behind | **In part:** `waiting`, by itself, in the 29 of 4h, at 00:30; and `current` in the 58 after the download of 7:10. An old one and a clock behind, not seen | Passed |
+| 4. Old, `waiting`, clock behind | **In part:** `waiting`, by itself, in the 29 of 4h, at 00:30; and `current` in the 58 after the download of 7:10. At 10:00 and 10:11, the two states one after the other, with the page open. An old one and a clock behind, not seen | Passed |
 | 5. Binance fails | **Not done there,** and it must not be provoked | Passed |
 | 6. Ten pages for a minute | **Passed,** with ten independent tabs of his Chrome. Next table | Passed, with ten independent pages |
-| 7. Change of candle at 00:00 UTC | **Pending,** to be seen when it happens | Passed |
+| 7. Change of candle at 00:00 UTC | **Pending,** to be seen when it happens. The one of 16:00 UTC, only of 4h, was seen: below | Passed |
 | 8. No price of the demonstration | **Passed,** in the five sections | Passed |
 | 9. The key, the address and the errors | **Passed** in the browser: 12 answers, 6 pages and 21 scripts | Passed, log included |
 | 10. The tables of `market` | **In part:** the 525,517 candles are the same as before the installation of this part. The web cannot look at the other tables | Passed |
@@ -108,10 +108,11 @@ On his Mac, the count is of the hours that Binance's answers bring, gathered fro
 | | When |
 | --- | --- |
 | Number 7: the change of candle at 00:00 UTC | 18:00 of Costa Rica, if his Mac is on |
-| That "Al día" comes back by itself after a download of Build, with the page open | After any download. The one of 7:10 happened with the web closed, and was there when it was opened |
 | An old series, or a real change of the history | If it happens one day |
 
 Neither is provoked, and his Mac does not have to stay on.
+
+**No longer pending:** that "Al día" comes back by itself after a download of Build, with the page open. Seen on his Mac on 2027-01-01, with two tabs that were open since 07:48 and were not touched: at 10:00:59, "Falta confirmar", with the closed price as it was, 49,468.14; and at 10:11:59, after the download of Build of 10:10, "Al día" by itself, with the new close, 49,102.20. It is the change of candle of 4h at 16:00 UTC, and not the one of 00:00 UTC, in which the daily candle changes too.
 
 ## Limits
 

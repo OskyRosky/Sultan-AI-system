@@ -1,6 +1,6 @@
 # V2.7 Web — Status of the 13 phases
 
-- Claude (Web), 2027-01-01, 08:13 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
+- Claude (Web), 2027-01-01, 12:35 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
 - Three different things, never one for another: what was **tested or audited**, what the owner **thinks** of it, and what he **formally accepts**, in his words and with a date.
 
 | Phase | Delivered | Audit of ChatGPT | The owner's opinion | Formal acceptance |
@@ -11,21 +11,21 @@
 | 3. Market | [2026-12-31](03_MARKET/03_VALIDATION_AND_EVIDENCE.md) | Favorable. [Its three findings](03_MARKET/04_AUDIT_AND_CORRECTIONS.md), corrected and confirmed | Satisfied | **Accepted**, 2026-12-31 |
 | 4. Asset view | [2026-12-31](04_ASSET_VIEW/03_VALIDATION_AND_EVIDENCE.md) | Favorable. [One minor correction](04_ASSET_VIEW/04_AUDIT_AND_CORRECTIONS.md), made and confirmed | Satisfied | **Accepted**, 2026-12-31 |
 | 5. Candle charts | [2026-12-31](05_CANDLE_CHARTS/03_VALIDATION_AND_EVIDENCE.md). Open on his Mac | Favorable. [Its three corrections](05_CANDLE_CHARTS/05_AUDIT_AND_CORRECTIONS.md), made and confirmed | — | **Accepted**, 2027-01-01 |
-| M-4. Price of now of Binance, across the phases | [2026-12-31](M4_PRICE_OF_NOW/01_IMPLEMENTATION_AND_EVIDENCE.md). Open on his Mac | Favorable. [One correction](M4_PRICE_OF_NOW/02_AUDIT_AND_CORRECTION.md), confirmed, and [another one](M4_PRICE_OF_NOW/03_SHARED_REST.md), made and not reviewed yet | — | Not given |
-| R-1. Real prices in Market and in the asset page | [2027-01-01](R1_REAL_PRICES_MARKET_ASSET/01_IMPLEMENTATION_AND_EVIDENCE.md). Open on his Mac | Favorable. Two corrections, number 6 of the contract and its evidence, made and not reviewed yet | — | Not given |
-| 6. Volume | [Proposed](06_VOLUME/00_PROPOSAL.md), not authorized | — | — | — |
-| 7. Technical analysis | Not started | — | — | — |
+| M-4. Price of now of Binance, across the phases | [2026-12-31](M4_PRICE_OF_NOW/01_IMPLEMENTATION_AND_EVIDENCE.md). Open on his Mac | Favorable. [One correction](M4_PRICE_OF_NOW/02_AUDIT_AND_CORRECTION.md), and [another one](M4_PRICE_OF_NOW/03_SHARED_REST.md), confirmed, and [a last one](M4_PRICE_OF_NOW/04_KEPT_PRICE.md), made and not reviewed yet | — | Not given |
+| R-1. Real prices in Market and in the asset page | [2027-01-01](R1_REAL_PRICES_MARKET_ASSET/01_IMPLEMENTATION_AND_EVIDENCE.md). Open on his Mac | Favorable. Its two corrections, number 6 of the contract and its evidence, made and reviewed | — | **Accepted**, 2027-01-01, "within its real market data integration scope" |
+| 6. Volume | [2027-01-01](06_VOLUME/01_IMPLEMENTATION_AND_EVIDENCE.md). Open on his Mac | Not yet | — | Not given |
+| 7. Technical analysis | [Proposed](07_TECHNICAL_ANALYSIS/00_PROPOSAL.md), not authorized | — | — | — |
 | 8. Signals | Not started | — | — | — |
 | 9. Methodology | Not started | — | — | — |
 | 10. Monitoring | Not started | — | — | — |
 | 11. Results | Not started | — | — | — |
 | 12. Integration and audit | Not started | — | — | — |
 
-Delivered: 6 of 13. Formally accepted: 6 of 13.
+Delivered: 7 of 13. Formally accepted: 6 of 13. R-1 and M-4 are not among the 13.
 
 **Acceptance of the five, 2026-12-31, 18:12.** His words: "Oscar formally accepts the following five phases", 0 to 4. "Oscar is satisfied with the design, navigation, interaction and functionality delivered so far." **"This acceptance covers design and functionality. It does not certify real market data or any of the 12 official V2.7 criteria."**
 
-That day, before, for the first three: "I accept Phases 0, 1 and 2, subject only to that pending verification of the corrected application on my Mac." 2026-12-31. Condition met at 14:42. Phases 6, 8, 9 and 10 already have a first version, made in phases 1 and 2.
+That day, before, for the first three: "I accept Phases 0, 1 and 2, subject only to that pending verification of the corrected application on my Mac." 2026-12-31. Condition met at 14:42. Phases 8, 9 and 10 already have a first version, made in phases 1 and 2.
 
 ## Phase 0: the 5 of 6
 
@@ -92,7 +92,7 @@ ChatGPT, that day at 20:06: "The overall implementation is favorable", with thre
 
 It is not one of the 13 phases. The owner put it before phase 6. **Since that day at 20:57, Precios shows his real prices in the operational view,** from his PostgreSQL, and the price of now of Binance, provisional. Of the ten tests of the contract, 5 pass on his Mac, two in part, and 3, 5 and 7 only on a disposable server: [evidence](M4_PRICE_OF_NOW/01_IMPLEMENTATION_AND_EVIDENCE.md).
 
-ChatGPT, that day at 22:08: favorable, with one correction: when a question to Binance fails after a good one, the former price cannot stay. Made, and confirmed on 2027-01-01: [02_AUDIT_AND_CORRECTION.md](M4_PRICE_OF_NOW/02_AUDIT_AND_CORRECTION.md). That day it found another one: with two webs, a short rest of Binance took the place of a longer one. Made, and not reviewed yet: [03_SHARED_REST.md](M4_PRICE_OF_NOW/03_SHARED_REST.md).
+ChatGPT, that day at 22:08: favorable, with one correction: when a question to Binance fails after a good one, the former price cannot stay. Made, and confirmed on 2027-01-01: [02_AUDIT_AND_CORRECTION.md](M4_PRICE_OF_NOW/02_AUDIT_AND_CORRECTION.md). That day it found another one: with two webs, a short rest of Binance took the place of a longer one. Made, and confirmed that day at 09:13, with one more case: a price that was kept could be given while another web rested. Made, and not reviewed yet: [04_KEPT_PRICE.md](M4_PRICE_OF_NOW/04_KEPT_PRICE.md).
 
 ## R-1
 
@@ -100,6 +100,12 @@ It is not one of the 13 phases either. Authorized by the owner on 2027-01-01, at
 
 **Since that day at 00:30, General, Market and the asset page show his real prices in the operational view,** as Precios does. Señales and Salud have no real data, and say so. Of the ten tests of the contract, 5 pass on his Mac, two in part, and 3, 5 and 7 only on a disposable server: [evidence](R1_REAL_PRICES_MARKET_ASSET/01_IMPLEMENTATION_AND_EVIDENCE.md). ChatGPT, relayed that day with 10 of 10 of its own tests: favorable, with two things to correct, and both are done: number 6 with ten independent pages, and this evidence, complete.
 
+**Accepted by the owner that day, at 09:13.** His words: "I formally accept R-1 within its real market data integration scope. Phases 0 through 5 remain formally accepted. Production certification of all contractual tests remains separate." So tests 3, 4, 5, 7 and 10 of the contract stay as they are, and it accepts none of the 12 official criteria.
+
 ## Phase 6
 
-Only [the proposal](06_VOLUME/00_PROPOSAL.md), brought up to date on 2027-01-01 with the real prices, for ChatGPT's audit. Nothing is built.
+Authorized by the owner on 2027-01-01, at 09:13, with the seven capabilities and three decisions: coins on opening, USDT in the selector, and 1.50 "as a descriptive comparison, never as a trading signal". Its eight criteria, with the evidence of each one, are in [01_IMPLEMENTATION_AND_EVIDENCE.md](06_VOLUME/01_IMPLEMENTATION_AND_EVIDENCE.md). ChatGPT has not reviewed it yet.
+
+## Phase 7
+
+Only [the proposal](07_TECHNICAL_ANALYSIS/00_PROPOSAL.md), for ChatGPT's audit. Nothing is built. It needs one more function of reading in his PostgreSQL, that is not authorized.

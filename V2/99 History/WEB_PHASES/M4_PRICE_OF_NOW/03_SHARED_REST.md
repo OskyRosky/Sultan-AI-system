@@ -1,6 +1,6 @@
 # M-4 — Second correction: the rest of Binance, with two webs
 
-- Found by ChatGPT, relayed by the owner on 2027-01-01, 05:14 Costa Rica, with the former correction confirmed and 11 of 11 of its own tests passed. Corrected by Claude (Web) the same day. **ChatGPT has not reviewed it yet, and M-4 is not formally accepted.**
+- Found by ChatGPT, relayed by the owner on 2027-01-01, 05:14 Costa Rica, with the former correction confirmed and 11 of 11 of its own tests passed. Corrected by Claude (Web) the same day. **ChatGPT confirms it, relayed that day at 09:13, with 16 of 16 of its own tests: "Shared Binance cooldown correction confirmed. Concurrent persistence confirmed." It found one more case: [04_KEPT_PRICE.md](04_KEPT_PRICE.md). M-4 is not formally accepted.**
 
 ## The fault
 

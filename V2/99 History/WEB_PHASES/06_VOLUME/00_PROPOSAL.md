@@ -1,6 +1,6 @@
 # Phase 6 — Volume: proposal
 
-- Claude (Web), 2026-12-31, brought up to date on 2027-01-01 with the real prices of [R-1](../R1_REAL_PRICES_MARKET_ASSET/01_IMPLEMENTATION_AND_EVIDENCE.md). For ChatGPT's audit. **A proposal. Nothing is built, and it needs the owner's authorization.**
+- Claude (Web), 2026-12-31, brought up to date on 2027-01-01 with the real prices of [R-1](../R1_REAL_PRICES_MARKET_ASSET/01_IMPLEMENTATION_AND_EVIDENCE.md). Reviewed and approved by ChatGPT. **Authorized by the owner on 2027-01-01, at 09:13, and built that day: [implementation and evidence](01_IMPLEMENTATION_AND_EVIDENCE.md).** What follows is the proposal as it was written.
 - Question that it answers: *was there more activity than usual, and when?*
 
 ## What there is already, with real data
@@ -59,6 +59,8 @@ Not included: volume by price, buyers against sellers (Build does not keep it), 
 | 8 | Phases 1 to 5, M-4 and R-1 still pass |
 
 ## For the owner to decide
+
+**Answered on 2027-01-01:** "Implement all seven proposed capabilities." "Default volume unit: base currency (coins). USDT available through the volume selector. Display the 1.50x volume threshold as a descriptive comparison, never as a trading signal." And more: "Define percentile ties and insufficient historical coverage. Label sums relative to the last confirmed candle."
 
 1. Does he authorize phase 6 with this scope?
 2. **Which one is seen first, coins or USDT?** Recommended: coins, as now, because the mean of Build is in coins. USDT, one click away.

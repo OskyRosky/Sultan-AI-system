@@ -192,7 +192,7 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
   // What is seen, in places of the chart of now. When earlier candles have just come, what was told is still in places of the chart of before: it is moved by as many as came.
   const seen = React.useMemo(() => { const k = seenAs.of === `${b.pair}-${b.market}-${b.timeframe}` ? (seenAs.from - grid.start) / grid.step : 0; return k > 0 ? { a: seenAs.a + k, b: seenAs.b + k, home: seenAs.home } : seenAs; }, [seenAs, grid, b.pair, b.market, b.timeframe]);
   const long = (seen.b - seen.a) * grid.step > 400 * 86400;                  // a day without its year would say nothing
-  const far = seen.b - seen.a > 260;                                         // from far, the names of zones and levels would be one over another
+  const crowd = seen.b - seen.a > 1500, far = seen.b - seen.a > 260;                                         // from far, the names of zones and levels would be one over another
   React.useEffect(() => {
     const c = chart.current;
     if (!c || !box.current) return;
@@ -240,7 +240,7 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
         : { type: "bar", name: "Volumen", xAxisIndex: g, yAxisIndex: g, barMaxWidth: 14, data: pick_((i) => ({ value: V(i) ?? "-", itemStyle: { color: s.c[i] >= s.o[i] ? up : down, opacity: 0.55 } })), ...limit });
       if (unit === "base") list.push({ type: "line", name: "Media", xAxisIndex: g, yAxisIndex: g, showSymbol: false, itemStyle: { color: ink }, connectNulls: false, lineStyle: { color: ink, width: 1.4 }, data: pick_((i) => b.mean[i] ?? "-") });
       // A dot over those that reach the number of the document. It compares one candle with its mean, and is not a signal: neither its shape nor its colour are the ones of a signal.
-      if (unit !== "usdt" && least !== null) list.push({ type: "scatter", name: "Volumen alto", xAxisIndex: g, yAxisIndex: g, z: 6, silent: true, symbol: "circle", symbolSize: far ? 2.5 : 5, symbolOffset: [0, far ? -3 : -6], itemStyle: { color: ink, opacity: far ? 0.5 : 1 }, data: from.flatMap((i, j) => (i >= 0 && reaches(b, i, least) ? [[j, V(i)]] : [])) });
+      if (unit !== "usdt" && least !== null) list.push({ type: "scatter", name: "Volumen alto", xAxisIndex: g, yAxisIndex: g, z: 6, silent: true, symbol: "circle", symbolSize: crowd ? 2.5 : far ? 3.5 : 5, symbolOffset: [0, far ? -3 : -6], itemStyle: { color: ink, opacity: crowd ? 0.5 : 1 }, data: from.flatMap((i, j) => (i >= 0 && reaches(b, i, least) ? [[j, V(i)]] : [])) });
     }
     if (layers.trend) {
       const g = grids.push({ outerBoundsMode: "none", left: LEFT, right: edge, top: strip, height: 9 }) - 1;
@@ -289,7 +289,7 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
         },
       },
     } as echarts.EChartsCoreOption, true);
-  }, [b, series, signals, layers, range, selected, theme, grid, tell, far, long, log, priced, unit, least]);
+  }, [b, series, signals, layers, range, selected, theme, grid, tell, far, crowd, long, log, priced, unit, least]);
 
   React.useEffect(() => { chart.current?.setOption({ series: shape.current(live, faint) }); }, [live, faint]);
 
@@ -383,6 +383,8 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
   };
   const days = b.timeframe === "1d", ends = { min: new Date((past.book?.earlier ? 1.48e9 : b.t[0]) * 1000).toISOString().slice(0, 10), max: new Date((b.t[b.t.length - 1] + 86400) * 1000).toISOString().slice(0, 10) };
   const bar = aim ?? b.t[b.t.length - 1], spoken = cursor === null ? "" : (() => { const i = where(b.t, cursor); return i < 0 ? `${moment(cursor)}. Esta vela no está en los datos.` : `${moment(cursor)}. Apertura ${exact(b.o[i])}, máximo ${exact(b.h[i])}, mínimo ${exact(b.l[i])}, cierre ${exact(b.c[i])}.`; })();
+  // The year of one candle is on its way: it is said beside its volume, and not in a line more that would move the chart.
+  const yearly = ranked && b.earlier && b.t[0] > bar - YEAR * 86400;
   const sight = React.useMemo(() => sightOf(b, first, end, number), [b, first, end, number]);
   return (
     <div ref={frameBox} className={clsx("@container flex h-full flex-col", full && "bg-panel p-3", full && typeof document !== "undefined" && !document.fullscreenElement && "fixed inset-0 z-[60]")} data-full={full || undefined}>
@@ -405,7 +407,7 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
       {asking ? <form className="mx-1 mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px]" data-goto onSubmit={(e) => { e.preventDefault(); const t = ofDate(String(new FormData(e.currentTarget).get("day") ?? ""), b.timeframe); if (t === null) setSaid("Escribe una fecha completa."); else travel(t); }}>
         <label className="flex items-center gap-2 text-soft">Fecha<input type="date" name="day" required min={ends.min} max={ends.max} defaultValue={new Date((bar - (days ? 0 : 21600)) * 1000).toISOString().slice(0, 10)} className="min-h-8 rounded-md border border-line bg-panel px-2 text-ink" /></label>
         <button type="submit" className="min-h-8 rounded-md bg-accent px-3 font-semibold text-bg">Ir</button><span className="text-mut">{days ? "Día UTC de la vela" : "Día en Costa Rica"}</span></form> : null}
-      {past.coming !== null || said || past.failed || past.behind ? <p className="mx-1 mb-1 px-1 text-[13.5px]" role="status" data-said>{past.coming !== null ? <span className="text-soft">Trayendo la historia anterior. {past.coming.toLocaleString("en-US")} velas…</span> : said ? <span className="text-soft">{said}</span> : null}{past.failed && past.coming === null ? <span className="text-warn"> No se pudo traer la historia anterior. <button type="button" onClick={() => need(first_ - 1)} className="underline underline-offset-4">Reintentar</button></span> : null}{past.behind && !past.lost ? <span className="text-warn"> Hay velas nuevas y no se pudieron traer. Se vuelve a intentar.</span> : null}</p> : null}
+      {(past.coming !== null && !yearly) || said || past.failed || past.behind ? <p className="mx-1 mb-1 px-1 text-[13.5px]" role="status" data-said>{past.coming !== null && !yearly ? <span className="text-soft">Trayendo la historia anterior. {past.coming.toLocaleString("en-US")} velas…</span> : said ? <span className="text-soft">{said}</span> : null}{past.failed && past.coming === null ? <span className="text-warn"> No se pudo traer la historia anterior. <button type="button" onClick={() => need(first_ - 1)} className="underline underline-offset-4">Reintentar</button></span> : null}{past.behind && !past.lost ? <span className="text-warn"> Hay velas nuevas y no se pudieron traer. Se vuelve a intentar.</span> : null}</p> : null}
       <Ohlcv book={b} t={bar} pointed={aim !== null} forming={live} />
       {study ? <VolumeBar book={b} t={bar} from={first} to={end} least={number} sight={sight} ranked={ranked} busy={past.coming !== null} failed={past.failed} fixed={cursor} pick={(t) => { setHot(null); setCursor((x) => (x === t ? null : t)); }} /> : null}
       {mode === "measure" || pair.a !== null ? <Measured m={measured} from={pair.a} clear={unmeasure} /> : null}

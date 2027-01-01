@@ -1,7 +1,7 @@
 # M-4 — Price of now and candle in progress
 
 - Claude (Web), 2026-12-31. Chosen by the owner that day, at 20:06, before phase 6. It follows [the contract of Build](../../MARKET_DATA/PRICE_CONTRACT.md), approved by ChatGPT (M-6).
-- **What follows is what Claude tested on its own work. It is not an audit.** The one of ChatGPT, with two corrections that are made, is in [02_AUDIT_AND_CORRECTION.md](02_AUDIT_AND_CORRECTION.md) and in [03_SHARED_REST.md](03_SHARED_REST.md). This page is brought up to date with them.
+- **What follows is what Claude tested on its own work. It is not an audit.** The one of ChatGPT, with three corrections that are made, is in [02_AUDIT_AND_CORRECTION.md](02_AUDIT_AND_CORRECTION.md), [03_SHARED_REST.md](03_SHARED_REST.md) and [04_KEPT_PRICE.md](04_KEPT_PRICE.md). This page is brought up to date with them.
 
 ## What the owner sees
 
@@ -56,7 +56,7 @@
 
 **So 5 pass on his Mac: 1, 2, 6, 8 and 9. Two in part: 4 and 10. And 3, 5 and 7, only with a disposable server.** When ChatGPT audited it they were 5, 1 and 4, and this page said 6 by mistake; number 4 was seen in part afterwards, at 22:09.
 
-**Pending, to be seen when they happen, without provoking anything:** the change of candle at 00:00 UTC, and that the page comes back to "Al día" by itself after a download of Build.
+**Pending, to be seen when they happen, without provoking anything:** the change of candle at 00:00 UTC. That the page comes back to "Al día" by itself after a download of Build is no longer pending. Seen on his Mac on 2027-01-01, with two tabs that were open since 07:48 and were not touched: at 10:00:59, "Falta confirmar", with the closed price as it was, 49,468.14; and at 10:11:59, after the download of Build of 10:10, "Al día" by itself, with the new close, 49,102.20.
 
 How number 1 was done: the 58 series were read by the backend in his Chrome, and their fingerprint is the one of the public files, SHA-256 `7d28374f29db8ae6257872cf2da402abae0a70eaa53a628e5aa44d41be62ab65`, at 20:59 and at 21:08. The 116 were asked to Binance from his Chrome at 21:00, with 116 questions. Then the page went through the 58 series, one by one.
 
