@@ -8,7 +8,7 @@ import { CanvasRenderer } from "echarts/renderers";
 import { CalendarSearch, Hand, Maximize2, MessageSquareText, Minimize2, RotateCcw, Ruler, SquareDashedMousePointer, ZoomIn, ZoomOut } from "lucide-react";
 import * as React from "react";
 import { at as where, exact, measure, ofDate, rounds, STEP } from "@/lib/candles";
-import type { CandlePage, Series, Signal } from "@/lib/contract";
+import type { CandlePage, Forming, Series, Signal } from "@/lib/contract";
 import { amount, base, CONDITION, date, price, ratio, SIDE, time } from "@/lib/format";
 import { doubtful, valid } from "@/lib/market";
 import { Measured, moment, Ohlcv } from "./chart-parts";
@@ -44,7 +44,8 @@ const Tool = ({ name, Icon, act, on, off }: { name: string; Icon: typeof Hand; a
  * Moving: drag selects a period, or moves, or measures, as the mode says (Shift changes the first two for once). Wheel: zoom; sideways, or with Shift: moves. Pinch: zoom.
  * One finger moves, two zoom. Keyboard: arrows, candle by candle; with Shift, the window; + and -, 0; Inicio and Fin; M measures; F full screen. A click without moving fixes a candle.
  */
-export function PriceChart({ past, book: b, series, signals = NONE, layers, range, selected, onSelect, onHover, marks = NO_MARKS, label, priced = true }: {
+export function PriceChart({ past, book: b, series, signals = NONE, layers, range, selected, onSelect, onHover, marks = NO_MARKS, label, priced = true, forming = null, faint = false }: {
+  /** The candle in progress of Binance, provisional. It is drawn apart, hollow, and nothing is calculated with it. `faint`: it is more than 30 seconds old. */ forming?: Forming | null; faint?: boolean;
   past: Past; book: CandlePage; series?: Series; /** False: the last close is not a price of now, and is not marked. */ priced?: boolean; signals?: Signal[]; layers: Layers; range: Range; selected?: Signal | null; onSelect?: (key: string) => void; onHover?: (open: number | null) => void; marks?: Mark[]; label: string;
 }) {
   const box = React.useRef<HTMLDivElement>(null), band = React.useRef<HTMLDivElement>(null), chart = React.useRef<echarts.ECharts | null>(null);
@@ -55,6 +56,7 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
   const pick = React.useRef(onSelect), way = React.useRef(mode), size = React.useRef(0), win = React.useRef({ a: 0, b: 1 }), home = React.useRef({ a: 0, b: 1 }), of = React.useRef(""), shownFor = React.useRef<string | null>(null), right = React.useRef(76), began = React.useRef(0), box_ = React.useRef(told), put = React.useRef<(t: number, how: "click" | "from" | "to") => void>(() => { });
   box_.current = told;
   pick.current = onSelect;
+  const faint_ = React.useRef(faint), shape = React.useRef<(x: Forming | null, faint: boolean) => object[]>(() => []), inProgress = React.useRef<Forming | null>(null);
   const times = React.useRef<number[]>([]), [spots, setSpots] = React.useState<Record<string, { x: number; wide: number }>>({}), [wide, setWide] = React.useState(0);
   way.current = mode;
 
@@ -65,6 +67,9 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
     const num = (x: string[]) => x.map(Number), kind = new Map((series?.t ?? []).map((t, i) => [t, series!.k[i]]));
     return { step, start, real, at, from, o: num(b.o), h: num(b.h), l: num(b.l), c: num(b.c), v: num(b.base), k: b.t.map((t) => kind.get(t) ?? "-"), slot: (iso: string) => Math.round((Date.parse(iso) / 1000 - start) / step) };
   }, [b, series]);
+  // The place of the candle in progress: after the last one that is held, and inside of what the chart has. If a closed candle already has that place, it is not in progress.
+  const live = forming && forming.pair === b.pair && forming.market === b.market && forming.timeframe === b.timeframe && forming.t > b.t[b.t.length - 1] && (forming.t - grid.start) / grid.step < grid.at.length ? forming : null;
+  inProgress.current = live; faint_.current = faint;
   size.current = grid.at.length;
   times.current = grid.at.slice(0, grid.real);
 
@@ -96,7 +101,7 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
     c.on("mouseover", (p) => { if ((p.data as { key?: string } | undefined)?.key) el.dataset.hot = "1"; });
     let last: number | null = null;
     const hover = (t: number | null) => { if (t !== last) { last = t; setHot(t); } };
-    c.on("updateAxisPointer", (e) => { const j = (e as { axesInfo?: { axisDim: string; value: number }[] }).axesInfo?.find((x) => x.axisDim === "x")?.value; hover(j === undefined ? null : (times.current[j] ?? null)); });
+    c.on("updateAxisPointer", (e) => { const j = (e as { axesInfo?: { axisDim: string; value: number }[] }).axesInfo?.find((x) => x.axisDim === "x")?.value; const t = j === undefined ? undefined : (times.current[j] ?? ((inProgress.current && Math.round((inProgress.current.t - began.current) / STEP[inProgress.current.timeframe]) === j) ? inProgress.current.t : undefined)); hover(t ?? null); });
     c.getZr().on("globalout", () => hover(null));
     c.on("mouseout", () => { delete el.dataset.hot; });
     c.on("datazoom", (e) => {                                              // the lower bar moves it by itself
@@ -233,14 +238,24 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
     }
 
     // What is seen stays when a layer, the mode or the chosen signal changes. Another series or another range starts again.
-    const n = at.length - 1, days = RANGES[range], width = Math.min(n, days ? Math.round((days * 86400) / grid.step) : n), id = `${b.pair}-${b.timeframe}-${range}`, more = (began.current - grid.start) / grid.step;
+    const n = at.length - 1, days = RANGES[range], width = Math.min(n, days ? Math.round((days * 86400) / grid.step) : n), id = `${b.pair}-${b.market}-${b.timeframe}-${range}`, more = (began.current - grid.start) / grid.step;
     const still = Math.abs(win.current.a - home.current.a) < 0.6 && Math.abs(win.current.b - home.current.b) < 0.6;
     if (of.current !== id) { of.current = id; home.current = { a: n - width, b: n }; win.current = { ...home.current }; }
     else if (more) { home.current = { a: n - width, b: n }; win.current = still ? { ...home.current } : { a: win.current.a + more, b: win.current.b + more }; }      // earlier candles came: what is seen does not move
+    else if (Math.abs(home.current.b - n) > 0.6) { home.current = { a: n - width, b: n }; if (still) win.current = { ...home.current }; }      // new candles at the end: whoever was at the start sees them, and whoever was looking at another moment stays there
     began.current = grid.start;
     if (one && shownFor.current !== `${id}-${one.key}`) { const a = slot(one.candle), w = win.current.b - win.current.a; if (a < win.current.a || a > win.current.b) { const x = Math.min(Math.max(0, a - w * 0.55), n - w); win.current = { a: x, b: x + w }; } }
     shownFor.current = one ? `${id}-${one.key}` : null;                   // it goes to a signal when it is chosen, and not again
     tell();
+
+    // The candle in progress goes apart, and can change without the rest being drawn again. Hollow and blue: nobody can take it for a closed one.
+    const blue = v("accent");
+    shape.current = (x, old) => {
+      const j = x ? (x.t - grid.start) / grid.step : -1, n_ = (y: string) => Y(Number(y)), look = { color: "transparent", color0: "transparent", borderColor: blue, borderColor0: blue, borderWidth: 1.5, opacity: old ? 0.45 : 1 };
+      const one = (id: string, i: number, d: (number | string)[] | null) => ({ type: "candlestick", id, name: "Vela en formación", z: 7, silent: true, xAxisIndex: i, yAxisIndex: i, barMinWidth: 3, barMaxWidth: 14, dimensions: ["x", "open", "close", "lowest", "highest"], encode: { x: 0, y: [1, 2, 3, 4] }, itemStyle: look, data: d ? [d] : [] });
+      return [one("live", 0, x ? [j, n_(x.o), n_(x.c), n_(x.l), n_(x.h)] : null), ...(layers.volume ? [one("live-volume", 1, x ? [j, 0, Number(x.base), 0, Number(x.base)] : null)] : [])];
+    };
+    list.push(...shape.current(inProgress.current, faint_.current));
 
     c.setOption({
       animation: false, textStyle: { fontFamily: "Inter Variable, sans-serif" }, grid: grids, xAxis: xs, yAxis: ys, series: list,
@@ -249,11 +264,13 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
       tooltip: {
         show: true, trigger: "axis", axisPointer: { type: "cross" }, confine: true, backgroundColor: panel, borderColor: line, padding: 12, textStyle: { color: ink, fontSize: 13 },
         position: (p: number[], _a: unknown, _b: unknown, _c: unknown, z: { viewSize: number[] }) => (p[0] > z.viewSize[0] / 2 ? [12, 14] : { right: edge + 12, top: 14 }),
-        formatter: (p: { dataIndex: number }[]) => {
+        formatter: (p: { axisValue: string | number }[]) => {
           if (!box_.current) return "";
-          const j = p[0]?.dataIndex ?? -1, i = from[j] ?? -1;
+          const j = p.length ? Math.round((Number(p[0].axisValue) - grid.start) / grid.step) : -1, i = from[j] ?? -1;      // by its hour: each series counts its own places
           if (j < 0) return "";
           const head = `<b>${date(at[j] * 1000)}, ${time(at[j] * 1000)}</b><span style="color:${mut}"> · ${time(at[j] * 1000, "UTC")} UTC</span>`;
+          const f = inProgress.current;
+          if (f && at[j] === f.t) { const line = (a: string, b: string) => `<tr><td style="color:${mut};padding-right:18px">${a}</td><td style="text-align:right">${b}</td></tr>`; return `${head}<br><b style="color:${blue}">Provisional · vela en formación</b><table style="margin-top:6px">${line("Apertura", exact(f.o))}${line("Máximo", exact(f.h))}${line("Mínimo", exact(f.l))}${line("Precio actual", exact(f.c))}${line(`Volumen, ${coin}`, exact(f.base))}${line("Volumen, USDT", exact(f.usdt))}</table>`; }
           if (i < 0) return j >= real ? "" : `${head}<br><span style="color:${warn}">Esta vela no está en los datos</span>`;
           const row = (a: string, b: string) => `<tr><td style="color:${mut};padding-right:18px">${a}</td><td style="text-align:right">${b}</td></tr>`;
           const mean = b.mean[i], kind = KIND[s.k[i] as keyof typeof KIND], here = shown.filter((x) => slot(x.candle) === j);
@@ -262,6 +279,8 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
       },
     } as echarts.EChartsCoreOption, true);
   }, [b, series, signals, layers, range, selected, theme, grid, tell, far, long, log, priced]);
+
+  React.useEffect(() => { chart.current?.setOption({ series: shape.current(live, faint) }); }, [live, faint]);
 
   // A logarithmic scale has its own round prices. They change with what is seen.
   React.useEffect(() => {
@@ -290,9 +309,9 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
   const travel = (t: number, say = "") => { setSaid(""); setGoal({ t, say }); need(t); };
 
   // One candle that is pointed at: the one under the pointer and, if there is none, the one that is fixed.
-  const aim = hot ?? cursor, point = React.useRef(onHover);
+  const aim = hot ?? cursor, closed = aim !== null && aim === live?.t ? null : aim, point = React.useRef(onHover);
   point.current = onHover;
-  React.useEffect(() => { point.current?.(aim); }, [aim]);
+  React.useEffect(() => { point.current?.(closed); }, [closed]);
   React.useEffect(() => { setCursor(null); }, [selected?.key]);
   React.useEffect(() => { setPair({ a: null, b: null }); setCursor(null); setSaid(""); setGoal(null); }, [b.pair, b.timeframe]);
   put.current = (t, how) => {
@@ -343,7 +362,7 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
   };
   const first = grid.at[Math.max(0, Math.round(seen.a))], end = grid.at[Math.min(grid.real - 1, Math.round(seen.b))], clear = () => { reset(); setCursor(null); setSaid(""); }, keys = (e: React.KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const w = win.current.b - win.current.a, mark = () => { const t = aim; if (t === null) { setSaid("Elige antes una vela, con las flechas."); return; } const was = way.current; way.current = "measure"; put.current(t, "click"); way.current = was; };
+    const w = win.current.b - win.current.a, mark = () => { const t = closed; if (t === null) { setSaid("Elige antes una vela, con las flechas."); return; } const was = way.current; way.current = "measure"; put.current(t, "click"); way.current = was; };
     const act = ({ ArrowLeft: () => (e.shiftKey ? move(-w * 0.1) : walk(-1)), ArrowRight: () => (e.shiftKey ? move(w * 0.1) : walk(1)), Home: () => travel(-Infinity), End: () => travel(Infinity), "+": () => zoom(0.7), "=": () => zoom(0.7), "-": () => zoom(1 / 0.7), "0": clear, m: mark, M: mark, f: screen, F: screen, Escape: () => { if (pair.a !== null) unmeasure(); else if (cursor !== null) setCursor(null); else if (full && !document.fullscreenElement) setFull(false); } } as Record<string, () => void>)[e.key];
     if (act) { e.preventDefault(); act(); }
   };
@@ -370,11 +389,12 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
       {asking ? <form className="mx-1 mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px]" data-goto onSubmit={(e) => { e.preventDefault(); const t = ofDate(String(new FormData(e.currentTarget).get("day") ?? ""), b.timeframe); if (t === null) setSaid("Escribe una fecha completa."); else travel(t); }}>
         <label className="flex items-center gap-2 text-soft">Fecha<input type="date" name="day" required min={ends.min} max={ends.max} defaultValue={new Date((bar - (days ? 0 : 21600)) * 1000).toISOString().slice(0, 10)} className="min-h-8 rounded-md border border-line bg-panel px-2 text-ink" /></label>
         <button type="submit" className="min-h-8 rounded-md bg-accent px-3 font-semibold text-bg">Ir</button><span className="text-mut">{days ? "Día UTC de la vela" : "Día en Costa Rica"}</span></form> : null}
-      {past.coming !== null || said || past.failed ? <p className="mx-1 mb-1 px-1 text-[13.5px]" role="status" data-said>{past.coming !== null ? <span className="text-soft">Trayendo la historia anterior. {past.coming.toLocaleString("en-US")} velas…</span> : said ? <span className="text-soft">{said}</span> : null}{past.failed && past.coming === null ? <span className="text-warn"> No se pudo traer la historia anterior. <button type="button" onClick={() => need(first_ - 1)} className="underline underline-offset-4">Reintentar</button></span> : null}</p> : null}
-      <Ohlcv book={b} t={bar} pointed={aim !== null} />
+      {past.coming !== null || said || past.failed || past.behind ? <p className="mx-1 mb-1 px-1 text-[13.5px]" role="status" data-said>{past.coming !== null ? <span className="text-soft">Trayendo la historia anterior. {past.coming.toLocaleString("en-US")} velas…</span> : said ? <span className="text-soft">{said}</span> : null}{past.failed && past.coming === null ? <span className="text-warn"> No se pudo traer la historia anterior. <button type="button" onClick={() => need(first_ - 1)} className="underline underline-offset-4">Reintentar</button></span> : null}{past.behind && !past.lost ? <span className="text-warn"> Hay velas nuevas y no se pudieron traer. Se vuelve a intentar.</span> : null}</p> : null}
+      <Ohlcv book={b} t={bar} pointed={aim !== null} forming={live} />
       {mode === "measure" || pair.a !== null ? <Measured m={measured} from={pair.a} clear={unmeasure} /> : null}
       <p className="sr-only" aria-live="polite">{spoken}</p>
-      <div className="relative min-h-0 flex-1">
+      <div className={clsx("relative min-h-0 flex-1", past.lost && "[&>.chart]:opacity-45")}>
+        {past.lost ? <p data-chart-lost className="absolute left-1/2 top-4 z-20 w-max max-w-[90%] -translate-x-1/2 rounded-md border border-line bg-panel px-3 py-1.5 text-center text-[13.5px] font-medium text-warn" role="status">Sin conexión. Este gráfico no se está actualizando.</p> : null}
         <div ref={box} data-mode={mode} role="group" tabIndex={0} aria-label={`${label}. Flechas, vela por vela. Con mayúsculas, mueven el gráfico. Más y menos, zoom. Cero, restablecer. Inicio y Fin, primera y última vela. M, medir. F, pantalla completa.`} onKeyDown={keys} onDoubleClick={clear} className="chart h-full w-full" />
         <div aria-hidden className="pointer-events-none absolute bottom-[52px] top-3.5 overflow-hidden" style={{ left: LEFT, right: right.current }}>{spots.measure && pair.a !== null ? <div data-over="measure" className="absolute inset-y-0 border-x-[1.5px] border-accent bg-[color-mix(in_oklab,var(--accent)_12%,transparent)]" style={{ left: spots.measure.x, width: spots.measure.wide }} /> : null}{spots.cursor && cursor !== null && hot === null ? <div data-over="cursor" data-at={cursor} className="absolute inset-y-0 border-x border-dashed border-ink/70" style={{ left: spots.cursor.x, width: spots.cursor.wide }} /> : null}{marks.map((m) => spots[m.kind] ? (
           <div key={m.kind} data-mark={m.kind} data-from={m.from} data-to={m.to} className={clsx("absolute inset-y-0 rounded-sm", m.kind === "closed" ? "border-[1.5px] border-accent bg-[color-mix(in_oklab,var(--accent)_16%,transparent)]" : "border-[1.5px] border-dashed border-warn")} style={{ left: spots[m.kind].x, width: spots[m.kind].wide }}>

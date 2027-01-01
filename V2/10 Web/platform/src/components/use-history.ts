@@ -1,64 +1,110 @@
 "use client";
 
 import * as React from "react";
-import { join } from "@/lib/candles";
-import type { Answer, CandlePage, Timeframe } from "@/lib/contract";
+import { join, renew } from "@/lib/candles";
+import type { Answer, CandlePage, PriceNow, Timeframe } from "@/lib/contract";
 import { useShell } from "./shell";
+import { useAnswer } from "./use-answer";
 
 /**
  * The candles of one series. It begins with the last 1,000 and brings the earlier ones by pages, only when they are needed: on going back, for a longer period or for a date.
  * Each page is joined to what is held only if the two touch exactly (lib/candles.ts). If one fails, what there was stays and it is told: nothing is filled in.
+ *
+ * It keeps itself up to date: the state of the price is asked every minute, and only when a download of Build has changed something are the last candles brought again, 200, or as many as
+ * there are since the oldest one that was not confirmed. The history that is held is never downloaded again.
  */
 export interface Past {
   kind: "loading" | "ok" | "off" | "error"; reason: string | null; book: CandlePage | null;
   /** How many are held while earlier ones are coming, or null. */
   coming: number | null; failed: boolean;
+  /** There are newer candles and they could not be brought. It is tried again by itself. */
+  behind: boolean;
+  /** There is no connection: what is in sight is not being kept up to date. */
+  lost: boolean;
   /** Everything from this moment on, in seconds. -Infinity: from the first candle. */
   need: (from: number) => void;
 }
-export function useHistory(pair: string, timeframe: Timeframe): Past {
-  const { view } = useShell(), id = `${view}-${pair}-${timeframe}`;
-  const [state, set] = React.useState<{ id: string } & Omit<Past, "need">>({ id: "", kind: "loading", reason: null, book: null, coming: null, failed: false });
-  const now = React.useRef<{ id: string; book: CandlePage | null; want: number; busy: boolean; stop: AbortController }>({ id: "", book: null, want: Infinity, busy: false, stop: new AbortController() });
+interface Mine { id: string; book: CandlePage | null; want: number; busy: boolean; stop: AbortController; /** What the state of the price said when the candles were brought. */ mark: string | null; stale: boolean }
+const TAIL = 200, open = (x: string) => Date.parse(x) / 1000;
+/** What changes when a download of Build leaves something new. The hour of the download is in it, so a correction that moves no count is seen too. */
+const markOf = (p: PriceNow) => JSON.stringify([p.brought.lastSuccess, p.closeTime, p.close, p.pending, p.disputed, p.coverage?.candles, p.coverage?.last]);
 
-  const ask = React.useCallback(async (before: number | null, signal: AbortSignal) => {
-    const r = await fetch(`/api/v1/candles?${new URLSearchParams({ view, pair, timeframe, ...(before === null ? {} : { before: String(before) }) })}`, { cache: "no-store", signal });
+export function useHistory(pair: string, timeframe: Timeframe): Past {
+  const { view } = useShell(), id = `${view}-${pair}-${timeframe}`, price = useAnswer<PriceNow>("price", { pair, timeframe });
+  const [state, set] = React.useState<{ id: string } & Omit<Past, "need" | "lost">>({ id: "", kind: "loading", reason: null, book: null, coming: null, failed: false, behind: false }), [turn, again] = React.useState(0);
+  const now = React.useRef<Mine>({ id: "", book: null, want: Infinity, busy: false, stop: new AbortController(), mark: null, stale: false });
+
+  const ask = React.useCallback(async (before: number | null, signal: AbortSignal, count?: number) => {
+    const r = await fetch(`/api/v1/candles?${new URLSearchParams({ view, pair, timeframe, ...(before === null ? {} : { before: String(before) }), ...(count ? { count: String(count) } : {}) })}`, { cache: "no-store", signal });
     if (!r.ok) throw new Error(String(r.status));
     return (await r.json()) as Answer<CandlePage>;
   }, [view, pair, timeframe]);
+  const must = async (before: number | null, signal: AbortSignal, count?: number) => { const a = await ask(before, signal, count); if (!a.available) throw new Error("off"); return a.data; };
 
   const run = React.useCallback(async () => {
-    const me = now.current;
+    const me = now.current, over = () => me.stop.signal.aborted || now.current !== me;
     if (me.busy || !me.book) return;
     me.busy = true;
     try {
-      while (me.book.earlier && me.book.t[0] > me.want) {
-        const a = await ask(me.book.t[0], me.stop.signal);
-        if (!a.available) throw new Error("off");
-        me.book = join(a.data, me.book);
-        if (now.current !== me) return;
-        const coming = me.book.t.length;
-        set((x) => ({ ...x, coming }));
+      for (;;) {
+        if (me.stale) {
+          try {
+            const held = me.book, doubt = held.state.search(/[^c]/), from = Math.min(held.t[held.t.length - 1], doubt < 0 ? Infinity : held.t[doubt]);      // it has to reach what is held, and the oldest one that was not confirmed
+            me.stale = false;
+            let tail = await must(null, me.stop.signal, TAIL);
+            while (tail.t[0] > from && tail.earlier) tail = join(await must(tail.t[0], me.stop.signal), tail);
+            if (over()) return;
+            me.book = renew(held, tail);
+            set((x) => ({ ...x, book: me.book, behind: false }));
+          } catch (e) {
+            if (over()) return;
+            console.warn("New candles:", e);
+            me.mark = null;                                                // the next answer of the price tries again
+            set((x) => ({ ...x, behind: true }));
+          }
+        } else if (me.book.earlier && me.book.t[0] > me.want) {
+          try {
+            me.book = join(await must(me.book.t[0], me.stop.signal), me.book);
+            if (over()) return;
+            const coming = me.book.t.length;
+            set((x) => ({ ...x, coming }));
+          } catch (e) {
+            if (over()) return;
+            console.warn("Earlier candles:", e);
+            me.want = Infinity;
+            set((x) => ({ ...x, book: me.book, coming: null, failed: true }));
+          }
+        } else break;
       }
-      if (now.current === me) set((x) => ({ ...x, book: me.book, coming: null, failed: false }));
-    } catch (e) {
-      if (me.stop.signal.aborted || now.current !== me) return;
-      console.warn("Earlier candles:", e);
-      me.want = Infinity;
-      set((x) => ({ ...x, book: me.book, coming: null, failed: true }));
+      if (!over()) set((x) => (x.book === me.book && x.coming === null ? x : { ...x, book: me.book, coming: null, failed: x.coming === null ? x.failed : false }));
     } finally { me.busy = false; }
   }, [ask]);
 
   React.useEffect(() => {
-    const me = (now.current = { id, book: null as CandlePage | null, want: Infinity, busy: false, stop: new AbortController() });
+    const me: Mine = (now.current = { id, book: null, want: Infinity, busy: false, stop: new AbortController(), mark: null, stale: false });
     ask(null, me.stop.signal).then((a) => {
       if (now.current !== me) return;
       me.book = a.available ? a.data : null;
-      set({ id, kind: a.available ? "ok" : "off", reason: a.available ? null : a.reason, book: me.book, coming: null, failed: false });
+      set({ id, kind: a.available ? "ok" : "off", reason: a.available ? null : a.reason, book: me.book, coming: null, failed: false, behind: false });
       if (me.want < Infinity) void run();
-    }).catch(() => { if (!me.stop.signal.aborted) set({ id, kind: "error", reason: null, book: null, coming: null, failed: false }); });
+    }).catch(() => { if (!me.stop.signal.aborted) set({ id, kind: "error", reason: null, book: null, coming: null, failed: false, behind: false }); });
     return () => me.stop.abort();
-  }, [id, ask, run]);
+  }, [id, ask, run, turn]);
+
+  // The state of the price says when there is something new.
+  const at = price.kind === "ok" ? price.at : 0;
+  React.useEffect(() => {
+    const me = now.current;
+    if (price.kind !== "ok" || price.lost || price.checking) return;
+    if (state.id === id && state.kind !== "ok") { if (state.kind === "error" || state.kind === "off") again((x) => x + 1); return; }      // it is back: from the beginning
+    if (!me.book || me.id !== id) return;
+    const mark = markOf(price.data), p = price.data, first = me.mark === null, b = me.book;
+    if (me.mark === mark) return;
+    me.mark = mark;
+    if (first && !state.behind && p.coverage && open(p.coverage.last) === b.t[b.t.length - 1] && [...b.state].filter((x) => x !== "c").length <= p.pending + p.disputed) return;      // what was brought is already that
+    me.stale = true;
+    void run();
+  }, [at, price, state.kind, state.id, state.behind, id, run]);
 
   const need = React.useCallback((from: number) => {
     const me = now.current;
@@ -68,5 +114,6 @@ export function useHistory(pair: string, timeframe: Timeframe): Past {
     if (!me.busy && me.book) set((x) => ({ ...x, coming: me.book!.t.length, failed: false }));
     void run();
   }, [run]);
-  return state.id === id ? { ...state, need } : { kind: "loading", reason: null, book: null, coming: null, failed: false, need };
+  const lost = price.kind === "error" || (price.kind === "ok" && price.lost);
+  return state.id === id ? { ...state, lost, need } : { kind: "loading", reason: null, book: null, coming: null, failed: false, behind: false, lost, need };
 }

@@ -29,11 +29,12 @@ const FIGURE = /^\d+(\.\d+)?$/, sec = (x: string) => Date.parse(x) / 1000;
 export class Broken extends Error { }
 const must = (ok: boolean, what: string) => { if (!ok) throw new Broken(what); };
 
-/** `before`: opening of the first candle of the page before, in seconds. */
-export function page(rows: CandleRow[], pair: string, timeframe: Timeframe, before: number | null, count: number): CandlePage | null {
+/** `before`: opening of the first candle of the page before, in seconds. `market`: the one that the contract gives to the asset, spot or perpetual. */
+export function page(rows: CandleRow[], pair: string, timeframe: Timeframe, before: number | null, count: number, market = rows[0]?.market): CandlePage | null {
   if (!rows.length) return null;
   must(rows.length <= count, "More candles than were asked for");
-  const out: CandlePage = { pair, market: rows[0].market, timeframe, earlier: rows[0].earlier, t: [], o: [], h: [], l: [], c: [], base: [], usdt: [], trades: [], state: "", missing: [], mean: [] }, step = LENGTH[timeframe];
+  must(market === "spot" || market === "perpetual", `A market that is not known: ${pair}`);
+  const out: CandlePage = { pair, market, timeframe, earlier: rows[0].earlier, t: [], o: [], h: [], l: [], c: [], base: [], usdt: [], trades: [], state: "", missing: [], mean: [] }, step = LENGTH[timeframe];
   rows.forEach((r, i) => {
     const t = sec(r.open_time), last = out.t[i - 1], say = `${pair} ${timeframe} ${r.open_time}`;
     must(r.pair === pair && r.timeframe === timeframe && r.market === out.market && r.earlier === out.earlier, `Of another series: ${say}`);

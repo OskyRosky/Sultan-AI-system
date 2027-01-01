@@ -27,6 +27,8 @@ const hour = (zone: string) => f({ hour: "2-digit", minute: "2-digit" }, zone);
 const clean = (s: string) => s.replace(/\./g, "").replace(/ de /g, " ").replace(/-/g, " ");
 export const date = (x: string | number | Date, year = true, zone = ZONE) => clean(day(zone, year).format(new Date(x)));
 export const time = (x: string | number | Date, zone = ZONE) => hour(zone).format(new Date(x));
+/** With its seconds, in Costa Rica: for what changes by the second. */
+export const seconds = (x: string) => f({ hour: "2-digit", minute: "2-digit", second: "2-digit" }, ZONE).format(new Date(x));
 /** Costa Rica, and UTC beside it. */
 export const when = (x: string | null, utc = false) => (x ? `${date(x, false)}, ${time(x)}${utc ? ` (${time(x, "UTC")} UTC)` : ""}` : "—");
 

@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { CircleOff } from "lucide-react";
 import * as React from "react";
 import type { Condition, MarketRow, Side, Signal } from "@/lib/contract";
-import { CONDITION, DATA, SIDE, STATE, UNREAD, unverified, VERIFICATION, when } from "@/lib/format";
+import { CONDITION, DATA, SIDE, STATE, time, UNREAD, unverified, VERIFICATION, when } from "@/lib/format";
 import { useShell } from "./shell";
 import type { Loaded } from "./use-answer";
 
@@ -38,6 +38,8 @@ export function Missing({ s, className }: { s: Pick<Signal, "verification" | "do
 }
 
 export function DataNote({ r }: { r: MarketRow }) {
+  const kept = unsure(useKept());
+  if (kept) return <span className="font-medium text-warn">{kept}. Última vela que llegó: {when(r.closed_at, true)}</span>;
   if (r.data_state === "current") return <span className="text-mut">Al día. Última vela: {when(r.closed_at, true)}</span>;
   const more = r.data_state === "no definitive reading" ? `${UNREAD[r.unread_reason ?? ""] ? `: ${UNREAD[r.unread_reason ?? ""]}` : ""}` : r.behind ? `: faltan ${r.behind} ${r.behind === 1 ? "vela" : "velas"}` : "";
   return <span className="font-medium text-warn">{DATA[r.data_state]}{more}. Última leída: {when(r.closed_at, true)}</span>;
@@ -51,10 +53,20 @@ export const Blank = ({ title, why, className, axes = false }: { title?: string;
     <div className={clsx("max-w-[38ch]", axes && "bg-panel px-3 py-1")}><Off>{title}</Off><p className="note mt-2">{why}</p></div></div>
 );
 
-/** What every page shows while there is no answer. */
-export function Wait<T>({ from, className, children }: { from: Loaded<T>; className?: string; children: (data: T, asOf: string) => React.ReactNode }) {
+/** Whether what is in sight is still being kept up to date. Without a connection, nothing in it can be called current. */
+const Kept = React.createContext<{ lost: boolean; checking: boolean }>({ lost: false, checking: false });
+export const useKept = () => React.useContext(Kept);
+export const unsure = (x: { lost: boolean; checking: boolean }) => (x.lost ? "Sin conexión" : x.checking ? "Comprobando" : null);
+
+/** What every page shows while there is no answer. If there was one and the connection is lost, what there was stays, dimmed, and it is said. `own`: the page says it by itself. */
+export function Wait<T>({ from, className, own, children }: { from: Loaded<T>; className?: string; own?: boolean; children: (data: T, asOf: string) => React.ReactNode }) {
   const { setView } = useShell();
-  if (from.kind === "ok") return <div className="fade min-w-0">{children(from.data, from.asOf)}</div>;
+  const lost = from.kind === "ok" && from.lost, checking = from.kind === "ok" && from.checking, kept = React.useMemo(() => ({ lost, checking }), [lost, checking]);
+  if (from.kind === "ok") return (
+    <Kept.Provider value={kept}>
+      {lost && !own ? <p className="panel mb-4 px-5 py-3 text-[14.5px]" role="status" data-lost><b className="font-semibold text-warn">Sin conexión desde las {time(new Date(from.at))}.</b> <span className="text-soft">Lo que ves es lo último que llegó. No se está actualizando y no se puede dar por actual.</span></p> : null}
+      <div className={clsx("fade min-w-0", lost && !own && "opacity-55")}>{children(from.data, from.asOf)}</div>
+    </Kept.Provider>);
   if (from.kind === "loading") return <div className={clsx("panel grid place-items-center text-mut", className ?? "min-h-[420px]")} role="status">Cargando…</div>;
   return (
     <div className={clsx("panel grid place-items-center p-6 text-center", className ?? "min-h-[420px]")}>

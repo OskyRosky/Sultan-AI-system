@@ -6,7 +6,8 @@ import http from "node:http";
 import test from "node:test";
 import { assetHealth, overview, side } from "../src/server/calculate.ts";
 import { CONTEXT, contextOf, dailyReason, unverified } from "../src/lib/format.ts";
-import { at, change, exact, join, measure, minus, ofDate, rounds } from "../src/lib/candles.ts";
+import { at, change, exact, join, measure, minus, ofDate, renew, rounds } from "../src/lib/candles.ts";
+import { formed, Live } from "../src/server/live.ts";
 import { page as rowsToPage } from "../src/server/prices.ts";
 import { closeOf, daysOf } from "../src/lib/days.ts";
 import { called, doubtful, FILTER, listed, match, NAME, pageOf, read, SORTS, sorted, START, valid, worth, write } from "../src/lib/market.ts";
@@ -14,7 +15,7 @@ import { called, doubtful, FILTER, listed, match, NAME, pageOf, read, SORTS, sor
 const URL_ = process.env.SULTAN_URL ?? "http://127.0.0.1:3001";
 const get = async (p: string) => { const r = await fetch(URL_ + p); return { status: r.status, cache: r.headers.get("cache-control"), body: await r.json().catch(() => null) }; };
 const market = JSON.parse(readFileSync(new URL("../src/server/demo/data/market.json", import.meta.url), "utf-8"));
-const ROUTES = ["overview", "market", "health", "status", "asset?pair=BTCUSDT", "series?pair=BTCUSDT&timeframe=4h", "prices", "price?pair=BTCUSDT&timeframe=4h", "candles?pair=BTCUSDT&timeframe=4h"];
+const ROUTES = ["overview", "market", "health", "status", "asset?pair=BTCUSDT", "series?pair=BTCUSDT&timeframe=4h", "prices", "price?pair=BTCUSDT&timeframe=4h", "candles?pair=BTCUSDT&timeframe=4h", "live?pair=BTCUSDT"];
 const ask = (r: string, view: string) => get(`/api/v1/${r}${r.includes("?") ? "&" : "?"}view=${view}`);
 
 test("the operational view gives no data, and it is the one by default", async () => {
@@ -247,12 +248,14 @@ test("the demonstration has signals of the reserve, to prove that they are not d
     assert.deepEqual(x.map((g: { side: string; current: boolean }) => [g.side, g.current]), [[side, true]], pair);
   }
 });
-test("the source has no address nor key. The only package of a database is used in one file, that is off", async () => {
+test("the source has no key, and only the two addresses of Binance, in one file. The only package of a database is used in another one, that is off", async () => {
   const p = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf-8"));
   assert.deepEqual(Object.keys({ ...p.dependencies, ...p.devDependencies }).filter((n) => /(^|\/)(pg|postgres|ccxt|binance|prisma|knex)/.test(n)), ["pg", "@types/pg"]);
   const all = (readdirSync(new URL("../src/", import.meta.url), { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f)).map((f) => [f, readFileSync(new URL(`../src/${f}`, import.meta.url), "utf-8")] as const);
   assert.deepEqual(all.filter(([, x]) => /from "pg"/.test(x)).map(([f]) => f), ["server/operational/prices.ts"]);
-  for (const [f, x] of all) assert.ok(!/postgres(ql)?:\/\/|process\.env\.(PG|POSTGRES|DATABASE)|api\.binance|dotenv/i.test(x), f);
+  for (const [f, x] of all) assert.ok(!/postgres(ql)?:\/\/|process\.env\.(PG|POSTGRES|DATABASE)|dotenv/i.test(x), f);
+  assert.deepEqual(all.filter(([, x]) => /binance\.com/i.test(x)).map(([f]) => f), ["server/live.ts"]); assert.deepEqual(all.find(([f]) => f === "server/live.ts")![1].match(/https?:\/\/[^"`]+/g), ["https://api.binance.com/api/v3/klines", "https://fapi.binance.com/fapi/v1/klines"]);
+  for (const [f, x] of all) assert.ok(!/FAKE_BINANCE/.test(x), f);
   const off = (await ask("prices", "operational")).body; assert.deepEqual([off.available, off.data, off.asOf], [false, undefined, null]); assert.match(off.reason, /Sin conexión con los precios reales/);
   for (const v of Object.values({ ...p.dependencies, ...p.devDependencies })) assert.match(v as string, /^\d+\.\d+\.\d+$/);
 });
@@ -346,4 +349,80 @@ test("Prices: change, measure and date. Nothing is measured over what is not the
   const T = (x: string) => Date.parse(x) / 1000; assert.deepEqual([ofDate("2021-04-24", "4h"), ofDate("2021-04-24", "1d"), ofDate("2021-02-30", "1d"), ofDate("x", "4h")], [T("2021-04-24T08:00:00Z"), T("2021-04-24T00:00:00Z"), null, null]);
   for (const [lo, hi] of [[3000, 120000], [58000, 61000], [0.000003, 0.000011], [0.00000001, 3], [1, 1.02]]) { const r = rounds(lo, hi); assert.ok(r.length >= 3 && r.length <= 14 && r.every((x, i) => x >= lo && x <= hi && (!i || x > r[i - 1])), `${lo} ${hi}: ${r}`); }
   assert.deepEqual([rounds(0, 5), rounds(5, 5)], [[], []]);
+});
+test("Prices: spot and perpetual are never one series, in no place", async () => {
+  const a = (await candles("BTCUSDT", "4h", "&count=50")).body.data, b = (await candles("BTCUSDT", "4h", `&count=50&before=${a.t[0]}`)).body.data, other = { ...b, market: "perpetual" };
+  assert.equal(join(b, a).market, "spot"); assert.throws(() => join(other, a), /different series.*perpetual.*spot/); assert.throws(() => join(b, { ...a, market: "perpetual" }), /different/); assert.throws(() => renew(a, { ...a, market: "perpetual" }), /different/);
+  const row = (k: number, x: Any = {}) => ({ pair: "XMRUSDT", market: "perpetual", timeframe: "4h", open_time: new Date((1e9 - (1e9 % 14400) + k * 14400) * 1000).toISOString(), close_time: new Date((1e9 - (1e9 % 14400) + (k + 1) * 14400) * 1000).toISOString(), open: "10", high: "12", low: "9", close: "11", volume_base: "5", volume_usdt: "55", trades: 3, confirmation: "confirmed", missing_before: 0, earlier: true, volume_mean: null, ...x });
+  assert.equal(rowsToPage([row(0), row(1)], "XMRUSDT", "4h", null, 9, "perpetual")!.market, "perpetual");
+  assert.throws(() => rowsToPage([row(0), row(1, { market: "spot" })], "XMRUSDT", "4h", null, 9, "perpetual")); assert.throws(() => rowsToPage([row(0, { market: "spot" })], "XMRUSDT", "4h", null, 9, "perpetual")); assert.throws(() => rowsToPage([row(0, { market: "margin" })], "XMRUSDT", "4h", null, 9));
+  for (const x of (await ask("prices", "demo")).body.data as Any[]) assert.equal(x.market, x.pair === "XMRUSDT" ? "perpetual" : "spot", x.pair);
+});
+test("Prices: the last candles over those that are held. New, confirmed and corrected ones enter, and the rest stays", async () => {
+  const all = (await candles("BTCUSDT", "4h", "&count=60")).body.data, K = ["t", "o", "h", "l", "c", "base", "usdt", "trades", "missing", "mean"] as const, part = (a: number, b: number, x: Any = {}): Any => ({ ...all, state: all.state.slice(a, b), ...Object.fromEntries(K.map((k) => [k, all[k].slice(a, b)])), ...x });
+  const held = part(0, 50); assert.equal(renew(held, part(30, 50)), held, "nothing new: the same object");
+  assert.deepEqual(renew(held, part(30, 60)), { ...all, earlier: true }); assert.deepEqual(renew(held, part(50, 60)), { ...all, earlier: true }, "touching, without one in common");
+  const wrong = { ...part(0, 50), c: part(0, 50).c.with(45, "1.00"), state: "c".repeat(49) + "p" }, fixed = renew(wrong, part(40, 60)); assert.equal(fixed.c[45], all.c[45]); assert.equal(fixed.state, all.state); assert.equal(fixed.t.length, 60);
+  assert.throws(() => renew(part(0, 40), part(45, 60)), /do not touch/); assert.throws(() => renew(part(0, 60), part(30, 50)), /not there any more/); assert.throws(() => renew(held, { ...part(30, 50), pair: "ETHUSDT" }), /different/);
+  assert.equal(renew(part(0, 50, { earlier: false }), part(30, 60)).earlier, false); assert.equal(renew(part(30, 50), part(20, 60, { earlier: true })).t.length, 40, "it can bring more than what is held");
+});
+
+const NOON = Date.parse("2027-01-02T13:00:00Z"), FOUR = 14400000;
+const kline = (now: number, tf: "4h" | "1d" = "4h", x: Record<number, unknown> = {}) => { const step = tf === "4h" ? FOUR : 86400000, a = Math.floor(now / step) * step, k: unknown[] = [a, "100.10", "103.00", "99.00", "101.20", "5.5", a + step - 1, "555.0", 7, "1", "1", "0"]; for (const [i, v] of Object.entries(x)) k[Number(i)] = v; return [k]; };
+const bench = (answer: (url: string, n: number) => Response | Promise<Response>) => { const w = { now: NOON, tick: 0, urls: [] as string[], pass(ms: number) { w.now += ms; w.tick += ms; } }; const live = new Live(async (url) => { w.urls.push(url); return answer(url, w.urls.length); }, { now: () => w.now, tick: () => w.tick }); return { w, live }; };
+const quiet = async (f: () => Promise<void>) => { const was = console.warn, said: string[] = []; console.warn = (x: string) => { said.push(x); }; try { await f(); } finally { console.warn = was; } return said; };
+
+test("Price of now: only the candle that is open now, whole and as text. Anything else is not available", () => {
+  const of = (b: unknown, tf: "4h" | "1d" = "4h") => formed(b, "BTCUSDT", "spot", tf, NOON);
+  assert.deepEqual(of(kline(NOON)), { pair: "BTCUSDT", market: "spot", timeframe: "4h", t: NOON / 1000 - 3600, o: "100.10", h: "103.00", l: "99.00", c: "101.20", base: "5.5", usdt: "555.0", trades: 7, at: "2027-01-02T13:00:00.000Z" });
+  assert.equal(of(kline(NOON, "1d"), "1d")!.t, Date.parse("2027-01-02T00:00:00Z") / 1000);
+  for (const [what, b] of [["the candle before", kline(NOON - FOUR)], ["the next one", kline(NOON + FOUR)], ["1D for 4h", kline(NOON, "1d")], ["two", [...kline(NOON), ...kline(NOON)]], ["none", []], ["an error of Binance", { code: -1121 }], ["nothing", null], ["text", "x"], ["a number and not text", kline(NOON, "4h", { 4: 101.2 })], ["not a figure", kline(NOON, "4h", { 1: "NaN" })], ["negative", kline(NOON, "4h", { 3: "-1" })], ["zero", kline(NOON, "4h", { 3: "0" })], ["the low over the close", kline(NOON, "4h", { 3: "101.5" })], ["the high under the open", kline(NOON, "4h", { 2: "100.00" })], ["another end", kline(NOON, "4h", { 6: NOON })], ["short", [kline(NOON)[0].slice(0, 6)]], ["volume without text", kline(NOON, "4h", { 7: null })]] as const) assert.equal(of(b), null, what);
+});
+test("Price of now: each asset to its market, and no other address", async () => {
+  const { w, live } = bench((u) => Response.json(kline(w.now, u.includes("1d") ? "1d" : "4h")));
+  assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.c, "101.20"); await live.get("XMRUSDT", "perpetual", "4h"); await live.get("BTCUSDT", "spot", "1d");
+  assert.deepEqual(w.urls, ["https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=1", "https://fapi.binance.com/fapi/v1/klines?symbol=XMRUSDT&interval=4h&limit=1", "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1"]);
+  for (const [p, m] of [["BTCUSDT", "margin"], ["BTC", "spot"], ["BTCUSDT&x=1", "spot"], ["BTCUSDT", ""]]) assert.equal(await live.get(p, m, "4h"), null); assert.equal(w.urls.length, 3);
+});
+test("Price of now: one question for everybody every ten seconds, also if it fails", async () => {
+  const { w, live } = bench(() => Response.json(kline(w.now)));
+  const many = await Promise.all(Array.from({ length: 40 }, () => live.get("BTCUSDT", "spot", "4h"))); assert.equal(w.urls.length, 1); assert.ok(many.every((x) => x?.c === "101.20"));
+  w.pass(9999); assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.age, 9999); assert.equal(w.urls.length, 1); w.pass(1); await live.get("BTCUSDT", "spot", "4h"); assert.equal(w.urls.length, 2);
+  await quiet(async () => { const f = bench(() => new Response("", { status: 500 })); for (let i = 0; i < 20; i++) { assert.equal(await f.live.get("BTCUSDT", "spot", "4h"), null); f.w.pass(1000); } assert.equal(f.w.urls.length, 2); });
+});
+test("Price of now: without a new answer it grows old, and after 60 seconds there is none", async () => {
+  let good = true; const { w, live } = bench(() => (good ? Response.json(kline(w.now)) : new Response("", { status: 500 })));
+  await quiet(async () => {
+    await live.get("BTCUSDT", "spot", "4h"); good = false; w.pass(31000); assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.age, 31000); w.pass(29000); assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.age, 60000); w.pass(1); assert.equal(await live.get("BTCUSDT", "spot", "4h"), null); good = true; w.pass(10000); assert.ok(await live.get("BTCUSDT", "spot", "4h"));
+    good = false; w.now += 3600000; assert.equal(await live.get("BTCUSDT", "spot", "4h"), null, "the computer slept: the count stopped, and the clock did not");
+    good = true; w.pass(10000); assert.ok(await live.get("BTCUSDT", "spot", "4h")); good = false; w.now -= 5000; assert.equal(await live.get("BTCUSDT", "spot", "4h"), null, "the clock went back: nobody knows how old it is");
+  });
+});
+test("Price of now: when its candle closes it stops at once, at 00:00 UTC in 4h and in 1D", async () => {
+  const end = Date.parse("2027-01-03T00:00:00Z"); let late = false; const { w, live } = bench((u) => { const tf = u.includes("1d") ? "1d" as const : "4h" as const; return Response.json(kline(late ? end - 1 : w.now, tf)); });
+  w.now = end - 2000; const a = (await live.get("BTCUSDT", "spot", "4h"))!, d = (await live.get("BTCUSDT", "spot", "1d"))!; assert.deepEqual([a.left, d.left], [2000, 2000]);
+  await quiet(async () => {
+    w.pass(1999); assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.left, 1); w.pass(1); assert.equal(await live.get("BTCUSDT", "spot", "4h"), null); assert.equal(await live.get("BTCUSDT", "spot", "1d"), null);
+    late = true; w.pass(10000); assert.equal(await live.get("BTCUSDT", "spot", "4h"), null, "Binance still gives the one that closed");
+    late = false; w.pass(10000); assert.equal((await live.get("BTCUSDT", "spot", "4h"))!.t, end / 1000); assert.equal((await live.get("BTCUSDT", "spot", "1d"))!.t, end / 1000);
+  });
+});
+test("Price of now: with 429 or 418 nobody asks for anything until the time has passed, and 60 seconds at least", async () => {
+  for (const [status, after, rest] of [[429, "", 60000], [429, "5", 60000], [418, "300", 300000], [429, new Date(NOON + 120000).toUTCString(), 120000], [403, "", 60000]] as const) {
+    const { w, live } = bench((_, n) => (n === 1 ? new Response("SECRET", { status, headers: after ? { "retry-after": after } : {} }) : Response.json(kline(w.now))));
+    const said = await quiet(async () => { assert.equal(await live.get("BTCUSDT", "spot", "4h"), null); w.pass(rest - 1); assert.equal(await live.get("ETHUSDT", "spot", "4h"), null, "neither for another asset"); assert.equal(await live.get("XMRUSDT", "perpetual", "4h"), null); });
+    assert.equal(w.urls.length, 1, `${status} ${after}`); w.pass(1); assert.ok(await live.get("ETHUSDT", "spot", "4h")); assert.equal(w.urls.length, 2); assert.deepEqual(said, [`Binance, price of now: it answered ${status}`]);
+  }
+});
+test("Price of now: five questions at once, 300 in a minute, and 3 seconds for each one", async () => {
+  let inside = 0, most = 0; const free: (() => void)[] = [];
+  const a = bench(async () => { most = Math.max(most, ++inside); await new Promise<void>((r) => free.push(r)); inside--; return Response.json(kline(NOON)); });
+  const all = Array.from({ length: 29 }, (_, i) => a.live.get(`A${i}USDT`, "spot", "4h")); await new Promise((r) => setTimeout(r, 10)); assert.equal(a.w.urls.length, 5);
+  const t = setInterval(() => free.shift()?.(), 0); assert.ok((await Promise.all(all)).every(Boolean)); clearInterval(t); assert.equal(most, 5); assert.equal(a.w.urls.length, 29);
+  const b = bench(() => Response.json(kline(b.w.now))); let got = 0; for (let i = 0; i < 320; i++) { if (await b.live.get(`A${i}USDT`, "spot", "4h")) got++; } assert.deepEqual([b.w.urls.length, got], [300, 300]); b.w.pass(60000); assert.ok(await b.live.get("A310USDT", "spot", "4h"));
+  const said = await quiet(async () => { const t0 = Date.now(), slow = new Live((_, { signal }) => new Promise((_, no) => signal.addEventListener("abort", () => no(new Error("SECRET")))), { now: () => NOON, tick: () => performance.now() }); assert.equal(await slow.get("BTCUSDT", "spot", "4h"), null); const took = Date.now() - t0; assert.ok(took > 2900 && took < 3400, String(took)); }); assert.deepEqual(said, ["Binance, price of now: no answer in time"]);
+});
+test("Price of now, in the demonstration: invented, inside of its candle, and one only for 4h and 1D", async () => {
+  for (const pair of ["BTCUSDT", "PEPEUSDT", "XMRUSDT"]) { const a = (await ask(`live?pair=${pair}&timeframe=1d`, "demo")).body, d = a.data; assert.equal(a.synthetic, true); assert.equal(d.price.timeframe, "4h"); assert.equal(d.candle.timeframe, "1d"); assert.equal(d.price.t, Date.parse("2026-12-31T00:00:00Z") / 1000); assert.equal(d.market, pair === "XMRUSDT" ? "perpetual" : "spot"); assert.ok(d.price.age >= 0 && d.price.left > 0); }
+  for (const x of ["live", "live?pair=NADAUSDT", "live?pair=BTCUSDT&timeframe=1h", "live?pair=BTCUSDT'"]) assert.equal((await ask(x, "demo")).status, 404, x);
 });

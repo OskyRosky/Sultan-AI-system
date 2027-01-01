@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { X } from "lucide-react";
 import * as React from "react";
 import { at as where, change, exact, type Measure } from "@/lib/candles";
-import type { CandlePage } from "@/lib/contract";
+import type { CandlePage, Forming } from "@/lib/contract";
 import { base, date, percent, signOf, time } from "@/lib/format";
 
 export const moment = (t: number) => `${date(t * 1000)}, ${time(t * 1000)}`;
@@ -13,9 +13,13 @@ const Fact = ({ name, raw, children, unit, tone }: { name: string; raw?: string;
 );
 
 /** The line over the chart. The figures are those of the source, digit by digit: in the title, as they are stored. Its height does not change, so that nothing jumps. */
-export function Ohlcv({ book, t, pointed }: { book: CandlePage; t: number; pointed: boolean }) {
+export function Ohlcv({ book, t, pointed, forming }: { book: CandlePage; t: number; pointed: boolean; forming?: Forming | null }) {
   const i = where(book.t, t), look = "flex min-h-[66px] flex-wrap content-start gap-x-6 px-2 text-[13.5px] leading-[22px] @4xl:min-h-[44px] @min-[84rem]:min-h-[22px]", part = "flex flex-wrap gap-x-4";
   const head = <span className="whitespace-nowrap"><b className="font-semibold" data-when>{moment(t)}</b><span className="text-mut"> · {time(t * 1000, "UTC")} UTC{pointed ? "" : " · Última vela"}</span></span>;
+  if (i < 0 && forming && forming.t === t) return (
+    <div className={look} data-ohlcv data-forming={t}><span className={clsx(part, "@max-4xl:basis-full")}>{head}<span className="font-medium text-accent">Provisional · vela en formación</span></span>
+      <span className={clsx(part, "@max-4xl:basis-full")}>{([["A", "Apertura", forming.o], ["Máx", "Máximo", forming.h], ["Mín", "Mínimo", forming.l], ["Ahora", "Precio actual", forming.c]] as const).map(([n, long, x]) => <Fact key={n} name={n} raw={`${long}: ${x}`}>{exact(x)}</Fact>)}</span>
+      <span className={part}><Fact name="Volumen" raw={`En ${base(book.pair)}: ${forming.base}`} unit={base(book.pair)}>{exact(forming.base)}</Fact><Fact name="Volumen" raw={`En USDT: ${forming.usdt}`} unit="USDT">{exact(forming.usdt)}</Fact></span></div>);
   if (i < 0) return <div className={look} data-ohlcv>{head}<span className="text-warn">Esta vela no está en los datos. No se rellena.</span></div>;
   const c = change(book, i), coin = base(book.pair), s = book.state[i], up = c === null ? 0 : signOf(c, 2);
   return (

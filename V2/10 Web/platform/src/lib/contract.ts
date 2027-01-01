@@ -110,3 +110,7 @@ export interface PriceNow {
   close: string | null; pending: number; disputed: number; brought: { lastSuccess: string | null; lastStatus: string | null }; coverage: Coverage | null;
 }
 export type PriceBrief = Pick<PriceNow, "pair" | "market" | "timeframe" | "state" | "close">;
+
+/** The candle in progress of Binance. **Provisional**, and never one of `CandlePage`. Figures as text. `at`: when Binance answered. `age` and `left`: how long ago that was, and how long until it closes, in milliseconds, by the server. */
+export interface Forming { pair: string; market: string; timeframe: Timeframe; t: number; o: string; h: string; l: string; c: string; base: string; usdt: string; trades: number; at: string; age: number; left: number }
+export interface LiveNow { pair: string; market: string; price: Forming | null; candle: Forming | null }

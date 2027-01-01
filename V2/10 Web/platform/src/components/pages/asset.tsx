@@ -12,7 +12,8 @@ import { amount, base, contextOf, DATA, price, ratio, SIDE, UNREAD, when } from 
 import { doubtful, fresh, listed, NAME, pageOf, read, valid, write } from "@/lib/market";
 import { AssetDetail } from "../asset-health";
 import { AssetSelect, Seg } from "../asset-picker";
-import { ConditionMark, Missing, Off, SideMark, Tags, Wait } from "../bits";
+import { ConditionMark, Missing, Off, SideMark, Tags, unsure, useKept, Wait } from "../bits";
+import { LiveBox, type Now, useLive } from "../live";
 import { Change, Place } from "../market/table";
 import { drawable, type Layers, type Mark, PriceChart, RANGES, type Range } from "../price-chart";
 import { useShell } from "../shell";
@@ -43,16 +44,20 @@ export function AssetPage() {
       </div>
       <header className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3"><h1 className="text-[26px] font-semibold leading-tight">{name}{known ? <span className="font-normal text-mut">/USDT</span> : null}</h1>
         {asset ? <span className="text-[15px] text-soft">{NAME[name] ?? ""}{asset.contract === "perpetual" ? ", contrato perpetuo" : ""}</span> : null}
-        <AssetSelect pair={known ? pair : "BTCUSDT"} timeframe="4h" take={go} say="Buscar activo" /></header>
+        <AssetSelect pair={known ? pair : "BTCUSDT"} timeframe="4h" take={go} say="Buscar activo" />{asset ? <PriceOfNow key={pair} a={asset} /> : null}</header>
       <Wait from={got} className="min-h-[640px]">{() => asset ? <Body key={pair} a={asset} m={m} /> : <section className="panel grid min-h-[300px] place-items-center p-6 text-center"><div><p className="text-soft">Ese activo no está entre los {all.length} de Sultan.</p><Link href={m ? `/?${m}` : "/"} className="mt-3 inline-block text-accent underline underline-offset-4">Ver el mercado</Link></div></section>}</Wait>
     </>
   );
 }
 
+/** One for the asset, and not one for each timeframe. */
+const PriceOfNow = ({ a }: { a: MarketAsset }) => <LiveBox now={useLive(a.pair, "4h")} market={a.contract} className="sm:ml-auto sm:border-l sm:border-line sm:pl-6" />;
+
 function Body({ a, m }: { a: MarketAsset; m: string }) {
   const four = useAnswer<{ series: Series; signals: Signal[]; minimum: number | null }>("series", { pair: a.pair, timeframe: "4h" }), day = useAnswer<{ series: Series; signals: Signal[]; minimum: number | null }>("series", { pair: a.pair, timeframe: "1d" }), health = useAnswer<AssetHealth>("asset", { pair: a.pair });
   const pastFour = useHistory(a.pair, "4h"), pastDay = useHistory(a.pair, "1d"), before: Record<Timeframe, Past> = { "4h": pastFour, "1d": pastDay };
   const got: Record<Timeframe, Got> = { "4h": four, "1d": day };
+  const liveFour = useLive(a.pair, "4h"), liveDay = useLive(a.pair, "1d"), live: Record<Timeframe, Now> = { "4h": liveFour, "1d": liveDay };
   const [over, setOver] = React.useState<{ tf: Timeframe; t: number } | null>(null), [key, setKey] = React.useState<string | null>(null);
   const hover = React.useMemo(() => ({ "4h": (t: number | null) => setOver(t === null ? null : { tf: "4h", t }), "1d": (t: number | null) => setOver(t === null ? null : { tf: "1d", t }) }), []);
   // The same signals that Señales lists: those inside of what the chart has.
@@ -63,7 +68,7 @@ function Body({ a, m }: { a: MarketAsset; m: string }) {
   return (
     <div className="grid gap-5">
       <div>
-        <div className="grid gap-5 xl:grid-cols-2 xl:gap-y-0">{TF.map((tf) => <Side key={tf} a={a} s={a.sides[tf]} got={got[tf]} past={before[tf]} m={m} selected={one?.timeframe === tf ? one : null} take={setKey} hover={hover[tf]} marks={marks[tf]} />)}</div>
+        <div className="grid gap-5 xl:grid-cols-2 xl:gap-y-0">{TF.map((tf) => <Side key={tf} a={a} s={a.sides[tf]} got={got[tf]} past={before[tf]} live={live[tf]} m={m} selected={one?.timeframe === tf ? one : null} take={setKey} hover={hover[tf]} marks={marks[tf]} />)}</div>
         <div className="panel mt-3 flex min-h-[78px] flex-wrap content-center items-center gap-x-8 gap-y-1.5 px-5 py-3 text-[14px]" data-days>{told.said}</div>
       </div>
 
@@ -84,8 +89,8 @@ function Body({ a, m }: { a: MarketAsset; m: string }) {
 }
 
 /** One timeframe. Everything in it is of its own series: nothing passes from one to the other. */
-function Side({ a, s, got, past, m, selected, take, hover, marks }: { a: MarketAsset; s: MarketSide; got: Got; past: Past; m: string; selected: Signal | null; take: (k: string) => void; hover: (t: number | null) => void; marks: Mark[] }) {
-  const tf = s.timeframe, [range, setRange] = React.useState<Range>(tf === "4h" ? "1M" : "6M"), on = fresh(s), shut = s.state === "old, only its date", r = got.kind === "ok" ? got.data.series.row : null, here = `activo=${a.pair}&marco=${tf}${m ? `&m=${encodeURIComponent(m)}` : ""}`;
+function Side({ a, s, got, past, live, m, selected, take, hover, marks }: { a: MarketAsset; s: MarketSide; got: Got; past: Past; live: Now; m: string; selected: Signal | null; take: (k: string) => void; hover: (t: number | null) => void; marks: Mark[] }) {
+  const tf = s.timeframe, [range, setRange] = React.useState<Range>(tf === "4h" ? "1M" : "6M"), doubt = unsure(useKept()), on = fresh(s) && !doubt, shut = s.state === "old, only its date", r = got.kind === "ok" ? got.data.series.row : null, here = `activo=${a.pair}&marco=${tf}${m ? `&m=${encodeURIComponent(m)}` : ""}`;
   const more = s.state === "waiting" ? `. Falta la del ${when(s.nextAt)}` : s.state === "old" ? `. Faltan ${s.behind} velas` : s.reason && UNREAD[s.reason] ? `: ${UNREAD[s.reason]}` : "";
   const go = "text-[14px] text-accent underline-offset-4 hover:underline", { view } = useShell();
   return (
@@ -93,11 +98,11 @@ function Side({ a, s, got, past, m, selected, take, hover, marks }: { a: MarketA
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 pt-4"><h2 className="text-[17px] font-semibold">{CALLED[tf]}</h2>
         <span className={clsx("text-[15px]", !on && "text-mut")} data-condition>{s.condition ? <ConditionMark c={s.condition} dim={!on} /> : s.enoughHistory === false ? "Menos de 150 velas" : null}</span>
         <span className="ml-auto"><Seg items={Object.keys(RANGES) as Range[]} value={range} set={setRange} label={`Rango del gráfico de ${CALLED[tf]}`} /></span></div>
-      <p className="px-5 pt-0.5 text-[13.5px]" data-fresh><b className={clsx("font-semibold", on ? "text-up" : s.state.startsWith("old") ? "text-down" : "text-warn")}>{DATA[s.state]}</b><span className="text-mut">{more}. Última vela: {when(s.closedAt, true)}</span>{shut ? <span className="text-mut">. Su historia se conserva; no hay cifras de ahora.</span> : null}{!on && view === "demo" ? <span className="text-synth"> Estado inventado para la demostración.</span> : null}</p>
+      <p className="px-5 pt-0.5 text-[13.5px]" data-fresh><b className={clsx("font-semibold", on ? "text-up" : s.state.startsWith("old") ? "text-down" : "text-warn")}>{doubt ?? DATA[s.state]}</b><span className="text-mut">{more}. Última vela: {when(s.closedAt, true)}</span>{shut ? <span className="text-mut">. Su historia se conserva; no hay cifras de ahora.</span> : null}{!on && !doubt && view === "demo" ? <span className="text-synth"> Estado inventado para la demostración.</span> : null}</p>
         <div className="flex flex-wrap items-end gap-x-6 gap-y-2 px-5 pt-3"><div><div className={clsx("text-[28px] font-semibold leading-none", !on && "text-mut")} data-close>{price(s.close)}</div><div className="note mt-1">Cierre</div></div>
           <dl className={clsx("flex gap-x-5 text-[15px]", !on && "text-mut")}>{([["24 h", s.moves.d1], ["7 días", s.moves.d7], ["30 días", s.moves.d30]] as const).map(([n, x]) => <div key={n} data-move={n}><dd className="leading-tight"><Change m={x} on={on} /></dd><dt className="note mt-1">{n}</dt></div>)}</dl>
           <span className="ml-auto flex gap-4 pb-0.5"><Link href={`/precios?${here}`} className={go} aria-label={`Precios históricos de ${base(a.pair)} en ${CALLED[tf]}`}>Precios</Link><Link href={`/senales?${here}`} className={go} aria-label={`Señales y motores de ${base(a.pair)} en ${CALLED[tf]}`}>Señales</Link></span></div>
-        <div className="h-[clamp(480px,58vh,640px)] max-sm:h-[600px] px-2 pt-2">{got.kind === "ok" && past.kind === "ok" && past.book ? <PriceChart past={past} book={past.book} series={got.data.series} signals={got.data.signals} layers={LAYERS} range={range} selected={selected} onSelect={take} onHover={hover} marks={marks} label={`Velas de ${CALLED[tf]} de ${base(a.pair)}`} /> : <p className="grid h-full place-items-center text-mut" role="status">{got.kind === "error" || past.kind === "error" ? <Off>Sin conexión</Off> : "Cargando…"}</p>}</div>
+        <div className="h-[clamp(480px,58vh,640px)] max-sm:h-[600px] px-2 pt-2">{got.kind === "ok" && past.kind === "ok" && past.book ? <PriceChart past={past} book={past.book} series={got.data.series} signals={got.data.signals} layers={LAYERS} range={range} selected={selected} onSelect={take} onHover={hover} marks={marks} priced={!doubt} forming={live.candle} faint={live.dim} label={`Velas de ${CALLED[tf]} de ${base(a.pair)}`} /> : <p className="grid h-full place-items-center text-mut" role="status">{got.kind === "error" || past.kind === "error" ? <Off>Sin conexión</Off> : "Cargando…"}</p>}</div>
         <dl className="grid flex-1 grid-cols-3 border-t border-line text-[14px] max-sm:grid-cols-1">{([["Soporte", <Place key="s" z={s.support} s={s} />], ["Resistencia", <Place key="r" z={s.resistance} s={s} />], ["Volumen", s.volumeRatio === null ? "—" : <><span>{ratio(s.volumeRatio)} su media{on && s.volumeHigh ? ", alto" : ""}</span><span className="block text-[12.5px] text-mut">{r ? `${amount(r.volume)} ${base(a.pair)} contra ${amount(r.volume_mean)}` : ""}</span></>]] as [string, React.ReactNode][]).map(([n, v]) => <div key={n} data-fact={n} className={clsx("border-line px-5 py-3 max-sm:border-b max-sm:last:border-0 sm:border-r sm:last:border-0", !on && "text-mut")}><dt className="text-[13px] text-mut">{n}</dt><dd className="mt-0.5">{v}</dd></div>)}</dl>
     </section>
   );

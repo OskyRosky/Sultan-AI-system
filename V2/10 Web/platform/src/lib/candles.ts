@@ -3,12 +3,32 @@ import type { CandlePage, Timeframe } from "./contract.ts";
 /** Prices as they are stored: text. Nothing here rounds, fills nor guesses. */
 export const STEP: Record<Timeframe, number> = { "4h": 14400, "1d": 86400 };
 
+/** The same asset, market and timeframe. Spot and perpetual are never one series. */
+const alike = (a: CandlePage, b: CandlePage) => { if (a.pair !== b.pair || a.market !== b.market || a.timeframe !== b.timeframe) throw new Error(`Two different series: ${a.pair} ${a.market} ${a.timeframe}, and ${b.pair} ${b.market} ${b.timeframe}`); };
+const LISTS = ["t", "o", "h", "l", "c", "base", "usdt", "trades", "missing", "mean"] as const;
+
+/**
+ * The last candles, asked for again, over those that are held: what was confirmed, corrected or is new takes its place, and the older ones stay.
+ * It is the same series, market included, and the two parts have to touch exactly, as in `join`. If nothing changed, it gives back the same object.
+ */
+export function renew(held: CandlePage, tail: CandlePage): CandlePage {
+  alike(tail, held);
+  if (!tail.t.length) throw new Error("Nothing came");
+  let n = held.t.length;
+  while (n > 0 && held.t[n - 1] >= tail.t[0]) n--;
+  if (held.t[held.t.length - 1] > tail.t[tail.t.length - 1]) throw new Error("Candles that are held are not there any more");
+  if (n && (tail.t[0] - held.t[n - 1]) / STEP[held.timeframe] - 1 !== tail.missing[0]) throw new Error("The last candles do not touch those that are held");
+  if (n + tail.t.length === held.t.length && tail.state === held.state.slice(n) && LISTS.every((k) => tail[k].every((x, i) => x === held[k][n + i]))) return held;
+  const of = <K extends (typeof LISTS)[number]>(k: K) => (held[k].slice(0, n) as unknown[]).concat(tail[k]) as CandlePage[K];
+  return { ...tail, earlier: n ? held.earlier : tail.earlier, t: of("t"), o: of("o"), h: of("h"), l: of("l"), c: of("c"), base: of("base"), usdt: of("usdt"), trades: of("trades"), missing: of("missing"), mean: of("mean"), state: held.state.slice(0, n) + tail.state };
+}
+
 /**
  * An earlier page before what is held. The two have to touch: the first candle that is held says how many are missing before it, and that is exactly the distance
  * to the last one of the page. If it is not, one was lost or repeated, and the two are not joined.
  */
 export function join(page: CandlePage, held: CandlePage): CandlePage {
-  if (page.pair !== held.pair || page.timeframe !== held.timeframe) throw new Error("Two different series");
+  alike(page, held);
   if (!held.earlier) throw new Error("There is nothing before the first candle");
   const last = page.t[page.t.length - 1], distance = (held.t[0] - last) / STEP[held.timeframe] - 1;
   if (!page.t.length || distance !== held.missing[0]) throw new Error(`The pages do not touch: ${distance} missing, and ${held.missing[0]} were said`);

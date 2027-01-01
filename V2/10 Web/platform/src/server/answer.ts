@@ -22,7 +22,7 @@ async function reply<S extends { synthetic: boolean; unavailable(): Promise<stri
 }
 export const answer = <T>(req: Request, ask: (s: Source, q: URLSearchParams) => Promise<T | null>) => reply(req, source, (s) => s.now(), ask);
 /** The prices, that do not depend on the signals. */
-export const answerPrices = <T>(req: Request, ask: (s: PriceSource, q: URLSearchParams) => Promise<T | null>) => reply(req, priceSource, async (s) => (await s.status())[0].at, ask);
+export const answerPrices = <T>(req: Request, ask: (s: PriceSource, q: URLSearchParams) => Promise<T | null>, moment = async (s: PriceSource) => (await s.status())[0].at) => reply(req, priceSource, moment, ask);
 
 /** Asset and timeframe against closed lists. Anything else, null. */
 export async function which(s: Source, q: URLSearchParams): Promise<{ pair: string; timeframe: Timeframe } | null> {
@@ -31,8 +31,9 @@ export async function which(s: Source, q: URLSearchParams): Promise<{ pair: stri
   return (await s.market()).some((r) => r.pair === pair) ? { pair, timeframe } : null;
 }
 /** The same, for the prices. A series that the contract does not have is not one. */
-export async function whichPrice(s: PriceSource, q: URLSearchParams): Promise<{ pair: string; timeframe: Timeframe } | null> {
+export async function whichPrice(s: PriceSource, q: URLSearchParams): Promise<{ pair: string; timeframe: Timeframe; market: string } | null> {
   const pair = q.get("pair") ?? "", timeframe = q.get("timeframe") ?? "";
   if ((timeframe !== "4h" && timeframe !== "1d") || !/^[A-Z0-9]{2,12}USDT$/.test(pair)) return null;
-  return (await s.prices(pair)).some((r) => r.timeframe === timeframe) ? { pair, timeframe } : null;
+  const row = (await s.prices(pair)).find((r) => r.pair === pair && r.timeframe === timeframe);
+  return row ? { pair, timeframe, market: row.market } : null;
 }
