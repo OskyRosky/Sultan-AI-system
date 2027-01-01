@@ -114,3 +114,14 @@ export type PriceBrief = Pick<PriceNow, "pair" | "market" | "timeframe" | "state
 /** The candle in progress of Binance. **Provisional**, and never one of `CandlePage`. Figures as text. `at`: when Binance answered. `age` and `left`: how long ago that was, and how long until it closes, in milliseconds, by the server. */
 export interface Forming { pair: string; market: string; timeframe: Timeframe; t: number; o: string; h: string; l: string; c: string; base: string; usdt: string; trades: number; at: string; age: number; left: number }
 export interface LiveNow { pair: string; market: string; price: Forming | null; candle: Forming | null }
+
+/** A change between two confirmed closes of the same series. `from`: when the older one closed; `against`: its figure, as it is stored. Null, and why: that candle is not there, its series begins later, or it is not confirmed. */
+export interface Shift { value: number | null; from: string; against: string | null; why: "gap" | "history" | "unconfirmed" | null }
+/** What comes out of the confirmed candles of one series, and of nothing else. `day`: what was traded in the 24 hours before the close, added up; null if one of its candles is not there. `spark`: closes, with null where a candle is missing. */
+export interface Figures { d1: Shift; d7: Shift; d30: Shift; day: { base: string; usdt: string } | null; spark: (number | null)[] }
+/** One series in Market. `figures`: null while they are being worked out, or if it has no price that can be used. */
+export interface Quote { pair: string; market: string; timeframe: Timeframe; state: PriceState; behind: number | null; lastClosed: string; closeTime: string | null; close: string | null; pending: number; disputed: number; figures: Figures | null }
+/** `quotes`: the 29 in one timeframe. `series`: the state of the 58. `ready`: of how many the figures are there already. */
+export interface Quotes { timeframe: Timeframe; quotes: Quote[]; ready: number; due: number; series: { timeframe: Timeframe; total: number; current: number; waiting: number; old: number; none: number }[]; brought: PriceNow["brought"]; clock: boolean }
+/** The price of now of all of them, for Market. */
+export interface LiveAll { prices: Record<string, Pick<Forming, "market" | "c" | "at" | "age" | "left"> | null> }

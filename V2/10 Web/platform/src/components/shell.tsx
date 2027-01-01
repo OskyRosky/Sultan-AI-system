@@ -94,5 +94,5 @@ function Clock() {
 /** What is connected in the operational view, asked to the server and not written here. */
 function Real() {
   const prices = useAnswer<PriceBrief[]>("prices");
-  return <span className="ml-2 text-soft max-sm:hidden">{prices.kind === "ok" ? prices.lost ? "Sin conexión con los precios reales." : "Precios reales de Binance. El precio actual es provisional. Las señales no están conectadas." : "Solo datos reales autorizados. Hoy no hay ninguno conectado."}</span>;
+  return <span className="ml-2 text-soft max-sm:hidden">{prices.kind === "ok" ? prices.lost ? "Sin conexión con los precios reales." : "Precios reales de Binance. El precio actual es provisional. Condición, zonas y señales: sin conectar." : "Solo datos reales autorizados. Hoy no hay ninguno conectado."}</span>;
 }

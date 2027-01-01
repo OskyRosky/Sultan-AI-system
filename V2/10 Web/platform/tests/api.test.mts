@@ -13,12 +13,13 @@ import { formed, Live, REST } from "../src/server/live.ts";
 import { inFile, type Memory, type Rest } from "../src/server/live-rest.ts";
 import { page as rowsToPage } from "../src/server/prices.ts";
 import { closeOf, daysOf } from "../src/lib/days.ts";
+import { add, figures, ordered, usable } from "../src/lib/quotes.ts";
 import { called, doubtful, FILTER, listed, match, NAME, pageOf, read, SORTS, sorted, START, valid, worth, write } from "../src/lib/market.ts";
 
 const URL_ = process.env.SULTAN_URL ?? "http://127.0.0.1:3001";
 const get = async (p: string) => { const r = await fetch(URL_ + p); return { status: r.status, cache: r.headers.get("cache-control"), body: await r.json().catch(() => null) }; };
 const market = JSON.parse(readFileSync(new URL("../src/server/demo/data/market.json", import.meta.url), "utf-8"));
-const ROUTES = ["overview", "market", "health", "status", "asset?pair=BTCUSDT", "series?pair=BTCUSDT&timeframe=4h", "prices", "price?pair=BTCUSDT&timeframe=4h", "candles?pair=BTCUSDT&timeframe=4h", "live?pair=BTCUSDT"];
+const ROUTES = ["overview", "market", "health", "status", "asset?pair=BTCUSDT", "series?pair=BTCUSDT&timeframe=4h", "prices", "price?pair=BTCUSDT&timeframe=4h", "candles?pair=BTCUSDT&timeframe=4h", "live?pair=BTCUSDT", "quotes?timeframe=4h", "quotes?timeframe=1d", "lives"];
 const ask = (r: string, view: string) => get(`/api/v1/${r}${r.includes("?") ? "&" : "?"}view=${view}`);
 
 test("the operational view gives no data, and it is the one by default", async () => {
@@ -469,4 +470,45 @@ test("Price of now: five questions at once, 300 in a minute, and 3 seconds for e
 test("Price of now, in the demonstration: invented, inside of its candle, and one only for 4h and 1D", async () => {
   for (const pair of ["BTCUSDT", "PEPEUSDT", "XMRUSDT"]) { const a = (await ask(`live?pair=${pair}&timeframe=1d`, "demo")).body, d = a.data; assert.equal(a.synthetic, true); assert.equal(d.price.timeframe, "4h"); assert.equal(d.candle.timeframe, "1d"); assert.equal(d.price.t, Date.parse("2026-12-31T00:00:00Z") / 1000); assert.equal(d.market, pair === "XMRUSDT" ? "perpetual" : "spot"); assert.ok(d.price.age >= 0 && d.price.left > 0); }
   for (const x of ["live", "live?pair=NADAUSDT", "live?pair=BTCUSDT&timeframe=1h", "live?pair=BTCUSDT'"]) assert.equal((await ask(x, "demo")).status, 404, x);
+});
+
+// --- Market and the asset page with real prices. The same code answers the demonstration, and that is what is asked here
+const series = (n: number, step: number, first = 1_700_006_400) => { const t = Array.from({ length: n }, (_, i) => first + i * step), x = t.map((_, i) => `${100 + i}.10`); return { pair: "BTCUSDT", market: "spot", timeframe: step === 14400 ? "4h" : "1d", t, o: x, h: x, l: x, c: x, base: t.map(() => "0.1"), usdt: t.map(() => "0.2"), trades: t.map(() => 1), state: "c".repeat(n), missing: t.map(() => 0), earlier: true } as Any; };
+test("Real market: added up as it is written, and never through a binary number", () => {
+  assert.equal(add(["0.1", "0.2"]), "0.3"); assert.equal(add(["123456789012345678.00000001", "0.00000009", "7"]), "123456789012345685.00000010"); assert.equal(add(["1", "2"]), "3"); assert.equal(add(["0.05", "0.05"]), "0.10"); assert.equal(add([]), "0");
+});
+test("Real market: a change goes from one confirmed close to another, at the exact hour. Nothing takes the place of one that is not there", () => {
+  for (const [step, n, back] of [[14400, 181, [6, 42, 180]], [86400, 31, [1, 7, 30]]] as const) {
+    const p = series(n, step), last = p.t[n - 1], f = figures(p, last)!;
+    [f.d1, f.d7, f.d30].forEach((x, k) => { assert.equal(x.against, p.c[n - 1 - back[k]]); assert.equal(x.value, (Number(p.c[n - 1]) / Number(p.c[n - 1 - back[k]]) - 1) * 100); assert.equal(x.from, new Date((p.t[n - 1 - back[k]] + step) * 1000).toISOString()); });
+    assert.deepEqual(f.day, step === 14400 ? { base: "0.6", usdt: "1.2" } : { base: "0.1", usdt: "0.2" });
+    const cut = (i: number, q = series(n, step)) => { for (const k of ["t", "o", "h", "l", "c", "base", "usdt", "trades", "missing"]) q[k] = q[k].filter((_: Any, j: number) => j !== i); q.state = q.state.slice(1); return q; };
+    const g = figures(cut(n - 1 - back[1]), last)!; assert.deepEqual([g.d7.value, g.d7.against, g.d7.why, g.d1.why, g.d30.why], [null, null, "gap", null, null]);          // the one of 7 days is a gap: not the one before, nor the one after
+    const u = series(n, step); u.state = u.state.slice(0, n - 1 - back[2]) + "p" + u.state.slice(n - back[2]); assert.deepEqual([figures(u, last)!.d30.value, figures(u, last)!.d30.why], [null, "unconfirmed"]);
+    const s = { ...series(3, step), earlier: false }; assert.deepEqual([figures(s, s.t[2])!.d30.why, figures(s, s.t[2])!.d30.value], ["history", null]);
+    const o = series(n, step); o.state = o.state.slice(0, -1) + "p"; assert.equal(figures(o, last), null); assert.equal(figures(o, last + step), null);                       // the last one is not confirmed, or is not there: no figure of any kind
+    assert.equal(figures(o, last - step)!.d1.against, o.c[n - 2 - back[0]]);                                                                                                // and one that is only read does not enter the ones of the last confirmed one
+    if (step === 14400) assert.equal(figures(cut(n - 3), last)!.day, null);                                                                                                // the volume of 24 hours is of the six candles, or is not given
+  }
+});
+test("Real market: the 29 in both timeframes, the same as their candles, and the order has those without a figure at the end", async () => {
+  for (const tf of ["4h", "1d"] as const) {
+    let d: Any; for (let i = 0; i < 60; i++) { d = (await ask(`quotes?timeframe=${tf}`, "demo")).body.data; if (d.ready >= d.due) break; await new Promise((r) => setTimeout(r, 200)); }
+    assert.equal(d.ready, d.due); assert.equal(d.quotes.length, 29); assert.deepEqual(d.series.map((x: Any) => x.total), [29, 29]);
+    for (const q of d.quotes) {
+      const p = (await ask(`price?pair=${q.pair}&timeframe=${tf}`, "demo")).body.data, b = (await ask(`candles?pair=${q.pair}&timeframe=${tf}&count=250`, "demo")).body.data;
+      assert.deepEqual([q.close, q.state, q.market, q.behind], [p.close, p.state, p.market, p.behind], q.pair);
+      if (q.figures) assert.deepEqual(q.figures, figures(b, Date.parse(p.openTime) / 1000), q.pair);
+    }
+    const x = { vista: "tabla", marco: tf, color: "cambio24", orden: "cambio7", dir: "asc", buscar: "", datos: "" } as const;
+    for (const dir of ["asc", "desc"] as const) { const l = ordered(d.quotes, { ...x, dir }, called), v = l.map((q) => (usable(q) ? q.figures?.d7.value ?? null : null)), n = v.filter((y) => y !== null) as number[]; assert.deepEqual(v.slice(n.length).filter((y) => y !== null), []); assert.deepEqual(n, [...n].sort((a, b) => (dir === "asc" ? a - b : b - a))); }
+    assert.equal(ordered(d.quotes, { ...x, datos: "atrasado" }, called).every((q) => !usable(q)), true); assert.deepEqual(ordered(d.quotes, { ...x, buscar: "monero" }, called).map((q) => q.pair), ["XMRUSDT"]);
+  }
+});
+test("Real market: strange questions have no answer, and the price of now of the 29 is one per asset", async () => {
+  for (const r of ["quotes?timeframe=5m", "quotes?timeframe=", "quotes?timeframe=4H", "quotes?timeframe=4h'--"]) assert.equal((await ask(r, "demo")).status, 404, r);
+  const l = (await ask("lives", "demo")).body.data.prices; assert.equal(Object.keys(l).length, 29); for (const [p, x] of Object.entries(l) as [string, Any][]) if (x) assert.equal(x.market, p === "XMRUSDT" ? "perpetual" : "spot");
+});
+test("Real market: its files know nothing of conditions, zones nor signals, and nothing of the demonstration", () => {
+  for (const f of ["lib/quotes.ts", "server/quotes.ts", "components/real/market.tsx", "components/real/general.tsx", "components/real/asset.tsx", "components/real/use-quotes.ts"]) { const x = readFileSync(new URL(`../src/${f}`, import.meta.url), "utf-8"); assert.ok(!/useAnswer<[^>]*>\("(market|overview|series|asset|health)"|demo\/|MarketRow|SignalRow/.test(x), f); }
 });

@@ -9,12 +9,16 @@ import { doubtful, valid } from "@/lib/market";
 import { Blank, Missing, Off, Page, SideMark, Tags } from "../bits";
 import type { Query } from "@/lib/market";
 import { Market, useQuery } from "../market/market";
+import { RealGeneral } from "../real/general";
 import { useShell } from "../shell";
 import { useAnswer } from "../use-answer";
 
 const FIELDS = [["rising", "Al alza", "up"], ["ranging", "Lateral", "side"], ["indeterminate", "Indeterminada", "mut"], ["falling", "A la baja", "down"], ["unread", "Sin lectura", "raise"]] as const;
 
-export function General() {
+/** Real prices in the operational view, and the whole design with invented data in the demonstration. The two never share an answer. */
+export const General = () => (useShell().view === "operational" ? <RealGeneral /> : <DemoGeneral />);
+
+function DemoGeneral() {
   const got = useAnswer<Overview>("overview"), o = got.kind === "ok" ? got.data : null, { setView } = useShell(), [x, set] = useQuery(), table = x.vista === "tabla" && got.kind === "ok";
   const none = got.kind === "loading" ? "Cargando…" : got.kind === "off" ? got.reason : "El servidor no respondió.";
   const ups = o?.signals.filter((s) => valid(s) && s.side === "bullish").length ?? 0;

@@ -134,5 +134,5 @@ with sync_playwright() as p:
         for x in("BTCUSDT","ETHUSDT","PEPEUSDT","FILUSDT"): go(f"/activo?activo={x}"); y=[g.locator(f"[data-side='{t}'] .chart").bounding_box()["y"] for t in("4h","1d")]; line&=y[0]==y[1]; line or print(w,x,y)
     ok("the two charts begin at the same height, in four widths", line)
     # 7. operational
-    c.add_cookies([dict(name="view",value="operational",url=U)]); g.goto(U+"/activo?activo=BTCUSDT"); g.wait_for_timeout(700); m=g.inner_text("main"); ok("operational: not available, and no figure", "No disponible" in m and "60,000" not in m and g.locator("canvas, [data-side], [data-group]").count()==0 and not re.search(r"\d%|Al día|Verificada",m))
+    c.add_cookies([dict(name="view",value="operational",url=U)]); g.goto(U+"/activo?activo=BTCUSDT"); g.wait_for_timeout(700); m=g.inner_text("main"); ok("operational, without real prices: it says so, and no figure", "Sin conexión con los precios reales" in m and "60,000" not in m and g.locator("canvas, [data-side], [data-group]").count()==0 and not re.search(r"\d%|Al día|Verificada",m))
     print(sum(x for _,x in R),"of",len(R)); sys.exit(any(not x for _,x in R))

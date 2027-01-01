@@ -14,9 +14,11 @@ const both: Record<View, Live> = { demo: new Live(inventedBinance, demoClock), o
 
 /** Spot or perpetual, as the contract of prices says. It does not change, so the database is not asked every ten seconds. */
 const markets: Record<View, Map<string, string>> = { demo: new Map(), operational: new Map() };
-export async function marketOf(view: View, s: PriceSource, pair: string): Promise<string | null> {
+export async function marketOf(view: View, s: PriceSource, pair: null): Promise<Map<string, string>>;
+export async function marketOf(view: View, s: PriceSource, pair: string): Promise<string | null>;
+export async function marketOf(view: View, s: PriceSource, pair: string | null) {
   const known = markets[view];
-  if (!known.has(pair)) for (const r of await s.prices(null)) known.set(r.pair, r.market);
-  return known.get(pair) ?? null;
+  if (pair === null ? !known.size : !known.has(pair)) for (const r of await s.prices(null)) known.set(r.pair, r.market);
+  return pair === null ? known : (known.get(pair) ?? null);
 }
 export const live = (view: View, pair: string, market: string, timeframe: Timeframe) => both[view].get(pair, market, timeframe);

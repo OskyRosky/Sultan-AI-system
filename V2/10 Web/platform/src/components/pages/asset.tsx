@@ -16,6 +16,7 @@ import { ConditionMark, Missing, Off, SideMark, Tags, unsure, useKept, Wait } fr
 import { LiveBox, type Now, useLive } from "../live";
 import { Change, Place } from "../market/table";
 import { drawable, type Layers, type Mark, PriceChart, RANGES, type Range } from "../price-chart";
+import { RealAsset } from "../real/asset";
 import { useShell } from "../shell";
 import { Why } from "../signal-why";
 import { type Loaded, useAnswer } from "../use-answer";
@@ -26,7 +27,9 @@ const LAYERS: Layers = { volume: true, zones: true, trend: true, signals: true }
 const iso = (t: number) => new Date(t * 1000).toISOString(), sec = (x: string) => Date.parse(x) / 1000;
 
 /** One asset, everything together. It asks the same routes as Mercado, Precios, Señales and Salud, so it cannot say another thing. */
-export function AssetPage() {
+export const AssetPage = () => (useShell().view === "operational" ? <RealAsset /> : <DemoAsset />);
+
+function DemoAsset() {
   const q = useSearchParams(), router = useRouter(), pair = (q.get("activo") ?? "BTCUSDT").slice(0, 20), known = /^[A-Z0-9]{2,12}USDT$/.test(pair);
   const back = read(new URLSearchParams(q.get("m") ?? "")), m = write(back), got = useAnswer<Overview>("overview"), all = got.kind === "ok" ? got.data.market : [], asset = all.find((a) => a.pair === pair) ?? null;
   const order = React.useMemo(() => { const some = listed(all, read(new URLSearchParams(m))), inside = some.some((a) => a.pair === pair); return { inside, list: inside ? some : listed(all, { ...read(new URLSearchParams(m)), buscar: "", condicion: "", senal: "", volumen: "", datos: "" }) }; }, [all, m, pair]);

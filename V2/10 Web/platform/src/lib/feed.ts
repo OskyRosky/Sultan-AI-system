@@ -55,6 +55,8 @@ class Feed {
 }
 
 const feeds = new Map<string, Feed>();
+/** Asks again now, if somebody is looking: for an answer that said that it was not whole yet. */
+export const nudge = (address: string) => void feeds.get(address)?.ask();
 export const peek = (address: string): Loaded<unknown> => feeds.get(address)?.value ?? LOADING;
 /** Another view or address is another question: nothing of the former one is kept, so an invented answer never stays under the operational view. */
 export function follow(address: string, every: number, tell: () => void): () => void {

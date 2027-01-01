@@ -341,13 +341,13 @@ def main():
                 g = ctx.new_page()
                 g.on("pageerror", lambda e: errors.append(str(e)))
                 mixed = []
-                for u in ("/", "/?vista=tabla", "/senales?activo=BTCUSDT&marco=4h", "/activo?activo=BTCUSDT", "/salud"):
+                for u in ("/senales?activo=BTCUSDT&marco=4h", "/salud", "/metodologia"):
                     g.goto(B + u)
                     g.wait_for_timeout(1200)
                     m = g.inner_text("main")
                     if re.search(r"\d,\d{3}\.\d|Alcista|Bajista|Soporte|Resistencia|Al alza|A la baja|×", m) or g.locator("canvas").count():
                         mixed.append((u, m[:200]))
-                ok("8. with real prices connected, Market, asset, signals and health give no figure, neither real nor invented: nothing is mixed", not mixed)
+                ok("8. with real prices connected, signals, health and methodology give no price, neither real nor invented. Market and the asset page: check_real.py", not mixed)
                 print(mixed[:2]) if mixed else None
                 g.goto(f"{B}/precios?activo=BTCUSDT&marco=4h")
                 g.wait_for_selector("canvas")

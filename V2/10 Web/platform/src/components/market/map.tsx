@@ -12,7 +12,7 @@ import { ConditionMark, Shape } from "../bits";
 const TONE: Record<Condition, string> = { rising: "var(--up)", falling: "var(--down)", ranging: "var(--side)", indeterminate: "var(--none)" };
 /** From which change the colour does not get stronger. */
 export const TOP: Partial<Record<Color, number>> = { cambio24: 5, cambio7: 12, cambio30: 25 };
-const mix = (tone: string, deep: number) => `color-mix(in oklab, ${tone} ${deep}%, var(--panel))`;
+export const mix = (tone: string, deep: number) => `color-mix(in oklab, ${tone} ${deep}%, var(--panel))`;
 
 function paint(s: MarketSide, c: Color): string {
   if (!fresh(s)) return "repeating-linear-gradient(135deg, var(--raise) 0 7px, var(--panel) 7px 14px)";
@@ -50,7 +50,7 @@ function Tile({ a, s, color, back }: { back: string; a: MarketAsset; s: MarketSi
 const Mark = ({ x, className }: { x: Pick<MarketSignal, "side" | "state" | "verification" | "doubt">; className: string }) => <span className="relative inline-flex"><Shape side={x.side} doubt={doubtful(x)} className={className} />{valid(x) && unverified(x) ? <i data-part className="absolute -bottom-1 -right-1 size-[7px] rounded-full border border-panel bg-warn" /> : null}</span>;
 
 /** The closes of its own series. Where a candle is missing the line is cut, and never joined. */
-function Spark({ of }: { of: (number | null)[] }) {
+export function Spark({ of }: { of: (number | null)[] }) {
   const seen = of.filter((x): x is number => x !== null);
   if (seen.length < 2) return <span className="flex-1" />;
   const lo = Math.min(...seen), hi = Math.max(...seen);

@@ -13,7 +13,7 @@ if (file) {
     if (o.mode === "down") throw new TypeError("fetch failed");
     if (typeof o.mode === "number") return new Response("{\"code\":-1003,\"msg\":\"SECRET TEXT OF BINANCE\"}", { status: o.mode, headers: o.after ? { "retry-after": String(o.after) } : {} });
     if (o.mode === "html") return new Response("<html>not json</html>");
-    const start = Math.floor(Date.now() / step) * step - (o.mode === "before" ? step : 0), p = o.price ?? "61234.56000000", hi = String(Number(p) * 1.01), lo = String(Number(p) * 0.99);
+    const start = Math.floor(Date.now() / step) * step - (o.mode === "before" ? step : 0), p = o.prices?.[q.get("symbol")] ?? o.price ?? "61234.56000000", hi = String(Number(p) * 1.01), lo = String(Number(p) * 0.99);
     return Response.json([[start, p, hi, lo, p, "12.50000000", start + step - 1, "765432.00000000", 321, "0", "0", "0"]]);
   };
 }
