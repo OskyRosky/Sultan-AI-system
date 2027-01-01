@@ -10,6 +10,7 @@ import { Off, Page, unsure, useKept, Wait } from "../bits";
 import { LiveBox, useLive } from "../live";
 import { PriceChart, RANGES, type Range } from "../price-chart";
 import { useShell } from "../shell";
+import { Explained, usePane } from "../technical";
 import { useAnswer } from "../use-answer";
 import { useHistory } from "../use-history";
 
@@ -32,7 +33,7 @@ export function Freshness({ p }: { p: PriceNow }) {
 
 export function History() {
   const choice = useChoice(), [range, setRange] = React.useState<Range>("3M"), ask = { pair: choice.pair, timeframe: choice.timeframe };
-  const got = useAnswer<PriceNow>("price", ask), past = useHistory(choice.pair, choice.timeframe), live = useLive(choice.pair, choice.timeframe);
+  const got = useAnswer<PriceNow>("price", ask), past = useHistory(choice.pair, choice.timeframe), live = useLive(choice.pair, choice.timeframe), extra = usePane(past.book);
   return (
     <Page title="Precios históricos" tools={<Picker {...choice} />}>
       <Wait from={got} className="min-h-[640px]" own>{(p) => {
@@ -45,7 +46,7 @@ export function History() {
                 <LiveBox now={now} market={p.market} className="border-l border-line pl-8 max-sm:border-l-0 max-sm:pl-0" />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3"><Freshness p={p} /><div className="ml-auto"><Seg items={Object.keys(RANGES) as Range[]} value={range} set={setRange} label="Rango" /></div></div>
-              <div className="h-[clamp(600px,74vh,860px)] max-sm:h-[790px] px-2 pb-2 pt-3">{past.kind === "ok" && past.book ? <PriceChart past={past} book={past.book} layers={LAYERS} range={range} study priced={shown} forming={now.candle} faint={now.dim} label={`Velas y volumen de ${p.pair}`} /> : <p className="grid h-full place-items-center text-mut" role="status">{past.kind === "loading" ? "Cargando…" : <Off>{past.kind === "off" ? "No disponible" : "Sin conexión"}</Off>}</p>}</div>
+              <div className="h-[calc(clamp(600px,74vh,860px)+var(--pane))] max-sm:h-[calc(790px+var(--pane))] px-2 pb-2 pt-3" style={{ "--pane": `${extra}px` } as React.CSSProperties}>{past.kind === "ok" && past.book ? <PriceChart past={past} book={past.book} layers={LAYERS} range={range} study tech priced={shown} forming={now.candle} faint={now.dim} label={`Velas y volumen de ${p.pair}`} /> : <p className="grid h-full place-items-center text-mut" role="status">{past.kind === "loading" ? "Cargando…" : <Off>{past.kind === "off" ? "No disponible" : "Sin conexión"}</Off>}</p>}</div>
               <p className="border-t border-line px-5 py-3 text-[14px] text-mut" data-brought>{p.brought.lastSuccess ? `Datos actualizados el ${when(p.brought.lastSuccess, true)}.` : "No consta ninguna descarga que terminara bien."}{p.brought.lastStatus === "failed" ? <span className="text-warn"> La última descarga falló.</span> : null}</p>
             </section>
             <aside className="flex flex-col gap-5 max-xl:grid max-xl:grid-cols-2 max-md:grid-cols-1">
@@ -60,6 +61,7 @@ export function History() {
             </aside>
           </div>);
       }}</Wait>
+      <Explained />
     </Page>
   );
 }

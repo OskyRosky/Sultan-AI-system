@@ -4,7 +4,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
 import type { Timeframe } from "@/lib/contract";
-import type { CandleRow, CoverageRow, PriceRow, StatusRow } from "../prices";
+import type { CandleRow, Candles, CoverageRow, IndicatorRow, PriceRow, StatusRow } from "../prices";
 
 /**
  * SYNTHETIC. It answers as the four functions of `prices.sql`, with invented candles, so that the page is used with a history as long as the real one.
@@ -68,6 +68,10 @@ const kept = new Map<string, Promise<unknown>>();
 const once = <T,>(key: string, make: () => Promise<T>) => { let x = kept.get(key); if (!x) { x = make(); x.catch(() => kept.delete(key)); kept.set(key, x); } return x as Promise<T>; };
 const unzip = promisify(gunzip);
 const columns = (pair: string) => once(pair, async () => invent(pair, JSON.parse((await unzip(await fs.readFile(path.join(DIR, `${pair}.json.gz`)))).toString("utf-8"))));
+/** The measures of the last candles of each invented series: calculated by the code of Build, and read through `indicators.sql` (scripts/make_technical.py). Before `from` there are none. */
+const NAMES = ["sma_20", "sma_50", "ema_20", "ema_50", "rsi_14", "macd", "macd_signal", "atr_14", "close_vs_high_52w"] as const;
+interface Measured { from: number; v: Record<(typeof NAMES)[number], (number | null)[]> }
+const technical = (pair: string) => once(`technical ${pair}`, async () => JSON.parse((await unzip(await fs.readFile(path.join(DIR, "../technical", `${pair}.json.gz`)))).toString("utf-8")) as Record<Timeframe, Measured>);
 const last = () => once("now", async () => JSON.parse(await fs.readFile(path.join(DIR, "now.json"), "utf-8")) as { status: StatusRow; prices: PriceRow[] });
 const iso = (t: number) => new Date(t * 1000).toISOString(), WORD: Record<string, string> = { c: "confirmed", p: "pending", d: "disputed" };
 const contract = async (pair: string) => (await last()).prices.find((r) => r.pair === pair)?.market;
@@ -79,19 +83,26 @@ export function added(pair: string, tf: Timeframe, from: number): { first: numbe
 }
 
 /** As web.price_candles: before a moment, at most so many, the oldest first. Anything that is not right, no rows. */
-export async function candles(pair: string, tf: Timeframe, before: string | null, count: number): Promise<CandleRow[]> {
-  if (!Number.isInteger(count) || count < 1 || count > 1000) return [];
+export async function candles(pair: string, tf: Timeframe, before: string | null, count: number): Promise<Candles> {
+  const nothing: Candles = { rows: [], tech: { state: "ok", rows: [] } };
+  if (!Number.isInteger(count) || count < 1 || count > 1000) return nothing;
   const market = await contract(pair);
-  if (!market || !(tf in STEP)) return [];
-  const z = (await columns(pair))[tf], limit = before === null ? Infinity : Date.parse(before) / 1000;
+  if (!market || !(tf in STEP)) return nothing;
+  const z = (await columns(pair))[tf], y = (await technical(pair))[tf], limit = before === null ? Infinity : Date.parse(before) / 1000;
   let end = z.t.length;
   while (end > 0 && z.t[end - 1] >= limit) end--;
   const start = Math.max(0, end - count);
-  return z.t.slice(start, end).map((t, k) => {
+  const at = (i: number) => (z.t[i] >= y.from ? i - z.t.length + y.v.sma_20.length : -1);      // they are the last ones of the series
+  const tech = z.t.slice(start, end).map((t, k): IndicatorRow => {
+    const j = z.f[start + k] === "c" ? at(start + k) : -1, v = Object.fromEntries(NAMES.map((n) => [n, j < 0 ? null : y.v[n][j]])) as Record<(typeof NAMES)[number], number | null>;
+    return { pair, market, timeframe: tf, open_time: iso(t), earlier: start > 0, formulas: j < 0 ? null : 1, ...v };
+  });
+  const rows = z.t.slice(start, end).map((t, k): CandleRow => {
     const i = start + k;
     return { pair, market, timeframe: tf, open_time: iso(t), close_time: iso(t + STEP[tf]), open: z.o[i], high: z.h[i], low: z.l[i], close: z.c[i], volume_base: z.b[i], volume_usdt: z.q[i], trades: z.n[i],
       confirmation: WORD[z.f[i]], missing_before: i ? (t - z.t[i - 1]) / STEP[tf] - 1 : 0, earlier: start > 0, volume_mean: z.m[i] };
   });
+  return { rows, tech: { state: "ok", rows: tech } };
 }
 export const prices = async (pair: string | null) => (await last()).prices.filter((r) => pair === null || r.pair === pair);
 export const status = async () => [(await last()).status];

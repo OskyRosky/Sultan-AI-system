@@ -3,7 +3,8 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { Pool, type PoolConfig } from "pg";
 import type { PriceSource } from "../price-source";
-import { type CandleRow, type CoverageRow, type PriceRow, SQL, type StatusRow } from "../prices";
+import { type CandleRow, type Candles, type CoverageRow, type IndicatorRow, type PriceRow, SQL, type StatusRow } from "../prices";
+import { measured } from "./measured";
 
 /**
  * The real prices: the four functions of `prices.sql`, asked for to PostgreSQL as `sultan_web`, as MARKET_DATA/PRICE_CONTRACT.md says. The key is in `_local/web/database.env`,
@@ -45,17 +46,20 @@ async function open(): Promise<Pool> {
 
 /** PostgreSQL's types as the contract has them: dates in ISO, whole numbers as numbers, and **the figures as the text that they are**. */
 const parser = (oid: number) => (x: string) => (oid === 1184 ? new Date(x).toISOString() : oid === 16 ? x === "t" : oid === 20 || oid === 23 || oid === 701 ? Number(x) : x);
-async function ask<T>(text: string, values: unknown[] = []): Promise<T[]> {
+const types = { getTypeParser: ((oid: number) => parser(oid)) as never };
+/** One question is one transaction that only reads. `then`: another question that sees exactly the same data. */
+async function ask<T, U = null>(text: string, values: unknown[] = [], then?: (run: (text: string, values?: unknown[]) => Promise<unknown[]>) => Promise<U>): Promise<{ rows: T[]; more: U | null }> {
   const p = await open();
   try {
     const db = await p.connect();
     let broken = true;
     try {
-      await db.query("BEGIN TRANSACTION READ ONLY");
+      await db.query(then ? "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY" : "BEGIN TRANSACTION READ ONLY");
       if ((await db.query("SELECT current_user::text AS who")).rows[0].who !== USER) throw new Error("Not the user of the web");
-      const rows = (await db.query({ text, values, types: { getTypeParser: ((oid: number) => parser(oid)) as never } })).rows as T[];
+      const rows = (await db.query({ text, values, types })).rows as T[];
+      const more = then ? await then(async (x, y = []) => (await db.query({ text: x, values: y, types })).rows) : null;
       await db.query("COMMIT"); broken = false;
-      return rows;
+      return { rows, more };
     } finally { db.release(broken); }
   } catch (e) { throw new Error(`The database of the prices did not answer: ${code(e)}`); }
 }
@@ -63,8 +67,18 @@ async function ask<T>(text: string, values: unknown[] = []): Promise<T[]> {
 export const operationalPrices: PriceSource = {
   synthetic: false,
   unavailable: async () => ((await config()) ? null : OFF),
-  candles: (pair, tf, before, count) => ask<CandleRow>(SQL.candles, [pair, tf, before, count]),
-  prices: (pair) => ask<PriceRow>(SQL.prices, [pair]),
-  status: () => ask<StatusRow>(SQL.status),
-  coverage: (pair) => ask<CoverageRow>(SQL.coverage, [pair]),
+  measured,
+  candles: async (pair, tf, before, count): Promise<Candles> => {
+    const asked = [pair, tf, before, count];
+    if (!(await measured())) return { rows: (await ask<CandleRow>(SQL.candles, asked)).rows, tech: { state: "off", rows: [] } };
+    // In the same transaction, so that the two see the same data. If the measures fail or take long, the candles that came stay.
+    const got = await ask<CandleRow, Candles["tech"]>(SQL.candles, asked, async (run) => {
+      await run("SAVEPOINT measures");
+      try { await run("SET LOCAL statement_timeout = '2s'"); return { state: "ok", rows: (await run(SQL.indicators, asked)) as IndicatorRow[] }; } catch (e) { console.error(`The measures did not answer: ${code(e)}`); await run("ROLLBACK TO SAVEPOINT measures"); return { state: "failed", rows: [] }; }
+    });
+    return { rows: got.rows, tech: got.more! };
+  },
+  prices: async (pair) => (await ask<PriceRow>(SQL.prices, [pair])).rows,
+  status: async () => (await ask<StatusRow>(SQL.status)).rows,
+  coverage: async (pair) => (await ask<CoverageRow>(SQL.coverage, [pair])).rows,
 };

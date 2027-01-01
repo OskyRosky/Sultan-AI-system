@@ -1,4 +1,5 @@
 import type { CandlePage, Timeframe } from "./contract.ts";
+import { alike as same, joined, part } from "./technical.ts";
 
 /** Prices as they are stored: text. Nothing here rounds, fills nor guesses. */
 export const STEP: Record<Timeframe, number> = { "4h": 14400, "1d": 86400 };
@@ -18,9 +19,9 @@ export function renew(held: CandlePage, tail: CandlePage): CandlePage {
   while (n > 0 && held.t[n - 1] >= tail.t[0]) n--;
   if (held.t[held.t.length - 1] > tail.t[tail.t.length - 1]) throw new Error("Candles that are held are not there any more");
   if (n && (tail.t[0] - held.t[n - 1]) / STEP[held.timeframe] - 1 !== tail.missing[0]) throw new Error("The last candles do not touch those that are held");
-  if (n + tail.t.length === held.t.length && tail.state === held.state.slice(n) && LISTS.every((k) => tail[k].every((x, i) => x === held[k][n + i]))) return held;
+  if (n + tail.t.length === held.t.length && tail.state === held.state.slice(n) && LISTS.every((k) => tail[k].every((x, i) => x === held[k][n + i])) && same(held.tech, n, tail.tech)) return held;
   const of = <K extends (typeof LISTS)[number]>(k: K) => (held[k].slice(0, n) as unknown[]).concat(tail[k]) as CandlePage[K];
-  return { ...tail, earlier: n ? held.earlier : tail.earlier, t: of("t"), o: of("o"), h: of("h"), l: of("l"), c: of("c"), base: of("base"), usdt: of("usdt"), trades: of("trades"), missing: of("missing"), mean: of("mean"), state: held.state.slice(0, n) + tail.state };
+  return { ...tail, earlier: n ? held.earlier : tail.earlier, t: of("t"), o: of("o"), h: of("h"), l: of("l"), c: of("c"), base: of("base"), usdt: of("usdt"), trades: of("trades"), missing: of("missing"), mean: of("mean"), state: held.state.slice(0, n) + tail.state, tech: joined(part(held.tech, 0, n), n, tail.tech, tail.t.length) };
 }
 
 /**
@@ -33,7 +34,7 @@ export function join(page: CandlePage, held: CandlePage): CandlePage {
   const last = page.t[page.t.length - 1], distance = (held.t[0] - last) / STEP[held.timeframe] - 1;
   if (!page.t.length || distance !== held.missing[0]) throw new Error(`The pages do not touch: ${distance} missing, and ${held.missing[0]} were said`);
   const of = <K extends "t" | "o" | "h" | "l" | "c" | "base" | "usdt" | "trades" | "missing" | "mean">(k: K) => (page[k] as unknown[]).concat(held[k]) as CandlePage[K];
-  return { ...held, earlier: page.earlier, t: of("t"), o: of("o"), h: of("h"), l: of("l"), c: of("c"), base: of("base"), usdt: of("usdt"), trades: of("trades"), missing: of("missing"), mean: of("mean"), state: page.state + held.state };
+  return { ...held, earlier: page.earlier, t: of("t"), o: of("o"), h: of("h"), l: of("l"), c: of("c"), base: of("base"), usdt: of("usdt"), trades: of("trades"), missing: of("missing"), mean: of("mean"), state: page.state + held.state, tech: joined(page.tech, page.t.length, held.tech, held.t.length) };
 }
 
 /** The candles of a page that are before a moment. Two pages that are asked for at the same time can have some in common, because of the gaps: `join` still looks at how they touch. */
@@ -42,7 +43,7 @@ export function before(page: CandlePage, moment: number): CandlePage {
   while (n > 0 && page.t[n - 1] >= moment) n--;
   if (n === page.t.length) return page;
   const of = <K extends (typeof LISTS)[number]>(k: K) => (page[k] as unknown[]).slice(0, n) as CandlePage[K];
-  return { ...page, t: of("t"), o: of("o"), h: of("h"), l: of("l"), c: of("c"), base: of("base"), usdt: of("usdt"), trades: of("trades"), missing: of("missing"), mean: of("mean"), state: page.state.slice(0, n) };
+  return { ...page, t: of("t"), o: of("o"), h: of("h"), l: of("l"), c: of("c"), base: of("base"), usdt: of("usdt"), trades: of("trades"), missing: of("missing"), mean: of("mean"), state: page.state.slice(0, n), tech: part(page.tech, 0, n) };
 }
 
 /** The same value, easier to read: thousands apart, and without the zeros that say nothing at the end. Two decimals at least, if it has any. */

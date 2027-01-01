@@ -9,7 +9,7 @@ export const demoClock: Clock = { now: () => CUT + ((performance.now() - began) 
 
 export const inventedBinance: Ask = async (url) => {
   const q = new URL(url).searchParams, pair = q.get("symbol")!, tf = q.get("interval") as Timeframe, now = demoClock.now(), start = Math.floor(now / 14400000) * 14400000;
-  const last = (await candles(pair, "4h", null, 1))[0], open = Number(last.close), digits = Math.min(8, Math.max(2, 5 - Math.floor(Math.log10(open)))), text = (x: number) => x.toFixed(digits);
+  const last = (await candles(pair, "4h", null, 1)).rows[0], open = Number(last.close), digits = Math.min(8, Math.max(2, 5 - Math.floor(Math.log10(open)))), text = (x: number) => x.toFixed(digits);
   // The same walk for 4h and 1D, which began at the same moment: a little up and a little down, always the same for a moment.
   const at = (s: number) => open * (1 + 0.004 * Math.sin(s / 1900) + 0.0016 * Math.sin(s / 260) + 0.0006 * Math.sin(s / 37)), secs = Math.round((now - start) / 1000), close = at(secs);
   let high = open, low = open;

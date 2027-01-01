@@ -13,7 +13,7 @@ const NOT = "Sin conectar. Se mostrará cuando se autorice.";
 /** General in the operational view. Real prices, and what is not connected says so: no figure takes its place. */
 export function RealGeneral() {
   const [x] = useView(), got = useQuotes(x.marco);
-  return <Page title="General"><Wait from={got} className="min-h-[640px]">{(d) => <Body d={d} table={x.vista === "tabla"} />}</Wait></Page>;
+  return <Page title="General"><Wait from={got} className="min-h-[640px]">{(d) => <Body d={d} table={x.vista !== "mapa"} />}</Wait></Page>;
 }
 
 function Body({ d, table }: { d: Quotes; table: boolean }) {

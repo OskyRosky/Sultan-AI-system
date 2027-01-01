@@ -19,7 +19,7 @@ const FIELDS = [["rising", "Al alza", "up"], ["ranging", "Lateral", "side"], ["i
 export const General = () => (useShell().view === "operational" ? <RealGeneral /> : <DemoGeneral />);
 
 function DemoGeneral() {
-  const got = useAnswer<Overview>("overview"), o = got.kind === "ok" ? got.data : null, { setView } = useShell(), [x, set] = useQuery(), table = x.vista === "tabla" && got.kind === "ok";
+  const got = useAnswer<Overview>("overview"), o = got.kind === "ok" ? got.data : null, { setView } = useShell(), [x, set] = useQuery(), table = x.vista !== "mapa" && got.kind === "ok";
   const none = got.kind === "loading" ? "Cargando…" : got.kind === "off" ? got.reason : "El servidor no respondió.";
   const ups = o?.signals.filter((s) => valid(s) && s.side === "bullish").length ?? 0;
   const health = o?.lastRun?.status !== "ok" ? "Con error" : o.seriesCurrent < o.seriesTotal ? "Con avisos" : "En orden";

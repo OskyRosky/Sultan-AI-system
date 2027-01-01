@@ -86,6 +86,13 @@ export async function methodology(): Promise<Methodology> {
 export async function volumeLimit(): Promise<{ minimum: number | null; file: string }> {
   try { const { rule } = await methodology(); return { minimum: rule.matches ? await minimumVolume() : null, file: RULE }; } catch { return { minimum: null, file: RULE }; }
 }
+/** The part of indicators.py that calculates the measures, with the fingerprint of the day that they were explained in Spanish (2027-01-01). If it changes, the page says so. */
+const MEASURES = { file: `${M}indicators.py`, from: "def calculate(d, timeframe):", until: "\nNAMES = ", print: "08b9e55509a39ba42b9c546846ec32482f3c392152ca248ae62557152de2eda7" };
+/** Whether what the page says of the measures is still what Build does, and whether the rule, with its own ATR, is still the approved one. Null: it cannot be read. */
+export async function measuresSource(): Promise<{ file: string; same: boolean | null; rule: boolean | null }> {
+  const same = await text(MEASURES.file).then((t) => { const a = t.indexOf(MEASURES.from), z = t.indexOf(MEASURES.until, a); return a < 0 || z < 0 ? null : sha(t.slice(a, z)) === MEASURES.print && /^FORMULAS = 1\b/m.test(t) && /^YEAR = \{"4h": 2190, "1d": 365\}/m.test(t); }).catch(() => null);
+  return { file: MEASURES.file, same, rule: await methodology().then((x) => x.rule.matches).catch(() => null) };
+}
 /** The least volume of a confirmed signal, as the frozen rule writes it. Null if it cannot be read: the page then draws no limit. */
 export async function minimumVolume(): Promise<number | null> {
   try {

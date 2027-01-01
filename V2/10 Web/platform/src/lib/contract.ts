@@ -102,7 +102,15 @@ export interface CandlePage {
   missing: number[];
   /** Of the 20 candles before, in coins. Calculated, and not a figure of Binance. */
   mean: (number | null)[];
+  tech: Technical;
 }
+/** The nine measures of Build, by their name here. What each one is: lib/technical.ts. */
+export type MeasureId = "sma20" | "sma50" | "ema20" | "ema50" | "rsi" | "macd" | "macdMean" | "atr" | "high52";
+/**
+ * What `web.price_indicators` gives for the same candles (V2/10 Web/database/indicators.sql). Nothing here is calculated by the web. Null in a candle: it is not confirmed, Build has not calculated it, or there is not enough history.
+ * `off`: the function is not installed and verified in this database. `failed`: it is, and it did not answer, or its answer was not for these candles. In both, `v` is null: nothing takes its place.
+ */
+export interface Technical { state: "ok" | "off" | "failed"; v: Record<MeasureId, (number | null)[]> | null }
 export type PriceState = "current" | "waiting" | "old" | "no data" | "clock";
 export interface Coverage { candles: number; missing: number; first: string; last: string; gaps: { from: string; until: string; candles: number }[] }
 export interface PriceNow {
@@ -120,7 +128,9 @@ export interface Shift { value: number | null; from: string; against: string | n
 /** What was traded in a period that ends with the last confirmed close, added up with every digit. `missing`: how many of its candles are not there or are not confirmed; then there is no sum. */
 export interface Traded { base: string | null; usdt: string | null; missing: number }
 /** What comes out of the confirmed candles of one series, and of nothing else. `day`: what was traded in the 24 hours before the close, added up; null if one of its candles is not there. `week` and `month`: in 7 and 30 days. `spark`: closes, with null where a candle is missing. */
-export interface Figures { d1: Shift; d7: Shift; d30: Shift; day: { base: string; usdt: string } | null; week: Traded; month: Traded; spark: (number | null)[] }
+export interface Figures { d1: Shift; d7: Shift; d30: Shift; day: { base: string; usdt: string } | null; week: Traded; month: Traded; spark: (number | null)[]; /** The measures of that candle. */ tech: Latest }
+/** The nine measures of one candle, or why there are none. */
+export interface Latest { state: Technical["state"]; v: Record<MeasureId, number | null> | null }
 /** One series in Market. `figures`: null while they are being worked out, or if it has no price that can be used. */
 export interface Quote { pair: string; market: string; timeframe: Timeframe; state: PriceState; behind: number | null; lastClosed: string; closeTime: string | null; close: string | null; pending: number; disputed: number; figures: Figures | null }
 /** `quotes`: the 29 in one timeframe. `series`: the state of the 58. `ready`: of how many the figures are there already. */

@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { ArrowDown, ArrowUp, Grid2x2, Search, SlidersHorizontal, Table2, X } from "lucide-react";
+import { Activity, ArrowDown, ArrowUp, Grid2x2, Search, SlidersHorizontal, Table2, X } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { exact } from "@/lib/candles";
@@ -12,9 +12,10 @@ import { type Color, COLORS, ordered, shiftOf, type Sort, SORTS, STATES, usable,
 import { unsure, useKept } from "../bits";
 import { mix, Spark, TOP } from "../market/map";
 import { useQuery } from "../market/market";
+import { TechnicalTable } from "../technical-table";
 import { type Lives, useLives } from "./use-quotes";
 
-/** Market with real prices: the map and the table that were approved, only with what the prices say. Neither condition, zones, signals nor volume against its mean. */
+/** Market with real prices: the map and the table that were approved, only with what the prices say, and a third view with the measures of Build. Neither condition, zones, signals nor volume against its mean. */
 const COLOR: Record<Color, string> = { cambio24: "Cambio 24 h", cambio7: "Cambio 7 días", cambio30: "Cambio 30 días" }, CUT = "repeating-linear-gradient(135deg, var(--raise) 0 7px, var(--panel) 7px 14px)";
 const place = (m: string) => (m === "perpetual" ? "Perpetuo" : "Spot");
 const SAY = { current: "Al día", waiting: "Falta confirmar", old: "Atrasado", "no data": "Sin vela confirmada", clock: "Reloj atrasado" } as const;
@@ -33,7 +34,7 @@ export function RealMarket({ d }: { d: Quotes }) {
     <section className="panel flex min-w-0 flex-col py-5" aria-label="Mercado" data-real>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 px-5">
         <h2 className="title mr-1">Mercado</h2>
-        <div className="seg" role="group" aria-label="Vista">{([["mapa", "Mapa", Grid2x2], ["tabla", "Tabla", Table2]] as const).map(([k, name, Icon]) => <button key={k} type="button" aria-pressed={x.vista === k} onClick={() => set({ vista: k })} className="inline-flex items-center gap-2"><Icon className="size-4" aria-hidden />{name}</button>)}</div>
+        <div className="seg" role="group" aria-label="Vista">{([["mapa", "Mapa", Grid2x2], ["tabla", "Tabla", Table2], ["tecnica", "Técnica", Activity]] as const).map(([k, name, Icon]) => <button key={k} type="button" aria-pressed={x.vista === k} onClick={() => set({ vista: k })} className="inline-flex items-center gap-2"><Icon className="size-4" aria-hidden />{name}</button>)}</div>
         <div className="seg" role="group" aria-label="Temporalidad">{(["4h", "1d"] as const).map((t) => <button key={t} type="button" aria-pressed={t === x.marco} onClick={() => set({ marco: t })}>{t === "4h" ? "4 horas" : "1 día"}</button>)}</div>
         {map ? Pick({ name: "Color", value: x.color, options: COLOR, take: (v) => set({ color: v as Color }) }) : null}
         <span className="ml-auto flex items-center gap-3"><span className="text-[14px] text-soft" role="status" data-count>{list.length} de {d.quotes.length}</span>
@@ -47,6 +48,7 @@ export function RealMarket({ d }: { d: Quotes }) {
         </div>) : null}
       {list.length === 0 ? <div className="grid min-h-[260px] flex-1 place-items-center px-5 text-center"><div><p className="text-soft">Ningún activo cumple esos filtros.</p><button type="button" onClick={clear} className="mt-3 min-h-9 rounded-lg bg-ink px-4 font-medium text-bg">Ver los {d.quotes.length}</button></div></div>
         : map ? <div className="flex flex-1 flex-col px-5"><ul className={clsx("mt-4 grid flex-1 grid-cols-2 content-start gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 min-[112rem]:grid-cols-8", list.length === d.quotes.length ? "auto-rows-fr" : "auto-rows-[128px]")}>{list.map((q) => <li key={q.pair} data-tile={q.pair}><Tile q={q} color={x.color} back={back} lives={lives} /></li>)}</ul><Key color={x.color} tf={x.marco} lives={lives} /></div>
+        : x.vista === "tecnica" ? <TechnicalTable d={d} x={x} set={set} back={back} />
         : <><Table list={list} x={x} set={set} back={back} lives={lives} /><p className="note px-5 pt-3.5">Cierres, cambios y volumen: solo velas confirmadas de {x.marco === "4h" ? "4 horas" : "1 día"}. Cada cambio va de un cierre a otro, a la hora exacta. El volumen suma las 24 horas, los 7 o los 30 días que terminan en ese cierre, y solo si están todas sus velas. El precio actual va aparte y no entra en ninguna cuenta. El orden solo ordena: no recomienda nada.</p></>}
     </section>
   );

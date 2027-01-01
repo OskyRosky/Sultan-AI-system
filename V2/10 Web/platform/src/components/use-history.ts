@@ -3,6 +3,7 @@
 import * as React from "react";
 import { before as until, join, renew, STEP } from "@/lib/candles";
 import type { Answer, CandlePage, PriceNow, Timeframe } from "@/lib/contract";
+import { lacks, latest, rewritten } from "@/lib/technical";
 import { useShell } from "./shell";
 import { useAnswer } from "./use-answer";
 
@@ -34,6 +35,7 @@ export function useHistory(pair: string, timeframe: Timeframe): Past {
   const [state, set] = React.useState<{ id: string } & Omit<Past, "need" | "lost">>({ id: "", kind: "loading", reason: null, book: null, coming: null, failed: false, behind: false }), [turn, again] = React.useState(0);
   const now = React.useRef<Mine>({ id: "", book: null, want: Infinity, busy: false, stop: new AbortController(), mark: null, stale: false, first: null });
 
+  const tried = React.useRef(0);
   const ask = React.useCallback(async (before: number | null, signal: AbortSignal, count?: number) => {
     const r = await fetch(`/api/v1/candles?${new URLSearchParams({ view, pair, timeframe, ...(before === null ? {} : { before: String(before) }), ...(count ? { count: String(count) } : {}) })}`, { cache: "no-store", signal });
     if (!r.ok) throw new Error(String(r.status));
@@ -54,6 +56,7 @@ export function useHistory(pair: string, timeframe: Timeframe): Past {
             let tail = await must(null, me.stop.signal, TAIL);
             while (tail.t[0] > from && tail.earlier) tail = join(await must(tail.t[0], me.stop.signal), tail);
             if (over()) return;
+            if (tail.tech.state !== held.tech.state || rewritten(held, tail)) { again((x) => x + 1); return; }      // the measures have just been installed, or are back, are not there any more, or were calculated again for the whole series: from the beginning, so that none is half there
             me.book = renew(held, tail);
             set((x) => ({ ...x, book: me.book, behind: false }));
           } catch (e) {
@@ -101,10 +104,13 @@ export function useHistory(pair: string, timeframe: Timeframe): Past {
     if (state.id === id && state.kind !== "ok") { if (state.kind === "error" || state.kind === "off") again((x) => x + 1); return; }      // it is back: from the beginning
     if (!me.book || me.id !== id) return;
     me.first = price.data.coverage ? open(price.data.coverage.first) : null;
+    if (me.book.tech.state === "failed" && at !== tried.current) { tried.current = at; again((x) => x + 1); return; }      // they did not answer: once more with each answer of the price, every minute
     const mark = markOf(price.data), p = price.data, first = me.mark === null, b = me.book;
-    if (me.mark === mark) return;
+    const short = at !== tried.current && lacks(latest(b, b.state.lastIndexOf("c")));      // Build saves the candles first and their measures after: asked again each minute until they are there
+    if (me.mark === mark && !short) return;
+    if (short) tried.current = at;
     me.mark = mark;
-    if (first && !state.behind && p.coverage && open(p.coverage.last) === b.t[b.t.length - 1] && [...b.state].filter((x) => x !== "c").length <= p.pending + p.disputed) return;      // what was brought is already that
+    if (first && !short && !state.behind && p.coverage && open(p.coverage.last) === b.t[b.t.length - 1] && [...b.state].filter((x) => x !== "c").length <= p.pending + p.disputed) return;      // what was brought is already that
     me.stale = true;
     void run();
   }, [at, price, state.kind, state.id, state.behind, id, run]);

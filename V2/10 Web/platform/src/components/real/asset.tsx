@@ -16,6 +16,7 @@ import { Off, useKept, Wait } from "../bits";
 import { LiveBox, type Now, useLive } from "../live";
 import { Freshness } from "../pages/history";
 import { type Layers, type Mark, PriceChart, RANGES, type Range } from "../price-chart";
+import { Explained, Reading, usePane } from "../technical";
 import { type Loaded, useAnswer } from "../use-answer";
 import { type Past, useHistory } from "../use-history";
 import { Moved } from "./market";
@@ -61,6 +62,8 @@ function Body({ pair, market, m }: { pair: string; market: string; m: string }) 
         <div className="grid gap-5 xl:grid-cols-2">{TF.map((tf) => <Side key={tf} pair={pair} tf={tf} {...of[tf]} m={m} hover={hover[tf]} marks={marks[tf]} />)}</div>
         <div className="panel mt-3 flex min-h-[78px] flex-wrap content-center items-center gap-x-8 gap-y-1.5 px-5 py-3 text-[14px]" data-days>{told.said}</div>
       </div>
+      <Reading sides={{ "4h": { p: four, book: pastFour.book }, "1d": { p: day, book: pastDay.book } }} />
+      <Explained />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <section className="panel p-5" aria-label="Datos de sus precios"><h2 className="title">Datos de sus precios</h2>
           <div className="mt-3 grid gap-x-10 gap-y-6 md:grid-cols-2">{TF.map((tf) => <Data key={tf} tf={tf} p={of[tf].p} />)}</div>
@@ -72,7 +75,7 @@ function Body({ pair, market, m }: { pair: string; market: string; m: string }) 
 }
 
 function Side({ pair, tf, p: got, past, live, m, hover, marks }: { pair: string; tf: Timeframe; p: Price; past: Past; live: Now; m: string; hover: (t: number | null) => void; marks: Mark[] }) {
-  const [range, setRange] = React.useState<Range>(tf === "4h" ? "1M" : "6M"), p = got.kind === "ok" ? got.data : null, sure = got.kind === "ok" && !got.lost && !got.checking, on = !!p && usable(p) && sure, now = without(live, p?.state === "clock"), b = past.book;
+  const extra = usePane(past.book), [range, setRange] = React.useState<Range>(tf === "4h" ? "1M" : "6M"), p = got.kind === "ok" ? got.data : null, sure = got.kind === "ok" && !got.lost && !got.checking, on = !!p && usable(p) && sure, now = without(live, p?.state === "clock"), b = past.book;
   const f = React.useMemo(() => (b && p?.openTime ? figures(b, Date.parse(p.openTime) / 1000) : null), [b, p?.openTime]), hide = !p || p.state === "clock" || (got.kind === "ok" && got.lost);
   return (
     <section className="panel flex min-w-0 flex-col" aria-label={`${base(pair)} en ${CALLED[tf]}`} data-side={tf} data-state={p?.state}>
@@ -81,7 +84,7 @@ function Side({ pair, tf, p: got, past, live, m, hover, marks }: { pair: string;
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2 px-5 pt-3"><div><div className={clsx("text-[28px] font-semibold leading-none", !on && "text-mut")} data-close title={p?.close ?? undefined}>{hide ? "—" : exact(p.close)}</div><div className="note mt-1">Último cierre confirmado</div></div>
         <dl className={clsx("flex gap-x-5 text-[15px]", !on && "text-mut")}>{([["24 h", f?.d1], ["7 días", f?.d7], ["30 días", f?.d30]] as const).map(([n, x]) => <div key={n} data-move={n}><dd className="leading-tight">{hide ? "—" : <Moved m={x ?? null} on={on} />}</dd><dt className="note mt-1">{n}</dt></div>)}</dl>
         <Link href={`/precios?activo=${pair}&marco=${tf}${m ? `&m=${encodeURIComponent(m)}` : ""}`} className="ml-auto pb-0.5 text-[14px] text-accent underline-offset-4 hover:underline" aria-label={`Precios históricos de ${base(pair)} en ${CALLED[tf]}`}>Precios</Link></div>
-      <div className="h-[clamp(560px,66vh,740px)] max-sm:h-[760px] px-2 pt-2">{past.kind === "ok" && b ? <PriceChart past={past} book={b} layers={LAYERS} range={range} study ranked onHover={hover} marks={marks} priced={on} forming={now.candle} faint={now.dim} label={`Velas de ${CALLED[tf]} de ${base(pair)}`} /> : <p className="grid h-full place-items-center text-mut" role="status">{past.kind === "loading" ? "Cargando…" : <Off>Sin conexión</Off>}</p>}</div>
+      <div className="h-[calc(clamp(560px,66vh,740px)+var(--pane))] max-sm:h-[calc(760px+var(--pane))] px-2 pt-2" style={{ "--pane": `${extra}px` } as React.CSSProperties}>{past.kind === "ok" && b ? <PriceChart past={past} book={b} layers={LAYERS} range={range} study ranked tech onHover={hover} marks={marks} priced={on} forming={now.candle} faint={now.dim} label={`Velas de ${CALLED[tf]} de ${base(pair)}`} /> : <p className="grid h-full place-items-center text-mut" role="status">{past.kind === "loading" ? "Cargando…" : <Off>Sin conexión</Off>}</p>}</div>
       <dl className="grid grid-cols-2 border-t border-line text-[14px]">{([["Volumen 24 h hasta ese cierre, USDT", f?.day?.usdt], [`Volumen 24 h hasta ese cierre, ${base(pair)}`, f?.day?.base]] as const).map(([n, v]) => <div key={n} data-fact={n} className={clsx("border-line px-5 py-3 first:border-r", !on && "text-mut")}><dt className="text-[13px] text-mut">{n}</dt><dd className="mt-0.5 break-words">{hide ? "—" : v ? exact(v) : f ? "Falta una vela" : "—"}</dd></div>)}</dl>
     </section>
   );

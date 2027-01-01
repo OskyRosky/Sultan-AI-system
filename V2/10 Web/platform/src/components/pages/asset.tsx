@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { at as where } from "@/lib/candles";
-import type { AssetHealth, CandlePage, MarketAsset, MarketSide, Overview, Series, Signal, Timeframe } from "@/lib/contract";
+import type { AssetHealth, CandlePage, MarketAsset, MarketSide, Overview, Series, Signal, Timeframe, PriceNow } from "@/lib/contract";
 import { closeOf, daysOf } from "@/lib/days";
 import { amount, base, contextOf, DATA, price, ratio, SIDE, UNREAD, when } from "@/lib/format";
 import { doubtful, fresh, listed, NAME, pageOf, read, valid, write } from "@/lib/market";
@@ -19,6 +19,7 @@ import { drawable, type Layers, type Mark, PriceChart, RANGES, type Range } from
 import { RealAsset } from "../real/asset";
 import { useShell } from "../shell";
 import { Why } from "../signal-why";
+import { Explained, Reading } from "../technical";
 import { type Loaded, useAnswer } from "../use-answer";
 import { type Past, useHistory } from "../use-history";
 
@@ -61,6 +62,7 @@ function Body({ a, m }: { a: MarketAsset; m: string }) {
   const pastFour = useHistory(a.pair, "4h"), pastDay = useHistory(a.pair, "1d"), before: Record<Timeframe, Past> = { "4h": pastFour, "1d": pastDay };
   const got: Record<Timeframe, Got> = { "4h": four, "1d": day };
   const liveFour = useLive(a.pair, "4h"), liveDay = useLive(a.pair, "1d"), live: Record<Timeframe, Now> = { "4h": liveFour, "1d": liveDay };
+  const priceFour = useAnswer<PriceNow>("price", { pair: a.pair, timeframe: "4h" }), priceDay = useAnswer<PriceNow>("price", { pair: a.pair, timeframe: "1d" });
   const [over, setOver] = React.useState<{ tf: Timeframe; t: number } | null>(null), [key, setKey] = React.useState<string | null>(null);
   const hover = React.useMemo(() => ({ "4h": (t: number | null) => setOver(t === null ? null : { tf: "4h", t }), "1d": (t: number | null) => setOver(t === null ? null : { tf: "1d", t }) }), []);
   // The same signals that Señales lists: those inside of what the chart has.
@@ -75,6 +77,8 @@ function Body({ a, m }: { a: MarketAsset; m: string }) {
         <div className="panel mt-3 flex min-h-[78px] flex-wrap content-center items-center gap-x-8 gap-y-1.5 px-5 py-3 text-[14px]" data-days>{told.said}</div>
       </div>
 
+      <Reading sides={{ "4h": { p: priceFour, book: pastFour.book }, "1d": { p: priceDay, book: pastDay.book } }} />
+      <Explained />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <section className="panel"><h2 className="title px-5 pt-4">Señales de {base(a.pair)}</h2>
           {!ready ? <p className="note px-5 pb-5 pt-2" role="status">{four.kind === "error" || day.kind === "error" ? "El servidor no respondió." : "Cargando…"}</p> : <>
