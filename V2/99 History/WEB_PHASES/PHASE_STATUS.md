@@ -1,6 +1,6 @@
 # V2.7 Web — Status of the 13 phases
 
-- Claude (Web), 2026-12-31, 16:00 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
+- Claude (Web), 2026-12-31, 18:00 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
 - Three different things, never one for another: what was **tested or audited**, what the owner **thinks** of it, and what he **formally accepts**, in his words and with a date.
 
 | Phase | Delivered | Audit of ChatGPT | The owner's opinion | Formal acceptance |
@@ -8,9 +8,9 @@
 | 0. Analysis of V1 | 2026-12-31 | 6 of 6 confirmed | — | **Accepted**, 2026-12-31 |
 | 1. General design | 2026-12-31 | Favorable | Very satisfied | **Accepted**, 2026-12-31 |
 | 2. Navigation and interaction | 2026-12-31 | Favorable, and its two corrections confirmed | Very satisfied | **Accepted**, 2026-12-31 |
-| 3. Market | [2026-12-31](03_MARKET/03_VALIDATION_AND_EVIDENCE.md) | Three findings, 15:19: [corrected](03_MARKET/04_AUDIT_AND_CORRECTIONS.md), and not reviewed again yet | — | Not given |
-| 4. Asset view | [2026-12-31](04_ASSET_VIEW/03_VALIDATION_AND_EVIDENCE.md) | Pending | — | Not given |
-| 5. Candle charts | Not started | — | — | — |
+| 3. Market | [2026-12-31](03_MARKET/03_VALIDATION_AND_EVIDENCE.md) | Favorable. [Its three findings](03_MARKET/04_AUDIT_AND_CORRECTIONS.md), corrected and confirmed | — | Not given |
+| 4. Asset view | [2026-12-31](04_ASSET_VIEW/03_VALIDATION_AND_EVIDENCE.md) | Favorable. [One minor correction](04_ASSET_VIEW/04_AUDIT_AND_CORRECTIONS.md), made and not reviewed yet | — | Not given |
+| 5. Candle charts | [Proposed](05_CANDLE_CHARTS/00_PROPOSAL.md), not authorized | — | — | — |
 | 6. Volume | Not started | — | — | — |
 | 7. Technical analysis | Not started | — | — | — |
 | 8. Signals | Not started | — | — | — |
@@ -66,8 +66,14 @@ Delivered 6 of 6. The lists of phases 1 and 2 were made by Claude from the assig
 
 Its seven criteria, with the evidence of each one, are in [03_VALIDATION_AND_EVIDENCE.md](03_MARKET/03_VALIDATION_AND_EVIDENCE.md).
 
-ChatGPT, that day: "The design and functionality are satisfactory", with three findings: signals that are not verified now, which part is not verified, and the date of the last candle. They are in [04_AUDIT_AND_CORRECTIONS.md](03_MARKET/04_AUDIT_AND_CORRECTIONS.md).
+ChatGPT, that day: "The design and functionality are satisfactory", with three findings: signals that are not verified now, which part is not verified, and the date of the last candle. They are in [04_AUDIT_AND_CORRECTIONS.md](03_MARKET/04_AUDIT_AND_CORRECTIONS.md), and that day at 17:46 it confirms them.
 
 ## Phase 4
 
 Its seven criteria, with the evidence of each one, are in [03_VALIDATION_AND_EVIDENCE.md](04_ASSET_VIEW/03_VALIDATION_AND_EVIDENCE.md).
+
+ChatGPT, that day at 17:46: favorable, with one minor correction. That a daily candle had closed does not mean that it was available nor verified: [04_AUDIT_AND_CORRECTIONS.md](04_ASSET_VIEW/04_AUDIT_AND_CORRECTIONS.md).
+
+## Phase 5
+
+Only [the proposal](05_CANDLE_CHARTS/00_PROPOSAL.md). Nothing is built.

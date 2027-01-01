@@ -18,7 +18,7 @@ def price(x):
 def percent(m):
     if m["value"] is None: return {None:"—","gap":"Sin referencia","history":"Sin historia"}[m["why"]]
     t=f"{abs(m['value']):.1f}"; return ("" if float(t)==0 else "+" if m["value"]>0 else "−")+t+"%"
-COND=dict(rising="Al alza",falling="A la baja",ranging="Lateral",indeterminate="Indeterminada"); STATE={"current":"Al día","waiting":"Espera lectura","old":"Atrasada","old, only its date":"Vieja","no definitive reading":"Sin lectura definitiva"}
+CLAIM=re.compile(r"conocía|disponible|consta verificad|ya cerrado",re.I); COND=dict(rising="Al alza",falling="A la baja",ranging="Lateral",indeterminate="Indeterminada"); STATE={"current":"Al día","waiting":"Espera lectura","old":"Atrasada","old, only its date":"Vieja","no definitive reading":"Sin lectura definitiva"}
 board=api("overview"); assets={a["pair"]:a for a in board["market"]}; pairs=sorted(assets); raw={p:json.loads((DATA/f"{p}.json").read_text()) for p in pairs}
 with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport=dict(width=1440,height=1000)); g=c.new_page(); bad=[]
@@ -69,20 +69,31 @@ with sync_playwright() as p:
         g.mouse.move(k["x"]+i,k["y"]+k["height"]*.3); g.wait_for_timeout(35); tip=re.search(r"(\d\d) (\w+) (\d{4}), (\d\d):(\d\d)",g.inner_text("[data-side='4h'] .chart"))
         if not tip: continue
         d,m,y,h,mi=tip.groups(); at=int(datetime(int(y),M.index(m)+1,int(d),int(h),int(mi),tzinfo=CR).timestamp())+14400; z=marks("1d"); day=at//86400*86400-86400; own=(at-14400)//86400*86400; tried+=1
-        good&=z.get("known")==(day,day) and day+86400<=at and f"cerró el {when(at)}" in strip()
-        if own==day: edge+=1; good&="open" not in z and "ya se conocía" in strip()
-        else: good&=z.get("open")==(own,own) and own+86400>at and "no se conocía" in strip() and when(day+86400) in strip()
-        if len(z)==2: r1,r2=(g.locator(f"[data-side='1d'] [data-mark={n_}]").bounding_box() for n_ in("known","open")); both&=r1["x"]+r1["width"]<=r2["x"]+1.6
+        good&=z.get("closed")==(day,day) and day+86400<=at and f"cerró el {when(at)}" in strip()
+        if own==day: edge+=1; good&="open" not in z and "Vela diaria cerrada en ese momento: la de su propio día." in strip()
+        else: good&=z.get("open")==(own,own) and own+86400>at and "Vela diaria cerrada en ese momento: la que cerró el" in strip() and "aún estaba abierto" in strip() and when(day+86400) in strip()
+        if len(z)==2: r1,r2=(g.locator(f"[data-side='1d'] [data-mark={n_}]").bounding_box() for n_ in("closed","open")); both&=r1["x"]+r1["width"]<=r2["x"]+1.6
+    ok("over a candle without a signal, it only says that the day had closed", "Cerrada no quiere decir verificada" in strip() and not CLAIM.search(strip()))
     ok(f"over {tried} candles of 4h: the day that had closed and the day that it belongs to are the right ones, and are told apart; {edge} close at 00:00 UTC", good and tried>60 and edge>8); ok("the two marks are never one over the other", both)
-    k=ch("1d"); g.mouse.move(k["x"]+k["width"]*.62,k["y"]+k["height"]*.3); g.wait_for_timeout(200); far=marks("4h"); g.mouse.move(k["x"]+(k["width"]-84)*.82,k["y"]+k["height"]*.3); g.wait_for_timeout(200); z=marks("4h"); ok("over a day, its six candles of 4h are marked, and it says that the day was not known before", z["open"][1]-z["open"][0]==72000 and z["open"][0]%86400==0 and "No se conocía hasta ese momento" in strip() and "Sus 6 velas" in strip())
-    g.mouse.move(600,20); g.wait_for_timeout(200); good=True
+    k=ch("1d"); g.mouse.move(k["x"]+k["width"]*.62,k["y"]+k["height"]*.3); g.wait_for_timeout(200); far=marks("4h"); g.mouse.move(k["x"]+(k["width"]-84)*.82,k["y"]+k["height"]*.3); g.wait_for_timeout(200); z=marks("4h"); ok("over a day, its six candles of 4h are marked, and it says that the day was open until then", z["open"][1]-z["open"][0]==72000 and z["open"][0]%86400==0 and "Hasta ese momento estaba abierta" in strip() and "Sus 6 velas" in strip())
+    g.mouse.move(600,20); g.wait_for_timeout(200); good=True; told={}; L=dict(agree="de acuerdo",disagree="en desacuerdo"); L["no daily direction"]="sin dirección diaria"
+    def evidence(s):
+        t=g.inner_text("[data-context]"); label=[e for e in g.locator("[data-side='1d'] [data-mark=closed]").all_inner_texts()]
+        if s["daily_context"]=="unavailable": told["not available"]=told.get("not available",0)+1; return "no da ese contexto por disponible" in t and "consta verificado" not in t and label==["Vela diaria cerrada"]
+        k="verified" if s["verification"]=="verified" else "not verified"; told[k]=told.get(k,0)+1
+        return f"Contexto según el motor: {L[s['daily_context']]}." in t and ("Hoy consta verificado" if k=="verified" else "Hoy no consta verificado") in t and label==["Vela diaria de su contexto"]
     for x in("NEARUSDT","BTCUSDT","ETHUSDT","DOGEUSDT"):
         go(f"/activo?activo={x}"); by={(s["side"],when(T(s["published_at"]))):s for s in raw[x]["signals"] if s["timeframe"]=="4h" and s["can_be_shown"]}
         for i in range(g.locator("[data-group] li button").count()):
             e=g.locator("[data-group] li button").nth(i); r=e.inner_text().split("\n")
             if r[0]!="4 horas": continue
             e.click(); g.mouse.move(600,20); g.wait_for_timeout(120); s=by[("bullish" if r[1]=="Alcista" else "bearish",r[2])]; z=marks("1d"); dc=T(s["daily_candle"])
-            good&=z.get("known")==(dc,dc) and "Contexto diario que usó" in strip() and dc+86400<=T(s["published_at"]) and ("open" in z)==(T(s["candle"])//86400*86400!=dc)
+            good&=z.get("closed")==(dc,dc) and "Vela diaria cerrada en ese momento: la que cerró el "+when(dc+86400) in strip() and evidence(s) and dc+86400<=T(s["published_at"]) and ("open" in z)==(T(s["candle"])//86400*86400!=dc)
+    ok(f"and it calls the context available or verified only if the producer does: {dict(sorted(told.items()))}", len(told)==2 and min(told.values())>0)
+    n=c.new_page()   # in the demonstration none that is drawn has its context unavailable: the answer is changed for it
+    def give(r): a=r.fetch(); j=a.json(); j["data"]["signals"]=[{**x,"daily_context":"unavailable","daily_reason":"daily candle not confirmed"} if x["current"] else x for x in j["data"]["signals"]]; r.fulfill(response=a,json=j)
+    n.route("**/api/v1/series**",give); go("/activo?activo=BTCUSDT",n); n.wait_for_timeout(300); t=n.inner_text("[data-days]")
+    ok("a context that the engine did not have: the day had closed, and it was not available, with the reason", "Vela diaria cerrada en ese momento" in t and "El motor no da ese contexto por disponible: esa vela diaria no estaba confirmada." in t and "consta verificado" not in t and n.locator("[data-side='1d'] [data-mark=closed]").inner_text()=="Vela diaria cerrada"); n.close()
     ok("a signal that is chosen marks the day that the engine recorded, which had already closed", good)
     # 5. on_chart
     def shot(change,x="SOLUSDT"):
@@ -92,6 +103,7 @@ with sync_playwright() as p:
     A=shot(lambda s:s); B=shot(lambda s:[x for x in s if x["on_chart"]]); C=shot(lambda s:[{**x,"on_chart":True} for x in s])
     ok("with on_chart false neither chart nor the line of the days changes with the signal or without it", A==B); ok("and the test sees it if it is drawn", A[0][0]!=C[0][0] and A[1]!=C[1])
     go("/activo?activo=SOLUSDT"); m=g.inner_text("main"); ok("SOL: in words, in force, verified in part, with the part that is missing", "fuera del gráfico" in g.inner_text("[data-group=Vigentes]") and "Sin verificar: el contexto de 1 día" in g.inner_text("[data-group=Vigentes]") and "No se dibuja en el gráfico." in m and "La señal sigue emitida" in m)
+    ok("SOL: its day had closed, and it claims neither that it was available nor verified", "Vela diaria cerrada en ese momento: la de su propio día." in strip() and "Hoy la serie de 1 día está así: sin lectura definitiva" in strip() and not CLAIM.search(strip()) and g.locator("[data-side='1d'] [data-mark=closed]").inner_text()=="Vela diaria cerrada" and "El motor" not in strip())
     # 4. each part with its own state
     go("/activo?activo=ETHUSDT"); ok("ETH: its 4h has no figure, and its 1D has all of them", side("4h","[data-close]")=="—" and side("1d","[data-close]")=="3,000.00" and side("4h","[data-condition]")=="" and side("1d","[data-condition]")=="Al alza" and "Sin lectura definitiva: hay velas sin confirmar" in side("4h") and "Al día" in side("1d"))
     ok("ETH: two that are recorded, apart, and none in force", g.locator("[data-group^=Registradas] li").count()==2 and "Sin señal confirmada nueva" in g.inner_text("[data-group=Vigentes]") and "No es una señal vigente" in g.inner_text("[data-notice]"))

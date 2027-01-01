@@ -58,3 +58,14 @@ export function dailyReason(x: string | null): string | null {
   const m = /^(rising|falling|ranging|indeterminate), no new signal$/.exec(x);
   return m ? `Ese día cerró ${{ rising: "al alza", falling: "a la baja", ranging: "lateral", indeterminate: "sin dirección clara" }[m[1] as Condition]}` : (fixed[x] ?? null);
 }
+
+/**
+ * What the producer says today of the daily context of a 4h signal, and nothing that it does not say. That a daily candle had closed proves neither that it was available
+ * nor that it was verified. `web.signals` gives the context as it is today, not what was confirmed at the publication, so "then" is never claimed.
+ */
+export function contextOf(s: { verification: string; doubt: string | null; daily_context: string | null; daily_reason: string | null }): { available: boolean; verified: boolean; said: string } {
+  const name = s.daily_context === "unavailable" ? undefined : CONTEXT[s.daily_context ?? ""], why = dailyReason(s.daily_reason);
+  if (!name) return { available: false, verified: false, said: `El motor no da ese contexto por disponible${why ? `: ${why[0].toLowerCase()}${why.slice(1)}` : ""}.` };
+  const doubt = (s.doubt ?? "").split(",").map((x) => x.trim()), verified = s.verification === "verified" || (s.verification === "verified in part" && doubt.every((x) => x === "volume"));
+  return { available: true, verified, said: `Contexto según el motor: ${name.toLowerCase()}. ${verified ? "Hoy consta verificado." : "Hoy no consta verificado."}` };
+}

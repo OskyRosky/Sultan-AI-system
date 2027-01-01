@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import type { AssetHealth, MarketAsset, MarketSide, Overview, Series, Signal, Timeframe } from "@/lib/contract";
 import { closeOf, daysOf } from "@/lib/days";
-import { amount, base, CONTEXT, DATA, price, ratio, SIDE, UNREAD, when } from "@/lib/format";
+import { amount, base, contextOf, DATA, price, ratio, SIDE, UNREAD, when } from "@/lib/format";
 import { doubtful, fresh, listed, NAME, pageOf, read, valid, write } from "@/lib/market";
 import { AssetDetail } from "../asset-health";
 import { AssetSelect, Seg } from "../asset-picker";
@@ -113,7 +113,7 @@ const Swatch = ({ open }: { open?: boolean }) => <i className={clsx("mr-2 inline
 
 /**
  * Between the two charts. A 4h candle belongs to a day that, almost always, had not closed yet: it is marked apart from the last day that had closed then,
- * which is the only one that a signal of that candle could use. A day that is not in the data is told, and no other one takes its place.
+ * which is the one that the engine looks at. Closed is said by the clock; available or verified, only by the producer. A day that is not in the data is told, and no other one takes its place.
  * What rules: the candle that is under the cursor; if there is none, the 4h signal that is chosen, with the day that the engine recorded; if not, the last 4h candle.
  */
 function relate(over: { tf: Timeframe; t: number } | null, one: Signal | null, four: Got, day: Got): { said: React.ReactNode; marks: (Mark & { on: Timeframe })[] } {
@@ -121,14 +121,15 @@ function relate(over: { tf: Timeframe; t: number } | null, one: Signal | null, f
   const state = day.data.series.row.data_state, has = (d: number) => day.data.series.t.includes(d), at = (d: number, kind: Mark["kind"], label: string) => (has(d) ? [{ on: "1d" as const, from: d, to: d, kind, label }] : []), missing = <span className="text-warn"> Esa vela no está en los datos, y ninguna otra ocupa su lugar.</span>;
   if (over?.tf === "1d") {
     const mine = four.data.series.t.filter((t) => t >= over.t && t < closeOf(over.t)).length;
-    return { said: <><span><b className="font-semibold">Vela de 1 día que cerró el {when(iso(closeOf(over.t)), true)}.</b> No se conocía hasta ese momento.</span><span className="text-soft"><Swatch open />{mine === 6 ? "Sus 6 velas de 4 horas" : mine ? `Hay ${mine} de sus 6 velas de 4 horas` : "Sus velas de 4 horas no están en ese gráfico"}{mine === 6 ? ": las cinco primeras cerraron antes que el día." : "."}</span></>, marks: mine ? [{ on: "4h", from: over.t, to: over.t + 72000, kind: "open", label: "Velas de ese día" }] : [] };
+    return { said: <><span><b className="font-semibold">Vela de 1 día que cerró el {when(iso(closeOf(over.t)), true)}.</b> Hasta ese momento estaba abierta.</span><span className="text-soft"><Swatch open />{mine === 6 ? "Sus 6 velas de 4 horas" : mine ? `Hay ${mine} de sus 6 velas de 4 horas` : "Sus velas de 4 horas no están en ese gráfico"}{mine === 6 ? ": las cinco primeras cerraron antes que el día." : "."}</span></>, marks: mine ? [{ on: "4h", from: over.t, to: over.t + 72000, kind: "open", label: "Velas de ese día" }] : [] };
   }
-  const signal = !over && one?.timeframe === "4h" && drawable(one) && one.daily_candle ? one : null, open = over?.t ?? (signal ? sec(signal.candle) : four.data.series.t[four.data.series.t.length - 1]), d = daysOf(open), known = signal ? sec(signal.daily_candle!) : d.known, same = d.own === known;
+  const signal = !over && one?.timeframe === "4h" && drawable(one) && one.daily_candle ? one : null, open = over?.t ?? (signal ? sec(signal.candle) : four.data.series.t[four.data.series.t.length - 1]), d = daysOf(open), closed = signal ? sec(signal.daily_candle!) : d.closed, same = d.own === closed;
   const head = signal ? `${doubtful(signal) ? "Señal registrada" : "Señal"} ${SIDE[signal.side].toLowerCase()} de 4 horas, publicada el ${when(signal.published_at, true)}.` : `${over ? "Vela" : "Última vela"} de 4 horas: cerró el ${when(iso(d.at), true)}.`;
   return {
     said: <><b className="font-semibold">{head}</b>
-      <span data-known><Swatch />{signal ? "Contexto diario que usó: el día que cerró el " : same ? "Su día cerró en ese mismo momento: ya se conocía. " : "Lo último disponible entonces: el día que cerró el "}{!signal && same ? null : `${when(iso(closeOf(known)))}. `}{signal ? `${CONTEXT[signal.daily_context ?? ""] ?? "No disponible"}.` : ""}{has(known) ? null : missing}{state !== "current" ? <span className="text-warn"> Hoy la serie de 1 día está así: {DATA[state].toLowerCase()}.</span> : null}</span>
-      {same ? null : <span className="text-soft" data-open><Swatch open />Su propio día cierra el {when(iso(closeOf(d.own)))}, más tarde: no se conocía.</span>}</>,
-    marks: [...at(known, "known", signal ? "Contexto de la señal" : same ? "Su día, ya cerrado" : "Disponible entonces"), ...(same ? [] : at(d.own, "open", "Su día, aún abierto"))],
+      <span data-closed><Swatch />Vela diaria cerrada en ese momento: {!signal && same ? "la de su propio día." : `la que cerró el ${when(iso(closeOf(closed)))}.`}{has(closed) ? null : missing}
+        {signal ? <span data-context className={contextOf(signal).verified ? undefined : "text-warn"}> {contextOf(signal).said}</span> : null}{state !== "current" ? <span className="text-warn"> Hoy la serie de 1 día está así: {DATA[state].toLowerCase()}.</span> : signal ? null : <span className="text-mut"> Cerrada no quiere decir verificada.</span>}</span>
+      {same ? null : <span className="text-soft" data-open><Swatch open />Su propio día cierra el {when(iso(closeOf(d.own)))}: aún estaba abierto.</span>}</>,
+    marks: [...at(closed, "closed", signal && contextOf(signal).available ? "Vela diaria de su contexto" : "Vela diaria cerrada"), ...(same ? [] : at(d.own, "open", "Su día, aún abierto"))],
   };
 }

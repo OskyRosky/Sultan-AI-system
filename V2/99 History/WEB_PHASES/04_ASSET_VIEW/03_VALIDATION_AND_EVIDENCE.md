@@ -7,13 +7,13 @@
 | Check | Where | Result |
 | --- | --- | --- |
 | Types and build | Linux, Node 22 | Correct |
-| Backend, `tests/api.test.mts` | The same | 29 of 29: 2 new of the corrections and 3 of this phase |
-| Asset page, `tests/asset_check.py` | Chromium | 32 of 32, all new |
+| Backend, `tests/api.test.mts` | The same | 30 of 30: 2 new of the corrections of phase 3, 3 of this phase and 1 of its audit |
+| Asset page, `tests/asset_check.py` | Chromium | 36 of 36, all new |
 | Reserve, `tests/reserve_check.py` | A temporary copy of the platform | 2 of 2, new |
 | The other sections, `tests/browser_check.py` | Chromium | 142 of 142 |
 | Drawing of the rule | Engine of Build, only read | Both sides correct |
 | Known vulnerabilities, `npm audit` | Registry | 0 |
-| The owner's Mac | `START_V2.command` and his Chrome | **Pending.** The files are there; his screen was locked and the platform could not be restarted |
+| The owner's Mac | `START_V2.command` and his Chrome | Correct, 17:50 Costa Rica, before the run of Build of 18:10. [Detail](04_AUDIT_AND_CORRECTIONS.md) |
 
 ## The seven criteria of the proposal
 
@@ -24,7 +24,7 @@
 | 3 | 4h and 1D side by side, and the right daily candle | Delivered | 124 candles of 4h one by one, 21 of them closing at 00:00 UTC. In every 4h signal of the 29, the day is the one that the engine recorded |
 | 4 | Each part shows the state of its own data | Delivered | ETH, SOL, LTC, WOO and SUSHI |
 | 5 | The reserve gives no trace, and with `on_chart` false nothing is drawn | Delivered | Next table |
-| 6 | His Mac, a phone, keyboard, dark and light | Delivered in part | His Mac: pending. Phone: simulated |
+| 6 | His Mac, a phone, keyboard, dark and light | Delivered in part | His Mac: opened and checked. [SOL](screenshots/11_mac_sol.jpg), [NEAR](screenshots/12_mac_near.jpg). Phone: simulated |
 | 7 | The operational view gives no figure | Delivered | [Picture](screenshots/10_operational.jpg) |
 
 ## The reserve and the future
@@ -34,7 +34,7 @@
 | 174 hidden signals added to a copy of the data: 91 answers and 29 pages | The same, byte by byte in the answers and word by word in the pages |
 | The same test with the filter taken away on purpose | It fails, as it has to |
 | SOL, with `on_chart` false, against the data without that signal | The two charts are equal point by point, and the line of the days says the same |
-| The day "available then", for the 2,190 candles of 4h of 2026 | It always closed at the same time as the candle or before, and it is the last one that did |
+| The day that had closed, for the 2,190 candles of 4h of 2026 | It always closed at the same time as the candle or before, and it is the last one that did |
 
 ## Going from one to another
 
@@ -55,17 +55,19 @@
 - Passing over a candle needs a mouse or a finger. With the keyboard, the two days are seen by choosing a signal.
 - If the day is outside of what the 1D chart shows, its mark is not seen. The line of the days still says its date.
 - The list has the signals inside of what the charts have, as Señales does. Older ones are not there.
-- In Precios, SUSHI still shows its past candles with the notice "Vieja". On this page it does not, following the contract more strictly. If it has to be the same in both, it is a decision for phase 5.
+- In Precios, SUSHI still shows its past candles with the notice "Vieja". On this page it does not, following the contract more strictly. If it has to be the same in both, it is a decision for [phase 5](../05_CANDLE_CHARTS/00_PROPOSAL.md).
 - Not tested: Safari, a real phone and a screen reader.
 
 ## For ChatGPT
 
-- Judge: can the 1D chart ever mark as available a day that had not closed? Does any figure of one timeframe appear in the other? Can anything of the reserve be deduced from the list, the places or the line of the days?
+- Judge: can the 1D chart ever mark as closed a day that was still open? Does any figure of one timeframe appear in the other? Can anything of the reserve be deduced from the list, the places or the line of the days?
 - Review the three corrections of phase 3: [04_AUDIT_AND_CORRECTIONS.md](../03_MARKET/04_AUDIT_AND_CORRECTIONS.md).
 - Repeat: open `START_V2.command`; then, in `V2/10 Web/platform`, `npm test`, `python3 tests/asset_check.py`, `python3 tests/reserve_check.py` and `python3 tests/browser_check.py`, with Playwright. `src/lib/days.ts` can be read and tested without a server.
 - Git: no commit nor push by Claude, as the owner ordered. To publish: `V2/10 Web/platform`, `WEB_PHASES`, `MASTER_STATUS.md`, `V2_7_WEB.md`, `V2_DECISION_LOG.md` and `STATUS_BOARD.html`. Not `.claude/`.
 
 ## Output
+
+Of the version after [the correction of the audit](04_AUDIT_AND_CORRECTIONS.md).
 
 ```text
 ok 1 - the operational view gives no data, and it is the one by default
@@ -97,8 +99,9 @@ ok 26 - the source has no address, key nor package of a database or an exchange
 ok 27 - Asset: the daily candle of a 4h one. Never one that had not closed at that moment
 ok 28 - Asset: that day is the one that the engine recorded in every 4h signal, and 1D signals have none
 ok 29 - Asset: before and next follow Market, and the address keeps how Market was
-# tests 29
-# pass 29
+ok 30 - Asset: closed, available and verified are three things. The last two only with the evidence of the producer
+# tests 30
+# pass 30
 # fail 0
 
 ok   each of the 29 opens by its address, with the figures of the backend in 4h and in 1D: 0 differences
@@ -106,13 +109,17 @@ ok   the signals of the 29 are those that can be shown, inside of the chart, and
 ok   a series of 120 hours or more has its state and its date, without chart or figure
 ok   the same as Precios, Señales and Salud say
 ok   4h and 1D are side by side, and as high
+ok   over a candle without a signal, it only says that the day had closed
 ok   over 124 candles of 4h: the day that had closed and the day that it belongs to are the right ones, and are told apart; 21 close at 00:00 UTC
 ok   the two marks are never one over the other
-ok   over a day, its six candles of 4h are marked, and it says that the day was not known before
+ok   over a day, its six candles of 4h are marked, and it says that the day was open until then
+ok   and it calls the context available or verified only if the producer does: {'not verified': 2, 'verified': 23}
+ok   a context that the engine did not have: the day had closed, and it was not available, with the reason
 ok   a signal that is chosen marks the day that the engine recorded, which had already closed
 ok   with on_chart false neither chart nor the line of the days changes with the signal or without it
 ok   and the test sees it if it is drawn
 ok   SOL: in words, in force, verified in part, with the part that is missing
+ok   SOL: its day had closed, and it claims neither that it was available nor verified
 ok   ETH: its 4h has no figure, and its 1D has all of them
 ok   ETH: two that are recorded, apart, and none in force
 ok   WOO: former figures, dimmed, with the hour of the one that is missing
@@ -133,7 +140,7 @@ ok   no error in the console and no request to another site
 ok   phone: one chart under the other, and nothing wider than the screen
 ok   the two charts begin at the same height, in four widths
 ok   operational: not available, and no figure
-32 of 32
+36 of 36
 
 ok   174 hidden signals in 29 assets: the 91 answers are the same, byte by byte
 ok   and the 29 asset pages say the same

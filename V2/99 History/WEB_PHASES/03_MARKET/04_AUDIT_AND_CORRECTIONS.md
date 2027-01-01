@@ -1,6 +1,6 @@
 # Phase 3 — Audit of ChatGPT and corrections
 
-- Audit relayed by the owner on 2026-12-31, 15:19 Costa Rica. Corrections by Claude (Web) the same day. **ChatGPT has not reviewed the corrections yet.**
+- Audit relayed by the owner on 2026-12-31, 15:19 Costa Rica. Corrections by Claude (Web) the same day. **ChatGPT confirms the three, relayed that day at 17:46: "No further code corrections are requested."**
 
 ## What ChatGPT says
 
@@ -49,6 +49,6 @@ The rule of the first one is of Build: "A signal is valid only with `state = 'is
 
 Everything was repeated with phase 4 in place: [its validation](../04_ASSET_VIEW/03_VALIDATION_AND_EVIDENCE.md).
 
-Pictures: [General](screenshots/14_general_corrected.jpg), [table](screenshots/15_table_unverified.jpg), [ETH in Señales](screenshots/16_signals_eth_unverified.jpg), [SOL in Señales](screenshots/17_signals_sol_in_part.jpg). Those from 1 to 6 are of the version that was audited.
+Pictures: [General](screenshots/14_general_corrected.jpg), [table](screenshots/15_table_unverified.jpg), [ETH in Señales](screenshots/16_signals_eth_unverified.jpg), [SOL in Señales](screenshots/17_signals_sol_in_part.jpg). [His Mac](screenshots/18_mac_corrected.jpg), 17:50. Those from 1 to 6 are of the version that was audited first.
 
 Files: `src/lib/market.ts` (`valid`, `doubtful`, filters, order), `format.ts` (`unverified`, `dailyReason`), `contract.ts`; `src/server/calculate.ts`; `src/components/bits.tsx`, `market/map.tsx`, `market/table.tsx`, `pages/general.tsx`, `pages/signals.tsx`, `signal-why.tsx`, `price-chart.tsx`; and the tests.

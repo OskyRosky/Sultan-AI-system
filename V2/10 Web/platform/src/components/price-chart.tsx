@@ -21,8 +21,8 @@ type Mode = "select" | "pan";
 const STEP = { "4h": 14400, "1d": 86400 }, KIND = { u: "rising", d: "falling", r: "ranging", i: "indeterminate" } as const;
 const NONE: Signal[] = [], LEFT = 8, LEAST = 20, SLIDER = 30;
 
-/** Candles that are pointed at from another chart. `known`: it had closed. `open`: it had not. `from` and `to`: openings of the first and of the last. */
-export interface Mark { from: number; to: number; kind: "known" | "open"; label: string }
+/** Candles that are pointed at from another chart. `closed`: it had closed. `open`: it had not. `from` and `to`: openings of the first and of the last. */
+export interface Mark { from: number; to: number; kind: "closed" | "open"; label: string }
 const NO_MARKS: Mark[] = [];
 
 /** The reserve: with `on_chart` false, neither its mark nor its levels are drawn. It is told in words, beside the chart. */
@@ -248,7 +248,7 @@ export function PriceChart({ series, signals = NONE, layers, range, selected, on
     const c = chart.current;
     if (!c || !marks.length) { setSpots((x) => (x.length ? [] : x)); return; }
     const px = (i: number) => c.convertToPixel({ xAxisIndex: 0 }, i) as number, step = px(1) - px(0);
-    setSpots(marks.map((m) => { const a = (m.from - grid.start) / grid.step, b = (m.to - grid.start) / grid.step, w = Math.max(9, (b - a + 1) * step); const l = px(a) - step / 2, r = px(b) + step / 2, two = marks.length > 1; return { x: (two && m.kind === "known" ? r - w : two ? l : (l + r) / 2 - w / 2) - LEFT, wide: w }; }));   // two of them never one over the other
+    setSpots(marks.map((m) => { const a = (m.from - grid.start) / grid.step, b = (m.to - grid.start) / grid.step, w = Math.max(9, (b - a + 1) * step); const l = px(a) - step / 2, r = px(b) + step / 2, two = marks.length > 1; return { x: (two && m.kind === "closed" ? r - w : two ? l : (l + r) / 2 - w / 2) - LEFT, wide: w }; }));   // two of them never one over the other
   }, [marks, seen, wide, grid, layers, range, theme]);
 
   const first = grid.at[Math.max(0, Math.round(seen.a))], end = grid.at[Math.min(grid.real - 1, Math.round(seen.b))], keys = (e: React.KeyboardEvent) => {
@@ -269,8 +269,8 @@ export function PriceChart({ series, signals = NONE, layers, range, selected, on
       <div className="relative min-h-0 flex-1">
         <div ref={box} data-mode={mode} role="group" tabIndex={0} aria-label={`${label}. Flechas para moverse, más y menos para el zoom, cero para restablecer.`} onKeyDown={keys} onDoubleClick={reset} className="chart h-full w-full" />
         <div aria-hidden className="pointer-events-none absolute bottom-[52px] top-3.5 overflow-hidden" style={{ left: LEFT, right: right.current }}>{spots.length === marks.length ? marks.map((m, i) => (
-          <div key={m.kind} data-mark={m.kind} data-from={m.from} data-to={m.to} className={clsx("absolute inset-y-0 rounded-sm", m.kind === "known" ? "border-[1.5px] border-accent bg-[color-mix(in_oklab,var(--accent)_16%,transparent)]" : "border-[1.5px] border-dashed border-warn")} style={{ left: spots[i].x, width: spots[i].wide }}>
-            <span className={clsx("absolute whitespace-nowrap rounded bg-panel px-1.5 text-[12px] font-semibold", m.kind === "known" ? "top-0 text-accent" : "top-5 text-warn")} style={spots[i].x > 190 ? { right: "calc(100% + 5px)" } : { left: "calc(100% + 5px)" }}>{m.label}</span></div>)) : null}</div>
+          <div key={m.kind} data-mark={m.kind} data-from={m.from} data-to={m.to} className={clsx("absolute inset-y-0 rounded-sm", m.kind === "closed" ? "border-[1.5px] border-accent bg-[color-mix(in_oklab,var(--accent)_16%,transparent)]" : "border-[1.5px] border-dashed border-warn")} style={{ left: spots[i].x, width: spots[i].wide }}>
+            <span className={clsx("absolute whitespace-nowrap rounded bg-panel px-1.5 text-[12px] font-semibold", m.kind === "closed" ? "top-0 text-accent" : "top-5 text-warn")} style={spots[i].x > 190 ? { right: "calc(100% + 5px)" } : { left: "calc(100% + 5px)" }}>{m.label}</span></div>)) : null}</div>
         <div ref={band} aria-hidden className="pointer-events-none absolute inset-y-2 bottom-8 hidden border-x border-accent bg-[color-mix(in_oklab,var(--accent)_16%,transparent)]" />
       </div>
     </div>

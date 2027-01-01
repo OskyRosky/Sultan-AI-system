@@ -2,7 +2,7 @@
 
 - Chat: Web
 - Type: Implementation
-- Status: decisions W-1 to W-5 approved by the owner on 2026-12-29. **Steps 1 to 5 authorized on 2026-12-30, only with invented data and disposable databases.** From 2026-12-31 the owner divides the work in [phases](WEB_PHASES/): 0, analysis of V1; 1, general design; and 2, navigation and interaction: accepted by him that day. 3, Market: delivered, audited by ChatGPT with three findings that are corrected; not accepted yet. 4, Asset view: authorized and delivered that day, not audited nor accepted. [State of the phases](WEB_PHASES/PHASE_STATUS.md). Real data, his server and the results of V2.4 are not authorized
+- Status: decisions W-1 to W-5 approved by the owner on 2026-12-29. **Steps 1 to 5 authorized on 2026-12-30, only with invented data and disposable databases.** From 2026-12-31 the owner divides the work in [phases](WEB_PHASES/): 0, analysis of V1; 1, general design; and 2, navigation and interaction: accepted by him that day. 3, Market: delivered, and favorable in ChatGPT's audit; not accepted yet. 4, Asset view: delivered, and favorable with one minor correction, that is made; not accepted yet. 5, Candle charts: proposed, not authorized. [State of the phases](WEB_PHASES/PHASE_STATUS.md). Real data, his server and the results of V2.4 are not authorized
 - Phase: see `MASTER_STATUS.md` §9 (the only place where the phase is recorded)
 - Brief of the chat: [V2 Web](chat_prompts/V2_WEB_CHAT_PROMPT.md). Requirements of the owner: `MASTER_STATUS.md` §5
 

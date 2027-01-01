@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import http from "node:http";
 import test from "node:test";
 import { assetHealth, overview, side } from "../src/server/calculate.ts";
-import { dailyReason, unverified } from "../src/lib/format.ts";
+import { CONTEXT, contextOf, dailyReason, unverified } from "../src/lib/format.ts";
 import { closeOf, daysOf } from "../src/lib/days.ts";
 import { called, doubtful, FILTER, listed, match, NAME, pageOf, read, SORTS, sorted, START, valid, worth, write } from "../src/lib/market.ts";
 
@@ -253,14 +253,14 @@ test("the source has no address, key nor package of a database or an exchange", 
 
 test("Asset: the daily candle of a 4h one. Never one that had not closed at that moment", () => {
   const T = (x: string) => Date.parse(x) / 1000, day = "2026-12-22T00:00:00Z";
-  for (const [open, known] of [["2026-12-22T00:00:00Z", "2026-12-21T00:00:00Z"], ["2026-12-22T12:00:00Z", "2026-12-21T00:00:00Z"], ["2026-12-22T16:00:00Z", "2026-12-21T00:00:00Z"], ["2026-12-22T20:00:00Z", day]]) { const d = daysOf(T(open)); assert.deepEqual([d.own, d.known], [T(day), T(known)], open); }
-  for (let t = T("2026-01-01T00:00:00Z"); t < T("2027-01-01T00:00:00Z"); t += 14400) { const d = daysOf(t); assert.equal(d.at, t + 14400); assert.ok(closeOf(d.known) <= d.at && closeOf(d.known) + 86400 > d.at, "the last one that had closed"); assert.ok(d.own <= t && t < closeOf(d.own)); assert.equal(d.own === d.known, d.at === closeOf(d.own)); }
+  for (const [open, known] of [["2026-12-22T00:00:00Z", "2026-12-21T00:00:00Z"], ["2026-12-22T12:00:00Z", "2026-12-21T00:00:00Z"], ["2026-12-22T16:00:00Z", "2026-12-21T00:00:00Z"], ["2026-12-22T20:00:00Z", day]]) { const d = daysOf(T(open)); assert.deepEqual([d.own, d.closed], [T(day), T(known)], open); }
+  for (let t = T("2026-01-01T00:00:00Z"); t < T("2027-01-01T00:00:00Z"); t += 14400) { const d = daysOf(t); assert.equal(d.at, t + 14400); assert.ok(closeOf(d.closed) <= d.at && closeOf(d.closed) + 86400 > d.at, "the last one that had closed"); assert.ok(d.own <= t && t < closeOf(d.own)); assert.equal(d.own === d.closed, d.at === closeOf(d.own)); }
 });
 test("Asset: that day is the one that the engine recorded in every 4h signal, and 1D signals have none", async () => {
   let n = 0;
   for (const pair of [...new Set(market.market.map((r: Any) => r.pair))] as string[]) for (const tf of ["4h", "1d"]) for (const s of (await seriesOf(pair, tf)).signals) {
     if (tf === "1d") { assert.equal(s.daily_candle, null); continue; }
-    const d = daysOf(Date.parse(s.candle) / 1000); assert.equal(Date.parse(s.daily_candle) / 1000, d.known, s.key); assert.equal(Date.parse(s.published_at) / 1000, d.at, s.key); assert.ok(closeOf(d.known) <= Date.parse(s.published_at) / 1000); n++;
+    const d = daysOf(Date.parse(s.candle) / 1000); assert.equal(Date.parse(s.daily_candle) / 1000, d.closed, s.key); assert.equal(Date.parse(s.published_at) / 1000, d.at, s.key); assert.ok(closeOf(d.closed) <= Date.parse(s.published_at) / 1000); n++;
   }
   assert.ok(n > 60, String(n));
 });
@@ -272,4 +272,18 @@ test("Asset: before and next follow Market, and the address keeps how Market was
   }
   const m = write({ ...START, vista: "tabla", buscar: "a&b=c d", condicion: "alza" }), q = new URLSearchParams(pageOf("BTCUSDT", m).split("?")[1]); assert.deepEqual([q.get("activo"), q.get("m")], ["BTCUSDT", m]); assert.equal(read(new URLSearchParams(q.get("m")!)).buscar, "a&b=c d"); assert.equal(pageOf("BTCUSDT"), "/activo?activo=BTCUSDT");
   assert.ok(called("ETHUSDT", "Éther") && called("ETHUSDT", "eth/usdt") && called("ETHUSDT", "") && !called("ETHUSDT", "btc"));
+});
+
+test("Asset: closed, available and verified are three things. The last two only with the evidence of the producer", async () => {
+  const say = (x: Any) => contextOf({ verification: "verified", doubt: null, daily_context: "agree", daily_reason: "rising, no new signal", ...x });
+  assert.deepEqual(say({}), { available: true, verified: true, said: "Contexto según el motor: de acuerdo. Hoy consta verificado." });
+  for (const x of [{ verification: "not verified now", doubt: "candles" }, { verification: "verified in part", doubt: "daily context" }, { verification: "verified in part", doubt: "daily context,volume" }, { verification: "verified in part", doubt: null }, { verification: "verified in part", doubt: "something new" }, { verification: "something new" }])
+    { const g = say(x); assert.deepEqual([g.available, g.verified], [true, false], JSON.stringify(x)); assert.ok(g.said.endsWith("Hoy no consta verificado.")); }
+  assert.equal(say({ verification: "verified in part", doubt: "volume" }).verified, true, "the volume is another part");
+  for (const daily_context of ["unavailable", null, "", "something new"]) for (const daily_reason of ["daily candle not confirmed", "daily candle missing", "fewer than 150 earlier daily candles", "daily candles not verified now", null])
+    { const g = say({ daily_context, daily_reason }); assert.deepEqual([g.available, g.verified], [false, false]); assert.ok(g.said.startsWith("El motor no da ese contexto por disponible") && !/consta verificad/.test(g.said)); }
+  // every 4h signal: nothing about that moment beyond that the candle had closed
+  let n = 0, off = 0;
+  for (const pair of [...new Set(market.market.map((r: Any) => r.pair))] as string[]) for (const s of (await seriesOf(pair, "4h")).signals) { const g = contextOf(s); n++; off += +!g.available; assert.equal(g.available, s.daily_context !== "unavailable"); assert.equal(g.verified, g.available && s.verification === "verified"); assert.ok(!/entonces|conocía/.test(g.said)); }
+  assert.ok(n > 60 && off > 10, `${n} ${off}`); assert.equal(contextOf((await seriesOf("SOLUSDT", "4h")).signals.find((s: Any) => s.current)).said, "El motor no da ese contexto por disponible: sus velas diarias no se pueden verificar ahora.");
 });
