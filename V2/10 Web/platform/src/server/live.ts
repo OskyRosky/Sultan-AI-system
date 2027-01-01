@@ -33,17 +33,20 @@ export function formed(body: unknown, pair: string, market: string, timeframe: T
 
 export class Live {
   private kept = new Map<string, Kept>(); private asked: number[] = []; private until = -Infinity; private going = 0; private line: (() => void)[] = []; private said = "";
-  private readonly ask: Ask; private readonly clock: Clock; private readonly memory: Memory | null; private known = -1; private writing: Promise<void> = Promise.resolve();
+  private readonly ask: Ask; private readonly clock: Clock; private readonly memory: Memory | null; private known = new Set<string>();
   constructor(ask: Ask, clock: Clock, memory: Memory | null = null) { this.ask = ask; this.clock = clock; this.memory = memory; }
 
   private get resting() { return this.clock.tick() < this.until; }
-  /** What another web, or this one before being closed, was told. If the clock has gone back since then, the whole rest is counted again, once. */
+  /** What any other web, or this one before being closed, was told. Each one is counted once, and none makes another one shorter. If the clock has gone back since then, the whole rest is counted again. */
   private async recall() {
-    const x = await this.memory?.read().catch(() => null), now = this.clock.now();
-    if (!x || x.at === this.known) return;
-    this.known = x.at;
-    const left = now < x.at ? x.until - x.at : x.until - now;
-    if (left > 0) { this.until = Math.max(this.until, this.clock.tick() + left); this.tell("it had asked for a rest, that has not ended"); }
+    const all = (await this.memory?.read().catch(() => null)) ?? [], now = this.clock.now();
+    for (const x of all) {
+      const name = `${x.at}-${x.until}`;
+      if (this.known.has(name)) continue;
+      this.known.add(name);
+      const left = now < x.at ? x.until - x.at : x.until - now;
+      if (left > 0) { this.until = Math.max(this.until, this.clock.tick() + left); this.tell("it had asked for a rest, that has not ended"); }
+    }
   }
 
   /** How long ago, by the clock or by the count, whichever says more: one of them stops while the computer sleeps. If the clock goes back, nobody knows. */
@@ -79,11 +82,9 @@ export class Live {
       const r = await this.ask(`${PLACE[market]}?symbol=${pair}&interval=${timeframe}&limit=1`, { method: "GET", cache: "no-store", redirect: "error", signal: stop.signal });
       if (r.status !== 200) {
         // The daily job uses the same address of Internet: a ban would stop it too. 403 and 451 are not in the contract, and get the same rest.
-        if ([403, 418, 429, 451].includes(r.status)) { const after = r.headers.get("retry-after") ?? "", s = /^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - this.clock.now(); const wait = Math.max(REST, Number.isFinite(s) ? s : 0), at = this.clock.now();
-          this.until = Math.max(this.until, this.clock.tick() + wait); this.known = at;
-          const rest = { at, until: at + Math.ceil(this.until - this.clock.tick()) };
-          this.writing = this.writing.then(() => this.memory?.write(rest)).catch(() => this.tell("its rest could not be written down"));      // one after another: the last one, that is never shorter, stays
-          await this.writing; }
+        if ([403, 418, 429, 451].includes(r.status)) { const after = r.headers.get("retry-after") ?? "", s = /^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - this.clock.now(); const wait = Math.max(REST, Number.isFinite(s) ? s : 0), at = Math.floor(this.clock.now()), rest = { at, until: at + Math.ceil(wait) };
+          this.until = Math.max(this.until, this.clock.tick() + wait); this.known.add(`${rest.at}-${rest.until}`);
+          await this.memory?.write(rest).catch(() => this.tell("its rest could not be written down")); }
         void r.body?.cancel().catch(() => { });
         k.good = null;
         return this.tell(`it answered ${r.status}`);

@@ -1,27 +1,38 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /** Until when Binance said that nobody asks. `at`: when it said so. In milliseconds, by the clock. */
 export interface Rest { at: number; until: number }
-export interface Memory { read: () => Promise<Rest | null>; write: (x: Rest) => Promise<void> }
+/** All the rests that were written down and may still count. Who reads obeys every one of them, so the longest one rules. */
+export interface Memory { read: () => Promise<Rest[]>; write: (x: Rest) => Promise<void> }
 
+const NAME = /^(\d{1,16})-(\d{1,16})$/, LATER = 86400000;
 /**
- * It is kept in a file, so that closing and opening the web does not skip it, and two webs that are open share it. **Only the two hours are there**: no price, asset nor key.
- * If the file cannot be understood, it counts as a rest that begins now: when in doubt, nobody asks.
+ * They are kept in a folder, so that closing and opening the web does not skip them, and all the webs that are open share them. **Each rest is an empty file whose name is its two hours**: no price, asset nor key.
+ * A rest is only added. Nobody reads one to write it again, so two webs that are told at the same moment cannot undo each other, and a short one cannot take the place of a longer one.
+ * What cannot be understood counts as a rest that begins now: when in doubt, nobody asks.
  */
-export const inFile = (file: string, now: () => number, least: number): Memory => ({
+export const inFolder = (folder: string, now: () => number, least: number): Memory => ({
   async read() {
-    let text: string;
-    try { text = await readFile(file, "utf8"); } catch (e) { if ((e as { code?: string }).code === "ENOENT") return null; return { at: now(), until: now() + least }; }
-    try { const x = JSON.parse(text) as Rest; if (Number.isFinite(x.at) && Number.isFinite(x.until) && x.until >= x.at) return { at: x.at, until: x.until }; } catch { /* below */ }
-    const x = { at: now(), until: now() + least };
-    await this.write(x).catch(() => { });
-    return x;
+    const doubt = () => ({ at: now(), until: now() + least }), out: Rest[] = [];
+    let names: string[];
+    try { names = await readdir(folder); } catch (e) { return (e as { code?: string }).code === "ENOENT" ? [] : [doubt()]; }
+    for (const name of names) {
+      if (name.startsWith(".")) continue;      // what Finder leaves
+      const m = NAME.exec(name), x = m && { at: Number(m[1]), until: Number(m[2]) };
+      if (x && x.until >= x.at) {
+        // One that ended is taken away a day later, and not before: if the clock was ahead for a moment, it still counts.
+        if (now() - x.until > LATER) await rm(path.join(folder, name), { force: true }).catch(() => { }); else out.push(x);
+      } else {
+        const d = doubt();
+        out.push(d);
+        await this.write(d).then(() => rm(path.join(folder, name), { force: true })).catch(() => { });      // first the doubt is written down, and then that file goes
+      }
+    }
+    return out;
   },
   async write(x) {
-    await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-    const part = `${file}.${process.pid}`;
-    await writeFile(part, `${JSON.stringify(x)}\n`, { mode: 0o600 });
-    await rename(part, file);
+    await mkdir(folder, { recursive: true, mode: 0o700 });
+    await writeFile(path.join(folder, `${x.at}-${x.until}`), "", { mode: 0o600 });
   },
 });

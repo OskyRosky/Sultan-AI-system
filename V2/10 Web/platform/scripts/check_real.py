@@ -265,6 +265,38 @@ def main():
                 for p in many:
                     p.close()
 
+                # --- number 6 of the contract: ten pages, each one in its own browser window, with its own cookies and memory, and one backend. Binance takes 0.4 s to answer
+                binance(delay=400)
+                time.sleep(11)
+                paths, alone = ["/", "/?vista=tabla", "/?marco=1d", "/activo?activo=BTCUSDT", "/activo?activo=BTCUSDT", "/activo?activo=XMRUSDT", "/activo?activo=PEPEUSDT", "/precios?activo=BTCUSDT&marco=4h", "/precios?activo=BTCUSDT&marco=1d", "/precios?activo=XMRUSDT&marco=4h"], []
+                for path in paths:
+                    x = b.new_context(viewport=dict(width=1200, height=800))
+                    x.add_cookies([dict(name="view", value="operational", url=B)])
+                    p = x.new_page()
+                    p.asks = []
+                    p.on("request", lambda r, p=p: p.asks.append(r.url) if "/api/v1/live" in r.url else None)
+                    p.goto(B + path)
+                    alone.append((x, p))
+                for _, p in alone:
+                    p.wait_for_selector("[data-tile=BTCUSDT] [data-now]:not([data-now='']), [data-row=BTCUSDT] [data-now]:not([data-now='']), [data-live=on]", timeout=30000)
+                n, before = len(asked()), [len(p.asks) for _, p in alone]
+                time.sleep(1)
+                for _ in range(60):
+                    for _, p in alone:
+                        p.wait_for_timeout(100)
+                by, log_ = {}, asked()[n:]
+                for x in log_:
+                    by.setdefault(x["url"], []).append(x["t"])
+                live_ = [len(p.asks) - k for (_, p), k in zip(alone, before)]
+                near = min(z - y for v in by.values() for y, z in zip(v, v[1:]))
+                span = (log_[-1]["t"] - log_[0]["t"]) / 1000
+                shown = [p.locator("[data-now]:not([data-now='']), [data-live=on]").count() for _, p in alone]
+                window_ = max(sum(1 for y in log_ if 0 <= y["t"] - x["t"] < 60000) for x in log_)
+                ok(f"6. ten independent pages for {span:.0f} s: they ask the backend {sum(live_)} times, each one {min(live_)} at least, and the backend asks Binance {len(log_)} times, {window_} in the fullest minute, of 300. {len(by)} assets and timeframes, none twice in less than {near / 1000:.2f} s, and {max(x['going'] for x in log_)} at once at most", span > 55 and min(live_) >= 2 and all(shown) and len(by) >= 30 and near >= 9950 and window_ <= 300 and max(x["going"] for x in log_) <= 5)
+                for x, _ in alone:
+                    x.close()
+                binance()
+
                 # --- a download of Build, with Market and the asset page open and nobody touching them
                 a_, m_ = ctx.new_page(), ctx.new_page()
                 a_.goto(f"{B}/activo?activo=ADAUSDT")
@@ -361,7 +393,7 @@ def main():
                 start = time.time()
                 g.goto(f"{B}/?color=cambio7")
                 g.wait_for_selector("[data-tile=BTCUSDT] [data-now]:not([data-now=''])")
-                was, sight = some(), []
+                was, sight = some() if "faltan 4" in g.inner_text("[data-tile=BTCUSDT]") else 0, []
                 while time.time() - start < 14.5:
                     sight.append((time.time() - start, some()))
                     g.wait_for_timeout(100)
@@ -371,9 +403,9 @@ def main():
                 binance()
                 g.wait_for_selector("[data-tile=BTCUSDT] [data-now]:not([data-now=''])", timeout=40000)
                 t0 = time.time()
-                while "falta confirmar la vela que cerró" not in g.inner_text("[data-upto]").lower() and time.time() - t0 < 70:
+                while "faltan 5" not in g.inner_text("[data-tile=BTCUSDT]") and time.time() - t0 < 70:
                     g.wait_for_timeout(300)
-                ok(f"and those of the new one come by themselves. In {time.time() - t0:.0f} s more the page says which candle is missing, and the closes wait for the job of Build", time.time() - t0 < 66 and some() == 29 and g.locator("[data-tile=BTCUSDT] [data-close]").get_attribute("data-close") == data["BTCUSDT", "4h"][1][-1][4])
+                ok(f"and those of the new one come by themselves. In {time.time() - t0:.0f} s more the page counts one candle more that is missing, from 4 to 5, and the closes wait for the job of Build", time.time() - t0 < 66 and some() == 29 and g.locator("[data-tile=BTCUSDT] [data-close]").get_attribute("data-close") == data["BTCUSDT", "4h"][1][-1][4])
                 clock(keep)
                 binance()
                 g.goto(f"{B}/?color=cambio7")

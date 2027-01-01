@@ -1,5 +1,6 @@
 /** The backend, asked over HTTP. Needs the platform running: `npm run start`, and then `npm test`. INVENTED DATA. */
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import http from "node:http";
@@ -10,7 +11,7 @@ import { assetHealth, overview, side } from "../src/server/calculate.ts";
 import { CONTEXT, contextOf, dailyReason, unverified } from "../src/lib/format.ts";
 import { at, before, change, exact, join, measure, minus, ofDate, renew, rounds } from "../src/lib/candles.ts";
 import { formed, Live, REST } from "../src/server/live.ts";
-import { inFile, type Memory, type Rest } from "../src/server/live-rest.ts";
+import { inFolder, type Memory, type Rest } from "../src/server/live-rest.ts";
 import { page as rowsToPage } from "../src/server/prices.ts";
 import { closeOf, daysOf } from "../src/lib/days.ts";
 import { add, figures, ordered, usable } from "../src/lib/quotes.ts";
@@ -427,20 +428,48 @@ test("Price of now: a rest is of all the assets, also of those that had a good a
   await quiet(async () => { await live.get("ETHUSDT", "spot", "4h"); w.pass(5000); bad = true; await live.get("BTCUSDT", "spot", "4h"); assert.equal(await live.get("ETHUSDT", "spot", "4h"), null); assert.equal(w.urls.length, 2); });
 });
 test("Price of now: closing and opening the web does not skip a rest of Binance", async () => {
-  const dir = mkdtempSync(path(tmpdir(), "rest-")), file = path(dir, "a/b/rest.json");
+  const dir = mkdtempSync(path(tmpdir(), "rest-")), folder = path(dir, "a/b");
   try {
     await quiet(async () => {
-      const w = { now: NOON, tick: 0, n: 0, status: 418 }, web = () => { const from = w.tick; return new Live(async () => { w.n++; return w.status === 200 ? Response.json(kline(w.now)) : new Response("", { status: w.status, headers: { "retry-after": "300" } }); }, { now: () => w.now, tick: () => w.tick - from }, inFile(file, () => w.now, REST)); }, pass = (ms: number) => { w.now += ms; w.tick += ms; };
+      const w = { now: NOON, tick: 0, n: 0, status: 418 }, web = () => { const from = w.tick; return new Live(async () => { w.n++; return w.status === 200 ? Response.json(kline(w.now)) : new Response("", { status: w.status, headers: { "retry-after": "300" } }); }, { now: () => w.now, tick: () => w.tick - from }, inFolder(folder, () => w.now, REST)); }, pass = (ms: number) => { w.now += ms; w.tick += ms; };
       assert.equal(await web().get("BTCUSDT", "spot", "4h"), null); assert.equal(w.n, 1); w.status = 200;
-      assert.deepEqual(JSON.parse(readFileSync(file, "utf-8")), { at: NOON, until: NOON + 300000 }); assert.equal(statSync(file).mode & 0o777, 0o600); assert.equal(statSync(path(dir, "a/b")).mode & 0o777, 0o700); assert.deepEqual(readdirSync(path(dir, "a/b")), ["rest.json"]);
+      assert.deepEqual(readdirSync(folder), [`${NOON}-${NOON + 300000}`]); const one = statSync(path(folder, `${NOON}-${NOON + 300000}`)); assert.deepEqual([one.mode & 0o777, one.size], [0o600, 0]); assert.equal(statSync(folder).mode & 0o777, 0o700);
       pass(100000); const two = web(); assert.equal(await two.get("BTCUSDT", "spot", "4h"), null); pass(199999); assert.equal(await two.get("XMRUSDT", "perpetual", "4h"), null); assert.equal(await web().get("ETHUSDT", "spot", "1d"), null); assert.equal(w.n, 1, "nobody has asked"); pass(1); assert.ok(await two.get("BTCUSDT", "spot", "4h"));
       assert.ok(await web().get("BTCUSDT", "spot", "4h"), "a rest that has ended does not count"); const n = w.n;
       const other = web(); w.status = 429; pass(10000); await web().get("BTCUSDT", "spot", "4h"); w.status = 200; assert.equal(w.n, n + 1); assert.equal(await other.get("BTCUSDT", "spot", "4h"), null, "another web that is open hears of it too"); assert.equal(w.n, n + 1);
       w.now -= 7200000; const late = web(); assert.equal(await late.get("BTCUSDT", "spot", "4h"), null, "the clock went back"); pass(299999); assert.equal(await late.get("BTCUSDT", "spot", "4h"), null); pass(1); assert.ok(await late.get("BTCUSDT", "spot", "4h"), "and it is counted again only once"); w.now += 7200000;
-      for (const text of ["", "{", "{}", JSON.stringify({ at: 5, until: 1 })]) { writeFileSync(file, text); const m = w.n, doubt = web(); assert.equal(await doubt.get("BTCUSDT", "spot", "4h"), null, `a file that says nothing: ${text}`); pass(59999); assert.equal(await doubt.get("BTCUSDT", "spot", "4h"), null); assert.equal(w.n, m); pass(1); assert.ok(await doubt.get("BTCUSDT", "spot", "4h")); }
+      pass(400000); writeFileSync(path(folder, ".DS_Store"), "x"); assert.ok(await web().get("BTCUSDT", "spot", "4h"), "what Finder leaves is not a rest");
+      for (const text of ["x", "5-1", "5", "1e3-2e9", "binance_rest.json"]) { writeFileSync(path(folder, text), ""); const m = w.n, doubt = web(); assert.equal(await doubt.get("BTCUSDT", "spot", "4h"), null, `a file that says nothing: ${text}`); assert.ok(!readdirSync(folder).includes(text)); pass(59999); assert.equal(await doubt.get("BTCUSDT", "spot", "4h"), null); assert.equal(w.n, m); pass(1); assert.ok(await doubt.get("BTCUSDT", "spot", "4h")); }
     });
-    const saved: Rest[] = [], slow: Memory = { read: async () => null, write: async (x) => { await new Promise((r) => setTimeout(r, saved.length ? 1 : 15)); saved.push(x); } };
-    await quiet(async () => { let n = 0; const live = new Live(async () => new Response("", { status: 429, headers: { "retry-after": String([400, 70, 100][n++]) } }), { now: () => NOON, tick: () => 0 }, slow); await Promise.all(["A", "B", "C"].map((x) => live.get(`${x}1USDT`, "spot", "4h"))); }); assert.equal(saved.at(-1)!.until, NOON + 400000, "three at once: the longest one stays");
+    const saved: Rest[] = [], slow: Memory = { read: async () => saved, write: async (x) => { await new Promise((r) => setTimeout(r, saved.length ? 1 : 15)); saved.push(x); } };
+    await quiet(async () => { let n = 0; const live = new Live(async () => new Response("", { status: 429, headers: { "retry-after": String([400, 70, 100][n++]) } }), { now: () => NOON, tick: () => 0 }, slow); await Promise.all(["A", "B", "C"].map((x) => live.get(`${x}1USDT`, "spot", "4h"))); }); assert.deepEqual(saved.map((x) => x.until - NOON).sort((a, b) => a - b), [70000, 100000, 400000], "three at once: none is lost");
+  } finally { rmSync(dir, { recursive: true }); }
+});
+test("Price of now: two webs, and Binance asks one for 300 seconds and the other one for 60. In any order, at once or after closing them, nobody asks until the 300 have passed", async () => {
+  for (const order of ["long first", "short first", "at once"]) {
+    const dir = mkdtempSync(path(tmpdir(), "rest-")), folder = path(dir, "rest");
+    try {
+      await quiet(async () => {
+        const w = { now: NOON, n: 0 }, good = () => Response.json(kline(w.now)), web = (answer: () => Response | Promise<Response>) => new Live(async () => { w.n++; return answer(); }, { now: () => w.now, tick: () => w.now - NOON }, inFolder(folder, () => w.now, REST)), told = (s: number) => () => new Response("", { status: 429, headers: { "retry-after": String(s) } });
+        // Both questions are already on their way when the first answer comes: that is how each one gets its own.
+        const free: Record<number, () => void> = {}, held = (s: number) => () => new Promise<Response>((r) => { free[s] = () => r(told(s)()); });
+        const a = web(held(300)), b = web(held(60)), x = a.get("BTCUSDT", "spot", "4h"), y = b.get("ETHUSDT", "spot", "4h");
+        for (let i = 0; i < 400 && w.n < 2; i++) await new Promise((r) => setTimeout(r, 5)); assert.equal(w.n, 2);
+        if (order === "at once") { free[300](); free[60](); await Promise.all([x, y]); } else for (const [s, p] of order === "long first" ? [[300, x], [60, y]] as const : [[60, y], [300, x]] as const) { free[s](); await p; }
+        assert.equal(readdirSync(folder).length, 2, order);
+        for (const at of [0, 59999, 60000, 60001, 150000, 299999]) { w.now = NOON + at; for (const [k, one] of [["the first", a], ["the second", b], ["one that was closed and opened", web(good)]] as const) assert.equal(await one.get("SOLUSDT", "spot", "4h"), null, `${order}, ${at} ms later, ${k}`); assert.equal(w.n, 2, `${order}, ${at} ms later: nobody has asked`); }
+        w.now = NOON + 300000; assert.ok(await web(good).get("SOLUSDT", "spot", "4h"), `${order}: and then it comes back`); assert.equal(w.n, 3);
+        w.now = NOON + 300000 + 86400001; await web(good).get("SOLUSDT", "spot", "4h"); assert.deepEqual(readdirSync(folder), [], "a day later the old ones are taken away");
+      });
+    } finally { rmSync(dir, { recursive: true }); }
+  }
+});
+test("Price of now: forty processes write their rest at the same time. None is lost, and the longest one rules", async () => {
+  const dir = mkdtempSync(path(tmpdir(), "rest-")), folder = path(dir, "rest"), from = new URL("../src/server/live-rest.ts", import.meta.url).href;
+  try {
+    const waits = Array.from({ length: 40 }, (_, i) => 60000 + ((i * 7919) % 40) * 1000), at = Date.now() + 1500;
+    await Promise.all(waits.map((ms) => new Promise<void>((done, bad) => execFile(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e", `const { inFolder } = await import(${JSON.stringify(from)}); while (Date.now() < ${at}); await inFolder(${JSON.stringify(folder)}, Date.now, 60000).write({ at: ${at}, until: ${at + ms} });`], (e) => (e ? bad(e) : done())))));
+    const all = await inFolder(folder, () => at, 60000).read(); assert.deepEqual(all.map((x) => x.until - at).sort((a, b) => a - b), [...waits].sort((a, b) => a - b)); assert.equal(Math.max(...all.map((x) => x.until)), at + 99000);
   } finally { rmSync(dir, { recursive: true }); }
 });
 test("Price of now: when its candle closes it stops at once, at 00:00 UTC in 4h and in 1D", async () => {

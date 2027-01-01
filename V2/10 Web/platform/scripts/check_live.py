@@ -6,6 +6,7 @@ It makes a PostgreSQL in a temporary folder with the functions of prices of Buil
 one that is confirmed and one that is corrected. And it turns things off. The numbers are those of "When Web may say that it is ready", in MARKET_DATA/PRICE_CONTRACT.md.
 """
 import json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -21,7 +22,7 @@ ok, bad = c.ok, lambda: c.bad
 iso = lambda t: datetime.fromtimestamp(t, UTC).isoformat()
 
 
-def get(route):
+def get(route, B=B):
     try:
         with urllib.request.urlopen(f"{B}/api/v1/{route}{'&' if '?' in route else '?'}view=operational") as r:
             return json.load(r)
@@ -80,11 +81,11 @@ def main():
             time.sleep(.1)
         binance()
         asked = lambda: [json.loads(x) for x in Path(f"{fake}.log").read_text().splitlines()] if Path(f"{fake}.log").exists() else []
-        def start():
-            w = subprocess.Popen(["node", "--require", str(HERE / "fake_binance.cjs"), str(ROOT / "node_modules/next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", "3097"], cwd=ROOT, env={**os.environ, "SULTAN_REPO": home, "FAKE_BINANCE": str(fake)}, stdout=log.open("a"), stderr=subprocess.STDOUT, start_new_session=True)
+        def start(port=3097, fake=fake):
+            w = subprocess.Popen(["node", "--require", str(HERE / "fake_binance.cjs"), str(ROOT / "node_modules/next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", str(port)], cwd=ROOT, env={**os.environ, "SULTAN_REPO": home, "FAKE_BINANCE": str(fake)}, stdout=log.open("a"), stderr=subprocess.STDOUT, start_new_session=True)
             for _ in range(80):
                 try:
-                    get("prices")
+                    get("prices", f"http://127.0.0.1:{port}")
                     break
                 except Exception:
                     time.sleep(.25)
@@ -251,9 +252,41 @@ def main():
                 g.goto(f"{B}/precios?activo=BTCUSDT&marco=4h")
                 g.wait_for_selector("canvas")
                 g.wait_for_timeout(max(0, (t0 + 70 - time.time()) * 1000))
-                still, rest = len(asked()) == n and g.locator("[data-live=off]").count() == 1 and close() == firm, Path(home) / "_local/web_live/binance_rest.json"
+                still, rest = len(asked()) == n and g.locator("[data-live=off]").count() == 1 and close() == firm, Path(home) / "_local/web_live/binance_rest"
                 g.wait_for_selector("[data-live=on]", timeout=30000)
-                ok("closing and opening the web does not skip the rest that Binance asked for: nobody asks until it ends, and then it comes back", still and set(json.loads(rest.read_text())) == {"at", "until"} and rest.stat().st_mode & 0o777 == 0o600)
+                ok("closing and opening the web does not skip the rest that Binance asked for: nobody asks until it ends, and then it comes back", still and all(re.fullmatch(r"\d{13}-\d{13}", x.name) and x.stat().st_size == 0 and x.stat().st_mode & 0o777 == 0o600 for x in rest.iterdir()) and len(list(rest.iterdir())) >= 1)
+
+                # --- two webs at once. Binance asks the first one for 130 seconds and, a second later, the other one for 60. Both are closed, and opened again
+                g.goto("about:blank")
+                old, other, P = {x.name for x in rest.iterdir()}, Path(home) / "second.json", "http://127.0.0.1:3098"
+                many = lambda: len(asked()) + len(Path(f"{other}.log").read_text().splitlines())
+                good = lambda f: f.write_text(json.dumps({"shift": now["shift"]}))
+                good(other)
+                second = start(3098, other)
+                second_ok = get("live?pair=ETHUSDT", P)["data"]["price"] is not None
+                time.sleep(11)
+                fake.write_text(json.dumps({"shift": now["shift"], "mode": 429, "after": 130, "delay": 1000}))
+                other.write_text(json.dumps({"shift": now["shift"], "mode": 429, "after": 60, "delay": 2000}))
+                n = many()
+                with ThreadPoolExecutor(2) as pool:
+                    both = [x.result()["data"]["price"] for x in [pool.submit(get, "live?pair=BTCUSDT"), pool.submit(get, "live?pair=BTCUSDT", P)]]
+                t0, two = time.time(), sorted((lambda a, z: z - a)(*map(int, x.name.split("-"))) for x in rest.iterdir() if x.name not in old)
+                for x in (web, second):
+                    os.killpg(x.pid, 15)
+                    x.wait()
+                good(fake)
+                good(other)
+                web, second, told = start(), start(3098, other), many()
+                quiet = []
+                while time.time() - t0 < 126:                                   # from the end of the short one, at 60 seconds, to the one of the long one
+                    quiet += [get("live?pair=ETHUSDT")["data"]["price"], get("live?pair=XMRUSDT", P)["data"]["price"]]
+                    time.sleep(4)
+                silent = many() == told == n + 2
+                time.sleep(max(0, t0 + 131 - time.time()))
+                again = get("live?pair=ETHUSDT")["data"]["price"], get("live?pair=XMRUSDT", P)["data"]["price"]
+                os.killpg(second.pid, 15)
+                second.wait()
+                ok(f"two webs, and rests of 130 and of 60 seconds: the short one does not take the place of the long one. Closed and opened, neither asks for 126 s, in {len(quiet)} tries, and then both come back", second_ok and both == [None, None] and two == [60000, 130000] and not any(quiet) and silent and all(again))
 
                 # --- 7. the change of candle at 00:00 UTC
                 mid = datetime.fromtimestamp((int(now["at"].timestamp()) // 86400 + 1) * 86400, UTC)
