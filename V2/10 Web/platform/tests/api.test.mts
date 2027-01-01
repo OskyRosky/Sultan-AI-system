@@ -6,7 +6,7 @@ import http from "node:http";
 import test from "node:test";
 import { assetHealth, overview, side } from "../src/server/calculate.ts";
 import { CONTEXT, contextOf, dailyReason, unverified } from "../src/lib/format.ts";
-import { at, change, exact, join, measure, minus, ofDate, renew, rounds } from "../src/lib/candles.ts";
+import { at, before, change, exact, join, measure, minus, ofDate, renew, rounds } from "../src/lib/candles.ts";
 import { formed, Live } from "../src/server/live.ts";
 import { page as rowsToPage } from "../src/server/prices.ts";
 import { closeOf, daysOf } from "../src/lib/days.ts";
@@ -357,6 +357,12 @@ test("Prices: spot and perpetual are never one series, in no place", async () =>
   assert.equal(rowsToPage([row(0), row(1)], "XMRUSDT", "4h", null, 9, "perpetual")!.market, "perpetual");
   assert.throws(() => rowsToPage([row(0), row(1, { market: "spot" })], "XMRUSDT", "4h", null, 9, "perpetual")); assert.throws(() => rowsToPage([row(0, { market: "spot" })], "XMRUSDT", "4h", null, 9, "perpetual")); assert.throws(() => rowsToPage([row(0, { market: "margin" })], "XMRUSDT", "4h", null, 9));
   for (const x of (await ask("prices", "demo")).body.data as Any[]) assert.equal(x.market, x.pair === "XMRUSDT" ? "perpetual" : "spot", x.pair);
+});
+test("Prices: pages asked for at the same time. What they have in common enters once, and nothing is lost", async () => {
+  const whole = (await candles("ETHUSDT", "4h", "&count=1000")).body.data, far = 1000 * 14400, top = whole.t[0]; let book = whole;
+  for (const x of [top, top - far, top - 2 * far, top - 3 * far]) { const p = before((await candles("ETHUSDT", "4h", `&before=${x}`)).body.data, book.t[0]); book = join(p, book); }
+  let slow = whole; while (slow.t[0] > book.t[0]) slow = join((await candles("ETHUSDT", "4h", `&before=${slow.t[0]}`)).body.data, slow);
+  const n = slow.t.length - book.t.length; assert.ok(book.t.length > 4000 && n >= 0); assert.deepEqual([book.t, book.c, book.missing, book.state], [slow.t.slice(n), slow.c.slice(n), slow.missing.slice(n), slow.state.slice(n)]); assert.equal(before(whole, Infinity), whole); assert.equal(before(whole, 0).t.length, 0);
 });
 test("Prices: the last candles over those that are held. New, confirmed and corrected ones enter, and the rest stays", async () => {
   const all = (await candles("BTCUSDT", "4h", "&count=60")).body.data, K = ["t", "o", "h", "l", "c", "base", "usdt", "trades", "missing", "mean"] as const, part = (a: number, b: number, x: Any = {}): Any => ({ ...all, state: all.state.slice(a, b), ...Object.fromEntries(K.map((k) => [k, all[k].slice(a, b)])), ...x });

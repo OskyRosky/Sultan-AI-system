@@ -291,13 +291,13 @@ def main():
                 g.wait_for_timeout(25000)
                 ok("with the page hidden nothing is asked, neither to PostgreSQL nor to Binance", not seen and len(asked()) == n)
                 wait = []
-                g.route("**/api/v1/price?**", lambda r: wait.append(r))
+                g.route(re.compile(r"/api/v1/(price|live)\?"), lambda r: wait.append(r))
                 g.evaluate("(()=>{const n=Date.now;Date.now=()=>n()+3600000})()")
                 g.evaluate("window.__h=false;document.dispatchEvent(new Event('visibilitychange'))")
                 g.wait_for_timeout(150)
                 mid_ = (state(), g.get_attribute("[data-live]", "data-live"), text("[data-price-state]"))
                 [x.continue_() for x in wait]
-                g.unroute("**/api/v1/price?**")
+                g.unroute(re.compile(r"/api/v1/(price|live)\?"))
                 g.wait_for_timeout(1500)
                 ok("on coming back an hour later, until the answer arrives it is said that it is being checked, and not that it is current", mid_[0] == "checking" and "Al día" not in mid_[2] and mid_[1] != "on" and state() not in ("checking", "lost"))
                 print(mid_, state()) if c.bad else None

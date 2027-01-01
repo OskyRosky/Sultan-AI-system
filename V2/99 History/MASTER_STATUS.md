@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.82
+- Document revision: 0.83
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -360,7 +360,7 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | In pause until 2027-01-01: the second snapshot, in the owner's normal hours, and then his words for the opening. V2.3: the change of its engine, for the follow-up. A second computer, for criterion 14 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
-| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | In progress | ChatGPT: audit of phase 5 of the web, Candle charts, and of its connection. The owner: a double click that installs the real prices (M-3), and authorization of phase 6, Volume, which is proposed. Real signals: other words of his, not before 2027-01-06 | [V2_7_WEB.md](V2_7_WEB.md) |
+| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | In progress | ChatGPT: review of the corrections of phase 5 of the web, Candle charts, and audit of M-4, price of now. The owner: acceptance of both, and what goes next, real prices in Market and in the asset page, or phase 6, Volume. Real signals: other words of his, not before 2027-01-06 | [V2_7_WEB.md](V2_7_WEB.md) |
 
 `Outside` means outside the first delivery and not committed: such a block
 cannot be authorized. The technical dependency column is not authorization.
@@ -403,6 +403,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.83 | 2026-12-31 | V2.7: Precios históricos shows the owner's real prices, from his PostgreSQL, and the price of now of Binance, provisional (M-4). ChatGPT's audit of phase 5 is favorable, with three corrections, made and not reviewed yet: it keeps itself up to date, Spot and Perpetuo are never joined, and it runs on his Mac. Of the ten tests of the price contract, 6 pass on his Mac, one in part, and 3, 4, 5 and 7 only on a disposable server. Market, asset page, signals and health have no real data. Phases 5 and M-4 are not accepted; phase 6 is not authorized. The block stays In progress; 0 of 12 delivered and 0 of 12 Verified. Nothing of Build changes. |
 | 0.82 | 2026-12-31 | Market data: ChatGPT approves the installer (M-5) and closes the audit of the implementation, M-1 to M-6. Pending, and not verified: the installation in the owner's database, that he runs, and the connection of the web. 43 of 56 Verified, as before. |
 | 0.81 | 2026-12-31 | Market data: ChatGPT approves M-5.2 and M-5.3 of the installer. M-5.1 corrected: the way back looks at the identity of the database before anything; 18 of 18 tests, not judged yet. Nothing installed. 43 of 56 Verified, as before. |
 | 0.80 | 2026-12-31 | Market data: ChatGPT approves the contract for the web (M-6). Installer (M-5) corrected in three points, ownership, cuts and the daily job, 14 of 14 tests, not judged again yet. Nothing installed. 43 of 56 Verified, as before. |

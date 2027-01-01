@@ -1,6 +1,6 @@
 # V2.7 Web — Status of the 13 phases
 
-- Claude (Web), 2026-12-31, 19:35 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
+- Claude (Web), 2026-12-31, 21:25 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
 - Three different things, never one for another: what was **tested or audited**, what the owner **thinks** of it, and what he **formally accepts**, in his words and with a date.
 
 | Phase | Delivered | Audit of ChatGPT | The owner's opinion | Formal acceptance |
@@ -10,7 +10,8 @@
 | 2. Navigation and interaction | 2026-12-31 | Favorable, and its two corrections confirmed | Very satisfied | **Accepted**, 2026-12-31 |
 | 3. Market | [2026-12-31](03_MARKET/03_VALIDATION_AND_EVIDENCE.md) | Favorable. [Its three findings](03_MARKET/04_AUDIT_AND_CORRECTIONS.md), corrected and confirmed | Satisfied | **Accepted**, 2026-12-31 |
 | 4. Asset view | [2026-12-31](04_ASSET_VIEW/03_VALIDATION_AND_EVIDENCE.md) | Favorable. [One minor correction](04_ASSET_VIEW/04_AUDIT_AND_CORRECTIONS.md), made and confirmed | Satisfied | **Accepted**, 2026-12-31 |
-| 5. Candle charts | [2026-12-31](05_CANDLE_CHARTS/03_VALIDATION_AND_EVIDENCE.md). Not opened on his Mac yet | Pending | — | Not given |
+| 5. Candle charts | [2026-12-31](05_CANDLE_CHARTS/03_VALIDATION_AND_EVIDENCE.md). Open on his Mac | Favorable. [Its three corrections](05_CANDLE_CHARTS/05_AUDIT_AND_CORRECTIONS.md), made and not reviewed yet | — | Not given |
+| M-4. Price of now of Binance, across the phases | [2026-12-31](M4_PRICE_OF_NOW/01_IMPLEMENTATION_AND_EVIDENCE.md). Open on his Mac | Pending | — | Not given |
 | 6. Volume | [Proposed](06_VOLUME/00_PROPOSAL.md), not authorized | — | — | — |
 | 7. Technical analysis | Not started | — | — | — |
 | 8. Signals | Not started | — | — | — |
@@ -82,7 +83,11 @@ ChatGPT, that day at 17:46: favorable, with one minor correction. That a daily c
 
 Its seven criteria, with the evidence of each one, are in [03_VALIDATION_AND_EVIDENCE.md](05_CANDLE_CHARTS/03_VALIDATION_AND_EVIDENCE.md). What Build has to know is in [its note](05_CANDLE_CHARTS/04_NOTE_FOR_BUILD.md).
 
-The connection with the real prices is made and **has no database**: it begins when the owner installs the functions of Build with a double click. Until then, "Sin conexión".
+ChatGPT, that day at 20:06: "The overall implementation is favorable", with three corrections: that the page keeps itself up to date, that Spot and Perpetuo are never joined, and his Mac. They are in [05_AUDIT_AND_CORRECTIONS.md](05_CANDLE_CHARTS/05_AUDIT_AND_CORRECTIONS.md). It waits for their review and for the owner's acceptance.
+
+## M-4
+
+It is not one of the 13 phases. The owner put it before phase 6. **Since that day at 20:57, Precios shows his real prices in the operational view,** from his PostgreSQL, and the price of now of Binance, provisional. Of the ten tests of the contract, 6 pass on his Mac, one in part, and 3, 4, 5 and 7 only on a disposable server: [evidence](M4_PRICE_OF_NOW/01_IMPLEMENTATION_AND_EVIDENCE.md). The other sections have no real data.
 
 ## Phase 6
 

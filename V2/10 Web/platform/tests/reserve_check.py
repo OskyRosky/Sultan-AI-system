@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as d:
             b=w.chromium.launch(); g=b.new_page(viewport=dict(width=1440,height=900)); diff=[]
             for x in seen:
                 t=[]
-                for u in(A,B): g.goto(f"{u}/activo?activo={x}"); g.wait_for_selector("[data-asset]"); g.wait_for_selector("[data-group]"); [g.locator("[data-period]").nth(n).wait_for() for n in(0,1)]; g.wait_for_timeout(500); t.append(g.inner_text("main"))
+                for u in(A,B): g.goto(f"{u}/activo?activo={x}"); g.wait_for_selector("[data-asset]"); g.wait_for_selector("[data-group]"); [g.locator("[data-period]").nth(n).wait_for() for n in(0,1)]; g.wait_for_timeout(500); t.append(g.inner_text("main").replace(g.inner_text("[data-live]"),""))      # the invented price of now goes by the clock of each server
                 if t[0]!=t[1] or "123,456" in t[1]: diff.append(x)
             ok("and the 29 asset pages say the same",not diff); print(diff) if diff else None
     finally: os.killpg(p.pid,15); p.wait()

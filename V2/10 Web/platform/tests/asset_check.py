@@ -66,7 +66,7 @@ with sync_playwright() as p:
     ch=lambda t:g.locator(f"[data-side='{t}'] .chart").bounding_box(); marks=lambda t:{e.get_attribute("data-mark"):(int(e.get_attribute("data-from")),int(e.get_attribute("data-to"))) for e in g.locator(f"[data-side='{t}'] [data-mark]").all()}
     k=ch("4h"); tried=edge=0; good=True; both=True
     for i in range(12,int((k["width"]-84)*.83),3):
-        g.mouse.move(k["x"]+i,k["y"]+k["height"]*.3); g.wait_for_timeout(35); tip=re.search(r"(\d\d) (\w+) (\d{4}), (\d\d):(\d\d)",g.inner_text("[data-side='4h'] .chart"))
+        g.mouse.move(k["x"]+i,k["y"]+k["height"]*.3); g.wait_for_timeout(110); tip=re.search(r"(\d\d) (\w+) (\d{4}), (\d\d):(\d\d)",g.inner_text("[data-side='4h'] .chart"))
         if not tip: continue
         d,m,y,h,mi=tip.groups(); at=int(datetime(int(y),M.index(m)+1,int(d),int(h),int(mi),tzinfo=CR).timestamp())+14400; z=marks("1d"); day=at//86400*86400-86400; own=(at-14400)//86400*86400; tried+=1
         good&=z.get("closed")==(day,day) and day+86400<=at and f"cerró el {when(at)}" in strip()

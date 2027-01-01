@@ -1,6 +1,6 @@
 # Phase 5 — Validation and evidence
 
-- Claude (Web), 2026-12-31. **What follows is what Claude tested on its own work. It is not an audit.**
+- Claude (Web), 2026-12-31. **What follows is what Claude tested on its own work. It is not an audit.** It is of the version delivered at 19:35. The audit, the corrections and what was seen on his Mac: [05_AUDIT_AND_CORRECTIONS.md](05_AUDIT_AND_CORRECTIONS.md).
 
 ## Result
 
@@ -16,7 +16,7 @@
 | The same, with the public files of Binance | Disposable server | 16 of 16 |
 | Drawing of the rule | Engine of Build, only read | Both sides correct |
 | Known vulnerabilities, `npm audit` | Registry | 0 |
-| The owner's Mac | `START_V2.command` and his Chrome | **Not opened yet.** The files are there since 19:20; the screen was locked |
+| The owner's Mac | `START_V2.command` and his Chrome | Opened at 20:07 |
 
 ## The seven criteria of the proposal
 
@@ -27,7 +27,7 @@
 | 3 | The line, the box and the measure say the figures of the backend, exactly | Delivered | Digit by digit. The measure, against another calculation |
 | 4 | Mouse, keyboard and finger | Delivered | Pointing and measuring, in the three. Going to a date, with its form |
 | 5 | The reserve gives no trace | Delivered | 174 hidden signals: 91 answers and 29 pages, the same |
-| 6 | The whole history moves smoothly on his Mac, with the time measured | **Open** | Measured in Linux only. His Mac was locked |
+| 6 | The whole history moves smoothly on his Mac, with the time measured | Delivered | 13 ms each step, with the 20,520 candles |
 | 7 | Phases 1 to 4 still pass, and the operational view gives no figure | Delivered | The table above |
 
 ## The real candles, on a disposable server
@@ -56,7 +56,7 @@ Chromium in Linux, invented candles.
 | Each step of zooming in, moving and zooming out: middle one | 30, 18 and 19 ms |
 | The slowest 5 of 100 | 37, 20 and 26 ms |
 
-On his Mac: not measured yet.
+On his Mac: the whole history in 0.3 s, and 13 ms each step.
 
 ## What was found and corrected
 

@@ -36,6 +36,15 @@ export function join(page: CandlePage, held: CandlePage): CandlePage {
   return { ...held, earlier: page.earlier, t: of("t"), o: of("o"), h: of("h"), l: of("l"), c: of("c"), base: of("base"), usdt: of("usdt"), trades: of("trades"), missing: of("missing"), mean: of("mean"), state: page.state + held.state };
 }
 
+/** The candles of a page that are before a moment. Two pages that are asked for at the same time can have some in common, because of the gaps: `join` still looks at how they touch. */
+export function before(page: CandlePage, moment: number): CandlePage {
+  let n = page.t.length;
+  while (n > 0 && page.t[n - 1] >= moment) n--;
+  if (n === page.t.length) return page;
+  const of = <K extends (typeof LISTS)[number]>(k: K) => (page[k] as unknown[]).slice(0, n) as CandlePage[K];
+  return { ...page, t: of("t"), o: of("o"), h: of("h"), l: of("l"), c: of("c"), base: of("base"), usdt: of("usdt"), trades: of("trades"), missing: of("missing"), mean: of("mean"), state: page.state.slice(0, n) };
+}
+
 /** The same value, easier to read: thousands apart, and without the zeros that say nothing at the end. Two decimals at least, if it has any. */
 export function exact(x: string | null | undefined): string {
   if (!x) return "—";

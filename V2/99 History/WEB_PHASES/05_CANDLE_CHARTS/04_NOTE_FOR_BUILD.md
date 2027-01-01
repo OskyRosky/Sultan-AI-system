@@ -1,6 +1,6 @@
 # Phase 5 — Note for the Build chat
 
-- Claude (Web), 2026-12-31, over [PRICE_CONTRACT.md](../../MARKET_DATA/PRICE_CONTRACT.md) of session 02. Nothing of Build was changed.
+- Claude (Web), 2026-12-31, over [PRICE_CONTRACT.md](../../MARKET_DATA/PRICE_CONTRACT.md). Nothing of Build was changed. **Brought up to date at 21:25, with the web connected to the installation that `PRICES_INSTALLED.md` says.**
 
 ## The eight points of the handoff
 
@@ -12,21 +12,18 @@
 | 4. Earlier candles, by pages of 1,000 | **Done** |
 | 5. In the operational view, signals say that they are not connected | **Done.** Neither `web.market()` nor `web.signals()` is asked for |
 | 6. Invented data only in tests and in the demonstration, labelled | **Done.** If everything fails, no invented figure appears |
-| 7. Binance = PostgreSQL = backend = page | **Done on a disposable server,** with the 58 files. Not on his database |
-| 8. Price of now and candle in progress | **Not built.** It is not in the seven points of phase 5, and it would be the first time that the web asks Binance. The owner authorized it to Build at 18:36; here it waits for him to order it |
+| 7. Binance = PostgreSQL = backend = page | **Done on his database,** with the 58 series, and 116 candles asked to Binance |
+| 8. Price of now and candle in progress | **Done.** [M-4](../M4_PRICE_OF_NOW/01_IMPLEMENTATION_AND_EVIDENCE.md) |
 
 ## The ten tests of "When Web may say that it is ready"
 
 | # | State |
 | --- | --- |
-| 1, 2, 3, 9 | Passed on a disposable server. Number 1, with every candle and not with one. To be repeated on his database |
-| 4 | `old`, `waiting` and a clock behind: passed, with invented candles |
-| 8 | Passed for prices |
-| 5, 6 | Do not apply until point 8 is built |
-| 7 | **Not tested.** PostgreSQL only gives as closed what it has confirmed, but the change of candle has not been watched |
-| 10 | Only possible on his database |
+| 1, 2, 6, 8, 9 | Passed on his Mac |
+| 10 | The candles, the same before and after. The web has no permission to look at the other tables |
+| 3, 4, 5, 7 | Passed on a disposable server and with a false Binance. Not provoked on his Mac |
 
-**So Web is not ready by that table. It is ready to begin the tests on his database.**
+Detail: [the ten tests](../M4_PRICE_OF_NOW/01_IMPLEMENTATION_AND_EVIDENCE.md).
 
 ## What the web needs to know
 
@@ -36,3 +33,4 @@
 | 2 | The rollback takes the file away, and the web stops asking without being restarted. Tested |
 | 3 | The condition of each past candle is not in the contract of prices. It is not needed now. If one day it is wanted over the whole history, it is a new request |
 | 4 | `missing_before` and `earlier` were enough to prove that no candle is lost between two pages. Nothing else is asked for |
+| 5 | **In his database each call to `web.price_candles` takes about 0.33 s, with one candle or with 1,000; in the disposable one, 0.03.** `web.prices` takes 0.01 and `web.price_coverage`, 0.06. It seems to be `market.indicators_final`, that works out the validity of the whole series for the mean of volume. Web asks for three pages at once, and the whole BTC takes 2.9 s. It is not urgent. If Build wants to look at it, the contract does not have to change |

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { join, renew } from "@/lib/candles";
+import { before as until, join, renew, STEP } from "@/lib/candles";
 import type { Answer, CandlePage, PriceNow, Timeframe } from "@/lib/contract";
 import { useShell } from "./shell";
 import { useAnswer } from "./use-answer";
@@ -24,15 +24,15 @@ export interface Past {
   /** Everything from this moment on, in seconds. -Infinity: from the first candle. */
   need: (from: number) => void;
 }
-interface Mine { id: string; book: CandlePage | null; want: number; busy: boolean; stop: AbortController; /** What the state of the price said when the candles were brought. */ mark: string | null; stale: boolean }
-const TAIL = 200, open = (x: string) => Date.parse(x) / 1000;
+interface Mine { id: string; book: CandlePage | null; want: number; busy: boolean; stop: AbortController; /** What the state of the price said when the candles were brought. */ mark: string | null; stale: boolean; /** Opening of the first candle of all, if it is known. */ first: number | null }
+const TAIL = 200, PAGE = 1000, TOGETHER = 3, open = (x: string) => Date.parse(x) / 1000;
 /** What changes when a download of Build leaves something new. The hour of the download is in it, so a correction that moves no count is seen too. */
 const markOf = (p: PriceNow) => JSON.stringify([p.brought.lastSuccess, p.closeTime, p.close, p.pending, p.disputed, p.coverage?.candles, p.coverage?.last]);
 
 export function useHistory(pair: string, timeframe: Timeframe): Past {
   const { view } = useShell(), id = `${view}-${pair}-${timeframe}`, price = useAnswer<PriceNow>("price", { pair, timeframe });
   const [state, set] = React.useState<{ id: string } & Omit<Past, "need" | "lost">>({ id: "", kind: "loading", reason: null, book: null, coming: null, failed: false, behind: false }), [turn, again] = React.useState(0);
-  const now = React.useRef<Mine>({ id: "", book: null, want: Infinity, busy: false, stop: new AbortController(), mark: null, stale: false });
+  const now = React.useRef<Mine>({ id: "", book: null, want: Infinity, busy: false, stop: new AbortController(), mark: null, stale: false, first: null });
 
   const ask = React.useCallback(async (before: number | null, signal: AbortSignal, count?: number) => {
     const r = await fetch(`/api/v1/candles?${new URLSearchParams({ view, pair, timeframe, ...(before === null ? {} : { before: String(before) }), ...(count ? { count: String(count) } : {}) })}`, { cache: "no-store", signal });
@@ -64,7 +64,9 @@ export function useHistory(pair: string, timeframe: Timeframe): Past {
           }
         } else if (me.book.earlier && me.book.t[0] > me.want) {
           try {
-            me.book = join(await must(me.book.t[0], me.stop.signal), me.book);
+            // For a long way, three pages at once: each one begins where the one after it would end if nothing were missing.
+            const top = me.book.t[0], far = PAGE * STEP[timeframe], from = [top, top - far, top - 2 * far].slice(0, TOGETHER).filter((x, i) => !i || (me.first !== null && x > me.first && x > me.want));
+            for (const page of await Promise.all(from.map((x) => must(x, me.stop.signal)))) { const p = until(page, me.book.t[0]); if (p.t.length) me.book = join(p, me.book); }
             if (over()) return;
             const coming = me.book.t.length;
             set((x) => ({ ...x, coming }));
@@ -81,7 +83,7 @@ export function useHistory(pair: string, timeframe: Timeframe): Past {
   }, [ask]);
 
   React.useEffect(() => {
-    const me: Mine = (now.current = { id, book: null, want: Infinity, busy: false, stop: new AbortController(), mark: null, stale: false });
+    const me: Mine = (now.current = { id, book: null, want: Infinity, busy: false, stop: new AbortController(), mark: null, stale: false, first: null });
     ask(null, me.stop.signal).then((a) => {
       if (now.current !== me) return;
       me.book = a.available ? a.data : null;
@@ -98,6 +100,7 @@ export function useHistory(pair: string, timeframe: Timeframe): Past {
     if (price.kind !== "ok" || price.lost || price.checking) return;
     if (state.id === id && state.kind !== "ok") { if (state.kind === "error" || state.kind === "off") again((x) => x + 1); return; }      // it is back: from the beginning
     if (!me.book || me.id !== id) return;
+    me.first = price.data.coverage ? open(price.data.coverage.first) : null;
     const mark = markOf(price.data), p = price.data, first = me.mark === null, b = me.book;
     if (me.mark === mark) return;
     me.mark = mark;

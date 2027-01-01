@@ -2,6 +2,8 @@
 
 import clsx from "clsx";
 import { CircleOff } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import * as React from "react";
 import type { Condition, MarketRow, Side, Signal } from "@/lib/contract";
 import { CONDITION, DATA, SIDE, STATE, time, UNREAD, unverified, VERIFICATION, when } from "@/lib/format";
@@ -60,7 +62,7 @@ export const unsure = (x: { lost: boolean; checking: boolean }) => (x.lost ? "Si
 
 /** What every page shows while there is no answer. If there was one and the connection is lost, what there was stays, dimmed, and it is said. `own`: the page says it by itself. */
 export function Wait<T>({ from, className, own, children }: { from: Loaded<T>; className?: string; own?: boolean; children: (data: T, asOf: string) => React.ReactNode }) {
-  const { setView } = useShell();
+  const { setView } = useShell(), q = useSearchParams().get("activo") ?? "", asset = /^[A-Z0-9]{2,12}USDT$/.test(q) ? q : null;
   const lost = from.kind === "ok" && from.lost, checking = from.kind === "ok" && from.checking, kept = React.useMemo(() => ({ lost, checking }), [lost, checking]);
   if (from.kind === "ok") return (
     <Kept.Provider value={kept}>
@@ -72,6 +74,7 @@ export function Wait<T>({ from, className, own, children }: { from: Loaded<T>; c
     <div className={clsx("panel grid place-items-center p-6 text-center", className ?? "min-h-[420px]")}>
       <div className="max-w-[46ch]"><Off>{from.kind === "off" ? "No disponible" : "Sin conexión"}</Off>
         <p className="mt-3 text-soft">{from.kind === "off" ? from.reason : "El servidor de la plataforma no respondió. Vuelve a abrir START_V2."}</p>
+        {from.kind === "off" && !own ? <Link href={`/precios${asset ? `?activo=${asset}` : ""}`} className="mr-4 mt-4 inline-flex min-h-10 items-center rounded-lg border border-line px-4 font-medium">Ir a Precios históricos</Link> : null}
         {from.kind === "off" ? <button type="button" onClick={() => setView("demo")} className="mt-4 min-h-10 rounded-lg bg-ink px-4 font-medium text-bg">Ver la demostración</button> : null}</div></div>
   );
 }
