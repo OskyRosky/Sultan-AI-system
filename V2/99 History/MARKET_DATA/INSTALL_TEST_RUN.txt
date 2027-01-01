@@ -1,12 +1,16 @@
 Raw output of test_install_prices.py. Disposable server, real public candles, no signal.
-OK  14 tests, 0 failed
+OK  18 tests, 0 failed
 
-9e63c77c330ab91f2c72abf448f0e84acf7c444d6f0156bddfe957137482529b  install_prices.py
+fe043b940ac9496daf26b5f2d3ff462ca28229e9d3d28e749db0440b777d317e  install_prices.py
 fc5060d7821f5eeee8697fd5d8bb6ddafef6e4f7e39ad6ba509d0c287783d78d  reconcile.py
-89915bbc2c5f68f090d17557979570379e8e093daa913c753ede77c23fada28d  test_install_prices.py
+b14dd30b24cf7e5dc4e11771566bd70d917533876970d531829af1bfbfd7e83e  test_install_prices.py
 
+test_after_a_fault_another_server_answers (__main__.Install.test_after_a_fault_another_server_answers) ... ok
+test_another_database_of_the_same_server_changes_nothing (__main__.Install.test_another_database_of_the_same_server_changes_nothing) ... ok
+test_another_empty_server_changes_nothing (__main__.Install.test_another_empty_server_changes_nothing) ... ok
 test_any_fault_takes_it_away_by_itself (__main__.Install.test_any_fault_takes_it_away_by_itself) ... ok
 test_going_back_leaves_everything_as_it_was (__main__.Install.test_going_back_leaves_everything_as_it_was) ... ok
+test_in_its_place_and_without_objects_it_tidies_up (__main__.Install.test_in_its_place_and_without_objects_it_tidies_up) ... ok
 test_it_lets_go_in_time (__main__.Install.test_it_lets_go_in_time) ... ok
 test_it_never_reaches_a_run (__main__.Install.test_it_never_reaches_a_run) ... ok
 test_only_the_connection_is_cut (__main__.Install.test_only_the_connection_is_cut) ... ok
@@ -21,6 +25,6 @@ test_there_and_back (__main__.Install.test_there_and_back) ... ok
 test_what_stops_it_before_touching_anything (__main__.Install.test_what_stops_it_before_touching_anything) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 121.174s
+Ran 18 tests in 124.402s
 
 OK

@@ -187,6 +187,62 @@ class Install(unittest.TestCase):
         self.assertIn("there is a database.env already", self.quick()[1])
         self.assertEqual((self.all(), I.ENV.read_text()), (empty, "WEB_DB_INSTALLATION=of another\n"))
 
+    def elsewhere(self, name, socket, port):
+        """A way back against a place that is not the one of the receipt: it touches nothing, neither there nor here."""
+        paper, key, here = I.RECEIPT.read_text(), I.ENV.read_text(), self.all()
+        other = psycopg2.connect(host=socket, port=port, dbname=name, user=getpass.getuser())
+        other.autocommit = True
+        busy = psycopg2.connect(host=socket, port=port, dbname=name, user=getpass.getuser(), application_name=f"sultan_prices_{I.receipt()['installation']}")
+        was = I.objects(other), set(I.ask(other, I.GRANTS))
+        with mock.patch.dict(os.environ, POSTGRES_PORT=str(port), POSTGRES_DB=name), mock.patch.object(I, "SOCKETS", (socket,)):
+            code, said = self.quick("rollback")
+            direct = None
+            try:
+                I.take_away(other)
+            except I.Stop as e:
+                direct = str(e)
+        with busy.cursor() as q:                                          # its connections go on
+            q.execute("SELECT 1")
+        self.assertEqual((code, "of another server or database" in said, "of another server or database" in (direct or "")), (1, True, True), said)
+        self.assertEqual((I.RECEIPT.read_text(), I.ENV.read_text(), self.all(), (I.objects(other), set(I.ask(other, I.GRANTS)))), (paper, key, here, was))
+        busy.close()
+        other.close()
+
+    def test_another_empty_server_changes_nothing(self):
+        self.assertEqual(self.quick()[0], 0)
+        self.elsewhere("another", S["base2"], PORT + 1)
+        self.assertEqual(self.quick("rollback")[0], 0)                    # and in its own place it works
+
+    def test_another_database_of_the_same_server_changes_nothing(self):
+        self.assertEqual(self.quick()[0], 0)
+        S["admin"].execute("CREATE DATABASE other TEMPLATE ready OWNER sultan_user")
+        try:
+            self.elsewhere("other", S["base"], PORT)
+        finally:
+            S["admin"].execute("DROP DATABASE other WITH (FORCE)")
+        self.assertEqual(self.quick("rollback")[0], 0)
+
+    def test_after_a_fault_another_server_answers(self):
+        real, n = I.administrator, []
+
+        def admin():
+            n.append(1)
+            if len(n) == 1:
+                return real()
+            db = psycopg2.connect(host=S["base2"], port=PORT + 1, dbname="another", user=getpass.getuser())
+            db.autocommit = True
+            return db
+        code, said = self.quick(administrator=admin, verify=lambda db: 1 / 0)
+        self.assertEqual((code, "SOMETHING IS LEFT" in said, I.RECEIPT.exists(), I.ENV.exists(), len(I.objects(self.db))), (1, True, True, True, 8), said)
+        self.assertEqual((self.quick("rollback")[0], I.there(self.db)), (0, []))
+
+    def test_in_its_place_and_without_objects_it_tidies_up(self):
+        before = self.all()
+        self.assertEqual(self.quick()[0], 0)
+        I.ask(self.db, "DROP SCHEMA web CASCADE; DROP OWNED BY sultan_web, sultan_web_owner; DROP ROLE sultan_web, sultan_web_owner")
+        self.assertEqual((self.quick("rollback")[0], I.RECEIPT.exists(), I.ENV.exists(), self.all()), (0, False, False, before))
+        self.assertIn("nothing to take away", self.quick("rollback")[1])
+
     def test_roles_that_were_there_before_are_never_taken_away(self):
         I.ask(self.db, "CREATE ROLE sultan_web_owner; CREATE SCHEMA web; CREATE TABLE web.his AS SELECT 1 AS x")
         before = self.all()
@@ -362,17 +418,30 @@ def main():
         with db, db.cursor() as q:
             q.execute("UPDATE market.candles SET confirmed_at = now(); UPDATE market.runs SET started_at = now() - interval '5 minutes'; CREATE TABLE public.ohlcv_v1 (x int)")
         db.close()
+        S["base2"] = f"{base}/2"                                         # another server, without anything of this
+        os.mkdir(S["base2"])
+        run(bin_ / "initdb", "-D", f"{base}/2/pg", "-U", me, "-A", "trust", "-E", "UTF8", "--locale=C")
+        run(bin_ / "pg_ctl", "-D", f"{base}/2/pg", "-o", f"-k {base}/2 -c listen_addresses=127.0.0.1 -p {PORT + 1} -c fsync=off", "-l", f"{base}/2/log", "-w", "start")
+        db = psycopg2.connect(host=S["base2"], port=PORT + 1, dbname="postgres", user=me)
+        db.autocommit = True
+        I.ask(db, "CREATE ROLE sultan_user LOGIN")
+        I.ask(db, "CREATE DATABASE another OWNER sultan_user")
+        db.close()
+        db = psycopg2.connect(host=S["base2"], port=PORT + 1, dbname="another", user="sultan_user")
+        I.market.create(db)
+        db.close()
         open(f"{base}/log", "w").close()
         text = io.StringIO()
         S["db"].cursor().execute("CHECKPOINT")
-        r = unittest.TextTestRunner(stream=text, verbosity=2).run(unittest.defaultTestLoader.loadTestsFromName(sys.argv[1], Install) if sys.argv[1:] else unittest.defaultTestLoader.loadTestsFromTestCase(Install))
+        r = unittest.TextTestRunner(stream=text, verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(sys.argv[1:], Install) if sys.argv[1:] else unittest.defaultTestLoader.loadTestsFromTestCase(Install))
         line = f"{'OK' if r.wasSuccessful() else 'FAILED'}  {r.testsRun} tests, {len(r.failures) + len(r.errors)} failed"
         marks = "\n".join(f"{I.hashlib.sha256((HERE / n).read_bytes()).hexdigest()}  {n}" for n in ("install_prices.py", "reconcile.py", "test_install_prices.py"))
         (HERE / "INSTALL_TEST_RUN.txt").write_text(f"Raw output of test_install_prices.py. Disposable server, real public candles, no signal.\n{line}\n\n{marks}\n\n{text.getvalue().replace(str(HERE.parents[2]), '<repository>')}", encoding="utf-8")
         print(line if r.wasSuccessful() else line + "\n" + text.getvalue()[-7000:])
         return int(not r.wasSuccessful())
     finally:
-        subprocess.run([str(bin_ / "pg_ctl"), "-D", f"{base}/pg", "-m", "immediate", "stop"], capture_output=True)
+        for where in ("pg", "2/pg"):
+            subprocess.run([str(bin_ / "pg_ctl"), "-D", f"{base}/{where}", "-m", "immediate", "stop"], capture_output=True)
         shutil.rmtree(base, ignore_errors=True)
 
 

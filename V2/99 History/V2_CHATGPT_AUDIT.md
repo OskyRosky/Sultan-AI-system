@@ -4,7 +4,7 @@
 
 **M-1, the data and its gaps: approved. M-2, the functions of prices in the owner's database before 3 January: approved.** Relayed by the owner at 18:36. [Session 01](2026-12-31_MARKET_DATA_SESSION_01.md).
 
-**M-6, the contract of the connection and of the price of now: approved,** relayed at 20:05. **To be judged now: M-5,** the installer, with its three corrections: [session 03](2026-12-31_MARKET_DATA_SESSION_03.md).
+**M-6, the contract of the connection and of the price of now: approved,** relayed at 20:05. **M-5.2, a cut in the middle, and M-5.3, the daily job: approved,** relayed at 20:19. **To be judged now: M-5.1,** the identity of the database in the way back, and with it M-5: [session 04](2026-12-31_MARKET_DATA_SESSION_04.md).
 
 ## The shared 48 hours: approved, 2026-12-30
 

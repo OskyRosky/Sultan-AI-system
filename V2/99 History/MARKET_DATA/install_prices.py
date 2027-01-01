@@ -184,6 +184,13 @@ def identity(db):
     return [str(x) for x in ask(db, "SELECT (SELECT system_identifier FROM pg_control_system()), d.oid, d.datname FROM pg_database d WHERE d.datname = current_database()")[0]]
 
 
+def same_place(db):
+    """Before anything of a way back: the server and the database of this connection are those of the receipt, whether or not something is found there."""
+    r = receipt()
+    if r and r.get("server") != identity(db):
+        raise Stop("the receipt is of another server or database. Nothing was taken away, and the receipt and database.env are kept")
+
+
 def mark(number):
     return f"Prices for the web, installation {number}. Made by install_prices.py"
 
@@ -197,13 +204,12 @@ def objects(db):
 
 def ours(db):
     """What is there of this installation. It stops if one thing with our names is not of it, or if somebody has put something of his on top."""
+    same_place(db)
     found, r = objects(db), receipt()
     if not found:
         return found
     if not r or not r.get("objects"):
         raise Stop("there is something with these names and no receipt says that it is of this installation. Nothing was taken away")
-    if r["server"] != identity(db):
-        raise Stop("the receipt is of another server or database. Nothing was taken away")
     strange = [k for k, v in found.items() if r["objects"].get(k) != v]
     if strange:
         raise Stop(f"not of this installation: {', '.join(strange)}. Nothing was taken away")
@@ -335,6 +341,7 @@ def finished(db):
 
 def take_away(db):
     """Only what the receipt says, all of it or nothing. It drops nothing in cascade. Without anything to take away it only tidies the receipt: that is why it can be repeated."""
+    same_place(db)
     if receipt():
         finished(db)
     ask(db, "BEGIN")
@@ -482,6 +489,7 @@ def rollback():
     try:
         if not there(db) and not receipt():
             raise Stop("there is nothing to take away")
+        same_place(db)
         quiet(db)
         n = take_away(db)
         page("taken away", [("Objects of this installation taken away now", n), ("Roles and schema of the web", "none"), ("Permissions that were added", sum(x[0] in ROLES for x in ask(db, GRANTS)))])

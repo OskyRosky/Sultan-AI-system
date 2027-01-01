@@ -1,0 +1,60 @@
+The four new tests of M-5.1 with the installer of BEFORE the correction. That 3 of 4 fail is what was expected: it shows the defect.
+install_prices.py of before: sha256 9e63c77c330ab91f2c72abf448f0e84acf7c444d6f0156bddfe957137482529b
+
+FAILED  4 tests, 3 failed
+test_another_empty_server_changes_nothing (__main__.Install.test_another_empty_server_changes_nothing) ... ERROR
+test_another_database_of_the_same_server_changes_nothing (__main__.Install.test_another_database_of_the_same_server_changes_nothing) ... ERROR
+test_after_a_fault_another_server_answers (__main__.Install.test_after_a_fault_another_server_answers) ... FAIL
+test_in_its_place_and_without_objects_it_tidies_up (__main__.Install.test_in_its_place_and_without_objects_it_tidies_up) ... ok
+
+======================================================================
+ERROR: test_another_empty_server_changes_nothing (__main__.Install.test_another_empty_server_changes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repository>/V2/99 History/MARKET_DATA/test_install_prices.py", line 213, in test_another_empty_server_changes_nothing
+    self.elsewhere("another", S["base2"], PORT + 1)
+  File "<repository>/V2/99 History/MARKET_DATA/test_install_prices.py", line 205, in elsewhere
+    q.execute("SELECT 1")
+psycopg2.OperationalError: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+
+
+======================================================================
+ERROR: test_another_database_of_the_same_server_changes_nothing (__main__.Install.test_another_database_of_the_same_server_changes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repository>/V2/99 History/MARKET_DATA/test_install_prices.py", line 220, in test_another_database_of_the_same_server_changes_nothing
+    self.elsewhere("other", S["base"], PORT)
+  File "<repository>/V2/99 History/MARKET_DATA/test_install_prices.py", line 205, in elsewhere
+    q.execute("SELECT 1")
+psycopg2.OperationalError: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+
+
+======================================================================
+FAIL: test_after_a_fault_another_server_answers (__main__.Install.test_after_a_fault_another_server_answers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repository>/V2/99 History/MARKET_DATA/test_install_prices.py", line 236, in test_after_a_fault_another_server_answers
+    self.assertEqual((code, "SOMETHING IS LEFT" in said, I.RECEIPT.exists(), I.ENV.exists(), len(I.objects(self.db))), (1, True, True, True, 8), said)
+AssertionError: Tuples differ: (1, True, False, False, 8) != (1, True, True, True, 8)
+
+First differing element 2:
+False
+True
+
+- (1, True, False, False, 8)
++ (1, True, True, True, 8) : 1 de 4. Comparando la base con los archivos y con Binance...
+2 de 4. Mirando los permisos del servidor...
+3 de 4. Instalando...
+4 de 4. Verificando las 58 series como las vera la Web...
+STOP: ZeroDivisionError. It was taken away again, and SOMETHING IS LEFT
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.803s
+
+FAILED (failures=1, errors=2)
+
