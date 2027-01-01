@@ -47,7 +47,7 @@ export function RealMarket({ d }: { d: Quotes }) {
         </div>) : null}
       {list.length === 0 ? <div className="grid min-h-[260px] flex-1 place-items-center px-5 text-center"><div><p className="text-soft">Ningún activo cumple esos filtros.</p><button type="button" onClick={clear} className="mt-3 min-h-9 rounded-lg bg-ink px-4 font-medium text-bg">Ver los {d.quotes.length}</button></div></div>
         : map ? <div className="flex flex-1 flex-col px-5"><ul className={clsx("mt-4 grid flex-1 grid-cols-2 content-start gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 min-[112rem]:grid-cols-8", list.length === d.quotes.length ? "auto-rows-fr" : "auto-rows-[128px]")}>{list.map((q) => <li key={q.pair} data-tile={q.pair}><Tile q={q} color={x.color} back={back} lives={lives} /></li>)}</ul><Key color={x.color} tf={x.marco} lives={lives} /></div>
-        : <><Table list={list} x={x} set={set} back={back} lives={lives} /><p className="note px-5 pt-3.5">Cierres, cambios y volumen: solo velas confirmadas de {x.marco === "4h" ? "4 horas" : "1 día"}. Cada cambio va de un cierre a otro, a la hora exacta. El volumen es el de las 24 horas anteriores al cierre. El precio actual va aparte y no entra en ninguna cuenta. El orden solo ordena: no recomienda nada.</p></>}
+        : <><Table list={list} x={x} set={set} back={back} lives={lives} /><p className="note px-5 pt-3.5">Cierres, cambios y volumen: solo velas confirmadas de {x.marco === "4h" ? "4 horas" : "1 día"}. Cada cambio va de un cierre a otro, a la hora exacta. El volumen suma las 24 horas, los 7 o los 30 días que terminan en ese cierre, y solo si están todas sus velas. El precio actual va aparte y no entra en ninguna cuenta. El orden solo ordena: no recomienda nada.</p></>}
     </section>
   );
 }
@@ -92,7 +92,7 @@ function Provisional({ lives }: { lives: Lives }) {
 const HEAD: { group: string; cols: [Sort | null, string, string?][] }[] = [
   { group: "", cols: [["activo", "Activo"]] },
   { group: "Último cierre confirmado", cols: [["precio", "Cierre"], ["cambio24", "24 h"], ["cambio7", "7 días"], ["cambio30", "30 días"]] },
-  { group: "", cols: [["volumen", "Volumen 24 h, USDT", "De las 24 horas anteriores al cierre"]] },
+  { group: "Volumen en USDT, hasta ese cierre", cols: [["volumen", "Vol. 24 h", "De las 24 horas anteriores al último cierre confirmado"], ["volumen7", "Vol. 7 días", "De los 7 días anteriores al último cierre confirmado"], ["volumen30", "Vol. 30 días", "De los 30 días anteriores al último cierre confirmado"]] },
   { group: "Provisional · vela en formación", cols: [[null, "Precio actual"]] },
   { group: "", cols: [["datos", "Datos", "Ordena de al día a más atrasado"]] },
 ];
@@ -101,7 +101,7 @@ function Table({ list, x, set, back, lives }: { list: Quote[]; x: View; set: (c:
   const by = (k: Sort) => set(x.orden === k ? { dir: x.dir === "asc" ? "desc" : "asc" } : { orden: k, dir: k === "activo" || k === "datos" ? "asc" : "desc" }), kept = useKept(), doubt = unsure(kept);
   return (
     <div className="scroll mt-4 max-h-[max(460px,calc(100vh-190px))] border-t border-line" tabIndex={0} role="region" aria-label="Tabla del mercado">
-      <table className="w-full min-w-[980px] border-separate border-spacing-0 text-left text-[14px]">
+      <table className="w-full min-w-[1120px] border-separate border-spacing-0 text-left text-[14px]">
         <thead className="sticky top-0 z-20 bg-panel text-[13px]">
           <tr>{HEAD.map((h, i) => <th key={i} colSpan={h.cols.length} scope="colgroup" className={clsx("px-2.5 pt-2.5 font-medium", h.cols[0][0] === null ? "text-accent" : "text-mut", i === 0 ? "sticky left-0 z-10 bg-panel" : EDGE)}>{h.group}</th>)}</tr>
           <tr>{HEAD.flatMap((h, i) => h.cols.map(([k, name, note], j) => { const on = k !== null && x.orden === k, Icon = x.dir === "asc" ? ArrowUp : ArrowDown; return (
@@ -113,7 +113,8 @@ function Table({ list, x, set, back, lives }: { list: Quote[]; x: View; set: (c:
             <th scope="row" className="sticky left-0 z-10 border-b border-line bg-panel px-2.5 py-2 text-left font-normal group-hover:bg-raise"><Link href={pageOf(q.pair, back)} title={`Abrir ${name}`} className="block whitespace-nowrap rounded underline-offset-4 hover:underline"><b className="text-[15px] font-semibold">{name}</b><span className="text-mut">/USDT</span><span className="block text-[12.5px] text-mut">{NAME[name] ? `${NAME[name]}, ` : ""}{place(q.market)}</span></Link></th>
             <td className={clsx(cell, EDGE)} title={q.closeTime ? `Cerró el ${when(q.closeTime, true)}` : undefined} data-close={q.close ?? ""}><span className={clsx(on && "font-medium")}>{kept.lost || q.state === "clock" ? "—" : exact(q.close)}</span></td>
             {COLORS.map((c) => <td key={c} className={cell}>{kept.lost ? "—" : q.figures || !usable(q) ? <Moved m={shiftOf(q, c)} on={on} /> : <span className="text-[13px] text-mut" data-none>Calculando…</span>}</td>)}
-            <td className={clsx(cell, EDGE)} title={q.figures?.day ? `${exact(q.figures.day.usdt)} USDT. ${exact(q.figures.day.base)} ${name}` : undefined} data-volume={q.figures?.day?.usdt ?? ""}>{kept.lost ? "—" : q.figures ? (q.figures.day ? amount(Number(q.figures.day.usdt)) : <span className="text-[13px] text-mut">Falta una vela</span>) : "—"}</td>
+            <td className={clsx(cell, EDGE)} title={q.figures?.day ? `${exact(q.figures.day.usdt)} USDT. ${exact(q.figures.day.base)} ${name}` : undefined} data-volume={q.figures?.day?.usdt ?? ""}>{kept.lost ? "—" : q.figures ? (q.figures.day ? amount(Number(q.figures.day.usdt)) : <span className="text-[13px] text-mut">Faltan velas</span>) : "—"}</td>
+            {(["week", "month"] as const).map((k) => { const v = q.figures?.[k]; return <td key={k} className={cell} title={v?.usdt ? `${exact(v.usdt)} USDT. ${exact(v.base)} ${name}` : undefined} data-traded={k} data-sum={v?.usdt ?? ""}>{kept.lost || !v ? "—" : v.usdt ? amount(Number(v.usdt)) : <span className="text-[13px] text-mut">{v.missing === 1 ? "Falta 1 vela" : `Faltan ${v.missing} velas`}</span>}</td>; })}
             <td className={clsx(cell, EDGE)} data-now={now?.c ?? ""}>{now ? <><span className={clsx("font-medium", now.dim ? "text-mut" : "text-accent")}>{exact(now.c)}</span><span className="block text-[12.5px] text-mut">{place(q.market)}, {seconds(now.at)}</span></> : <span className="text-[13px] text-mut">{lives.waiting ? "…" : "No disponible"}</span>}</td>
             <td className={clsx("border-b border-line px-2.5 py-2", EDGE)}><b className={clsx("text-[13.5px] font-semibold", doubt ? "text-warn" : q.state === "current" ? "text-up" : q.state === "waiting" ? "text-warn" : "text-down")}>{doubt ?? SAY[q.state]}</b><span className="block text-[12.5px] leading-[1.35] text-mut">{when(q.closeTime)}{q.state === "waiting" ? `. Falta la del ${when(q.lastClosed)}` : q.state === "old" && q.behind ? `. Faltan ${q.behind} velas` : ""}{q.disputed ? `. ${q.disputed} en disputa` : ""}</span></td>
           </tr>); })}</tbody>

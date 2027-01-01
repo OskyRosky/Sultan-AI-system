@@ -1,5 +1,6 @@
 import { at, STEP } from "./candles.ts";
-import type { CandlePage, Figures, Quote, Shift, Timeframe } from "./contract.ts";
+import type { CandlePage, Figures, Quote, Shift, Timeframe, Traded } from "./contract.ts";
+import { lacking } from "./volume.ts";
 
 /** What Market and the asset page say of a real price. Only confirmed candles of one series: no indicator, condition, zone nor signal, and nothing of the price of now. */
 const DAY = 86400, iso = (t: number) => new Date(t * 1000).toISOString();
@@ -23,8 +24,12 @@ export function figures(p: CandlePage, last: number): Figures | null {
     return p.state[i] === "c" ? { value: (Number(p.c[n]) / Number(p.c[i]) - 1) * 100, from, against: p.c[i], why: null } : { value: null, from, against: null, why: "unconfirmed" };
   };
   const many = DAY / step, all = Array.from({ length: many }, (_, k) => at(p.t, last - (many - 1 - k) * step)), whole = all.every((i) => i >= 0 && p.state[i] === "c");
+  const traded = (days: number): Traded => {
+    const missing = lacking(p, last, days), k = missing ? [] : Array.from({ length: (days * DAY) / step }, (_, j) => at(p.t, last - j * step));
+    return missing ? { base: null, usdt: null, missing } : { base: add(k.map((i) => p.base[i])), usdt: add(k.map((i) => p.usdt[i])), missing };
+  };
   return {
-    d1: shift(1), d7: shift(7), d30: shift(30), day: whole ? { base: add(all.map((i) => p.base[i])), usdt: add(all.map((i) => p.usdt[i])) } : null,
+    d1: shift(1), d7: shift(7), d30: shift(30), day: whole ? { base: add(all.map((i) => p.base[i])), usdt: add(all.map((i) => p.usdt[i])) } : null, week: traded(7), month: traded(30),
     spark: Array.from({ length: SPARK[p.timeframe] }, (_, k) => { const i = at(p.t, last - (SPARK[p.timeframe] - 1 - k) * step); return i < 0 || p.state[i] !== "c" ? null : Number(p.c[i]); }),
   };
 }
@@ -33,8 +38,8 @@ export function figures(p: CandlePage, last: number): Figures | null {
 export const usable = (q: Pick<Quote, "state">) => q.state === "current" || q.state === "waiting";
 
 export type Color = "cambio24" | "cambio7" | "cambio30";
-export type Sort = "activo" | "precio" | Color | "volumen" | "datos";
-export const COLORS: readonly Color[] = ["cambio24", "cambio7", "cambio30"], SORTS: readonly Sort[] = ["activo", "precio", "cambio24", "cambio7", "cambio30", "volumen", "datos"];
+export type Sort = "activo" | "precio" | Color | "volumen" | "volumen7" | "volumen30" | "datos";
+export const COLORS: readonly Color[] = ["cambio24", "cambio7", "cambio30"], SORTS: readonly Sort[] = ["activo", "precio", "cambio24", "cambio7", "cambio30", "volumen", "volumen7", "volumen30", "datos"];
 export const STATES = { "": "Todos", aldia: "Al día", espera: "Falta confirmar", atrasado: "Atrasados" } as const;
 export const shiftOf = (q: Quote, c: Color): Shift | null => (q.figures ? { cambio24: q.figures.d1, cambio7: q.figures.d7, cambio30: q.figures.d30 }[c] : null);
 
@@ -48,6 +53,8 @@ function worth(q: Quote, by: Sort): number | string | null {
     case "precio": return now(q.close === null ? null : Number(q.close));
     case "cambio24": case "cambio7": case "cambio30": return now(shiftOf(q, by)?.value ?? null);
     case "volumen": return now(q.figures?.day ? Number(q.figures.day.usdt) : null);
+    case "volumen7": return now(q.figures?.week.usdt ? Number(q.figures.week.usdt) : null);
+    case "volumen30": return now(q.figures?.month.usdt ? Number(q.figures.month.usdt) : null);
     case "datos": return RANK.indexOf(q.state);
   }
 }

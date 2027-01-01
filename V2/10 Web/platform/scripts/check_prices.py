@@ -234,10 +234,10 @@ def browser(data, files):
                 r = next(x for x in rows if x[0] == int(t))
                 titles = [e.get_attribute("title") for e in line.locator("span[title]").all()]
                 coin = pair.replace("USDT", "")
-                want = [f"Apertura: {r[1]}", f"Máximo: {r[2]}", f"Mínimo: {r[3]}", f"Cierre: {r[4]}", f"En {coin}: {r[5]}", f"En USDT: {r[6]}"]
+                want = [f"Número de operaciones: {r[7]}", f"Apertura: {r[1]}", f"Máximo: {r[2]}", f"Mínimo: {r[3]}", f"Cierre: {r[4]}", f"En {coin}: {r[5]}", f"En USDT: {r[6]}"]
                 seen = [re.sub(r"[,\s]", "", x) for x in line.locator("[data-value]").all_inner_texts()]
                 tried += 1
-                if [x for x in titles if not x.startswith("Desde")] != want or [float(x) for x in seen if re.fullmatch(r"[\d.]+", x)] != [float(x) for x in r[1:7]]:
+                if [x for x in titles if not x.startswith("Desde")] != want or [float(x) for x in seen if re.fullmatch(r"[\d.]+", x)] != [float(x) for x in (r[7], *r[1:7])]:
                     odd.append((pair, tf, t, titles, seen))
         ok(f"backend = page: {tried} candles of 10 series, from the first to the last one, with the six figures as they are stored", not odd and tried > 60)
         print(odd[:2]) if odd else None

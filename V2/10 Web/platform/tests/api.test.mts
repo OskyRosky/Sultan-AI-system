@@ -15,6 +15,7 @@ import { inFolder, type Memory, type Rest } from "../src/server/live-rest.ts";
 import { page as rowsToPage } from "../src/server/prices.ts";
 import { closeOf, daysOf } from "../src/lib/days.ts";
 import { add, figures, ordered, usable } from "../src/lib/quotes.ts";
+import { compare, lacking, place, reaches, share, times, top } from "../src/lib/volume.ts";
 import { called, doubtful, FILTER, listed, match, NAME, pageOf, read, SORTS, sorted, START, valid, worth, write } from "../src/lib/market.ts";
 
 const URL_ = process.env.SULTAN_URL ?? "http://127.0.0.1:3001";
@@ -464,6 +465,23 @@ test("Price of now: two webs, and Binance asks one for 300 seconds and the other
     } finally { rmSync(dir, { recursive: true }); }
   }
 });
+test("Price of now: two webs. When one is told to rest, the other one does not give the price that it keeps either, and not only when it has to ask", async () => {
+  const dir = mkdtempSync(path(tmpdir(), "rest-")), folder = path(dir, "rest");
+  try {
+    await quiet(async () => {
+      const w = { now: NOON, n: [0, 0] }, web = (k: 0 | 1, answer: () => Response) => new Live(async () => { w.n[k]++; return answer(); }, { now: () => w.now, tick: () => w.now - NOON }, inFolder(folder, () => w.now, REST)); let bad = false;
+      const a = web(0, () => Response.json(kline(w.now))), b = web(1, () => (bad ? new Response("", { status: 429, headers: { "retry-after": "300" } }) : Response.json(kline(w.now))));
+      assert.ok(await a.get("BTCUSDT", "spot", "4h")); assert.ok(await a.get("ETHUSDT", "spot", "4h")); assert.ok(await b.get("BTCUSDT", "spot", "4h"));
+      w.now += 2000; assert.ok(await a.get("BTCUSDT", "spot", "4h"), "kept, and nobody has been told anything"); assert.deepEqual(w.n, [2, 1]);
+      bad = true; assert.equal(await b.get("SOLUSDT", "spot", "4h"), null); w.now += 1000;
+      for (const p of ["BTCUSDT", "ETHUSDT"]) assert.equal(await a.get(p, "spot", "4h"), null, `${p}: its answer is 3 seconds old, and is not given`); assert.equal(await b.get("BTCUSDT", "spot", "4h"), null); assert.deepEqual(w.n, [2, 2], "and nobody asks");
+      w.now = NOON + 2000 + 299999; assert.equal(await a.get("BTCUSDT", "spot", "4h"), null); assert.deepEqual(w.n, [2, 2]); w.now += 1; bad = false; assert.ok(await a.get("BTCUSDT", "spot", "4h"), "and it comes back, with a new answer"); assert.deepEqual(w.n, [3, 2]);
+      // It is told while the answer of the other one is on its way: that answer is good, and it is not given either.
+      let go = () => { }; const late = web(0, () => Response.json(kline(w.now))), slow = new Live(async () => { await new Promise<void>((r) => { go = r; }); return Response.json(kline(w.now)); }, { now: () => w.now, tick: () => w.now - NOON }, inFolder(folder, () => w.now, REST)), one = slow.get("BTCUSDT", "spot", "4h");
+      await new Promise((r) => setTimeout(r, 30)); bad = true; w.now += 10000; assert.equal(await b.get("XRPUSDT", "spot", "4h"), null); go(); assert.equal(await one, null, "on its way"); assert.equal(await late.get("BTCUSDT", "spot", "4h"), null);
+    });
+  } finally { rmSync(dir, { recursive: true }); }
+});
 test("Price of now: forty processes write their rest at the same time. None is lost, and the longest one rules", async () => {
   const dir = mkdtempSync(path(tmpdir(), "rest-")), folder = path(dir, "rest"), from = new URL("../src/server/live-rest.ts", import.meta.url).href;
   try {
@@ -540,4 +558,42 @@ test("Real market: strange questions have no answer, and the price of now of the
 });
 test("Real market: its files know nothing of conditions, zones nor signals, and nothing of the demonstration", () => {
   for (const f of ["lib/quotes.ts", "server/quotes.ts", "components/real/market.tsx", "components/real/general.tsx", "components/real/asset.tsx", "components/real/use-quotes.ts"]) { const x = readFileSync(new URL(`../src/${f}`, import.meta.url), "utf-8"); assert.ok(!/useAnswer<[^>]*>\("(market|overview|series|asset|health)"|demo\/|MarketRow|SignalRow/.test(x), f); }
+});
+
+// --- Volume
+test("Volume: two figures are compared as they are written, and not as binary numbers", () => {
+  assert.equal(compare("1234567890123456.00000001", "1234567890123456.00000002"), -1); assert.equal(compare("2", "10"), -1); assert.equal(compare("10.0", "10.00000000"), 0); assert.equal(compare("0.00000002", "0.00000001"), 1); assert.equal(compare("0", "0.00"), 0);
+});
+const book = (v: number[], more: Any = {}) => { const t = v.map((_, i) => 1_600_041_600 + i * 86400), x = v.map(String); return { pair: "BTCUSDT", market: "spot", timeframe: "1d", t, o: x, h: x, l: x, c: x, base: x, usdt: v.map((y) => String(1000 - y)), trades: v, state: "c".repeat(v.length), missing: v.map(() => 0), mean: v.map(() => 10), earlier: false, ...more } as Any; };
+test("Volume: times its mean, only with the mean of Build and a confirmed candle. 1.50 exactly reaches it, and a hair less does not", () => {
+  const b = book([15, 14.999999, 30, 20, 20, 20], { mean: [10, 10, null, 0, 10, 10], state: "ccccpd" }); assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => times(b, i)), [1.5, 14.999999 / 10, null, null, null, null]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => reaches(b, i, 1.5)), [true, false, false, false, false, false]); assert.equal(reaches(b, 0, null), false, "without the document, none");
+});
+test("Volume: the biggest ones of a period. The same volume, the earlier one first; what is not confirmed does not enter", () => {
+  const b = book([5, 9, 9, 1, 50, 7, 60], { state: "ccccpcd", mean: [1, 10, 9, null, 1, 7, 1] }); assert.deepEqual(top(b, 0, Infinity, "base"), [1, 2, 5, 0, 3]); assert.deepEqual(top(b, b.t[1], b.t[3], "base"), [1, 2, 3]); assert.deepEqual(top(b, 0, Infinity, "usdt"), [3, 0, 5, 1, 2]); assert.deepEqual(top(b, 0, Infinity, "times"), [0, 2, 5, 1]); assert.equal(top(book(Array.from({ length: 40 }, (_, i) => i)), 0, Infinity, "base").length, 10);
+});
+test("Volume: the place among the 365 days before. Ties apart, never later candles, and no place without a year", () => {
+  const v = Array.from({ length: 800 }, (_, i) => (i * 7919) % 1000), b = book(v), at = 500, before = v.slice(at - 365, at);
+  const p = place(b, at, "base"); assert.deepEqual(p, { below: before.filter((x) => x < v[at]).length, equal: before.filter((x) => x === v[at]).length, of: 365, expected: 365, why: null });
+  const cut = (n: number) => { const x = book(v.slice(0, n)); return place(x, at, "base"); }; assert.deepEqual(cut(501), p, "without the 299 that come later, the same"); assert.deepEqual(place(book(v.map((x, i) => (i > at ? 1e9 : x))), at, "base"), p); assert.deepEqual(place(book(v.map((x, i) => (i < at - 365 ? 1e9 : x))), at, "base"), p, "nor those of more than a year ago");
+  const same = book(v.map((_, i) => (i % 2 ? 5 : 3))); assert.deepEqual([place(same, 501, "base").below, place(same, 501, "base").equal], [183, 182]); assert.equal(share(place(same, 501, "base")), 50);
+  assert.equal(share({ below: 364, equal: 1, of: 365, expected: 365, why: null }), 99, "cut, and never rounded up to 100");
+  assert.equal(place(b, 364, "base").why, "history"); assert.equal(place(b, 365, "base").why, null); assert.equal(place({ ...b, earlier: true }, 300, "base").why, "coming");
+  const gone = (n: number) => { const keep = v.map((_, i) => i < 200 || i >= 200 + n), f = (a: Any[]) => a.filter((_, i) => keep[i]), x = { ...b, t: f(b.t), base: f(b.base), usdt: f(b.usdt), state: f([...b.state]).join("") }; return place(x, at - n, "base"); }; assert.equal(gone(18).why, null); assert.equal(gone(18).of, 347); assert.deepEqual([gone(19).why, gone(19).of], ["coverage", 346]);
+  const s = book(v, { state: v.map((_, i) => (i === 450 ? "p" : i === at ? "c" : "c")).join("") }); assert.equal(place(s, at, "base").of, 364); assert.equal(place(s, 450, "base").why, "unconfirmed"); assert.equal(place(b, at, "usdt").below, before.filter((x) => x > v[at]).length);
+});
+test("Volume: 7 and 30 days end with the last confirmed candle, and with one missing there is no sum", () => {
+  for (const [step, n] of [[14400, 181], [86400, 31]] as const) {
+    const p = series(n, step), last = p.t[n - 1], f = figures(p, last)!, many = 86400 / step; assert.deepEqual([f.week, f.month], [7, 30].map((d) => ({ base: add(Array(d * many).fill("0.1")), usdt: add(Array(d * many).fill("0.2")), missing: 0 })));
+    const i = n - 1 - 10 * many, q = series(n, step); for (const k of ["t", "o", "h", "l", "c", "base", "usdt", "trades", "missing"]) q[k] = q[k].filter((_: Any, j: number) => j !== i); q.state = q.state.slice(1); assert.equal(figures(q, last)!.week.missing, 0); assert.deepEqual(figures(q, last)!.month, { base: null, usdt: null, missing: 1 }); assert.equal(lacking(q, last, 30), 1);
+    const u = series(n, step); u.state = u.state.slice(0, -1) + "p"; assert.equal(figures(u, u.t[n - 2])!.week.missing, 0, "the one that was read once does not enter"); assert.equal(lacking(u, last, 1), 1);
+  }
+});
+test("Volume: the 58 series of the demonstration, each marked candle against another calculation; and the number is the one of the document", async () => {
+  const least = (await ask("methodology/volume", "operational")).body.data; assert.deepEqual(least, { minimum: 1.5, file: "V2/99 History/V2_D2_RULE_1_0.md" }); let marked = 0;
+  for (const q of (await ask("prices", "demo")).body.data as Any[]) {
+    const b = (await ask(`candles?pair=${q.pair}&timeframe=${q.timeframe}&count=1000`, "demo")).body.data, mine = b.t.flatMap((_: Any, i: number) => (b.state[i] === "c" && b.mean[i] && Number(b.base[i]) / b.mean[i] >= 1.5 ? [i] : [])), got = b.t.flatMap((_: Any, i: number) => (reaches(b, i, 1.5) ? [i] : [])); assert.deepEqual(got, mine); marked += got.length;
+    const k = b.t.length - 1; if (b.mean[k] !== null && b.missing.slice(-20).every((x: number) => x === 0)) assert.ok(Math.abs(b.mean[k] - b.base.slice(k - 20, k).reduce((a: number, x: string) => a + Number(x), 0) / 20) < 1e-4 * b.mean[k], q.pair);
+  }
+  assert.ok(marked > 1000);
 });

@@ -12,7 +12,7 @@ export const NAME: Record<string, string> = {
 };
 
 export const VIEWS = ["mapa", "tabla"] as const, COLORS = ["cambio24", "cambio7", "cambio30", "condicion", "volumen"] as const;
-export const SORTS = ["activo", "precio", "cambio24", "cambio7", "cambio30", "condicion4h", "condicion1d", "volumen", "soporte", "resistencia", "senal", "datos"] as const;
+export const SORTS = ["activo", "precio", "cambio24", "cambio7", "cambio30", "condicion4h", "condicion1d", "volumen", "volumen7", "volumen30", "soporte", "resistencia", "senal", "datos"] as const;
 export const FILTER = {
   condicion: { "": "Todas", alza: "Al alza", lateral: "Lateral", indeterminada: "Indeterminada", baja: "A la baja", sin: "Sin lectura al día" },
   senal: { "": "Todas", alcista: "Alcista vigente", bajista: "Bajista vigente", sinverificar: "Registrada, sin verificar", ninguna: "Sin señal en 5 días" },
@@ -60,7 +60,7 @@ const away = (z: MarketSide["support"]) => (z ? Math.abs(z.away) : null);
 export function worth(a: MarketAsset, by: Sort, tf: Timeframe): number | string | null {
   const s = a.sides[tf], now = <T,>(v: T, of = s) => (fresh(of) ? v : null), cond = (k: Timeframe) => { const o = a.sides[k]; return fresh(o) && o.condition ? RANK[o.condition] : null; };
   switch (by) {
-    case "activo": return a.pair;
+    case "activo": case "volumen7": case "volumen30": return a.pair;             // the sums of volume are only in Market with real prices
     case "precio": return now(s.close);
     case "cambio24": return now(s.moves.d1.value);
     case "cambio7": return now(s.moves.d7.value);

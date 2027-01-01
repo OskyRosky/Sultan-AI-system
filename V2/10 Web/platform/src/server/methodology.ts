@@ -82,6 +82,10 @@ export async function methodology(): Promise<Methodology> {
   return { rule: { file: RULE, approved: "2026-12-26", fingerprint: declared, matches: sha(copy) === declared, elements, broken, results }, blocks, origins: await origins(), inventory };
 }
 
+/** The same number, with the document it comes from, for a comparison of the volume. Only if the rule is still the approved one: otherwise, null, and nothing is marked. */
+export async function volumeLimit(): Promise<{ minimum: number | null; file: string }> {
+  try { const { rule } = await methodology(); return { minimum: rule.matches ? await minimumVolume() : null, file: RULE }; } catch { return { minimum: null, file: RULE }; }
+}
 /** The least volume of a confirmed signal, as the frozen rule writes it. Null if it cannot be read: the page then draws no limit. */
 export async function minimumVolume(): Promise<number | null> {
   try {

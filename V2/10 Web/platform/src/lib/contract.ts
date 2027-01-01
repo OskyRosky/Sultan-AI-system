@@ -117,8 +117,10 @@ export interface LiveNow { pair: string; market: string; price: Forming | null; 
 
 /** A change between two confirmed closes of the same series. `from`: when the older one closed; `against`: its figure, as it is stored. Null, and why: that candle is not there, its series begins later, or it is not confirmed. */
 export interface Shift { value: number | null; from: string; against: string | null; why: "gap" | "history" | "unconfirmed" | null }
-/** What comes out of the confirmed candles of one series, and of nothing else. `day`: what was traded in the 24 hours before the close, added up; null if one of its candles is not there. `spark`: closes, with null where a candle is missing. */
-export interface Figures { d1: Shift; d7: Shift; d30: Shift; day: { base: string; usdt: string } | null; spark: (number | null)[] }
+/** What was traded in a period that ends with the last confirmed close, added up with every digit. `missing`: how many of its candles are not there or are not confirmed; then there is no sum. */
+export interface Traded { base: string | null; usdt: string | null; missing: number }
+/** What comes out of the confirmed candles of one series, and of nothing else. `day`: what was traded in the 24 hours before the close, added up; null if one of its candles is not there. `week` and `month`: in 7 and 30 days. `spark`: closes, with null where a candle is missing. */
+export interface Figures { d1: Shift; d7: Shift; d30: Shift; day: { base: string; usdt: string } | null; week: Traded; month: Traded; spark: (number | null)[] }
 /** One series in Market. `figures`: null while they are being worked out, or if it has no price that can be used. */
 export interface Quote { pair: string; market: string; timeframe: Timeframe; state: PriceState; behind: number | null; lastClosed: string; closeTime: string | null; close: string | null; pending: number; disputed: number; figures: Figures | null }
 /** `quotes`: the 29 in one timeframe. `series`: the state of the 58. `ready`: of how many the figures are there already. */

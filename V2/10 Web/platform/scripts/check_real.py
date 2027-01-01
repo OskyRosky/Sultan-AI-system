@@ -187,7 +187,7 @@ def main():
                 names = lambda: [x.get_attribute("data-row") for x in g.locator("[data-row]").all()]
                 byd = sorted(pairs, key=lambda p: (expected(data[p, "4h"][1], "4h")["moves"][2] is None, -(expected(data[p, "4h"][1], "4h")["moves"][2] or 0)))
                 a = names() == byd
-                g.click("th button:has-text('Volumen 24 h')")
+                g.click("th button:has-text('Vol. 24 h')")
                 g.wait_for_timeout(200)
                 v = names() == sorted(pairs, key=lambda p: -expected(data[p, "4h"][1], "4h")["usdt"])
                 g.fill("[aria-label='Buscar activo por nombre o símbolo']", "monero")
@@ -208,11 +208,11 @@ def main():
                         line = [x.get_attribute("title").split(": ")[1] for x in g.locator(s + "[data-ohlcv] span[title]").all() if ": " in x.get_attribute("title")]
                         lost = (rows[-1][0] - rows[0][0]) // STEP[tf] + 1 - len(rows)
                         got = re.sub(r"\s+", " ", g.inner_text(f"[data-data='{tf}']"))
-                        good = g.get_attribute(s + "[data-close]", "title") == e["close"] and [percent(float(x)) if x is not None else "Sin" for x in e["moves"]] == [(x if "Sin" not in x else "Sin") for x in [g.inner_text(s + f"[data-move='{n}'] dd") for n in ("24 h", "7 días", "30 días")]] and line == list(rows[-1][1:7]) and group(str(e["usdt"])) in text and f"Velas presentes {len(rows):,}" in got and f"Faltantes {lost}" in got
+                        good = g.get_attribute(s + "[data-close]", "title") == e["close"] and [percent(float(x)) if x is not None else "Sin" for x in e["moves"]] == [(x if "Sin" not in x else "Sin") for x in [g.inner_text(s + f"[data-move='{n}'] dd") for n in ("24 h", "7 días", "30 días")]] and line == [rows[-1][7], *rows[-1][1:7]] and group(str(e["usdt"])) in text and f"Velas presentes {len(rows):,}" in got and f"Faltantes {lost}" in got
                         odd += [] if good else [(p, tf, line, rows[-1], got, [g.inner_text(s + f"[data-move='{n}'] dd") for n in ("24 h", "7 días", "30 días")], e)]
                     if g.get_attribute("[data-live-price]", "title") != prices[p] or ("contrato perpetuo" in g.inner_text("header >> nth=-1") or "contrato perpetuo" in g.inner_text("main")) != (p == "XMRUSDT"):
                         odd.append((p, "now"))
-                ok("the 29 asset pages, 4h and 1D: close, three changes, the six figures of the last candle, volume, coverage and gaps, and the price of now", not odd)
+                ok("the 29 asset pages, 4h and 1D: close, three changes, the seven figures of the last candle, volume, coverage and gaps, and the price of now", not odd)
                 print(odd[:2]) if odd else None
                 m = g.inner_text("main")
                 ok("and there neither", not re.search(BAD, m) and "Sin conectar" in m and not g.locator("[data-group],[data-condition]").count())
@@ -231,7 +231,7 @@ def main():
                 x = g.get_attribute("[data-side='4h'] [data-ohlcv]", "data-open")
                 row = next(r for r in data["BTCUSDT", "4h"][1] if str(r[0]) == x)
                 f = [e.get_attribute("title").split(": ")[1] for e in g.locator("[data-side='4h'] [data-ohlcv] span[title]").all() if ": " in e.get_attribute("title")]
-                ok("the whole history is there: a gap of 2018 is empty, and a candle of 2024 is the one of the file, with the day that had closed", gap and f == list(row[1:7]) and "Vela diaria cerrada en ese momento" in g.inner_text("[data-days]"))
+                ok("the whole history is there: a gap of 2018 is empty, and a candle of 2024 is the one of the file, with the day that had closed", gap and f == [row[7], *row[1:7]] and "Vela diaria cerrada en ese momento" in g.inner_text("[data-days]"))
                 # --- it follows Market
                 g.goto(f"{B}/?vista=tabla&orden=cambio30&dir=desc")
                 g.wait_for_selector("[data-row]")

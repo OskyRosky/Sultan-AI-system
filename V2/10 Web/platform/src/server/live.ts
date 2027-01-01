@@ -6,7 +6,7 @@ import type { Memory } from "./live-rest.ts";
  * and no indicator, zone, condition or signal uses it. The rules are those of MARKET_DATA/PRICE_CONTRACT.md, "Price of now and candle in progress".
  *
  * **If a question fails, there is no price of now**, for whatever reason: the one that was there is thrown away, and it does not wait to be old. It comes back with the next good answer.
- * While Binance has asked for a rest, there is none for any asset, also if the web is closed and opened.
+ * While Binance has asked for a rest, there is none for any asset, also if it was another web that was told, and also if the web is closed and opened.
  *
  * Who asks and what time it is come from outside, so that the demonstration and the tests go through this same door without asking Binance.
  */
@@ -60,6 +60,7 @@ export class Live {
     if (!k) this.kept.set(key, (k = { now: 0, tick: -Infinity, good: null, flying: null }));
     if (!k.flying && this.since(k) >= KEEP && !this.resting) { const mine = k; mine.flying = this.bring(mine, pair, market, timeframe).finally(() => { mine.flying = null; }); }
     if (k.flying) await k.flying;
+    await this.recall();                                                    // another web may have been told to rest since then: what is kept here is not given either
     if (this.resting) return null;
     const g = k.good, now = this.clock.now(), step = STEP[timeframe];
     if (!g) return null;

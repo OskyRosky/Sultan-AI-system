@@ -150,7 +150,7 @@ def main():
                 g.click("button:has-text('Restablecer')")
                 g.wait_for_timeout(300)
                 f = [e.get_attribute("title").split(": ")[1] for e in g.locator("[data-ohlcv] span[title]").all() if ": " in e.get_attribute("title")]
-                ok("the new one is in the chart, digit by digit", f == list(new[1:7]))
+                ok("the new one is in the chart, digit by digit", f == [new[7], *new[1:7]])
 
                 # --- one that is read once, then confirmed, then a correction of an earlier one
                 n2 = (new[0] + FOUR, "60400.40", "60800.00", "60300.00", "60700.70", "5.5", "333333.3", "99")
@@ -263,7 +263,18 @@ def main():
                 good = lambda f: f.write_text(json.dumps({"shift": now["shift"]}))
                 good(other)
                 second = start(3098, other)
-                second_ok = get("live?pair=ETHUSDT", P)["data"]["price"] is not None
+                # only the first one is told to rest. The other one keeps an answer of a moment ago, and does not give it either
+                get("live?pair=BTCUSDT")
+                fake.write_text(json.dumps({"shift": now["shift"], "mode": 429, "after": 62}))
+                time.sleep(10.5)
+                second_ok, firm_ = get("live?pair=ETHUSDT", P)["data"]["price"] is not None, get("price?pair=ETHUSDT&timeframe=4h", P)["data"]["close"]
+                get("live?pair=BTCUSDT")
+                t0, n, kept = time.time(), many(), [get("live?pair=ETHUSDT", P)["data"]["price"], get("lives", P)["data"]["prices"]["ETHUSDT"]]
+                ok("two webs, and only one is told to rest: the other one does not give the price that it keeps from a moment ago, for one asset nor for all of them, and its closed price stays", second_ok and kept == [None, None] and many() == n and get("price?pair=ETHUSDT&timeframe=4h", P)["data"]["close"] == firm_)
+                good(fake)
+                time.sleep(max(0, t0 + 63 - time.time()))
+                ok("and when that rest ends, it comes back", get("live?pair=ETHUSDT", P)["data"]["price"] is not None and get("live?pair=BTCUSDT")["data"]["price"] is not None)
+                old = {x.name for x in rest.iterdir()}
                 time.sleep(11)
                 fake.write_text(json.dumps({"shift": now["shift"], "mode": 429, "after": 130, "delay": 1000}))
                 other.write_text(json.dumps({"shift": now["shift"], "mode": 429, "after": 60, "delay": 2000}))
