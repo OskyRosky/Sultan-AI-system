@@ -1,6 +1,6 @@
 # V2 — Market data: last correction of the installer, M-5.1. Session 04 (2026-12-31)
 
-**Author: Claude (Build), implementer. M-5.1: corrected, PENDING INDEPENDENT AUDIT, and so is M-5.** M-5.2, M-5.3 and M-6: APPROVED by ChatGPT, relayed by the owner at 20:19. Build stays at 43 of 56. **Nothing is installed.** No commit, no push, no cost.
+**Author: Claude (Build), implementer. M-5.1, and with it M-5: APPROVED by ChatGPT, relayed at 20:26: [session 05](2026-12-31_MARKET_DATA_SESSION_05.md). The rest of this page is as it was written.** M-5.2, M-5.3 and M-6: APPROVED by ChatGPT, relayed by the owner at 20:19. Build stays at 43 of 56. **Nothing is installed.** No commit, no push, no cost.
 
 ## 1. The defect, found by ChatGPT
 

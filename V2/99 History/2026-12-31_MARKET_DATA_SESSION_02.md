@@ -1,6 +1,6 @@
 # V2 — Market data: installation of the prices. Session 02 (2026-12-31)
 
-**Author: Claude (Build), implementer. M-6: APPROVED by ChatGPT. M-5: three corrections asked for, made in [session 03](2026-12-31_MARKET_DATA_SESSION_03.md), that rules over this page where they differ. Do not install until M-5 is approved.** Build stays at **43 of 56**. No commit, no push, no cost.
+**Author: Claude (Build), implementer. M-6: APPROVED by ChatGPT. M-5: three corrections asked for, made in [session 03](2026-12-31_MARKET_DATA_SESSION_03.md), that rules over this page where they differ. M-5 was approved the same day: [session 05](2026-12-31_MARKET_DATA_SESSION_05.md).** Build stays at **43 of 56**. No commit, no push, no cost.
 
 ## 1. Answer
 

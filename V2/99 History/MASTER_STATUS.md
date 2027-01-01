@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.81
+- Document revision: 0.82
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -403,6 +403,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.82 | 2026-12-31 | Market data: ChatGPT approves the installer (M-5) and closes the audit of the implementation, M-1 to M-6. Pending, and not verified: the installation in the owner's database, that he runs, and the connection of the web. 43 of 56 Verified, as before. |
 | 0.81 | 2026-12-31 | Market data: ChatGPT approves M-5.2 and M-5.3 of the installer. M-5.1 corrected: the way back looks at the identity of the database before anything; 18 of 18 tests, not judged yet. Nothing installed. 43 of 56 Verified, as before. |
 | 0.80 | 2026-12-31 | Market data: ChatGPT approves the contract for the web (M-6). Installer (M-5) corrected in three points, ownership, cuts and the daily job, 14 of 14 tests, not judged again yet. Nothing installed. 43 of 56 Verified, as before. |
 | 0.79 | 2026-12-31 | V2.7: the owner formally accepts phases 0 to 4 of the web, in design and functionality: "It does not certify real market data or any of the 12 official V2.7 criteria." Phase 5, Candle charts, authorized and delivered: whole history, date, exact figures, candle by candle, measure, logarithmic scale and full screen. The server of the web is ready for the prices of Build, and without connection until the owner installs them. Tested with the 525,517 real candles on a disposable server, which is not his database. Phase 6 proposed and not authorized. The block stays In progress; 0 of 12 delivered and 0 of 12 Verified. Nothing of Build changes. |
