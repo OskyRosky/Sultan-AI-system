@@ -1,0 +1,38 @@
+Public prices of the web. Raw output of V2/10 Web/database/test_prices.py, 2027-01-01 00:13 UTC. Disposable server, real public candles of Binance, no signal.
+postgres (PostgreSQL) 16.15. Clock of the test: 2027-01-01 00:15 UTC.
+OK  10 tests, 0 skipped, 0 failed
+
+Fingerprints:
+434a35e7472f89065d4bffaaa7072d04e633aff93293726e2e19e9c5fd0982cd  V2/10 Web/database/roles.sql
+ebaa35c50a78ec2cfca9b53a1ef77e323bd5630804a5d3b0e79db71fe99f624b  V2/10 Web/database/prices.sql
+6688bd6872c54f5812a480acae8c1bcd7373bb29949042da6ade41ac12ddea8d  V2/10 Web/database/web.sql
+3e32ed9956a557e73bf8e3ee49f7fec6d52d4ebd6953826cd4698040e3f624ac  V2/10 Web/database/test_prices.py
+27cd9773b991081812f0be9a58ce9c03e14ea9bb0e3ab36dc535d4784c615fc5  V2/10 Web/database/disposable.py
+cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  V2/02 Data Platform/market/schema.sql
+9b30c20ada0823e6b685b3a4be5fca53fc89119c9d8a2bc609614a8f19452725  V2/02 Data Platform/market/load_market.py
+6d310e0dc746d21cd3547925af57d87407ed63a904a6062ff4d018d9d0693845  the 58 files of candles, together
+
+test_coverage (__main__.Prices.test_coverage) ... ok
+test_every_candle_digit_by_digit (__main__.Prices.test_every_candle_digit_by_digit)
+File = PostgreSQL = what the web receives, for the 58 series, page by page as the web asks for them. ...       525,517 candles of 58 series equal, digit by digit; 127 missing at Binance
+ok
+test_permissions (__main__.Prices.test_permissions) ... ok
+test_questions_that_are_not_right (__main__.Prices.test_questions_that_are_not_right) ... ok
+test_the_job_of_every_day_goes_on (__main__.Prices.test_the_job_of_every_day_goes_on)
+Its schema.sql runs in each download, as it is and with S7: it neither stops nor takes the permissions away. ... ok
+test_the_last_price_and_its_state (__main__.Prices.test_the_last_price_and_its_state) ... ok
+test_the_signals_change_nothing_here (__main__.Prices.test_the_signals_change_nothing_here)
+Without the signal engine, with it and with the rest of the web, before and after, and with its step failed: the same answers. ... ok
+test_time (__main__.Prices.test_time) ...       web.price_status(): 0.00 s
+      web.prices(): 0.00 s
+      web.price_coverage(): 0.33 s
+      web.price_candles('BTCUSDT', '4h'): 0.01 s
+      web.price_candles('XMRUSDT', '1d', NULL, 1000): 0.00 s
+ok
+test_what_is_not_confirmed_is_never_the_price (__main__.Prices.test_what_is_not_confirmed_is_never_the_price) ... ok
+test_when_it_was_brought (__main__.Prices.test_when_it_was_brought) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 9.351s
+
+OK

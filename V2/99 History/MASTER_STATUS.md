@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.76
+- Document revision: 0.77
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -403,6 +403,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.77 | 2026-12-31 | Market data: the whole history asked for again to Binance, 525,517 candles, all equal to the files; the 127 gaps do not exist in Binance. The owner separates the real prices from the certification of the signals: functions of prices built and tested apart, not audited nor installed. 43 of 56 Verified, as before. |
 | 0.76 | 2026-12-31 | V2.7: ChatGPT's audit, relayed by the owner: phase 3 of the web without further corrections, and phase 4 favorable with one minor correction, made and not reviewed yet: a daily candle that had closed is not called available nor verified unless the producer says so. Both opened on his Mac at 17:50. Phase 5, Candle charts, proposed and not authorized. Neither phase is formally accepted. The block stays In progress; 0 of 12 delivered and 0 of 12 Verified. Nothing of Build changes. |
 | 0.75 | 2026-12-31 | V2.7: ChatGPT's audit of phase 3 of the web, relayed by the owner: the design and the functionality are satisfactory, with three findings, corrected and not reviewed again yet. Phase 4, Asset view, authorized and delivered with invented data: one page for each of the 29 assets, with 4h and 1D together. Neither phase is formally accepted. The block stays In progress; 0 of 12 delivered and 0 of 12 Verified. Nothing of Build changes. |
 | 0.74 | 2026-12-31 | V2.7: the owner accepts phases 0, 1 and 2 of the web, with the condition met on his Mac at 14:42. Phase 3, Market, authorized and delivered with invented data: map and table of the 29 assets, with order, filters and search. Phase 4 proposed and not authorized. Accepting a phase accepts none of the 12 criteria: the block stays In progress; 0 of 12 delivered and 0 of 12 Verified. Nothing of Build changes. |

@@ -1,5 +1,9 @@
 # V2 — Audit of Blocks 3 and 4
 
+## To be judged now: market data, 2026-12-31
+
+[Session 01 of market data](2026-12-31_MARKET_DATA_SESSION_01.md), part 6: M-1, the data and its gaps; M-2, the functions of prices for the web. Nothing of it is installed.
+
 ## The shared 48 hours: approved, 2026-12-30
 
 E-A, the evaluator of the follow-up, and E-B, the installation: **both approved.** [Final verdicts](2026-12-30_BLOCKS_03_04_SHARED_VALIDATION_CORRECTIONS.md#final-verdicts). Nothing is installed, and nothing waits for the auditor until 2027-01-01 at 10:42 Costa Rica: window 3, with `judge_window_3.py`.
