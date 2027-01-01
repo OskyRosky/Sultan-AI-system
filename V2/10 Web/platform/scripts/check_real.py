@@ -370,7 +370,10 @@ def main():
                 clock(mid + timedelta(seconds=16))
                 binance()
                 g.wait_for_selector("[data-tile=BTCUSDT] [data-now]:not([data-now=''])", timeout=40000)
-                ok("and those of the new one come by themselves, while the closes wait for the job of Build", "falta confirmar la vela que cerró" in g.inner_text("[data-upto]").lower() and g.locator("[data-tile=BTCUSDT] [data-close]").get_attribute("data-close") == data["BTCUSDT", "4h"][1][-1][4])
+                t0 = time.time()
+                while "falta confirmar la vela que cerró" not in g.inner_text("[data-upto]").lower() and time.time() - t0 < 70:
+                    g.wait_for_timeout(300)
+                ok(f"and those of the new one come by themselves. In {time.time() - t0:.0f} s more the page says which candle is missing, and the closes wait for the job of Build", time.time() - t0 < 66 and some() == 29 and g.locator("[data-tile=BTCUSDT] [data-close]").get_attribute("data-close") == data["BTCUSDT", "4h"][1][-1][4])
                 clock(keep)
                 binance()
                 g.goto(f"{B}/?color=cambio7")
@@ -441,6 +444,11 @@ def main():
                         g.goto(B + path)
                         g.wait_for_timeout(2500)
                         g.screenshot(path=f"{os.environ['PICTURES']}/{name}.jpg", type="jpeg", quality=85, full_page=True)
+                    g.set_viewport_size(dict(width=390, height=844))
+                    for name, path in (("phone_market", "/"), ("phone_asset", "/activo?activo=BTCUSDT")):
+                        g.goto(B + path)
+                        g.wait_for_timeout(2500)
+                        g.screenshot(path=f"{os.environ['PICTURES']}/{name}.jpg", type="jpeg", quality=85)
                 b.close()
             q.execute("SELECT count(*) FILTER (WHERE close = ANY(%s::numeric[])) FROM market.candles WHERE open_time >= %s", ([prices[p] for p in pairs], iso(t_)))
             ok("no provisional price was written", q.fetchone()[0] == 0)

@@ -64,7 +64,7 @@ function Body({ pair, market, m }: { pair: string; market: string; m: string }) 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <section className="panel p-5" aria-label="Datos de sus precios"><h2 className="title">Datos de sus precios</h2>
           <div className="mt-3 grid gap-x-10 gap-y-6 md:grid-cols-2">{TF.map((tf) => <Data key={tf} tf={tf} p={of[tf].p} />)}</div>
-          <p className="note mt-4">Binance, {market === "perpetual" ? "contrato perpetuo" : "Spot"}. Un hueco es una vela que Binance no tiene: se muestra vacía y nunca se rellena.</p></section>
+          <p className="note mt-4">Binance, {market === "perpetual" ? "contrato perpetuo" : "Spot"}. Un hueco es una vela que Binance no tiene: se muestra vacía y nunca se rellena. La línea sobre el volumen es la media de las 20 velas anteriores: un cálculo, no un dato de Binance.</p></section>
         <section className="panel p-5" data-not><h2 className="title">Señales, condición y zonas</h2><div className="mt-3"><Off>Sin conectar</Off><p className="note mt-2">Las calcula el motor, y se mostrarán cuando se autoricen. Mientras tanto, nada ocupa su lugar.</p></div></section>
       </div>
     </div>
