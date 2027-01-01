@@ -1,6 +1,6 @@
 # Public prices and volume for the web: contract
 
-- Written by Claude (Build) on 2026-12-31. **Approved by ChatGPT the same day (M-2). Whether it is in the owner's database is said by `PRICES_INSTALLED.md`, in this folder: without that page, or if it does not say "installed and verified", it is not there.** Code: `V2/10 Web/database/prices.sql`. If this page and the code differ, it is an error of this page.
+- Written by Claude (Build) on 2026-12-31. **Approved by ChatGPT the same day (M-2 and M-6). Whether it is in the owner's database is said by `PRICES_INSTALLED.md`, in this folder: without that page, or if it does not say "installed and verified", it is not there.** Code: `V2/10 Web/database/prices.sql`. If this page and the code differ, it is an error of this page.
 - **It does not depend on the signals:** it neither reads, names nor needs them. It can be put in alone, without `web.sql`. The rest of [the contract of the web](../V2_7_CONTRACT.md), and its reserve of 2026, do not change.
 
 `Binance → daily job → PostgreSQL, schema market → these four functions → server of the web → page`
@@ -45,7 +45,7 @@
 
 | Matter | Rule |
 | --- | --- |
-| Where the key is | `_local/web/database.env`, outside Git, mode 600, written by the installation. Fields: `WEB_DB_HOST`, `WEB_DB_PORT`, `WEB_DB_NAME`, `WEB_DB_USER`, `WEB_DB_PASSWORD` |
+| Where the key is | `_local/web/database.env`, outside Git, mode 600, written by the installation. Fields: `WEB_DB_HOST`, `WEB_DB_PORT`, `WEB_DB_NAME`, `WEB_DB_USER`, `WEB_DB_PASSWORD`. There is also `WEB_DB_INSTALLATION`, of the installer: the web ignores it |
 | Who reads it | Only the server process. Never the browser, a `NEXT_PUBLIC_` variable, a log, an error, a test page nor a commit. V1's `.env` is not read |
 | How it asks | One `READ ONLY` transaction for each request, with parameters and never with joined text. The role has 5 connections at most: a pool of 3 |
 | If the file is not there, or the database refuses | "Sin conexión". It does not fall back to invented data |

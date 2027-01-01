@@ -7,19 +7,30 @@
 
 Authorized by Oscar on 2026-12-31 (M-3). It changes nothing of `market`, of V1, of the daily job nor of its schedule, and touches no signal. No key is printed nor
 written in the evidence. The one of sultan_web is made here and kept only in _local/web/database.env, outside Git. Evidence: PRICES_INSTALLED.md.
+
+Three guards, asked for by ChatGPT in M-5:
+  receipt      _local/web/price_installation.json says which server, database, roles, schema and functions are of this installation, by their internal number, and the roles and the schema carry
+               its mark. Only that is taken away. Without the receipt, or if something does not match, it stops and touches nothing
+  one piece    everything goes in with one COMMIT, and the receipt is on the disk before it. After a cut, ROLLBACK_PRICES.command finds out what was left, and can be repeated
+  the job      the lock of the daily job is held from the beginning to the end, 10 minutes at most, and it does not begin in the 15 before a run
 """
+import contextlib
 import csv
 import fcntl
 import getpass
 import hashlib
+import json
 import os
 import secrets
+import signal
 import sys
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import psycopg2
-from psycopg2 import errorcodes
+from psycopg2 import errorcodes, errors
 from psycopg2.extensions import encrypt_password
 
 HERE = Path(__file__).resolve().parent
@@ -30,6 +41,10 @@ import reconcile  # noqa: E402
 market = reconcile.market
 SQL = {"roles.sql": "434a35e7472f89065d4bffaaa7072d04e633aff93293726e2e19e9c5fd0982cd", "prices.sql": "ebaa35c50a78ec2cfca9b53a1ef77e323bd5630804a5d3b0e79db71fe99f624b"}               # what ChatGPT approved
 ENV = ROOT / "_local/web/database.env"
+RECEIPT = ROOT / "_local/web/price_installation.json"
+AGAIN = "Nothing is known for sure until it is looked at. With PostgreSQL working, a double click on ROLLBACK_PRICES.command: it takes away only what is of this installation, and can be repeated"
+LIMIT, GRACE = 480, 120                                                    # seconds with the lock: to stop in order, and to let go whatever happens
+TRIES, PAUSE = 5, 2
 CR = timezone(timedelta(hours=-6))
 ROLES = ("sultan_web", "sultan_web_owner")
 CALLS = {"price_status", "prices", "price_candles", "price_coverage"}
@@ -98,25 +113,115 @@ def there(db):
     return [r for r in ROLES if ask(db, "SELECT to_regrole(%s) IS NOT NULL", r)[0][0]] + (["schema web"] if ask(db, "SELECT to_regnamespace('web') IS NOT NULL")[0][0] else [])
 
 
-def quiet(db):
-    """Not during a run nor just before one."""
+def say(*words):
+    with contextlib.suppress(OSError, ValueError):                      # the window may be closed already
+        print(*words, flush=True)
+
+
+@contextlib.contextmanager
+def hold():
+    """The lock of the daily job, the same one and in the same way. While it is held no download begins, and if one is working this does not begin.
+    It never reaches a run: it begins more than 15 minutes before, and lets go in 10 at most, by the clock of the wall, also if the Mac slept in between."""
     t = now()
     minute = t.hour * 60 + t.minute
     if any(-15 <= minute - (h * 60 + m) <= 5 for h, m in TIMES):
         raise Stop("a download is about to start: repeat it in twenty minutes")
+    folder = Path(market.source.RAW)
+    if not folder.is_dir():
+        raise Stop("the folder of the daily job is not there")
+    with open(folder / "update.lock", "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Stop("a download is working: repeat it in three minutes") from None
+        done, end = threading.Event(), time.time() + LIMIT
+
+        def watch():
+            asked = False
+            while not done.wait(0.2):
+                if time.time() > end + GRACE:
+                    say(f"STOP: too long. It lets go of the daily job. {AGAIN}")
+                    os._exit(3)
+                if time.time() > end and not asked:
+                    asked = True
+                    os.kill(os.getpid(), signal.SIGALRM)
+
+        def interrupted(number, _):
+            raise Stop(f"interrupted, {signal.Signals(number).name}")
+        old = {n: signal.signal(n, interrupted) for n in (signal.SIGALRM, signal.SIGHUP, signal.SIGTERM)}
+        threading.Thread(target=watch, daemon=True).start()
+        try:
+            yield
+        finally:
+            done.set()
+            for n, h in old.items():
+                signal.signal(n, h)
+
+
+def quiet(db):
     if ask(db, "SELECT count(*) FROM market.runs WHERE status = 'running'")[0][0]:
         raise Stop("a download is working: repeat it in three minutes")
-    path = Path(market.source.RAW) / "update.lock"
-    if path.is_file():
-        with open(path) as lock:                                        # to read: the file does not change, and it is let go at once
-            try:
-                fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
-            except BlockingIOError:
-                raise Stop("a download is working: repeat it in three minutes") from None
+
+
+def receipt(**new):
+    """What is on the disk, or writes it: whole or not at all, and on the disk before going on."""
+    if not new:
+        return json.loads(RECEIPT.read_text()) if RECEIPT.exists() else None
+    RECEIPT.parent.mkdir(parents=True, exist_ok=True)
+    os.chmod(RECEIPT.parent, 0o700)
+    half = RECEIPT.with_suffix(".half")
+    with open(half, "w") as f:
+        json.dump((receipt() or {}) | new | {"written": f"{now():%Y-%m-%d %H:%M:%S}"}, f, indent=1)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(half, RECEIPT)
+    where = os.open(RECEIPT.parent, os.O_RDONLY)
+    os.fsync(where)
+    os.close(where)
+
+
+def identity(db):
+    return [str(x) for x in ask(db, "SELECT (SELECT system_identifier FROM pg_control_system()), d.oid, d.datname FROM pg_database d WHERE d.datname = current_database()")[0]]
+
+
+def mark(number):
+    return f"Prices for the web, installation {number}. Made by install_prices.py"
+
+
+def objects(db):
+    """{what: [its internal number, its mark]} of whatever has our names."""
+    return {k: [str(o), m] for k, o, m in ask(db, """
+        SELECT 'role ' || rolname, oid, shobj_description(oid, 'pg_authid') FROM pg_roles WHERE rolname = ANY(%s) UNION ALL SELECT 'schema web', oid, obj_description(oid, 'pg_namespace') FROM pg_namespace WHERE nspname = 'web'
+        UNION ALL SELECT 'function ' || oid::regprocedure, oid, NULL FROM pg_proc WHERE pronamespace = to_regnamespace('web')""", list(ROLES))}
+
+
+def ours(db):
+    """What is there of this installation. It stops if one thing with our names is not of it, or if somebody has put something of his on top."""
+    found, r = objects(db), receipt()
+    if not found:
+        return found
+    if not r or not r.get("objects"):
+        raise Stop("there is something with these names and no receipt says that it is of this installation. Nothing was taken away")
+    if r["server"] != identity(db):
+        raise Stop("the receipt is of another server or database. Nothing was taken away")
+    strange = [k for k, v in found.items() if r["objects"].get(k) != v]
+    if strange:
+        raise Stop(f"not of this installation: {', '.join(strange)}. Nothing was taken away")
+    mine = [int(v[0]) for k, v in found.items() if k.startswith("function")]
+    roles = [int(v[0]) for k, v in found.items() if k.startswith("role")]
+    other = ask(db, """SELECT pg_describe_object(classid, objid, 0) FROM pg_depend WHERE refclassid = 'pg_namespace'::regclass AND refobjid = to_regnamespace('web') AND NOT (classid = 'pg_proc'::regclass AND objid = ANY(%s::oid[]))
+        UNION SELECT 'something of the roles in the database ' || COALESCE((SELECT datname FROM pg_database WHERE oid = s.dbid), '-') FROM pg_shdepend s WHERE refclassid = 'pg_authid'::regclass AND refobjid = ANY(%s::oid[]) AND deptype NOT IN ('a', 'i')
+              AND NOT (dbid = (SELECT oid FROM pg_database WHERE datname = current_database()) AND classid = 'pg_proc'::regclass AND objid = ANY(%s::oid[]))
+        UNION SELECT 'a member of the roles' FROM pg_auth_members WHERE roleid = ANY(%s::oid[]) OR member = ANY(%s::oid[])""", mine, roles, mine, roles, roles)
+    if other:
+        raise Stop(f"somebody has put something on top of it: {', '.join(sorted(str(x[0]) for x in other))}. Nothing was taken away")
+    return found
 
 
 def before(db):
     """[(what, what was found)], or it stops."""
+    if ENV.exists():
+        raise Stop("there is a database.env already, and it is not touched")
     for name, mark in SQL.items():
         if hashlib.sha256((ROOT / "V2/10 Web/database" / name).read_bytes()).hexdigest() != mark:
             raise Stop(f"{name} is not the approved one")
@@ -218,39 +323,103 @@ def verify(admin):
     return out
 
 
-def take_away(db, whole=False):
-    """Only what this file put. With anything else in the schema web it does not touch it. whole: inside an installation that fails, where nothing of it was there a moment before."""
-    if not whole and "schema web" in there(db):
-        if {r[0] for r in ask(db, "SELECT proname::text FROM pg_proc WHERE pronamespace = 'web'::regnamespace")} - MINE or ask(db, "SELECT count(*) FROM pg_class WHERE relnamespace = 'web'::regnamespace")[0][0]:
-            raise Stop("the schema web has something else: it is not taken away")
-    roles = [r for r in there(db) if r in ROLES]
+def finished(db):
+    """After a cut the server may still be working on what it was told: that connection is closed, and nobody looks until it is not there."""
+    name = f"sultan_prices_{receipt()['installation']}"
+    for _ in range(40):
+        if not ask(db, "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = %s AND pid <> pg_backend_pid()", name):
+            return
+        time.sleep(0.25)
+    raise Stop("the connection that was cut is still working in the server")
+
+
+def take_away(db):
+    """Only what the receipt says, all of it or nothing. It drops nothing in cascade. Without anything to take away it only tidies the receipt: that is why it can be repeated."""
+    if receipt():
+        finished(db)
     ask(db, "BEGIN")
     try:
-        ask(db, "DROP SCHEMA IF EXISTS web CASCADE")
-        for r in roles:
-            ask(db, "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = %s", r)
-            ask(db, f"DROP OWNED BY {r}")
-            ask(db, f"DROP ROLE {r}")
+        found = ours(db)
+        for k in found:
+            if k.startswith("function"):
+                ask(db, f"DROP FUNCTION {k[9:]}")
+        if "schema web" in found:
+            ask(db, "DROP SCHEMA web")
+        for role in (x for x in ROLES if f"role {x}" in found):
+            ask(db, "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = %s", role)
+            ask(db, f"DROP OWNED BY {role}")                            # its permissions: it owns nothing else, that was looked at above
+            ask(db, f"DROP ROLE {role}")
         ask(db, "COMMIT")
-    except BaseException:
+    except errors.DependentObjectsStillExist:
         ask(db, "ROLLBACK")
+        raise Stop("something of somebody else depends on it. Nothing was taken away") from None
+    except BaseException:
+        if not db.closed:
+            with contextlib.suppress(psycopg2.Error):
+                ask(db, "ROLLBACK")
         raise
-    ENV.unlink(missing_ok=True)
+    r = receipt()
+    if r:
+        if ENV.exists() and keys().get("WEB_DB_INSTALLATION") == r["installation"]:
+            ENV.unlink()
+        receipt(state="taken away")
+        os.replace(RECEIPT, RECEIPT.with_name(f"price_installation_{r['installation']}.json"))      # kept, as evidence
+    return len(found)
 
 
 def put(db):
-    for name in SQL:
-        ask(db, (ROOT / "V2/10 Web/database" / name).read_text(encoding="utf-8"))
-    key = secrets.token_urlsafe(32)
-    ask(db, "ALTER ROLE sultan_web PASSWORD %s", encrypt_password(key, "sultan_web", db, "scram-sha-256"))      # the server and its log never see the key
+    """Everything with one COMMIT. The receipt and the key are on the disk just before it."""
     job = market.connect()
     host, port, name = job.info.host, job.info.port, job.info.dbname
     job.close()
-    ENV.parent.mkdir(parents=True, exist_ok=True)
-    os.chmod(ENV.parent, 0o700)
-    ENV.unlink(missing_ok=True)
+    number, key = receipt()["installation"], secrets.token_urlsafe(32)
+    text = {n: (ROOT / "V2/10 Web/database" / n).read_text(encoding="utf-8") for n in SQL}
+    body, end = text["prices.sql"].rstrip()[:-7], text["prices.sql"].rstrip()[-7:]
+    if end != "COMMIT;" or "\nCOMMIT" in body or "COMMIT" in text["roles.sql"]:
+        raise Stop("the approved files do not end as they should")
+    ask(db, "BEGIN")
+    ask(db, text["roles.sql"])
+    ask(db, body.replace("\nBEGIN;\n", "\n", 1))                          # the same text, without its own beginning and end
+    for what in (*(f"ROLE {r}" for r in ROLES), "SCHEMA web"):
+        ask(db, f"COMMENT ON {what} IS %s", mark(number))
+    ask(db, "ALTER ROLE sultan_web PASSWORD %s", encrypt_password(key, "sultan_web", db, "scram-sha-256"))      # the server and its log never see the key
     with os.fdopen(os.open(ENV, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
-        f.write(f"WEB_DB_HOST={host}\nWEB_DB_PORT={port}\nWEB_DB_NAME={name}\nWEB_DB_USER=sultan_web\nWEB_DB_PASSWORD={key}\n")
+        f.write(f"WEB_DB_HOST={host}\nWEB_DB_PORT={port}\nWEB_DB_NAME={name}\nWEB_DB_USER=sultan_web\nWEB_DB_PASSWORD={key}\nWEB_DB_INSTALLATION={number}\n")
+        f.flush()
+        os.fsync(f.fileno())
+    receipt(state="committing", objects=objects(db))
+    ask(db, "COMMIT")
+    receipt(state="in the database, not verified")
+
+
+def recover(why, grants):
+    """After any fault. It asks again with a new connection and believes only what it sees. It never says that nothing changed without having looked."""
+    for n in (signal.SIGALRM, signal.SIGHUP, signal.SIGTERM, signal.SIGINT):
+        signal.signal(n, signal.SIG_IGN)
+    db = None
+    try:
+        for i in range(TRIES):
+            try:
+                db = administrator()
+                break
+            except (psycopg2.Error, Stop):
+                time.sleep(PAUSE if i < TRIES - 1 else 0)
+        if db is None:
+            raise psycopg2.OperationalError
+        n = take_away(db)
+        same = set(ask(db, GRANTS)) == grants and not there(db)
+        page("**NOT INSTALLED**", [("Why", why), ("Looked at again, with a new connection", f"{n} objects of this installation were there, and were taken away" if n else "nothing of it was there"), ("Permissions", "those of before" if same else "**LOOK AT IT: they are not those of before**")])
+        return f"{why}. It was taken away again{'' if same else ', and SOMETHING IS LEFT'}"
+    except Stop as e:
+        page("**STOPPED HALFWAY**", [("Why", why), ("It was not taken away, because", str(e)), ("Receipt", f"kept, installation {receipt()['installation']}"), ("What to do", AGAIN)])
+        return f"{why}. SOMETHING IS LEFT: {e}. {AGAIN}"
+    except psycopg2.Error:
+        page("**STOPPED HALFWAY: NOT KNOWN**", [("Why", why), ("PostgreSQL", "does not answer: it is not known whether something was left"), ("Receipt", f"kept, installation {receipt()['installation']}, {receipt()['state']}"), ("What to do", AGAIN)])
+        return f"{why}. PostgreSQL does not answer, and something may be left. {AGAIN}"
+    finally:
+        if db is not None:
+            db.close()
+        signal.signal(signal.SIGINT, signal.default_int_handler)
 
 
 def page(result, rows):
@@ -266,43 +435,66 @@ The data against Binance, in that same moment: [POSTGRES_RECONCILIATION.md](POST
 
 
 def install():
-    print("1 de 4. Comparando la base con los archivos y con Binance...")
+    if receipt():
+        raise Stop(f"there is a receipt of another installation: {receipt()['state']}. To begin again, first ROLLBACK_PRICES.command")
+    say("1 de 4. Comparando la base con los archivos y con Binance...")
     if reconcile.main():
         raise Stop("the data does not match, or a download is working. Nothing was installed")
     db = administrator()
     try:
-        print("2 de 4. Mirando los permisos del servidor...")
+        say("2 de 4. Mirando los permisos del servidor...")
         quiet(db)
         rows = before(db)
         data, grants = picture(db), set(ask(db, GRANTS))
-        print("3 de 4. Instalando...")
+        number = secrets.token_hex(8)
+        say("3 de 4. Instalando...")
         try:
+            receipt(installation=number, state="preparing", server=identity(db), objects={}, began=f"{now():%Y-%m-%d %H:%M:%S}")
+            ask(db, f"SET application_name = 'sultan_prices_{number}'")
+            ask(db, "SET statement_timeout = '60s'")
             put(db)
-            print("4 de 4. Verificando las 58 series como las vera la Web...")
+            say("4 de 4. Verificando las 58 series como las vera la Web...")
             rows += verify(db)
             if picture(db) != data:
                 raise Stop("something of market changed")
             now_ = set(ask(db, GRANTS))
             if grants - now_ or now_ - grants != EXPECTED:
                 raise Stop("the permissions of somebody else changed, or are not the approved ones")
-            rows += [("Tables, views, functions and triggers of `market`, before and after", f"the same: {len(data[0])} tables"), ("Permissions of the others, before and after", f"the same: {len(grants):,}"), ("Permissions added in `market`, all to read", len(EXPECTED))]
+            if len(ours(db)) != 8:
+                raise Stop("the receipt does not have the eight objects")
+            rows += [("Tables, views, functions and triggers of `market`, before and after", f"the same: {len(data[0])} tables"), ("Permissions of the others, before and after", f"the same: {len(grants):,}"), ("Permissions added in `market`, all to read", len(EXPECTED)),
+                     ("Receipt", f"installation {number}: 2 roles, 1 schema and 5 functions, by their internal number")]
+            receipt(state="installed and verified")
         except BaseException as e:
             why = str(e) if isinstance(e, Stop) else f"{type(e).__name__} {getattr(e, 'pgcode', '') or ''}".strip()      # never its text: it could have the address
-            take_away(db, whole=True)
-            same = set(ask(db, GRANTS)) == grants and not there(db)
-            page("**NOT INSTALLED**", [("Why", why), ("Taken away again", "yes, and the permissions are those of before" if same else "**LOOK AT IT: something is left**")])
-            raise Stop(f"{why}. It was taken away again{'' if same else ', and SOMETHING IS LEFT'}") from None
+            with contextlib.suppress(psycopg2.Error):
+                db.close()
+            raise Stop(recover(why, grants)) from None
     finally:
         db.close()
     page("installed and verified", rows)
     for a, b in rows:
-        print(f"OK  {a}: {b}")
+        say(f"OK  {a}: {b}")
+
+
+def rollback():
+    db = administrator()
+    try:
+        if not there(db) and not receipt():
+            raise Stop("there is nothing to take away")
+        quiet(db)
+        n = take_away(db)
+        page("taken away", [("Objects of this installation taken away now", n), ("Roles and schema of the web", "none"), ("Permissions that were added", sum(x[0] in ROLES for x in ask(db, GRANTS)))])
+        say(f"{n} objects taken away")
+    finally:
+        db.close()
 
 
 def main(args):
     try:
         if args == ["install"]:
-            install()
+            with hold():
+                install()
         elif args == ["verify"]:
             db = administrator()
             try:
@@ -311,25 +503,19 @@ def main(args):
             finally:
                 db.close()
         elif args == ["rollback"]:
-            db = administrator()
-            try:
-                if not there(db):
-                    raise Stop("there is nothing to take away")
-                quiet(db)
-                take_away(db)
-                page("taken away", [("Roles and schema of the web", "none"), ("Permissions that were added", sum(x[0] in ROLES for x in ask(db, GRANTS)))])
-            finally:
-                db.close()
+            with hold():
+                rollback()
         else:
             print(__doc__)
             return 2
     except Stop as e:
-        print("STOP:", e)
+        say("STOP:", e)
         return 1
-    except psycopg2.OperationalError:
-        print("STOP: PostgreSQL does not answer. Nothing was changed")
+    except psycopg2.Error as e:
+        what = f"PostgreSQL does not answer, or stopped answering ({type(e).__name__})"
+        say(f"STOP: {what}. " + (AGAIN if receipt() else "Nothing had been begun"))
         return 1
-    print("RESULT: OK")
+    say("RESULT: OK")
     return 0
 
 

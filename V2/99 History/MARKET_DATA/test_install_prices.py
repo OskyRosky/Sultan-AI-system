@@ -3,11 +3,14 @@ own rules of entry: the user of the job is not an administrator, as it may be on
 import contextlib
 import getpass
 import io
+import fcntl
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime
 from pathlib import Path
@@ -25,6 +28,10 @@ for k in [k for k in os.environ if k.startswith(("PG", "POSTGRES", "SULTAN"))]:
 dotenv.load_dotenv = lambda *a, **k: None                                 # never the one of the owner
 import install_prices as I  # noqa: E402
 
+sys.path.insert(0, str(HERE.parents[1] / "02 Data Platform/market"))
+import install_job  # noqa: E402
+import update_market as job  # noqa: E402
+
 PORT, JOBKEY = 54996, "invented-key-of-the-job"
 S = {}
 
@@ -39,7 +46,7 @@ class Install(unittest.TestCase):
         self.folder = Path(tempfile.mkdtemp())
         shutil.copy(HERE / "BINANCE_LIVE.json", self.folder)
         for p in (mock.patch.dict(os.environ, dict(POSTGRES_HOST="127.0.0.1", POSTGRES_PORT=str(PORT), POSTGRES_DB=self.name, POSTGRES_USER="sultan_user", POSTGRES_PASSWORD=JOBKEY)), mock.patch.object(I, "HERE", self.folder), mock.patch.object(I.reconcile, "HERE", self.folder),
-                  mock.patch.object(I, "ENV", self.folder / "web/database.env"), mock.patch.object(I, "SOCKETS", (S["base"],)), mock.patch.object(I, "now", lambda: datetime(2026, 12, 31, 20, 0, tzinfo=I.CR))):
+                  mock.patch.object(I, "ENV", self.folder / "web/database.env"), mock.patch.object(I, "RECEIPT", self.folder / "web/price_installation.json"), mock.patch.object(I.market.source, "RAW", self.folder), mock.patch.object(I, "PAUSE", 0.1), mock.patch.object(I, "SOCKETS", (S["base"],)), mock.patch.object(I, "now", lambda: datetime(2026, 12, 31, 20, 0, tzinfo=I.CR))):
             p.start()
             self.addCleanup(p.stop)
         self.db = psycopg2.connect(host=S["base"], port=PORT, dbname=self.name, user=getpass.getuser())
@@ -79,7 +86,7 @@ class Install(unittest.TestCase):
             self.assertEqual((key in where, JOBKEY in where), (False, False))      # the server writes every question in its log
         self.assertEqual(self.run_it("verify")[0], 0)
         code, said = self.run_it()
-        self.assertEqual((code, "there is something of this already" in said), (1, True))
+        self.assertEqual((code, "there is a receipt of another installation" in said), (1, True))
         self.assertEqual(I.there(self.db), ["sultan_web", "sultan_web_owner", "schema web"])      # a second time breaks nothing
         for engine in (S["engine"], S["engine_s7"]):                       # the daily job, with its own user
             job = I.market.connect()
@@ -103,13 +110,14 @@ class Install(unittest.TestCase):
         before, put, verify = self.all(), I.put, I.verify
 
         def half(db):
+            I.ask(db, "BEGIN")
             I.ask(db, (I.ROOT / "V2/10 Web/database/roles.sql").read_text())
             raise OSError("invented")
 
         def spoils(sql):
             return lambda db: (put(db), I.ask(db, sql))
         cases = (("put", half, "OSError"), ("put", spoils("GRANT SELECT ON market.signals TO sultan_web"), "reaches some table"), ("put", spoils("ALTER ROLE sultan_web CREATEDB"), "attributes"),
-                 ("put", spoils("CREATE TABLE web.more (x int)"), "a table or a view"), ("put", spoils("GRANT SELECT ON market.signals TO sultan_web_owner"), "permissions of somebody else"), ("put", spoils("REVOKE SELECT ON market.candles FROM sultan_web_owner"), "InsufficientPrivilege"),
+                 ("put", spoils("GRANT SELECT ON market.signals TO sultan_web_owner"), "permissions of somebody else"), ("put", spoils("REVOKE SELECT ON market.candles FROM sultan_web_owner"), "InsufficientPrivilege"),
                  ("put", spoils("ALTER FUNCTION web.prices(text) SECURITY INVOKER"), "InsufficientPrivilege"), ("verify", lambda db: (_ for _ in ()).throw(KeyboardInterrupt()), "KeyboardInterrupt"))
         for name, fault, why in cases:
             with self.subTest(why), mock.patch.object(I, name, fault):
@@ -139,6 +147,196 @@ class Install(unittest.TestCase):
         with mock.patch.dict(os.environ, POSTGRES_PORT="1"):
             self.assertIn("does not answer", self.run_it("verify")[1])
 
+    # --- M-5, 1: whose it is
+
+    def quick(self, what="install", **patches):
+        """Without comparing the candles again: it is not what is looked at here."""
+        with mock.patch.object(I.reconcile, "main", lambda: 0), mock.patch.multiple(I, **({"verify": lambda db: []} | patches)):
+            return self.run_it(what)
+
+    def test_only_what_the_receipt_says_is_taken_away(self):
+        sql = lambda q: I.ask(self.db, q)  # noqa: E731
+        empty = self.all()
+        self.assertEqual(self.quick()[0], 0)
+        paper, key = I.RECEIPT.read_text(), I.ENV.read_text()
+        r = I.receipt()
+        self.assertEqual((r["state"], len(r["objects"]), r["server"], oct(I.RECEIPT.parent.stat().st_mode)[-3:]), ("installed and verified", 8, I.identity(self.db), "700"))
+        self.assertNotIn(I.keys()["WEB_DB_PASSWORD"], paper)
+        mine = self.all()
+        for name, do, undo in (("a table in web", "CREATE TABLE web.more (x int)", "DROP TABLE web.more"), ("a function in web", "CREATE FUNCTION web.more() RETURNS int LANGUAGE sql AS 'SELECT 1'", "DROP FUNCTION web.more()"), ("a type in web", "CREATE TYPE web.more AS ENUM ('a')", "DROP TYPE web.more"),
+                               ("a table of the role", "CREATE TABLE public.his (x int); ALTER TABLE public.his OWNER TO sultan_web_owner", "DROP TABLE public.his"), ("a member", "GRANT sultan_web_owner TO sultan_user", "REVOKE sultan_web_owner FROM sultan_user"),
+                               ("a view on top", "CREATE VIEW public.v AS SELECT * FROM web.price_status()", "DROP VIEW public.v"), ("another mark", "COMMENT ON SCHEMA web IS 'of somebody'", f"COMMENT ON SCHEMA web IS '{I.mark(r['installation'])}'")):
+            with self.subTest(name):
+                sql(do)
+                was = self.all()
+                code, said = self.quick("rollback")
+                self.assertEqual((code, "Nothing was taken away" in said, self.all() == was, I.RECEIPT.read_text() == paper, I.ENV.read_text() == key), (1, True, True, True, True), said)
+                sql(undo)
+        self.assertEqual(self.all(), mine)
+        for name, change in (("no receipt", None), ("of another server", {"server": ["1", "2", "x"]}), ("no objects", {"objects": {}}), ("other numbers", {"objects": {k: ["1", m] for k, (_, m) in r["objects"].items()}})):
+            with self.subTest(name):
+                I.RECEIPT.unlink()
+                if change:
+                    I.receipt(**(r | change))
+                code, said = self.quick("rollback")
+                self.assertEqual((code, "Nothing was taken away" in said, self.all() == mine, I.ENV.exists()), (1, True, True, True), said)
+                I.RECEIPT.write_text(paper)
+        I.ENV.write_text("WEB_DB_INSTALLATION=of another\n")
+        self.assertEqual(self.quick("rollback")[0], 0)
+        self.assertEqual((self.all(), I.ENV.exists(), I.RECEIPT.exists(), len(list(I.RECEIPT.parent.glob("price_installation_*.json")))), (empty, True, False, 1))
+        self.assertIn("there is a database.env already", self.quick()[1])
+        self.assertEqual((self.all(), I.ENV.read_text()), (empty, "WEB_DB_INSTALLATION=of another\n"))
+
+    def test_roles_that_were_there_before_are_never_taken_away(self):
+        I.ask(self.db, "CREATE ROLE sultan_web_owner; CREATE SCHEMA web; CREATE TABLE web.his AS SELECT 1 AS x")
+        before = self.all()
+        for what in ("install", "rollback"):
+            self.assertEqual((self.quick(what)[0], self.all()), (1, before))
+        I.ask(self.db, "DROP SCHEMA web CASCADE")
+
+    def test_something_strange_in_the_middle_is_left_and_said(self):
+        put = I.put
+        code, said = self.quick(put=lambda db: (put(db), I.ask(db, "CREATE TABLE web.more (x int)"), 1 / 0))
+        self.assertEqual((code, "SOMETHING IS LEFT" in said, I.receipt()["state"]), (1, True, "in the database, not verified"), said)
+        self.assertIn("STOPPED HALFWAY", (self.folder / "PRICES_INSTALLED.md").read_text())
+        I.ask(self.db, "DROP TABLE web.more")
+        self.assertEqual((self.quick("rollback")[0], I.there(self.db)), (0, []))
+
+    # --- M-5, 2: a cut in the middle
+
+    def server(self, *what):
+        subprocess.run([str(S["bin"] / "pg_ctl"), "-D", f"{S['base']}/pg", *what], check=True, capture_output=True, env={**os.environ, "LC_ALL": "C.UTF-8"})
+
+    def back(self):
+        self.server("-o", S["options"], "-l", f"{S['base']}/log", "-w", "start")
+        S["db"] = psycopg2.connect(host=S["base"], port=PORT, dbname="postgres", user=getpass.getuser())
+        S["db"].autocommit = True
+        S["admin"] = S["db"].cursor()
+        self.db = psycopg2.connect(host=S["base"], port=PORT, dbname=self.name, user=getpass.getuser())
+        self.db.autocommit = True
+
+    def test_the_server_stops_in_the_middle(self):
+        before, ask = self.all(), I.ask
+
+        def at(after):
+            def f(db, sql, *a):
+                if sql != "COMMIT" or not I.receipt() or I.receipt()["state"] != "committing":
+                    return ask(db, sql, *a)
+                if after:
+                    ask(db, sql)
+                self.server("-m", "immediate", "stop")
+                return ask(db, "SELECT 1")
+            return f
+        stop = lambda db: (self.server("-m", "immediate", "stop"), ask(db, "SELECT 1"))  # noqa: E731
+        for name, patch, left in (("before the commit", dict(ask=at(False)), 0), ("after the commit, without its answer", dict(ask=at(True)), 8), ("while verifying", dict(verify=stop), 8)):
+            with self.subTest(name):
+                code, said = self.quick(**patch)
+                page = (self.folder / "PRICES_INSTALLED.md").read_text()
+                self.assertEqual((code, "something may be left" in said, "ROLLBACK_PRICES" in said, "NOT KNOWN" in page, "changed" in said), (1, True, True, True, False), said)
+                number = I.receipt()["installation"]
+                code, said = self.quick("rollback")                     # the server is still stopped: it can be repeated
+                self.assertEqual((code, I.receipt()["installation"], "ROLLBACK_PRICES" in said), (1, number, True), said)
+                self.back()
+                self.assertEqual(len(I.objects(self.db)), left)
+                self.assertEqual((self.quick()[0], len(I.objects(self.db))), (1, left))      # it does not begin again on top of it
+                code, said = self.quick("rollback")
+                self.assertEqual((code, f"{left} objects taken away" in said, self.all(), I.ENV.exists(), I.RECEIPT.exists()), (0, True, before, False, False), said)
+                self.assertTrue((I.RECEIPT.parent / f"price_installation_{number}.json").exists())
+        self.assertEqual(self.quick()[0], 0)                               # and then it goes in
+        self.assertEqual(self.quick("rollback")[0], 0)
+
+    def test_only_the_connection_is_cut(self):
+        before = self.all()
+        cut = lambda db: (I.ask(self.db, "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name LIKE 'sultan_prices_%%'"), I.ask(db, "SELECT 1"))  # noqa: E731
+        code, said = self.quick(verify=cut)
+        self.assertEqual((code, "It was taken away again" in said, "LEFT" in said, self.all(), I.RECEIPT.exists()), (1, True, False, before, False), said)
+        self.assertIn("8 objects of this installation were there", (self.folder / "PRICES_INSTALLED.md").read_text())
+
+    def test_the_way_back_is_cut(self):
+        before = self.all()
+        self.assertEqual(self.quick()[0], 0)
+        ask = I.ask
+
+        def f(db, sql, *a):
+            if sql == "DROP SCHEMA web":
+                self.server("-m", "immediate", "stop")
+            return ask(db, sql, *a)
+        code, said = self.quick("rollback", ask=f)
+        self.assertEqual((code, "can be repeated" in said, "changed" in said), (1, True, False), said)
+        self.back()
+        self.assertEqual(len(I.objects(self.db)), 8)                       # all or nothing
+        self.assertEqual((self.quick("rollback")[0], self.all()), (0, before))
+
+    def child(self, **patches):
+        """The same program in another process, that can die."""
+        pid = os.fork()
+        if not pid:
+            try:
+                self.quick(**patches)
+            finally:
+                os._exit(0)
+        return pid
+
+    def test_the_program_is_killed(self):
+        before = self.all()
+        put = I.put
+        for name, patch, left in (("with the transaction open", dict(put=lambda db: (I.ask(db, "BEGIN; CREATE ROLE sultan_web"), os.kill(os.getpid(), signal.SIGKILL))), 0), ("when it was in", dict(put=lambda db: (put(db), os.kill(os.getpid(), signal.SIGKILL))), 8)):
+            with self.subTest(name):
+                self.assertEqual(os.waitpid(self.child(**patch), 0)[1], signal.SIGKILL)
+                time.sleep(0.3)
+                self.assertEqual((len(I.objects(self.db)), I.RECEIPT.exists()), (left, True))
+                self.assertEqual((self.quick("rollback")[0], self.all(), I.ENV.exists()), (0, before, False))
+        code, said = self.quick(verify=lambda db: os.kill(os.getpid(), signal.SIGHUP))      # the window is closed
+        self.assertEqual((code, "SIGHUP" in said, self.all()), (1, True, before), said)
+
+    # --- M-5, 3: the daily job
+
+    def download(self):
+        """The main of the daily job, as it is. update() says whether it came to work."""
+        out, worked = io.StringIO(), []
+        with contextlib.redirect_stdout(out), mock.patch.object(job, "update", lambda db: worked.append(1) or (None, [])), mock.patch.object(job, "signals_step", lambda n: []), mock.patch.object(job, "notify", lambda t: None), mock.patch.object(job.market, "create", lambda db: None):
+            job.main()
+        return bool(worked), out.getvalue()
+
+    def test_the_daily_job_and_this_never_work_at_once(self):
+        seen = []
+        look = lambda db: seen.append(self.download()) or []  # noqa: E731
+        ours = I.ours
+        self.assertEqual(self.quick(verify=look)[0], 0)
+        self.assertEqual(self.quick("rollback", ours=lambda db: look(db) or ours(db))[0], 0)
+        self.assertEqual(([w for w, _ in seen], ["another update is running" in t for _, t in seen]), ([False, False], [True, True]))
+        self.assertTrue(self.download()[0])                                # let go at the end
+        before = self.all()
+        with open(self.folder / "update.lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            for what in ("install", "rollback"):
+                self.assertEqual((self.quick(what)[0], "a download is working" in self.quick(what)[1], self.all()), (1, True, before))
+
+    def test_it_never_reaches_a_run(self):
+        runs = {h * 60 + m for h, m in I.TIMES}
+        self.assertLessEqual({h * 60 + m for h, m in install_job.TIMES}, runs)
+        longest, opened = (I.LIMIT + I.GRACE) / 60, 0
+        for minute in range(1440):
+            with mock.patch.object(I, "now", lambda: datetime(2026, 12, 31, minute // 60, minute % 60, 59, tzinfo=I.CR)):
+                try:
+                    with I.hold():
+                        opened += 1
+                        self.assertFalse([x for x in runs if minute <= x % 1440 <= minute + 1 + longest])
+                except I.Stop:
+                    pass
+        self.assertGreater(opened, 1200)
+
+    def test_it_lets_go_in_time(self):
+        before = self.all()
+        with mock.patch.object(I, "LIMIT", 2):
+            code, said = self.quick(verify=lambda db: time.sleep(20))
+            self.assertEqual((code, "SIGALRM" in said, self.all()), (1, True, before), said)
+            with mock.patch.object(I, "GRACE", 1):                         # not even that answers: the process ends, and the job can work
+                pid = self.child(verify=lambda db: (signal.signal(signal.SIGALRM, signal.SIG_IGN), time.sleep(30)))
+                self.assertEqual(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]), 3)
+        self.assertTrue(self.download()[0])
+        self.assertEqual((self.quick("rollback")[0], self.all()), (0, before))
+
 
 def main():
     bin_, base = disposable.programs(), tempfile.mkdtemp(prefix="sp", dir="/tmp")
@@ -147,7 +345,8 @@ def main():
     try:
         run(bin_ / "initdb", "-D", f"{base}/pg", "-U", me, "-A", "trust", "-E", "UTF8", "--locale=C")
         Path(f"{base}/pg/pg_hba.conf").write_text("local all all trust\nhost all all 127.0.0.1/32 scram-sha-256\n")
-        run(bin_ / "pg_ctl", "-D", f"{base}/pg", "-o", f"-k {base} -c listen_addresses=127.0.0.1 -p {PORT} -c fsync=off -c log_statement=all", "-l", f"{base}/log", "-w", "start")
+        S["bin"], S["options"] = bin_, f"-k {base} -c listen_addresses=127.0.0.1 -p {PORT} -c fsync=off -c log_statement=all"
+        run(bin_ / "pg_ctl", "-D", f"{base}/pg", "-o", S["options"], "-l", f"{base}/log", "-w", "start")
         S["base"], S["db"] = base, psycopg2.connect(host=base, port=PORT, dbname="postgres", user=me)
         S["db"].autocommit = True
         S["admin"] = S["db"].cursor()
@@ -165,7 +364,8 @@ def main():
         db.close()
         open(f"{base}/log", "w").close()
         text = io.StringIO()
-        r = unittest.TextTestRunner(stream=text, verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Install))
+        S["db"].cursor().execute("CHECKPOINT")
+        r = unittest.TextTestRunner(stream=text, verbosity=2).run(unittest.defaultTestLoader.loadTestsFromName(sys.argv[1], Install) if sys.argv[1:] else unittest.defaultTestLoader.loadTestsFromTestCase(Install))
         line = f"{'OK' if r.wasSuccessful() else 'FAILED'}  {r.testsRun} tests, {len(r.failures) + len(r.errors)} failed"
         marks = "\n".join(f"{I.hashlib.sha256((HERE / n).read_bytes()).hexdigest()}  {n}" for n in ("install_prices.py", "reconcile.py", "test_install_prices.py"))
         (HERE / "INSTALL_TEST_RUN.txt").write_text(f"Raw output of test_install_prices.py. Disposable server, real public candles, no signal.\n{line}\n\n{marks}\n\n{text.getvalue().replace(str(HERE.parents[2]), '<repository>')}", encoding="utf-8")

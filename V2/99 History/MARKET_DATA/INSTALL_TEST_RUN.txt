@@ -1,16 +1,26 @@
 Raw output of test_install_prices.py. Disposable server, real public candles, no signal.
-OK  4 tests, 0 failed
+OK  14 tests, 0 failed
 
-1a7966899f76803f16f7b3dfde4fb351eea9b82f447ab1c0837922631ec484a6  install_prices.py
+9e63c77c330ab91f2c72abf448f0e84acf7c444d6f0156bddfe957137482529b  install_prices.py
 fc5060d7821f5eeee8697fd5d8bb6ddafef6e4f7e39ad6ba509d0c287783d78d  reconcile.py
-858850d400dee74328d919d6a0f8dd91f980f4cc6b6cb25c14d28dda57039052  test_install_prices.py
+89915bbc2c5f68f090d17557979570379e8e093daa913c753ede77c23fada28d  test_install_prices.py
 
 test_any_fault_takes_it_away_by_itself (__main__.Install.test_any_fault_takes_it_away_by_itself) ... ok
 test_going_back_leaves_everything_as_it_was (__main__.Install.test_going_back_leaves_everything_as_it_was) ... ok
+test_it_lets_go_in_time (__main__.Install.test_it_lets_go_in_time) ... ok
+test_it_never_reaches_a_run (__main__.Install.test_it_never_reaches_a_run) ... ok
+test_only_the_connection_is_cut (__main__.Install.test_only_the_connection_is_cut) ... ok
+test_only_what_the_receipt_says_is_taken_away (__main__.Install.test_only_what_the_receipt_says_is_taken_away) ... ok
+test_roles_that_were_there_before_are_never_taken_away (__main__.Install.test_roles_that_were_there_before_are_never_taken_away) ... ok
+test_something_strange_in_the_middle_is_left_and_said (__main__.Install.test_something_strange_in_the_middle_is_left_and_said) ... ok
+test_the_daily_job_and_this_never_work_at_once (__main__.Install.test_the_daily_job_and_this_never_work_at_once) ... ok
+test_the_program_is_killed (__main__.Install.test_the_program_is_killed) ... ok
+test_the_server_stops_in_the_middle (__main__.Install.test_the_server_stops_in_the_middle) ... ok
+test_the_way_back_is_cut (__main__.Install.test_the_way_back_is_cut) ... ok
 test_there_and_back (__main__.Install.test_there_and_back) ... ok
 test_what_stops_it_before_touching_anything (__main__.Install.test_what_stops_it_before_touching_anything) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 111.095s
+Ran 14 tests in 121.174s
 
 OK
