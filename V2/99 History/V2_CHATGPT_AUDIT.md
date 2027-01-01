@@ -1,8 +1,10 @@
 # V2 — Audit of Blocks 3 and 4
 
-## To be judged now: market data, 2026-12-31
+## Market data, 2026-12-31
 
-[Session 01 of market data](2026-12-31_MARKET_DATA_SESSION_01.md), part 6: M-1, the data and its gaps; M-2, the functions of prices for the web. Nothing of it is installed.
+**M-1, the data and its gaps: approved. M-2, the functions of prices in the owner's database before 3 January: approved.** Relayed by the owner at 18:36. [Session 01](2026-12-31_MARKET_DATA_SESSION_01.md).
+
+**To be judged now: M-5,** the installer and its way back, and **M-6,** the contract of the connection and of the price of now. [Session 02](2026-12-31_MARKET_DATA_SESSION_02.md), part 6.
 
 ## The shared 48 hours: approved, 2026-12-30
 

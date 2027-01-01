@@ -1,0 +1,16 @@
+Raw output of test_install_prices.py. Disposable server, real public candles, no signal.
+OK  4 tests, 0 failed
+
+1a7966899f76803f16f7b3dfde4fb351eea9b82f447ab1c0837922631ec484a6  install_prices.py
+fc5060d7821f5eeee8697fd5d8bb6ddafef6e4f7e39ad6ba509d0c287783d78d  reconcile.py
+858850d400dee74328d919d6a0f8dd91f980f4cc6b6cb25c14d28dda57039052  test_install_prices.py
+
+test_any_fault_takes_it_away_by_itself (__main__.Install.test_any_fault_takes_it_away_by_itself) ... ok
+test_going_back_leaves_everything_as_it_was (__main__.Install.test_going_back_leaves_everything_as_it_was) ... ok
+test_there_and_back (__main__.Install.test_there_and_back) ... ok
+test_what_stops_it_before_touching_anything (__main__.Install.test_what_stops_it_before_touching_anything) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 111.095s
+
+OK

@@ -1,6 +1,6 @@
 # V2 — Market data: integrity, and prices for the web. Session 01 (2026-12-31)
 
-**Author: Claude (Build), implementer. PENDING INDEPENDENT AUDIT.** Build stays at **43 of 56**; no criterion is judged here. Nothing of production was changed: neither candles, job, schedule, signals nor windows. No commit, no push, no cost.
+**Author: Claude (Build), implementer. M-1 and M-2: APPROVED by ChatGPT the same day, relayed by the owner. M-3 and M-4: authorized by Oscar at 18:36. What came after: [session 02](2026-12-31_MARKET_DATA_SESSION_02.md). The rest of this page is as it was written.** Build stays at **43 of 56**; no criterion is judged here. Nothing of production was changed: neither candles, job, schedule, signals nor windows. No commit, no push, no cost.
 
 ## 1. Answer
 

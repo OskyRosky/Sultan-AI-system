@@ -1,0 +1,7 @@
+#!/bin/zsh -l
+# Takes away what INSTALL_PRICES put, and nothing else. Double click.
+cd "${0:A:h}/../../.." || exit 1
+path=(/opt/homebrew/bin $HOME/.local/bin /usr/local/bin $path)
+command -v poetry >/dev/null || { echo "No encuentro poetry en esta Mac."; exit 1; }
+poetry run python -B "V2/99 History/MARKET_DATA/install_prices.py" rollback
+echo; echo "Listo. Puedes cerrar esta ventana."

@@ -1,6 +1,6 @@
 # Public prices and volume for the web: contract
 
-- Written by Claude (Build) on 2026-12-31. **Not audited, and not in the owner's database.** Code: `V2/10 Web/database/prices.sql`. If this page and the code differ, it is an error of this page.
+- Written by Claude (Build) on 2026-12-31. **Approved by ChatGPT the same day (M-2). Whether it is in the owner's database is said by `PRICES_INSTALLED.md`, in this folder: without that page, or if it does not say "installed and verified", it is not there.** Code: `V2/10 Web/database/prices.sql`. If this page and the code differ, it is an error of this page.
 - **It does not depend on the signals:** it neither reads, names nor needs them. It can be put in alone, without `web.sql`. The rest of [the contract of the web](../V2_7_CONTRACT.md), and its reserve of 2026, do not change.
 
 `Binance → daily job → PostgreSQL, schema market → these four functions → server of the web → page`
@@ -41,18 +41,33 @@
 | `no data`, `clock` | No confirmed candle, or the clock is behind | No price, and the reason |
 | No answer, or 5 seconds | The server knows it | "Sin conexión". **Never an invented figure, a file nor the last one kept as if it were good** |
 
-## Price of now and candle in progress
-
-They are not in PostgreSQL, and must not be: the engine only calculates with closed candles that were read twice. Proposal, **not built:**
+## Connection, for the server of the web
 
 | Matter | Rule |
 | --- | --- |
-| Source | The same addresses of the daily job, and of the same market: `api.binance.com/api/v3/klines` and, for XMRUSDT, `fapi.binance.com/fapi/v1/klines`, with `limit=1`. The last candle is the one in progress, and its `close` is the price of now. Tried on 2026-12-31 at 18:14: BTCUSDT 49,437.11, against 49,382.95 of its opening |
-| Who asks | The server of the web, and not the page. One answer kept for 10 seconds for everybody. Only the assets on the screen |
-| On the screen | Apart from the last confirmed close, with the words "Provisional · vela en formación" and its second. Drawn in another way |
-| It never | Is written in PostgreSQL, enters an indicator, a zone, a signal nor a past figure, or replaces a confirmed candle |
-| If Binance does not answer | "Precio actual no disponible". The closed prices stay as they are |
-| It is the only figure that does not come from PostgreSQL | So it needs the owner's yes, apart |
+| Where the key is | `_local/web/database.env`, outside Git, mode 600, written by the installation. Fields: `WEB_DB_HOST`, `WEB_DB_PORT`, `WEB_DB_NAME`, `WEB_DB_USER`, `WEB_DB_PASSWORD` |
+| Who reads it | Only the server process. Never the browser, a `NEXT_PUBLIC_` variable, a log, an error, a test page nor a commit. V1's `.env` is not read |
+| How it asks | One `READ ONLY` transaction for each request, with parameters and never with joined text. The role has 5 connections at most: a pool of 3 |
+| If the file is not there, or the database refuses | "Sin conexión". It does not fall back to invented data |
+| First connection | Not from 15 minutes before to 5 after 7:10, 9:30, 10:10, 14:10 and 18:10 |
+
+## Price of now and candle in progress
+
+**Authorized by the owner on 2026-12-31 (M-4), labelled provisional. Built by Web.** They are not in PostgreSQL, and must not be: the engine only calculates with closed candles that were read twice. They are the only figures that do not come from it.
+
+| Matter | Rule |
+| --- | --- |
+| Source | `https://api.binance.com/api/v3/klines` for the 28 of `spot`, and `https://fapi.binance.com/fapi/v1/klines` for XMRUSDT. `symbol`, `interval` of `4h` or `1d`, `limit=1`. Public, without a key, only GET. No other address, not even as a spare |
+| Fields, by position | 0 opening and 6 end, in milliseconds UTC; 1 to 4 open, high, low, close; 5 volume in coins; 7 volume in USDT; 8 trades. **The price of now of an asset is one only: the 4 of its 4h candle.** The 1D one is asked for at another moment and can differ: it is only drawn in the 1D chart. Tried on 2026-12-31 at 18:46: 58 of 58 right answers, and 49,252.09 against 49,239.76 for BTC, seconds apart |
+| The figures | Text, as they come, as in the rest of the contract |
+| It is accepted only if | The answer is 200; the symbol is one of the 29; 0 is the opening of the candle that is open now, by UTC: 00, 04, 08, 12, 16 or 20 hours, or 00 in 1D; and low ≤ open, close ≤ high. Otherwise it is "no disponible" |
+| Who asks | Only the server of the web. Never the page |
+| How often | One answer kept 10 seconds for everybody. Two requests at once share one question. Only the assets on the screen, and nothing with the page closed or hidden |
+| Limits | 3 seconds of waiting, 5 questions at once. With 429 or 418, nobody asks until the `Retry-After` has passed, and 60 seconds at least: **the daily job uses the same address of Internet, and a ban would stop it too.** No more than 300 questions in a minute |
+| On the screen | Apart from the last confirmed close and never in its place, with the words **"Provisional · vela en formación"**, "Spot" or "Perpetuo", and the hour of Costa Rica, with seconds, at which Binance answered. In the chart, hollow or dotted |
+| When it is not new | Older than 30 seconds: dimmed, with its hour. Older than 60, or without an answer: **"Precio actual no disponible"**. The closed prices stay as they are |
+| At the close of the candle | It stops being shown as in progress at once. Until the job confirms it, PostgreSQL says `waiting`. The provisional one is not turned into a closed one |
+| It never | Is written in PostgreSQL or in a file; enters an indicator, a mean, a zone, a condition, a signal nor a past figure; fills a gap |
 
 ## Handoff to the Web chat
 
@@ -65,5 +80,21 @@ They are not in PostgreSQL, and must not be: the engine only calculates with clo
 | 5 | In the operational view, condition, zones and signals say "no conectado". It does not ask for `web.market()` nor `web.signals()` | All pages |
 | 6 | The invented data stays only in its tests. What the owner sees is real or says that it is not available | `server/demo` |
 | 7 | Proves, for the same candle: Binance = PostgreSQL = backend = page, in the seven figures | Its own tests, with [BINANCE_LIVE.json](BINANCE_LIVE.json) |
+| 8 | Price of now and candle in progress, with the rules above | A module of its own in the server, apart from the source of PostgreSQL |
 
 It does not change PostgreSQL, the job nor these functions. What it needs, it asks of Build.
+
+## When Web may say that it is ready
+
+| # | Test | Passes if |
+| --- | --- | --- |
+| 1 | One confirmed candle of each of the 58 series, and the last one | Binance = PostgreSQL = backend = page, in the seven figures, as text. The page, rounded, equals the rounding of the text |
+| 2 | BTCUSDT 4h and 1D, XMRUSDT and one asset with gaps, looked at on the page | Right price, market, hour and empty places |
+| 3 | The database off, a wrong key, or no file | "Sin conexión", and no figure |
+| 4 | An old candle, `waiting`, a clock behind | What the table of states says |
+| 5 | Binance with 429, 418, 500, no answer, another symbol, the candle before, or text that is not JSON | "Precio actual no disponible", and the closed prices stay |
+| 6 | Ten pages open for a minute | No more than one question for each asset, interval and 10 seconds |
+| 7 | The change of candle at 00:00 UTC | No candle is shown as closed before PostgreSQL has it confirmed |
+| 8 | The operational view, looked for the prices of the demonstration | None. Also with everything failing |
+| 9 | What reaches the browser, and the logs | Neither the key, the address of the database nor its errors |
+| 10 | The tables of `market`, before and after | The same, but what the daily job brought |

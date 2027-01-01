@@ -209,7 +209,7 @@ It proves the design, not the owner's database, which has not been touched. His 
 
 **Exception of the owner, 2026-12-30:** steps 1 to 5 may start before V2.3 is accepted, with invented data and disposable databases only. What follows stays for real data.
 
-**Real prices and volume, decision of the owner, 2026-12-31:** they do not wait for V2.3 nor V2.4. Contract: [MARKET_DATA/PRICE_CONTRACT.md](MARKET_DATA/PRICE_CONTRACT.md). Putting it in his database and connecting it need his words: [session](2026-12-31_MARKET_DATA_SESSION_01.md).
+**Real prices and volume, decision of the owner, 2026-12-31:** they do not wait for V2.3 nor V2.4. Contract: [MARKET_DATA/PRICE_CONTRACT.md](MARKET_DATA/PRICE_CONTRACT.md). Both things were authorized by him the same day, with the price of now labelled provisional: [session 02](2026-12-31_MARKET_DATA_SESSION_02.md). They are in his database only if `MARKET_DATA/PRICES_INSTALLED.md` says so. The line for `pg_hba.conf` of step 1 is not authorized and was not made.
 
 **Dependencies, of everything else:** steps 1 to 5 need V2.3 accepted; step 6 needs V2.4. Showing the signals of up to 2025 needs its registration, and those of 2026 its opening.
 
