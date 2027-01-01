@@ -281,7 +281,7 @@ def main():
                     p.wait_for_selector("[data-tile=BTCUSDT] [data-now]:not([data-now='']), [data-row=BTCUSDT] [data-now]:not([data-now='']), [data-live=on]", timeout=30000)
                 n, before = len(asked()), [len(p.asks) for _, p in alone]
                 time.sleep(1)
-                for _ in range(60):
+                for _ in range(75):
                     for _, p in alone:
                         p.wait_for_timeout(100)
                 by, log_ = {}, asked()[n:]

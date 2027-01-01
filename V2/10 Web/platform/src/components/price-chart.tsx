@@ -52,7 +52,7 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
   const { theme, view } = useShell(), frameBox = React.useRef<HTMLDivElement>(null);
   const [mode, setMode] = React.useState<Mode>("select"), [log, setLog] = React.useState(false), [full, setFull] = React.useState(false), [told, setTold] = React.useState(true), [asking, setAsking] = React.useState(false), [said, setSaid] = React.useState("");
   const [hot, setHot] = React.useState<number | null>(null), [cursor, setCursor] = React.useState<number | null>(null), [pair, setPair] = React.useState<{ a: number | null; b: number | null }>({ a: null, b: null }), [goal, setGoal] = React.useState<{ t: number; say: string } | null>(null);
-  const [seen, setSeen] = React.useState({ a: 0, b: 0, home: true });
+  const [seenAs, setSeenAs] = React.useState({ a: 0, b: 0, home: true, from: 0, of: "" });
   const pick = React.useRef(onSelect), way = React.useRef(mode), size = React.useRef(0), win = React.useRef({ a: 0, b: 1 }), home = React.useRef({ a: 0, b: 1 }), of = React.useRef(""), shownFor = React.useRef<string | null>(null), right = React.useRef(76), began = React.useRef(0), box_ = React.useRef(told), put = React.useRef<(t: number, how: "click" | "from" | "to") => void>(() => { });
   box_.current = told;
   pick.current = onSelect;
@@ -76,7 +76,7 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
   const frame = React.useRef(0);
   const tell = React.useCallback(() => {
     cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => { const w = win.current, h = home.current; const start = Math.abs(w.a - h.a) < 0.6 && Math.abs(w.b - h.b) < 0.6; setSeen((x) => (x.a === w.a && x.b === w.b && x.home === start ? x : { a: w.a, b: w.b, home: start })); });
+    frame.current = requestAnimationFrame(() => { const w = win.current, h = home.current; const start = Math.abs(w.a - h.a) < 0.6 && Math.abs(w.b - h.b) < 0.6; const from = began.current, id = of.current.slice(0, of.current.lastIndexOf("-")); setSeenAs((x) => (x.a === w.a && x.b === w.b && x.home === start && x.from === from && x.of === id ? x : { a: w.a, b: w.b, home: start, from, of: id })); });
   }, []);
   /** The only door to change what is seen. It keeps the width when it meets an end, and never shows fewer than 20 places. */
   const go = React.useCallback((a: number, b: number) => {
@@ -185,6 +185,8 @@ export function PriceChart({ past, book: b, series, signals = NONE, layers, rang
     };
   }, [go, move, tell, zoom]);
 
+  // What is seen, in places of the chart of now. When earlier candles have just come, what was told is still in places of the chart of before: it is moved by as many as came.
+  const seen = React.useMemo(() => { const k = seenAs.of === `${b.pair}-${b.market}-${b.timeframe}` ? (seenAs.from - grid.start) / grid.step : 0; return k > 0 ? { a: seenAs.a + k, b: seenAs.b + k, home: seenAs.home } : seenAs; }, [seenAs, grid, b.pair, b.market, b.timeframe]);
   const long = (seen.b - seen.a) * grid.step > 400 * 86400;                  // a day without its year would say nothing
   const far = seen.b - seen.a > 260;                                         // from far, the names of zones and levels would be one over another
   React.useEffect(() => {

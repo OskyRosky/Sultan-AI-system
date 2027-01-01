@@ -33,9 +33,11 @@ with sync_playwright() as p:
     # 1. the whole history
     go("/precios?activo=BTCUSDT&marco=4h"); ok("it opens with the last 1,000, and says that there are more", held()==1000 and "vienen al retroceder" in g.inner_text("[data-held]"))
     k=box(); g.mouse.move(k["x"]+400,k["y"]+120); seen=[]
+    g.evaluate("""()=>{const e=document.querySelector('[data-period]');window.told=[e.textContent];new MutationObserver(()=>{if(told.at(-1)!==e.textContent)told.push(e.textContent)}).observe(e,{characterData:true,subtree:true,childList:true})}""")      # each text that the period has had, also for an instant
     for _ in range(14): g.mouse.wheel(-260,0); g.wait_for_timeout(160); seen.append((period(),held()))
     firsts=[re.sub(r"^(\d+ \w+) a .* (\d{4})$",r"\1 \2",x[0]) if len(x[0].split(" a ")[0].split())==2 else x[0].split(" a ")[0] for x in seen]; D=lambda x:datetime(int(x.split()[2]),M.index(x.split()[1])+1,int(x.split()[0])); ds=[D(x) for x in firsts]; jumps=[(a-z).days for a,z in zip(ds,ds[1:])]
     ok(f"going back brings the earlier pages, {seen[0][1]:,} to {seen[-1][1]:,}, and what is seen never jumps", seen[-1][1]>=2000 and all(0<=j<=max(40,2*sorted(jumps)[len(jumps)//2]) for j in jumps) and ds[-1]<ds[0])
+    first=lambda t:(lambda h,z:D(" ".join([*h[:2],(h+[z[-1]])[2]])))(t.split(" a ")[0].split(),t.split(" a ")[1].split()); every=[first(t) for t in g.evaluate("told") if t]; ok(f"nor for an instant, when a page arrives: {len(every)} texts of the period",len(every)>=14 and all(abs((a-z).days)<=60 for a,z in zip(every,every[1:])))
     t0=time.time(); g.click("button:text-is('Todo')"); g.wait_for_selector("[data-held]:has-text('completa')",timeout=40000); took=time.time()-t0; g.wait_for_timeout(300); ok(f"Todo: from the first to the last one, 20,520 candles, in {took:.1f} s", held()==20520==len(BTC["t"]) and period()=="16 ago 2017 a 30 dic 2026" and took<8)
     good=[]
     for a,tf in(("BTCUSDT","1d"),("TAOUSDT","4h"),("PEPEUSDT","1d"),("XMRUSDT","4h"),("TWTUSDT","4h")):

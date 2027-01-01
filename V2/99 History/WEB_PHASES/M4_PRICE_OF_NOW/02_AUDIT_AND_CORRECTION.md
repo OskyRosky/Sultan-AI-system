@@ -1,6 +1,6 @@
 # M-4 — Audit of ChatGPT and correction
 
-- Audit relayed by the owner on 2026-12-31, 22:08 Costa Rica. Correction by Claude (Web) the same day. **ChatGPT has not reviewed it yet, and M-4 is not formally accepted.**
+- Audit relayed by the owner on 2026-12-31, 22:08 Costa Rica. Correction by Claude (Web) the same day. **ChatGPT confirms it, relayed on 2027-01-01 at 05:14, with 11 of 11 of its own tests. It found another one: [03_SHARED_REST.md](03_SHARED_REST.md). M-4 is not formally accepted.**
 
 ## What ChatGPT says
 
@@ -20,7 +20,7 @@
 | Binance answers well, and ten seconds later 429, 418, 500, anything that is not the candle, or nothing | The former price stayed, dimmed at 30 seconds and gone at 60 | **"Precio actual no disponible", at once.** The former one is thrown away |
 | The page does not reach its own server | The same | The same as now |
 | Binance asks for a rest | The other assets kept theirs up to 60 seconds | There is none for any asset until it ends |
-| The web is closed and opened during that rest | It asked once more | **It does not ask.** The hour is in `_local/web_live/binance_rest.json`, outside Git and only for its user. Two webs that are open share it |
+| The web is closed and opened during that rest | It asked once more | **It does not ask.** The hour is written outside Git and only for its user, and two webs that are open share it. How, since 2027-01-01: [03_SHARED_REST.md](03_SHARED_REST.md) |
 | That file is missing, or says nothing that can be understood | — | Missing: there is no rest. Otherwise, nobody asks for 60 seconds |
 
 - It comes back with the next good answer, by itself.

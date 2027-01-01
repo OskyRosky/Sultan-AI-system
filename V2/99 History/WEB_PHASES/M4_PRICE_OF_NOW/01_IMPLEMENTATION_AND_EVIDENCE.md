@@ -1,7 +1,7 @@
 # M-4 — Price of now and candle in progress
 
 - Claude (Web), 2026-12-31. Chosen by the owner that day, at 20:06, before phase 6. It follows [the contract of Build](../../MARKET_DATA/PRICE_CONTRACT.md), approved by ChatGPT (M-6).
-- **What follows is what Claude tested on its own work. It is not an audit.** The one of ChatGPT, with one correction that is made, is in [02_AUDIT_AND_CORRECTION.md](02_AUDIT_AND_CORRECTION.md). This page is brought up to date with it.
+- **What follows is what Claude tested on its own work. It is not an audit.** The one of ChatGPT, with two corrections that are made, is in [02_AUDIT_AND_CORRECTION.md](02_AUDIT_AND_CORRECTION.md) and in [03_SHARED_REST.md](03_SHARED_REST.md). This page is brought up to date with them.
 
 ## What the owner sees
 
@@ -10,7 +10,7 @@
 | Precios, real | The last confirmed close, of PostgreSQL. Beside it, and apart, the price of now of Binance: "Provisional · vela en formación", Spot or Perpetuo, and the hour with seconds |
 | The chart | The candle in progress, hollow and blue, after the last closed one. In 4h and in 1D |
 | The line and the box over it | Its figures, with the word "Provisional" |
-| Asset page | The same, **only in the demonstration**. Next part |
+| Asset page | The same. Real since 2027-01-01, with R-1 |
 
 [BTC, real](screenshots/1_mac_btc_real.jpg), [XMR, real](screenshots/2_mac_xmr_real.jpg), [a real gap of 2018](screenshots/3_mac_gap_2018_real.jpg), [the candle in progress, near, invented](screenshots/4_demo_forming_candle.jpg), [asset page, invented](screenshots/5_demo_asset_light.jpg), [without connection](screenshots/6_lost_connection.jpg), [phone](screenshots/7_phone.jpg).
 
@@ -19,10 +19,10 @@
 | Page | In the operational view |
 | --- | --- |
 | Precios históricos | **Real.** Only prices, volume, coverage and gaps. Neither condition, zones nor signals |
-| General and Market, asset page, Señales, Salud | **No figure.** They say that they have no real data, with a way to Precios. [Picture](screenshots/8_not_mixed.jpg) |
+| General and Market, asset page | **Real since 2027-01-01,** only prices: [R-1](../R1_REAL_PRICES_MARKET_ASSET/01_IMPLEMENTATION_AND_EVIDENCE.md). On 2026-12-31 they had no figure: [picture](screenshots/8_not_mixed.jpg) |
+| Señales, Salud | **No figure.** They say that they have no real data, with a way to Precios |
 
 - An answer that is marked as synthetic is refused in the operational view, and a real one in the demonstration.
-- **Pending, only with prices:** the asset page with its two real charts, and Market with close and changes of price. Both need `web.prices` and `web.price_candles`, that are already there, and a design without condition, zones nor signals. Not authorized, and not begun.
 
 ## How each rule is met
 
@@ -32,11 +32,11 @@
 | Ten seconds for everybody, and one question shared | Also when it fails |
 | 3 seconds, 5 at once, 300 in a minute | Counted in the server |
 | A question that fails | "Precio actual no disponible", at once, for whatever reason. The one that was there is thrown away. The closed price stays |
-| 429 or 418 | Nobody asks for any asset until `Retry-After` has passed, and 60 seconds at least. Meanwhile there is no price of now of any of them. Closing and opening the web does not skip it. 403 and 451 are treated the same |
+| 429 or 418 | Nobody asks for any asset until `Retry-After` has passed, and 60 seconds at least. Meanwhile there is no price of now of any of them. Closing and opening the web does not skip it, and with several webs the longest one rules. 403 and 451 are treated the same |
 | Only what is on the screen | The page asks every 10 seconds. Hidden, it does not |
 | More than 30 seconds; more than 60, when it could not be asked again | Dimmed; "Precio actual no disponible" |
 | Close of the candle | It goes at that moment. It is not turned into a closed one |
-| Never written nor calculated with | It stays in the memory of the server. No mean, zone nor signal reads it. Only the hour until which Binance asked not to be asked is written |
+| Never written nor calculated with | It stays in the memory of the server. No mean, zone nor signal reads it. Only the hours until which Binance asked not to be asked are written |
 | Only with the real prices connected | Without the installation of Build, Binance is not asked either |
 
 ## The ten tests of the contract
@@ -48,7 +48,7 @@
 | 3. Database off, wrong key, no file | **Not done there.** His database and his key are not touched | Passed |
 | 4. Old, `waiting`, clock behind | **In part.** `waiting`, by itself, at 22:09: "Falta confirmar la vela que cerró el 31 dic, 22:00". [Picture](screenshots/9_mac_waiting_real.jpg), 22:22. An old one and a clock behind, not seen | Passed |
 | 5. Binance fails | **Not done there,** and it must not be provoked | Passed, each one after a good answer: 500, 429, 418, not JSON, the candle before, without network, without answer. Another symbol cannot be noticed, because the answer of Binance does not say it: only one of the 29 is asked for |
-| 6. Ten pages for a minute | **Passed.** Ten at once in one tab: 598 requests, 7 answers of Binance in 4h and 6 in 1D | Passed, with ten pages |
+| 6. Ten pages for a minute | On 2026-12-31, ten at once in one tab: 598 requests, 7 answers of Binance in 4h and 6 in 1D. **That is not ten pages.** On 2027-01-01, **passed** with ten independent tabs of his Chrome: [detail](../R1_REAL_PRICES_MARKET_ASSET/01_IMPLEMENTATION_AND_EVIDENCE.md) | Passed, with ten pages |
 | 7. Change of candle at 00:00 UTC | **Pending.** The close of 22:00 happened with the page hidden, and its moment was not seen | Passed |
 | 8. No price of the demonstration | **Passed,** in the five sections | Passed, also with everything failing |
 | 9. The key, the address and the errors | **Passed.** Neither in the answers, the pages, the code of the browser nor its window of Terminal | Passed |

@@ -1,6 +1,6 @@
 # R-1 — Real prices in Market and in the asset page: proposal
 
-- Claude (Web), 2026-12-31. Asked for by the owner that day, at 22:08. **A proposal. Nothing is built, and it needs the owner's authorization.** It is not phase 6.
+- Claude (Web), 2026-12-31. Asked for by the owner that day, at 22:08. **Authorized by him on 2027-01-01, at 00:03 and at 05:14, and built that day: [implementation and evidence](01_IMPLEMENTATION_AND_EVIDENCE.md).** What follows is the proposal as it was written. It is not phase 6.
 - Question that it answers: *how are my 29 assets really, and what is this one doing?*
 
 ## Today
@@ -61,6 +61,8 @@ The approved design stays: map first, table one click away.
 Not included: Señales, Salud, any indicator, and phase 6.
 
 ## For the owner to decide
+
+**Answered on 2027-01-01:** "Oscar approves the complete R-1 proposal". Price of now of the 29, yes, every 25 seconds. The map begins with the change of 24 hours. Two differences with what follows: the questions for the changes go two at once and not three, and the line at the top of General is a panel for each thing that is not connected.
 
 1. Does he authorize R-1 with this scope?
 2. **Price of now in Market, yes or no?** Recommended: yes. From 18:10 until 7:10 there is no download, and without it Market would show closes of up to 13 hours ago.
