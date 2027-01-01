@@ -12,7 +12,7 @@ get=lambda u:urllib.request.urlopen(u).read(); fail=0
 def ok(n,c):
     global fail; fail|=not c; print("ok  " if c else "FAIL",n)
 with tempfile.TemporaryDirectory() as d:
-    d=Path(d)/"platform"; shutil.copytree(ROOT,d,ignore=shutil.ignore_patterns("node_modules","cache","dev","*.zip")); (d/"node_modules").symlink_to(ROOT/"node_modules"); added=0; seen=[]
+    d=Path(d)/"platform"; shutil.copytree(ROOT,d,symlinks=True,ignore=lambda at,names:{n for n in names if n in("cache","dev") or n.endswith(".zip") or n=="node_modules" and Path(at)==ROOT}); (d/"node_modules").symlink_to(ROOT/"node_modules"); added=0; seen=[]
     for f in sorted((d/"src/server/demo/data").glob("*USDT.json")):
         x=json.loads(f.read_text()); model=next((s for s in x["signals"]),None)
         for tf in("4h","1d"):
@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as d:
             b=w.chromium.launch(); g=b.new_page(viewport=dict(width=1440,height=900)); diff=[]
             for x in seen:
                 t=[]
-                for u in(A,B): g.goto(f"{u}/activo?activo={x}"); g.wait_for_selector("[data-asset]"); g.wait_for_selector("[data-group]"); g.wait_for_timeout(150); t.append(g.inner_text("main"))
+                for u in(A,B): g.goto(f"{u}/activo?activo={x}"); g.wait_for_selector("[data-asset]"); g.wait_for_selector("[data-group]"); [g.locator("[data-period]").nth(n).wait_for() for n in(0,1)]; g.wait_for_timeout(500); t.append(g.inner_text("main"))
                 if t[0]!=t[1] or "123,456" in t[1]: diff.append(x)
             ok("and the 29 asset pages say the same",not diff); print(diff) if diff else None
     finally: os.killpg(p.pid,15); p.wait()

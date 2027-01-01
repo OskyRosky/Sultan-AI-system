@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import * as React from "react";
 import type { Series, Signal } from "@/lib/contract";
-import { amount, CONDITION, CONTEXT, dailyReason, price, ratio, unverified, when } from "@/lib/format";
+import { amount, base, CONDITION, CONTEXT, dailyReason, price, ratio, unverified, when } from "@/lib/format";
 import { doubtful } from "@/lib/market";
 import { ConditionMark, SideMark, Tags } from "./bits";
 import { drawable } from "./price-chart";
@@ -39,7 +39,7 @@ export function Why({ s, need, className, head = "", wide: broad }: { wide?: boo
         <Step n={2} title={bull ? "Reacción en soporte" : "Reacción en resistencia"}>El precio llegó a la zona de {price(s.zone_low)} a {price(s.zone_high)} y cerró {bull ? "encima" : "debajo"}, en {price(s.close)}. La zona tiene {s.zone_pivots} pivotes y {s.zone_touches} toques.</Step>
         <Step n={3} title={`Volumen: ${ratio(s.volume_ratio)} su media`}>
           <div className="relative my-2.5 h-2.5 rounded-full bg-raise" role="img" aria-label={`${ratio(s.volume_ratio)}${need ? `; la regla pide ${need.toFixed(2)}×` : ""}`}><div className={clsx("h-full rounded-full", doubtful(s) ? "bg-warn" : bull ? "bg-up" : "bg-down")} style={{ width: `${(s.volume_ratio / wide) * 100}%` }} />{need ? <i className="absolute -inset-y-1 w-0.5 bg-ink" style={{ left: `${(need / wide) * 100}%` }} /> : null}</div>
-          {amount(s.volume)} contra {amount(s.volume_mean)} de media.{need ? ` La marca es el mínimo de la regla, ${need.toFixed(2)}×.` : null}</Step>
+          {amount(s.volume)} {base(s.pair)} contra {amount(s.volume_mean)} de media.{need ? ` La marca es el mínimo de la regla, ${need.toFixed(2)}×.` : null}</Step>
         <Step n={4} title="Niveles" last><dl className="mt-1 space-y-1">{[["Objetivo de la regla", s.target], ["Cierre", s.close], ["Invalidación", s.invalidation]].map(([a, b]) => <div key={a} className="flex justify-between"><dt>{a}</dt><dd className="font-semibold text-ink">{price(b as number)}</dd></div>)}</dl></Step>
       </ol>
       <dl className={clsx("space-y-2 border-t border-line pt-4 text-[14px]", broad && "min-[90rem]:mt-5 min-[90rem]:self-start min-[90rem]:border-0 min-[90rem]:pt-0")}>

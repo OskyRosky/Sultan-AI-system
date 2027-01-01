@@ -1,6 +1,6 @@
 # V2.7 Web — Status of the 13 phases
 
-- Claude (Web), 2026-12-31, 18:00 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
+- Claude (Web), 2026-12-31, 19:35 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
 - Three different things, never one for another: what was **tested or audited**, what the owner **thinks** of it, and what he **formally accepts**, in his words and with a date.
 
 | Phase | Delivered | Audit of ChatGPT | The owner's opinion | Formal acceptance |
@@ -8,10 +8,10 @@
 | 0. Analysis of V1 | 2026-12-31 | 6 of 6 confirmed | — | **Accepted**, 2026-12-31 |
 | 1. General design | 2026-12-31 | Favorable | Very satisfied | **Accepted**, 2026-12-31 |
 | 2. Navigation and interaction | 2026-12-31 | Favorable, and its two corrections confirmed | Very satisfied | **Accepted**, 2026-12-31 |
-| 3. Market | [2026-12-31](03_MARKET/03_VALIDATION_AND_EVIDENCE.md) | Favorable. [Its three findings](03_MARKET/04_AUDIT_AND_CORRECTIONS.md), corrected and confirmed | — | Not given |
-| 4. Asset view | [2026-12-31](04_ASSET_VIEW/03_VALIDATION_AND_EVIDENCE.md) | Favorable. [One minor correction](04_ASSET_VIEW/04_AUDIT_AND_CORRECTIONS.md), made and not reviewed yet | — | Not given |
-| 5. Candle charts | [Proposed](05_CANDLE_CHARTS/00_PROPOSAL.md), not authorized | — | — | — |
-| 6. Volume | Not started | — | — | — |
+| 3. Market | [2026-12-31](03_MARKET/03_VALIDATION_AND_EVIDENCE.md) | Favorable. [Its three findings](03_MARKET/04_AUDIT_AND_CORRECTIONS.md), corrected and confirmed | Satisfied | **Accepted**, 2026-12-31 |
+| 4. Asset view | [2026-12-31](04_ASSET_VIEW/03_VALIDATION_AND_EVIDENCE.md) | Favorable. [One minor correction](04_ASSET_VIEW/04_AUDIT_AND_CORRECTIONS.md), made and confirmed | Satisfied | **Accepted**, 2026-12-31 |
+| 5. Candle charts | [2026-12-31](05_CANDLE_CHARTS/03_VALIDATION_AND_EVIDENCE.md). Not opened on his Mac yet | Pending | — | Not given |
+| 6. Volume | [Proposed](06_VOLUME/00_PROPOSAL.md), not authorized | — | — | — |
 | 7. Technical analysis | Not started | — | — | — |
 | 8. Signals | Not started | — | — | — |
 | 9. Methodology | Not started | — | — | — |
@@ -19,7 +19,11 @@
 | 11. Results | Not started | — | — | — |
 | 12. Integration and audit | Not started | — | — | — |
 
-Delivered: 5 of 13. Formally accepted: 3 of 13. His words: "I accept Phases 0, 1 and 2, subject only to that pending verification of the corrected application on my Mac." 2026-12-31. Condition met at 14:42. Phases 5, 6, 8, 9 and 10 already have a first version, made in phases 1 and 2.
+Delivered: 6 of 13. Formally accepted: 5 of 13.
+
+**Acceptance of the five, 2026-12-31, 18:12.** His words: "Oscar formally accepts the following five phases", 0 to 4. "Oscar is satisfied with the design, navigation, interaction and functionality delivered so far." **"This acceptance covers design and functionality. It does not certify real market data or any of the 12 official V2.7 criteria."**
+
+That day, before, for the first three: "I accept Phases 0, 1 and 2, subject only to that pending verification of the corrected application on my Mac." 2026-12-31. Condition met at 14:42. Phases 6, 8, 9 and 10 already have a first version, made in phases 1 and 2.
 
 ## Phase 0: the 5 of 6
 
@@ -72,8 +76,14 @@ ChatGPT, that day: "The design and functionality are satisfactory", with three f
 
 Its seven criteria, with the evidence of each one, are in [03_VALIDATION_AND_EVIDENCE.md](04_ASSET_VIEW/03_VALIDATION_AND_EVIDENCE.md).
 
-ChatGPT, that day at 17:46: favorable, with one minor correction. That a daily candle had closed does not mean that it was available nor verified: [04_AUDIT_AND_CORRECTIONS.md](04_ASSET_VIEW/04_AUDIT_AND_CORRECTIONS.md).
+ChatGPT, that day at 17:46: favorable, with one minor correction. That a daily candle had closed does not mean that it was available nor verified: [04_AUDIT_AND_CORRECTIONS.md](04_ASSET_VIEW/04_AUDIT_AND_CORRECTIONS.md). That day at 18:12 it confirms the correction, with 31,900 invented candles of 4h and 283 visible signals.
 
 ## Phase 5
 
-Only [the proposal](05_CANDLE_CHARTS/00_PROPOSAL.md). Nothing is built.
+Its seven criteria, with the evidence of each one, are in [03_VALIDATION_AND_EVIDENCE.md](05_CANDLE_CHARTS/03_VALIDATION_AND_EVIDENCE.md). What Build has to know is in [its note](05_CANDLE_CHARTS/04_NOTE_FOR_BUILD.md).
+
+The connection with the real prices is made and **has no database**: it begins when the owner installs the functions of Build with a double click. Until then, "Sin conexión".
+
+## Phase 6
+
+Only [the proposal](06_VOLUME/00_PROPOSAL.md). Nothing is built.

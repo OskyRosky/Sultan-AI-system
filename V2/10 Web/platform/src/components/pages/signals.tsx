@@ -10,12 +10,13 @@ import { ConditionMark, DataNote, Missing, Page, SideMark, Tags, Wait } from "..
 import { drawable, type Layers, PriceChart, RANGES, type Range } from "../price-chart";
 import { None, Why } from "../signal-why";
 import { useAnswer } from "../use-answer";
+import { useHistory } from "../use-history";
 
 const NAMES: Record<keyof Layers, string> = { signals: "Señales", zones: "Zonas", trend: "Tendencia", volume: "Volumen" };
 
 export function Signals() {
   const choice = useChoice(), [range, setRange] = React.useState<Range>("1M"), [layers, setLayers] = React.useState<Layers>({ signals: true, zones: true, trend: true, volume: true }), [key, setKey] = React.useState<string | null>(null);
-  const got = useAnswer<{ series: Series; signals: Signal[]; minimum: number | null }>("series", { pair: choice.pair, timeframe: choice.timeframe });
+  const got = useAnswer<{ series: Series; signals: Signal[]; minimum: number | null }>("series", { pair: choice.pair, timeframe: choice.timeframe }), past = useHistory(choice.pair, choice.timeframe);
   return (
     <Page title="Señales y motores" tools={<Picker {...choice} />}>
       <Wait from={got} className="min-h-[640px]">{({ series: s, signals, minimum }) => {
@@ -28,7 +29,7 @@ export function Signals() {
                   <p className="text-[16px]"><b className="font-semibold"><ConditionMark c={s.row.condition} /></b><span className="ml-3 text-soft">{now ? "Señal vigente" : waits ? `Sin señal vigente. ${waits} ${waits === 1 ? "registrada, no verificada" : "registradas, no verificadas"} ahora` : "Sin señal confirmada nueva"}</span></p>
                   <div className="ml-auto flex flex-wrap gap-2">{(Object.keys(NAMES) as (keyof Layers)[]).map((k) => <button key={k} type="button" className="toggle" aria-pressed={layers[k]} onClick={() => setLayers({ ...layers, [k]: !layers[k] })}>{NAMES[k]}</button>)}<Seg items={Object.keys(RANGES) as Range[]} value={range} set={setRange} label="Rango" /></div>
                 </div>
-                <div className="h-[clamp(510px,64vh,680px)] px-2 pt-3"><PriceChart series={s} signals={inside} layers={layers} range={range} selected={one} onSelect={setKey} label={`Velas, zonas y señales de ${s.pair}`} /></div>
+                <div className="h-[clamp(580px,70vh,760px)] px-2 pt-3">{past.kind === "ok" && past.book ? <PriceChart past={past} book={past.book} series={s} signals={inside} layers={layers} range={range} selected={one} onSelect={setKey} label={`Velas, zonas y señales de ${s.pair}`} /> : <p className="grid h-full place-items-center text-mut" role="status">{past.kind === "error" ? "Sin conexión" : "Cargando…"}</p>}</div>
                 <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-5 py-3 text-[13.5px] text-soft">
                   <DataNote r={s.row} />{layers.trend ? <span className="flex flex-wrap items-center gap-x-4">Condición de cada vela:{(["rising", "ranging", "indeterminate", "falling"] as const).map((c) => <span key={c} className="inline-flex items-center gap-1.5"><i className="size-2.5 rounded-sm" style={{ background: `var(--${{ rising: "up", ranging: "side", indeterminate: "none", falling: "down" }[c]})` }} />{CONDITION[c]}</span>)}</span> : null}</div>
               </section>

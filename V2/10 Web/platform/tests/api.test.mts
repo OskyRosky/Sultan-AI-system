@@ -6,13 +6,15 @@ import http from "node:http";
 import test from "node:test";
 import { assetHealth, overview, side } from "../src/server/calculate.ts";
 import { CONTEXT, contextOf, dailyReason, unverified } from "../src/lib/format.ts";
+import { at, change, exact, join, measure, minus, ofDate, rounds } from "../src/lib/candles.ts";
+import { page as rowsToPage } from "../src/server/prices.ts";
 import { closeOf, daysOf } from "../src/lib/days.ts";
 import { called, doubtful, FILTER, listed, match, NAME, pageOf, read, SORTS, sorted, START, valid, worth, write } from "../src/lib/market.ts";
 
 const URL_ = process.env.SULTAN_URL ?? "http://127.0.0.1:3001";
 const get = async (p: string) => { const r = await fetch(URL_ + p); return { status: r.status, cache: r.headers.get("cache-control"), body: await r.json().catch(() => null) }; };
 const market = JSON.parse(readFileSync(new URL("../src/server/demo/data/market.json", import.meta.url), "utf-8"));
-const ROUTES = ["overview", "market", "health", "status", "asset?pair=BTCUSDT", "series?pair=BTCUSDT&timeframe=4h"];
+const ROUTES = ["overview", "market", "health", "status", "asset?pair=BTCUSDT", "series?pair=BTCUSDT&timeframe=4h", "prices", "price?pair=BTCUSDT&timeframe=4h", "candles?pair=BTCUSDT&timeframe=4h"];
 const ask = (r: string, view: string) => get(`/api/v1/${r}${r.includes("?") ? "&" : "?"}view=${view}`);
 
 test("the operational view gives no data, and it is the one by default", async () => {
@@ -41,7 +43,7 @@ test("the 58 series: columns of one length, gaps counted, signals on their candl
     for (const g of x) { assert.equal(Date.parse(g.published_at) - Date.parse(g.candle), m.timeframe === "4h" ? 14.4e6 : 86.4e6); assert.ok(g.volume_ratio >= minimum, "a signal without high volume"); }
     signals += x.length; gaps += s.gaps.length;
   }
-  assert.ok(signals > 100 && gaps === 1, `${signals} signals, ${gaps} gaps`);
+  assert.ok(signals > 100 && gaps === 94, `${signals} signals, ${gaps} gaps`);
 });
 test("General adds what the series say", async () => {
   const o = (await ask("overview", "demo")).body.data, rows = market.market;
@@ -245,9 +247,13 @@ test("the demonstration has signals of the reserve, to prove that they are not d
     assert.deepEqual(x.map((g: { side: string; current: boolean }) => [g.side, g.current]), [[side, true]], pair);
   }
 });
-test("the source has no address, key nor package of a database or an exchange", async () => {
+test("the source has no address nor key. The only package of a database is used in one file, that is off", async () => {
   const p = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf-8"));
-  assert.ok(!Object.keys({ ...p.dependencies, ...p.devDependencies }).some((n) => /^(pg|postgres|ccxt|binance|prisma|knex)/.test(n)));
+  assert.deepEqual(Object.keys({ ...p.dependencies, ...p.devDependencies }).filter((n) => /(^|\/)(pg|postgres|ccxt|binance|prisma|knex)/.test(n)), ["pg", "@types/pg"]);
+  const all = (readdirSync(new URL("../src/", import.meta.url), { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f)).map((f) => [f, readFileSync(new URL(`../src/${f}`, import.meta.url), "utf-8")] as const);
+  assert.deepEqual(all.filter(([, x]) => /from "pg"/.test(x)).map(([f]) => f), ["server/operational/prices.ts"]);
+  for (const [f, x] of all) assert.ok(!/postgres(ql)?:\/\/|process\.env\.(PG|POSTGRES|DATABASE)|api\.binance|dotenv/i.test(x), f);
+  const off = (await ask("prices", "operational")).body; assert.deepEqual([off.available, off.data, off.asOf], [false, undefined, null]); assert.match(off.reason, /Sin conexión con los precios reales/);
   for (const v of Object.values({ ...p.dependencies, ...p.devDependencies })) assert.match(v as string, /^\d+\.\d+\.\d+$/);
 });
 
@@ -286,4 +292,58 @@ test("Asset: closed, available and verified are three things. The last two only 
   let n = 0, off = 0;
   for (const pair of [...new Set(market.market.map((r: Any) => r.pair))] as string[]) for (const s of (await seriesOf(pair, "4h")).signals) { const g = contextOf(s); n++; off += +!g.available; assert.equal(g.available, s.daily_context !== "unavailable"); assert.equal(g.verified, g.available && s.verification === "verified"); assert.ok(!/entonces|conocía/.test(g.said)); }
   assert.ok(n > 60 && off > 10, `${n} ${off}`); assert.equal(contextOf((await seriesOf("SOLUSDT", "4h")).signals.find((s: Any) => s.current)).said, "El motor no da ese contexto por disponible: sus velas diarias no se pueden verificar ahora.");
+});
+
+const candles = async (pair: string, tf: string, more = "") => (await ask(`candles?pair=${pair}&timeframe=${tf}${more}`, "demo"));
+test("Prices: the page is the contract of Build, and the figures are text from the source to the page", async () => {
+  const sql = readFileSync(new URL("../../database/prices.sql", import.meta.url), "utf-8"), p = (await candles("BTCUSDT", "4h")).body.data;
+  const columns = /FUNCTION web\.price_candles\([^)]*\) RETURNS TABLE \(([\s\S]*?)\)\nLANGUAGE/.exec(sql)![1].split(",").map((x) => x.trim().split(" ")[0]);
+  for (const c of ["pair", "market", "timeframe", "open_time", "close_time", "open", "high", "low", "close", "volume_base", "volume_usdt", "trades", "confirmation", "missing_before", "earlier", "volume_mean"]) assert.ok(columns.includes(c), c);
+  assert.equal(p.t.length, 1000); for (const k of ["o", "h", "l", "c", "base", "usdt"]) assert.ok(p[k].length === 1000 && p[k].every((x: Any) => typeof x === "string" && /^\d+(\.\d+)?$/.test(x)), k);
+  const s = await seriesOf("BTCUSDT", "4h"), from = p.t.indexOf(s.series.t[s.series.t.length - 1]); assert.equal(from, 999);
+  for (let i = 1; i <= 900; i++) { const j = s.series.t.length - i, k = 1000 - i; assert.equal(s.series.t[j], p.t[k]); assert.ok(Math.abs(Number(p.c[k]) / s.series.c[j] - 1) < 1e-5 && Math.abs(Number(p.base[k]) / s.series.v[j] - 1) < 1e-5, "the same candle as the rest of the platform"); }
+  assert.ok(p.base.some((x: string, i: number) => Number(x) !== Number(p.usdt[i])), "two volumes");
+});
+test("Prices: the 58 series from the last candle to the first one, page by page, without losing nor repeating any", async () => {
+  let total = 0, holes = 0;
+  for (const r of (await ask("prices", "demo")).body.data as Any[]) {
+    const now = (await ask(`price?pair=${r.pair}&timeframe=${r.timeframe}`, "demo")).body.data; let held = (await candles(r.pair, r.timeframe)).body.data;
+    while (held.earlier) held = join((await candles(r.pair, r.timeframe, `&before=${held.t[0]}`)).body.data, held);
+    const step = r.timeframe === "4h" ? 14400 : 86400, id = `${r.pair} ${r.timeframe}`; assert.equal(new Set(held.t).size, held.t.length, id); assert.ok(held.t.every((t: number, i: number) => i === 0 || (t - held.t[i - 1]) / step - 1 === held.missing[i]), id);
+    assert.deepEqual([now.coverage.candles, now.coverage.missing, Date.parse(now.coverage.first) / 1000, now.close], [held.t.length, held.missing.reduce((a: number, b: number) => a + b, 0), held.t[0], held.c[held.state.lastIndexOf("c")]], id);
+    total += held.t.length; holes += now.coverage.gaps.length;
+  }
+  assert.equal(total, 525246); assert.ok(holes > 90, String(holes));
+});
+test("Prices: two pages that do not touch are not joined", async () => {
+  const a = (await candles("BTCUSDT", "4h", "&count=50")).body.data, b = (await candles("BTCUSDT", "4h", `&count=50&before=${a.t[0]}`)).body.data;
+  assert.equal(join(b, a).t.length, 100); const cut = { ...b, t: b.t.slice(0, -1), missing: b.missing.slice(0, -1) }; assert.throws(() => join(cut, a), /do not touch/); assert.throws(() => join(a, a), /do not touch/); assert.throws(() => join({ ...b, pair: "ETHUSDT" }, a), /different/); assert.throws(() => join(b, { ...a, earlier: false }), /nothing before/);
+  const g = (await candles("BTCUSDT", "4h", `&count=5&before=${Date.parse("2018-02-09T08:00:00Z") / 1000 + 1}`)).body.data, h = (await candles("BTCUSDT", "4h", `&count=5&before=${g.t[4]}`)).body.data;      // the joint is exactly on a gap of 7
+  const last = { ...g, t: g.t.slice(4), missing: g.missing.slice(4) }; assert.equal(last.missing[0], 7); assert.equal(join(h, last).t.length, 6);
+});
+test("Prices: a row that does not meet the contract stops everything. It is never corrected", () => {
+  const row = (k: number, x: Any = {}) => ({ pair: "BTCUSDT", market: "spot", timeframe: "4h", open_time: new Date((1e9 - (1e9 % 14400) + k * 14400) * 1000).toISOString(), close_time: new Date((1e9 - (1e9 % 14400) + (k + 1) * 14400) * 1000).toISOString(), open: "10.00", high: "12.00", low: "9.00", close: "11.00", volume_base: "5.10", volume_usdt: "55.0", trades: 3, confirmation: "confirmed", missing_before: 0, earlier: true, volume_mean: null, ...x });
+  const page = (r: Any[], before: number | null = null, n = 1000) => rowsToPage(r, "BTCUSDT", "4h", before, n);
+  const good = page([row(0), row(1), row(4, { missing_before: 2 })])!; assert.deepEqual([good.t.length, good.missing, good.o[0], good.state], [3, [0, 0, 2], "10.00", "ccc"]); assert.equal(page([]), null);
+  const bad: [string, Any[]][] = [["repeated", [row(0), row(0)]], ["out of order", [row(1), row(0)]], ["lost and not said", [row(0), row(2)]], ["a gap that is not one", [row(0), row(1, { missing_before: 1 })]], ["a number and not text", [row(0, { close: 11 })]], ["not a figure", [row(0, { open: "NaN" })]], ["negative", [row(0, { low: "-1" })]],
+    ["the low over the close", [row(0, { low: "11.5" })]], ["another asset", [row(0, { pair: "ETHUSDT" })]], ["another timeframe", [row(0, { timeframe: "1d" })]], ["a state that is not known", [row(0, { confirmation: "maybe" })]], ["an hour that is not of a candle", [row(0, { open_time: "2001-09-09T01:46:40Z" })]], ["another close", [row(0, { close_time: "2001-09-09T02:00:00Z" })]], ["a first candle with missing ones before", [row(0, { earlier: false, missing_before: 2 })]]];
+  for (const [what, r] of bad) assert.throws(() => page(r), undefined, what);
+  assert.throws(() => page([row(0), row(1)], null, 1)); assert.throws(() => page([row(0)], Date.parse(row(0).open_time) / 1000));
+});
+test("Prices: strange questions have no answer", async () => {
+  for (const x of ["candles?pair=BTCUSDT&timeframe=5h", "candles?pair=NADAUSDT&timeframe=4h", "candles?pair=BTCUSDT&timeframe=4h&count=0", "candles?pair=BTCUSDT&timeframe=4h&count=1001", "candles?pair=BTCUSDT&timeframe=4h&count=-1", "candles?pair=BTCUSDT&timeframe=4h&before=x", "candles?pair=BTCUSDT&timeframe=4h&before=100000000", "candles?pair=BTCUSDT'&timeframe=4h", "price?pair=BTCUSDT", "price?timeframe=4h"]) assert.equal((await ask(x, "demo")).status, 404, x);
+});
+test("Prices: the exact value, easier to read and never another one", () => {
+  for (const [x, y] of [["60000.00000000", "60,000.00"], ["60000.0", "60,000.00"], ["0.00000373", "0.00000373"], ["549334150715.00", "549,334,150,715.00"], ["1", "1"], ["1234567", "1,234,567"], ["2198.42592000", "2,198.42592"], ["-5.5000", "−5.50"], ["0.10", "0.10"]]) { assert.equal(exact(x), y); assert.equal(Number(exact(x).replaceAll(",", "").replace("−", "-")), Number(x)); }
+  assert.deepEqual([exact(null), exact("")], ["—", "—"]);
+  assert.deepEqual([minus("0.3", "0.1"), minus("0.00000373", "0.00000374"), minus("49382.95000000", "4349.99"), minus("5", "5")], ["0.2", "-0.00000001", "45032.96000000", "0"]);
+});
+test("Prices: change, measure and date. Nothing is measured over what is not there", async () => {
+  const p = (await candles("BTCUSDT", "4h", `&count=20&before=${Date.parse("2018-02-10T00:00:00Z") / 1000}`)).body.data, g = p.missing.findIndex((n: number) => n > 0);
+  assert.equal(p.missing[g], 7); assert.equal(change(p, g), null, "the one before is missing"); assert.equal(change(p, 0), null); assert.ok(Math.abs(change(p, 1)! - (p.c[1] / p.c[0] - 1) * 100) < 1e-9);
+  const m = measure(p, p.t[19], p.t[0])!; assert.deepEqual([m.from, m.to, m.candles, m.missing, m.seconds], [p.t[0], p.t[19], 19, 7, 26 * 14400]); assert.equal(m.difference, minus(p.c[19], p.c[0])); assert.ok(Math.abs(m.percent - (Number(p.c[19]) / Number(p.c[0]) - 1) * 100) < 1e-9);
+  assert.equal(measure(p, p.t[0], p.t[g] - 14400), null, "a gap is not an end"); assert.equal(at(p.t, p.t[7]), 7); assert.equal(at(p.t, 5), -1);
+  const T = (x: string) => Date.parse(x) / 1000; assert.deepEqual([ofDate("2021-04-24", "4h"), ofDate("2021-04-24", "1d"), ofDate("2021-02-30", "1d"), ofDate("x", "4h")], [T("2021-04-24T08:00:00Z"), T("2021-04-24T00:00:00Z"), null, null]);
+  for (const [lo, hi] of [[3000, 120000], [58000, 61000], [0.000003, 0.000011], [0.00000001, 3], [1, 1.02]]) { const r = rounds(lo, hi); assert.ok(r.length >= 3 && r.length <= 14 && r.every((x, i) => x >= lo && x <= hi && (!i || x > r[i - 1])), `${lo} ${hi}: ${r}`); }
+  assert.deepEqual([rounds(0, 5), rounds(5, 5)], [[], []]);
 });

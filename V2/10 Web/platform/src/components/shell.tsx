@@ -5,7 +5,7 @@ import { Activity, BookOpen, CandlestickChart, LayoutDashboard, Menu, Moon, Sun,
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
-import type { View } from "@/lib/contract";
+import type { PriceBrief, View } from "@/lib/contract";
 import { date, time } from "@/lib/format";
 import { useAnswer } from "./use-answer";
 
@@ -63,7 +63,7 @@ export function Shell({ children, ...first }: { children: React.ReactNode; theme
           <div role="note" className={clsx("flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-2.5 lg:sticky lg:top-0 lg:z-30 lg:px-7", view === "demo" ? "bg-[var(--synth-bg)]" : "bg-panel")}>
             {view === "demo"
               ? <p className="text-[14px]"><b className="font-semibold text-synth">DATOS SINTÉTICOS</b><Cut /><span className="ml-3 text-soft max-[1500px]:hidden">Precios y señales inventados. Nada de esto es el mercado.</span></p>
-              : <p className="text-[14px]"><b className="font-semibold">Vista operacional</b><span className="ml-2 text-soft max-sm:hidden">Solo datos reales autorizados. Hoy no hay ninguno conectado.</span></p>}
+              : <p className="text-[14px]"><b className="font-semibold">Vista operacional</b><Real /></p>}
             <div className="ml-auto flex items-center gap-4">
               <Clock />
               <div className="seg" role="group" aria-label="Vista">
@@ -89,4 +89,10 @@ function Clock() {
   const [now, set] = React.useState<Date | null>(null);
   React.useEffect(() => { set(new Date()); const i = setInterval(() => set(new Date()), 15000); return () => clearInterval(i); }, []);
   return <time className="text-[13.5px] text-soft max-xl:hidden">{now ? `Ahora: ${date(now, false)}, ${time(now)} Costa Rica` : ""}</time>;
+}
+
+/** What is connected in the operational view, asked to the server and not written here. */
+function Real() {
+  const prices = useAnswer<PriceBrief[]>("prices");
+  return <span className="ml-2 text-soft max-sm:hidden">{prices.kind === "ok" ? "Precios reales de Binance: solo velas cerradas y confirmadas. Las señales no están conectadas." : "Solo datos reales autorizados. Hoy no hay ninguno conectado."}</span>;
 }

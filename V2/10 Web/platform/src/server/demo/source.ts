@@ -4,6 +4,7 @@ import path from "node:path";
 import type { Evidence, Job, MarketAsset, MarketRow, Run, Series, Signal, Timeframe } from "@/lib/contract";
 import { assetHealth, gaps, health, overview, side, STEP } from "../calculate";
 import type { Source } from "../source";
+import { added } from "./history";
 
 /** SYNTHETIC. Invented prices, calculated by a copy of the engine of Build. Made by `scripts/make_demo.py`. */
 type RawSeries = Omit<Series, "pair" | "timeframe" | "expected" | "gaps" | "row">;
@@ -27,7 +28,8 @@ async function signals(pair: string, timeframe: Timeframe): Promise<Signal[]> {
 async function series(pair: string, timeframe: Timeframe): Promise<Series> {
   const row = (await all()).market.find((r) => r.pair === pair && r.timeframe === timeframe)!;
   const s = (await read<Raw>(pair)).series[timeframe];
-  return { pair, timeframe, ...s, expected: (s.t[s.t.length - 1] - Date.parse(s.first) / 1000) / STEP[timeframe] + 1, gaps: gaps(s.t, timeframe), row };
+  const older = added(pair, timeframe, Date.parse(s.first) / 1000);      // the invented history before that, as Precios shows it
+  return { pair, timeframe, ...s, first: new Date(older.first * 1000).toISOString(), total: older.total + s.total, expected: (s.t[s.t.length - 1] - older.first) / STEP[timeframe] + 1, gaps: [...older.gaps, ...gaps(s.t, timeframe)], row };
 }
 
 export const demo: Source = {

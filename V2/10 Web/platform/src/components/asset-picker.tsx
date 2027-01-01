@@ -5,11 +5,11 @@ import { ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
-import type { MarketRow, Timeframe } from "@/lib/contract";
-import { base, price } from "@/lib/format";
+import type { MarketRow, PriceBrief, Timeframe } from "@/lib/contract";
+import { exact } from "@/lib/candles";
+import { base } from "@/lib/format";
 import { called, NAME, pageOf } from "@/lib/market";
 import { ConditionMark } from "./bits";
-import { useShell } from "./shell";
 import { useAnswer } from "./use-answer";
 
 /** Asset and timeframe live in the address, so that a view can be reopened. */
@@ -20,15 +20,15 @@ export function useChoice(): { pair: string; timeframe: Timeframe; choose: (x: {
 }
 
 export function AssetSelect({ pair, timeframe, take: chosen, say }: { pair: string; timeframe: Timeframe; take: (pair: string) => void; say?: string }) {
-  const market = useAnswer<MarketRow[]>("market"), [open, setOpen] = React.useState(false), [text, setText] = React.useState("");
-  const root = React.useRef<HTMLDivElement>(null), off = market.kind !== "ok";
+  const prices = useAnswer<PriceBrief[]>("prices"), market = useAnswer<MarketRow[]>("market"), [open, setOpen] = React.useState(false), [text, setText] = React.useState("");
+  const root = React.useRef<HTMLDivElement>(null), off = prices.kind !== "ok";
   React.useEffect(() => {
     if (!open) return;
     const out = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
     addEventListener("pointerdown", out);
     return () => removeEventListener("pointerdown", out);
   }, [open]);
-  const rows = market.kind === "ok" ? market.data.filter((r) => r.timeframe === timeframe && called(r.pair, text)) : [];
+  const rows = prices.kind === "ok" ? prices.data.filter((r) => r.timeframe === timeframe && called(r.pair, text)) : [], kind = market.kind === "ok" ? new Map(market.data.filter((r) => r.timeframe === timeframe).map((r) => [r.pair, r.condition])) : null;
   const take = (p: string) => { chosen(p); setOpen(false); setText(""); };
   return (
       <div ref={root} className="relative" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
@@ -37,7 +37,7 @@ export function AssetSelect({ pair, timeframe, take: chosen, say }: { pair: stri
           <div role="dialog" aria-label="Elegir activo" className="panel absolute left-0 top-12 z-40 w-[320px] max-w-[calc(100vw-2rem)] shadow-xl">
             <label className="flex items-center gap-2 border-b border-line px-3"><Search className="size-4 text-mut" aria-hidden /><input autoFocus value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && rows[0]) take(rows[0].pair); }} placeholder="Buscar entre los activos" aria-label="Buscar activo" className="min-h-11 w-full bg-transparent outline-none placeholder:text-mut" /></label>
             <ul className="scroll max-h-[340px] p-1.5">{rows.map((r) => (
-              <li key={r.pair}><button type="button" onClick={() => take(r.pair)} aria-current={r.pair === pair} className={clsx("grid min-h-10 w-full grid-cols-[64px_1fr_auto] items-center gap-2 rounded-md px-2 text-left", r.pair === pair ? "bg-raise" : "hover:bg-raise/60")}><b className="font-semibold" title={NAME[base(r.pair)]}>{base(r.pair)}</b><span className="text-[13.5px] text-soft"><ConditionMark c={r.condition} /></span><span className="text-[13.5px] text-soft">{price(r.close)}</span></button></li>))}
+              <li key={r.pair}><button type="button" onClick={() => take(r.pair)} aria-current={r.pair === pair} className={clsx("grid min-h-10 w-full grid-cols-[64px_1fr_auto] items-center gap-2 rounded-md px-2 text-left", r.pair === pair ? "bg-raise" : "hover:bg-raise/60")}><b className="font-semibold" title={NAME[base(r.pair)]}>{base(r.pair)}</b><span className="text-[13.5px] text-soft">{kind ? <ConditionMark c={kind.get(r.pair) ?? null} /> : null}</span><span className="text-[13.5px] text-soft">{r.state === "current" || r.state === "waiting" ? exact(r.close) : "—"}</span></button></li>))}
               {rows.length === 0 ? <li className="note p-3">Ningún activo con ese nombre.</li> : null}</ul>
           </div>) : null}
       </div>
@@ -51,11 +51,10 @@ export function ToAsset({ pair }: { pair: string }) {
 }
 
 export function Picker({ pair, timeframe, choose }: ReturnType<typeof useChoice>) {
-  const { view } = useShell();
   return (
     <div className="flex flex-wrap items-center gap-3">
       <AssetSelect pair={pair} timeframe={timeframe} take={(p) => choose({ pair: p })} />
-      <div className="seg" role="group" aria-label="Temporalidad">{(["4h", "1d"] as const).map((t) => <button key={t} type="button" disabled={view === "operational"} aria-pressed={t === timeframe} onClick={() => choose({ timeframe: t })}>{t === "4h" ? "4 horas" : "1 día"}</button>)}</div>
+      <div className="seg" role="group" aria-label="Temporalidad">{(["4h", "1d"] as const).map((t) => <button key={t} type="button" aria-pressed={t === timeframe} onClick={() => choose({ timeframe: t })}>{t === "4h" ? "4 horas" : "1 día"}</button>)}</div>
       <ToAsset pair={pair} />
     </div>
   );

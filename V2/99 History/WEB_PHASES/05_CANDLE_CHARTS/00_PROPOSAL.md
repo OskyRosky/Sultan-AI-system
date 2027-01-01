@@ -1,6 +1,6 @@
 # Phase 5 — Candle charts: proposal
 
-- Claude (Web), 2026-12-31. **A proposal. Nothing is built, and it needs the owner's authorization.**
+- Claude (Web), 2026-12-31. **Authorized by the owner that day at 18:12, with its seven points, and delivered:** [validation](03_VALIDATION_AND_EVIDENCE.md). The page stays as it was proposed; what changed is in [the design](01_DESIGN.md).
 - Question that it answers: *what did the price do, exactly, on any date?*
 
 ## What there is already

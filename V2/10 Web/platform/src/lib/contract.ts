@@ -88,3 +88,25 @@ export interface Methodology {
   origins: Record<OriginId, Origin>;
   inventory: Artifact[];
 }
+
+/**
+ * Prices, apart from the signals. What `web.price_candles`, `web.prices`, `web.price_status` and `web.price_coverage` give (V2/10 Web/database/prices.sql, of Build).
+ * Every figure of Binance is text, digit by digit. Columns, and not one object for each candle. `t`: opening, in seconds UTC.
+ */
+export interface CandlePage {
+  pair: string; market: string; timeframe: Timeframe; earlier: boolean;
+  t: number[]; o: string[]; h: string[]; l: string[]; c: string[]; base: string[]; usdt: string[]; trades: number[];
+  /** One letter for each candle. c: confirmed; p: read once; d: the second read gave other values. */
+  state: string;
+  /** Candles that are missing just before this one. They are never filled. */
+  missing: number[];
+  /** Of the 20 candles before, in coins. Calculated, and not a figure of Binance. */
+  mean: (number | null)[];
+}
+export type PriceState = "current" | "waiting" | "old" | "no data" | "clock";
+export interface Coverage { candles: number; missing: number; first: string; last: string; gaps: { from: string; until: string; candles: number }[] }
+export interface PriceNow {
+  pair: string; market: string; timeframe: Timeframe; state: PriceState; behind: number | null; lastClosed: string; openTime: string | null; closeTime: string | null;
+  close: string | null; pending: number; disputed: number; brought: { lastSuccess: string | null; lastStatus: string | null }; coverage: Coverage | null;
+}
+export type PriceBrief = Pick<PriceNow, "pair" | "market" | "timeframe" | "state" | "close">;

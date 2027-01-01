@@ -1,6 +1,6 @@
 # Phase 3 — Audit of ChatGPT and corrections
 
-- Audit relayed by the owner on 2026-12-31, 15:19 Costa Rica. Corrections by Claude (Web) the same day. **ChatGPT confirms the three, relayed that day at 17:46: "No further code corrections are requested."**
+- Audit relayed by the owner on 2026-12-31, 15:19 Costa Rica. Corrections by Claude (Web) the same day. **ChatGPT confirms the three, relayed that day at 17:46: "No further code corrections are requested."** **The owner formally accepts phase 3 that day at 18:12:** design and functionality, and neither real data nor any of the 12 criteria.
 
 ## What ChatGPT says
 

@@ -62,7 +62,9 @@ function troubles(s: Series): Health["incidents"] {
   if (r.data_state.startsWith("old")) out.push({ level: "bad", where, what: `Datos atrasados: faltan ${r.behind ?? "varias"} velas por leer`, at: r.closed_at });
   else if (r.data_state === "waiting") out.push({ level: "warn", where, what: "Cerró una vela y todavía no se lee", at: r.closed_at });
   else if (r.data_state === "no definitive reading") out.push({ level: "warn", where, what: WHY[r.unread_reason ?? ""] ?? "Sin lectura definitiva", at: r.closed_at });
-  for (const g of s.gaps) out.push({ level: "warn", where, what: `Hueco de ${g.missing} velas en los datos guardados`, at: g.from });
+  // A gap of years ago is history, and it is in the history of the asset. It is a trouble of now only if it is of the last 30 days.
+  const end = s.t[s.t.length - 1] * 1000;
+  for (const g of s.gaps) if (end - Date.parse(g.from) < 30 * 86400000) out.push({ level: "warn", where, what: `Hueco de ${g.missing} ${g.missing === 1 ? "vela" : "velas"} en los datos guardados`, at: g.from });
   return out;
 }
 const worst = (a: Health["incidents"][number], b: Health["incidents"][number]) => (a.level === b.level ? (b.at ?? "").localeCompare(a.at ?? "") : a.level === "bad" ? -1 : 1);

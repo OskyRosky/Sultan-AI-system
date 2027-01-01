@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { CircleAlert, CircleCheck, CircleHelp, CircleX } from "lucide-react";
 import * as React from "react";
 import type { AssetHealth, AssetSide, Stage, StageId, Timeframe } from "@/lib/contract";
-import { base, DATA, date, UNREAD, when } from "@/lib/format";
+import { base, DATA, date, time, UNREAD, when } from "@/lib/format";
 import { AssetSelect, ToAsset } from "./asset-picker";
 import { Off } from "./bits";
 import { useAnswer } from "./use-answer";
@@ -31,7 +31,7 @@ export function AssetPanel({ pair, take }: { pair: string; take: (pair: string) 
 }
 
 export function AssetDetail({ h }: { h: AssetHealth }) {
-  const two = (["4h", "1d"] as Timeframe[]).map((t) => h.sides[t]), holes = two.flatMap((s) => s.gaps.map((g) => ({ ...g, tf: s.timeframe }))), rest = two.reduce((k, s) => k + s.missing, 0) - holes.reduce((k, g) => k + g.missing, 0);
+  const two = (["4h", "1d"] as Timeframe[]).map((t) => h.sides[t]), holes = two.flatMap((s) => s.gaps.map((g) => ({ ...g, tf: s.timeframe }))).sort((a, b) => b.from.localeCompare(a.from)), rest = two.reduce((k, s) => k + s.missing, 0) - holes.reduce((k, g) => k + g.missing, 0);
   return (
     <div className="fade mt-4 grid border-t border-line xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="scroll min-w-0 border-line xl:border-r"><table className="w-full min-w-[640px] table-fixed text-left align-top" data-asset={h.pair}>
@@ -48,7 +48,8 @@ export function AssetDetail({ h }: { h: AssetHealth }) {
         <div><h3 className="title">Incidencias de {base(h.pair)}</h3>
           {h.incidents.length ? <ul className="mt-2 divide-y divide-line text-[14px]">{h.incidents.map((x, i) => { const [tone, Icon] = LOOK[x.level]; return <li key={i} className="flex gap-3 py-2.5"><Icon className={clsx("mt-0.5 size-[18px] shrink-0", tone)} aria-hidden /><div><b className="font-semibold">{x.where}</b><div className="text-soft">{x.what}</div><div className="note">{when(x.at)}</div></div></li>; })}</ul> : <p className="note mt-2">Ninguna.</p>}</div>
         <div><h3 className="title">Huecos históricos</h3>
-          {holes.length ? <ul className="mt-2 divide-y divide-line text-[14px]">{holes.map((g) => <li key={g.tf + g.from} className="py-2.5"><b className="font-semibold text-warn">{g.missing} velas de {g.tf === "4h" ? "4 horas" : "1 día"}</b><div className="text-soft">{when(g.from)} a {when(g.to)}</div><div className="mt-1">{g.why ? <>Motivo: {g.why.text}<span className="note block">Fuente: {g.why.source}</span></> : <span className="text-soft">Motivo: sin documentar. Solo consta que no están en los datos guardados.</span>}</div></li>)}</ul> : rest ? null : <p className="note mt-2">Ninguno. Están todas las velas desde la primera.</p>}
+          {holes.length ? <><ul className="scroll mt-2 max-h-[420px] divide-y divide-line text-[14px]" tabIndex={0} aria-label="Huecos históricos">{holes.map((g) => <li key={g.tf + g.from} className="py-2.5"><b className="font-semibold text-warn">{g.missing} {g.missing === 1 ? "vela" : "velas"} de {g.tf === "4h" ? "4 horas" : "1 día"}</b><div className="text-soft">{date(g.from)}, {time(g.from)}{g.missing > 1 ? ` a ${date(g.to)}, ${time(g.to)}` : ""}</div>{g.why ? <div className="mt-1">Motivo: {g.why.text}<span className="note block">Fuente: {g.why.source}</span></div> : null}</li>)}</ul>
+            {holes.some((g) => !g.why) ? <p className="note mt-3">{holes.some((g) => g.why) ? "De los demás, motivo sin documentar. " : "Motivo: sin documentar. "}Solo consta que no están en los datos guardados.</p> : null}</> : rest ? null : <p className="note mt-2">Ninguno. Están todas las velas desde la primera.</p>}
           {rest > 0 ? <p className="mt-2 text-[14px] text-soft">{n(rest)} velas más faltan antes del periodo del gráfico. Aquí no llega su fecha.</p> : null}</div>
       </div>
     </div>

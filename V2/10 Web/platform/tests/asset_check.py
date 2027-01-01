@@ -35,7 +35,7 @@ with sync_playwright() as p:
             if STATE[s["state"]] not in side(t,"[data-fresh]") or when(T(s["closedAt"])) not in side(t,"[data-fresh]"): wrong.append((x,t,"state"))
             if s["state"]=="old, only its date":
                 shut+=1
-                if g.locator(f"[data-side='{t}'] canvas, [data-side='{t}'] [data-close], [data-side='{t}'] [data-fact]").count(): wrong.append((x,t,"old"))
+                if side(t,"[data-close]")!="—" or any(side(t,f"[data-fact='{k}']").split("\n")[1]!="—" for k in("Soporte","Resistencia","Volumen")) or g.locator(f"[data-side='{t}'] canvas").count()==0 or "Su historia se conserva" not in side(t,"[data-fresh]") or "inventado" not in side(t,"[data-fresh]"): wrong.append((x,t,"old"))
                 continue
             want=[price(s["close"]),COND.get(s["condition"],""),*(percent(s["moves"][k]) for k in("d1","d7","d30"))]
             got=[side(t,"[data-close]"),side(t,"[data-condition]"),*(side(t,f"[data-move='{k}'] dd") for k in("24 h","7 días","30 días"))]
@@ -51,12 +51,12 @@ with sync_playwright() as p:
         if seen!=want: lists.append((x,seen,want))
     ok(f"each of the 29 opens by its address, with the figures of the backend in 4h and in 1D: {len(wrong)} differences", not wrong); print(*wrong[:4],sep="\n") if wrong else None
     ok("the signals of the 29 are those that can be shown, inside of the chart, and no other", not lists); print(lists[:2]) if lists else None
-    ok("a series of 120 hours or more has its state and its date, without chart or figure", shut==2)
+    ok("a series of 120 hours or more has its state, its date and its history, and no figure of now", shut==2)
     # 2. the same as the other sections
     same=True
     for x,t in(("BTCUSDT","4h"),("NEARUSDT","1d"),("LTCUSDT","4h"),("PEPEUSDT","4h")):
         go(f"/activo?activo={x}"); mine=side(t,"[data-close]"); table=g.inner_text("[data-asset]"); n=g.locator("[data-group] li",has_text="4 horas" if t=="4h" else "1 día").count(); why=g.locator("section[aria-live]").first.inner_text() if g.locator("section[aria-live]").count() else ""
-        g.locator(f"[data-side='{t}'] a:text-is('Precios')").click(); g.wait_for_selector("text=Cobertura"); same&=mine in g.inner_text("main") and f"activo={x}" in g.url and f"marco={t}" in g.url and g.inner_text("h1")=="Precios históricos"; g.go_back(); g.wait_for_selector("[data-asset]")
+        g.locator(f"[data-side='{t}'] a:text-is('Precios')").click(); g.wait_for_selector("text=Cobertura"); same&=abs(float(mine.replace(",",""))/float(g.get_attribute("[data-last-close]","title"))-1)<1e-4 and f"activo={x}" in g.url and f"marco={t}" in g.url and g.inner_text("h1")=="Precios históricos"; g.go_back(); g.wait_for_selector("[data-asset]")
         g.locator(f"[data-side='{t}'] a:text-is('Señales')").click(); g.wait_for_selector("text=Señales de este gráfico"); same&=g.locator("tbody tr").count()==n and f"marco={t}" in g.url
         if x=="BTCUSDT": same&=g.inner_text("section[aria-live]").replace("Publicada","En 4 horas. Publicada")==why
         g.goto(f"{U}/salud?activo={x}"); g.wait_for_selector("[data-asset]"); same&=g.inner_text("[data-asset]")==table
@@ -108,7 +108,7 @@ with sync_playwright() as p:
     go("/activo?activo=ETHUSDT"); ok("ETH: its 4h has no figure, and its 1D has all of them", side("4h","[data-close]")=="—" and side("1d","[data-close]")=="3,000.00" and side("4h","[data-condition]")=="" and side("1d","[data-condition]")=="Al alza" and "Sin lectura definitiva: hay velas sin confirmar" in side("4h") and "Al día" in side("1d"))
     ok("ETH: two that are recorded, apart, and none in force", g.locator("[data-group^=Registradas] li").count()==2 and "Sin señal confirmada nueva" in g.inner_text("[data-group=Vigentes]") and "No es una señal vigente" in g.inner_text("[data-notice]"))
     go("/activo?activo=WOOUSDT"); ok("WOO: former figures, dimmed, with the hour of the one that is missing", "Espera lectura. Falta la del 30 dic, 18:00" in side("4h","[data-fresh]") and g.locator("[data-side='4h'] [data-close]").evaluate("e=>getComputedStyle(e).color")==g.evaluate("(()=>{const e=document.createElement('i');e.style.color='var(--mut)';document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c})()"))
-    go("/activo?activo=SUSHIUSDT"); ok("SUSHI: nothing between two charts that are not there", g.locator("canvas, [data-days], [aria-label^='Rango']").count()==0)
+    go("/activo?activo=SUSHIUSDT"); ok("SUSHI: two charts with its history, and the day of its last candle", g.locator(".chart canvas").count()>=2 and "Vela diaria cerrada en ese momento" in strip())
     m=" ".join(g.inner_text("main").lower() for _ in [0]); ok("nothing tells how a signal ended, nor recommends", not any(w in m for w in("acierto","ganad","perdid","rentab","comprar","vender","oportunidad","probabilidad de")))
     # going from one to another, and back
     g.goto(U+"/?vista=tabla&marco=1d&orden=cambio30&dir=desc&condicion=alza"); g.wait_for_selector("[data-row]"); rows=[e.get_attribute("data-row") for e in g.locator("[data-row]").all()]; home=g.url; g.locator("[data-row] th a").nth(1).click(); g.wait_for_selector("[data-asset]"); names=lambda:g.inner_text("h1").replace("/USDT","USDT")

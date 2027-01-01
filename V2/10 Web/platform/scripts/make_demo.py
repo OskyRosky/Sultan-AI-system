@@ -1,10 +1,11 @@
 """The synthetic market of the demonstration view: INVENTED prices, calculated by a copy of the engine of Build on a disposable PostgreSQL.
 
-  python3 -B make_demo.py      writes ../src/server/demo/data/*.json
+  python3 -B make_demo.py      writes ../src/server/demo/data/*.json and ../src/server/demo/data/prices/*.json.gz
 
 Nothing real is read. The rule and the engine are those of Build and are not changed: only the prices are invented. The answers are asked
 as sultan_web, through the functions of ../../database/web.sql. The invented database has an invented opening, so that past signals can be drawn.
 """
+import gzip
 import json
 import random
 import shutil
@@ -20,6 +21,24 @@ import disposable as d  # noqa: E402
 import test_web as t  # noqa: E402
 
 KEEP = {"4h": 1100, "1d": 600}
+CODE = {"confirmed": "c", "pending": "p", "disputed": "d"}
+
+
+def prices(q, pair):
+    """Every candle of one asset, as `web.price_candles` of Build gives it, page by page: the figures are text, digit by digit."""
+    out = {}
+    for tf in ("4h", "1d"):
+        got, before = [], None
+        while True:
+            q.execute("SELECT extract(epoch FROM open_time)::bigint, open, high, low, close, volume_base, volume_usdt, trades, confirmation, volume_mean, earlier FROM web.price_candles(%s, %s, %s, 1000)", (pair, tf, before))
+            page = q.fetchall()
+            got = page + got
+            if not page[0][10]:
+                break
+            before = datetime.fromtimestamp(page[0][0], d.UTC)
+        c = list(zip(*got))
+        out[tf] = dict(t=c[0], o=c[1], h=c[2], l=c[3], c=c[4], b=c[5], q=c[6], n=c[7], f="".join(CODE[x] for x in c[8]), m=[short(x) for x in c[9]])
+    return out
 
 
 def iso(x):
@@ -75,6 +94,8 @@ def main():
         t.prepare(connect, folder, False)
         admin = connect("ready_now").cursor()
         t.records(admin, **t.FEED)
+        admin.execute((HERE.parents[1] / "database/prices.sql").read_text(encoding="utf-8"))      # of Build, as it is
+        d.set_clock(admin, d.AT)
         q = connect("ready_now", "sultan_web").cursor()
 
         def rows(sql):
@@ -82,6 +103,7 @@ def main():
             names = [c.name for c in q.description]
             return [{n: iso(x) for n, x in zip(names, r)} for r in q.fetchall()]
         market, status = rows("web.market()"), rows("web.status()")[0]
+        now = dict(status=rows("web.price_status()")[0], prices=rows("web.prices()"))
         # Two invented cases of the reserve, SOL and ADA: `on_chart` as the function answers it with 2026 closed. The page must not draw them.
         admin.execute("DELETE FROM web.records")
         closed = {(r["pair"], r["timeframe"], r["side"], r["candle"]) for r in rows("web.signals()") if not r["on_chart"] and r["pair"] in ("SOLUSDT", "ADAUSDT")}
@@ -89,7 +111,7 @@ def main():
         proof, jobs = evidence(admin)
         d.set_clock(admin, datetime(2027, 1, 5, 12, tzinfo=d.UTC))       # the opening needs that 2026 has ended: only for the signals, and only here
         shutil.rmtree(OUT, ignore_errors=True)
-        OUT.mkdir(parents=True)
+        (OUT / "prices").mkdir(parents=True)
         total = 0
         for pair in sorted({m["pair"] for m in market}):
             asset = dict(pair=pair, series={}, signals=rows(f"web.signals('{pair}', NULL, FALSE)"))
@@ -105,8 +127,10 @@ def main():
                                            c=[short(r[4]) for r in b], v=[short(r[5]) for r in b], m=[short(r[6]) for r in b], k="".join({"rising": "u", "falling": "d", "ranging": "r", "indeterminate": "i"}.get(r[7], "-") for r in b))
             total += len(asset["signals"])
             (OUT / f"{pair}.json").write_text(json.dumps(asset, separators=(",", ":")), encoding="utf-8")
+            (OUT / f"prices/{pair}.json.gz").write_bytes(gzip.compress(json.dumps(prices(q, pair), separators=(",", ":")).encode(), 9, mtime=0))
+        (OUT / "prices/now.json").write_text(json.dumps(dict(synthetic=True, **now), indent=1), encoding="utf-8")
         (OUT / "market.json").write_text(json.dumps(dict(synthetic=True, status=status, market=market, runs=runs(random.Random(7)), jobs=jobs, evidence=proof), indent=1), encoding="utf-8")
-    print(len(market), "series,", total, "signals,", round(sum(f.stat().st_size for f in OUT.iterdir()) / 1e6, 2), "MB")
+    print(len(market), "series,", total, "signals,", round(sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file()) / 1e6, 2), "MB")
 
 
 if __name__ == "__main__":

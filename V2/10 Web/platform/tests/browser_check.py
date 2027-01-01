@@ -19,7 +19,7 @@ with sync_playwright() as p:
     g.locator("[data-tile=XRPUSDT] a").first.click(); g.wait_for_selector("canvas"); ok("a tile opens its asset", g.inner_text("h1")=="XRP/USDT")
     g.click("button[aria-haspopup=dialog]"); ok("the picker has the 29", g.locator("[role=dialog] li").count()==29); g.keyboard.type("sol"); g.keyboard.press("Enter"); g.wait_for_timeout(700); ok("search and Enter choose the asset","activo=SOLUSDT" in g.url)
     g.goto(U+"/precios?activo=SOLUSDT&marco=4h"); g.wait_for_selector("canvas"); g.click("text=1 día"); g.wait_for_timeout(700); ok("the timeframe changes and stays in the address","marco=1d" in g.url)
-    ok("a series without a definitive reading says so","Sin lectura definitiva" in g.inner_text("main"))
+    ok("a price that is not confirmed is never the price, and it says so","Falta confirmar la vela que cerró el 30 dic, 18:00" in g.inner_text("[data-price-state=waiting]") and "inventado para la demostración" in g.inner_text("[data-price-state]"))
     g.goto(U+"/precios?activo=BTCUSDT&marco=4h"); g.wait_for_timeout(900); k=g.locator("canvas").first.bounding_box(); a=g.screenshot(clip=k)
     g.mouse.move(k["x"]+300,k["y"]+150); g.wait_for_timeout(300); ok("the box of a candle has its values", all(x in g.inner_text("main") for x in("Apertura","Contra su media","UTC")))
     g.mouse.wheel(0,-500); g.wait_for_timeout(300); g.mouse.move(5,5); g.wait_for_timeout(200); z=g.screenshot(clip=k); ok("the wheel zooms", a!=z)
@@ -30,7 +30,7 @@ with sync_playwright() as p:
     none=b.new_page(); none.goto(U+"/senales?activo=ETCUSDT&marco=4h"); none.wait_for_timeout(900); ok("no signal in force is told as a state, and no old one is opened", "Sin señal confirmada nueva" in none.inner_text("main") and none.locator("section[aria-live]").count()==0)
     ok("the probability is not estimated","Aún no estimada" in g.inner_text(w)); g.click("button:text-is('Zonas')"); ok("a layer can be hidden", g.get_attribute("button:text-is('Zonas')","aria-pressed")=="false")
     # 1. moving through the charts, in both pages
-    seen=lambda x=None:(x or g).inner_text("[data-period]"); view=lambda:g.locator(".chart").bounding_box(); days=lambda t:(lambda q:(D(q[1])-D(q[0])).days)(t.split(" a "))
+    seen=lambda x=None:(lambda q:q if len(q.split(" a ")[0].split())==3 else q.split(" a ")[0]+" "+q.split()[-1]+" a "+q.split(" a ")[1])((x or g).inner_text("[data-period]")); view=lambda:g.locator(".chart").bounding_box(); days=lambda t:(lambda q:(D(q[1])-D(q[0])).days)(t.split(" a "))
     def D(x): d,m,y=x.split(); return datetime.date(int(y),"ene feb mar abr may jun jul ago sep oct nov dic".split().index(m[:3])+1,int(d))
     def drag(x0,x1,y=.4,hold=None):
         k=view(); h=k["y"]+k["height"]*y
@@ -51,10 +51,10 @@ with sync_playwright() as p:
         g.mouse.move(k["x"]+k["width"]*.5,k["y"]+k["height"]*.4); g.mouse.wheel(0,-300); g.wait_for_timeout(250); at3=seen(); ok(f"{u}: the wheel zooms: {at3}", days(at3)<days(at0))
         g.mouse.wheel(-200,0); g.wait_for_timeout(250); at4=seen(); ok(f"{u}: two fingers sideways on the trackpad move: {at4}", abs(days(at4)-days(at3))<=1 and D(at4.split(" a ")[0])<D(at3.split(" a ")[0]))
         g.keyboard.down("Control"); g.mouse.wheel(0,-40); g.keyboard.up("Control"); g.wait_for_timeout(250); ok(f"{u}: pinching on the trackpad zooms", days(seen())<days(at4))
-        g.focus(".chart"); g.keyboard.press("0"); g.wait_for_timeout(250); x=[seen()==at0]; g.keyboard.press("+"); g.wait_for_timeout(250); at5=seen(); x.append(days(at5)<days(at0)); g.keyboard.press("ArrowLeft"); g.wait_for_timeout(250); x.append(seen()!=at5); ok(f"{u}: the keyboard does the same", all(x))
+        g.focus(".chart"); g.keyboard.press("0"); g.wait_for_timeout(250); x=[seen()==at0]; g.keyboard.press("+"); g.wait_for_timeout(250); at5=seen(); x.append(days(at5)<days(at0)); g.keyboard.press("Shift+ArrowLeft"); g.wait_for_timeout(250); x.append(seen()!=at5); ok(f"{u}: the keyboard does the same", all(x))
         for _ in range(12): g.click("[aria-label='Acercar']",force=True)
         g.wait_for_timeout(250); ok(f"{u}: it never shows fewer than 20 candles", g.is_disabled("[aria-label='Acercar']") and days(seen())>=2)
-        g.click("button:text-is('Todo')"); g.wait_for_timeout(300); g.mouse.move(k["x"]+k["width"]*.5,k["y"]+k["height"]*.4); g.evaluate("scrollTo(0,0)"); g.mouse.wheel(0,200); g.wait_for_timeout(300); ok(f"{u}: with everything seen, the wheel goes on down the page", g.evaluate("scrollY")>0); g.evaluate("scrollTo(0,0)")
+        g.click("button:text-is('Todo')"); g.wait_for_timeout(2500); g.mouse.move(k["x"]+k["width"]*.5,k["y"]+k["height"]*.4); g.evaluate("scrollTo(0,0)"); g.mouse.wheel(0,200); g.wait_for_timeout(300); ok(f"{u}: with everything seen, the wheel goes on down the page", g.evaluate("scrollY")>0); g.evaluate("scrollTo(0,0)")
     # a signal is still chosen by its mark: found with the mouse, before and after a zoom
     def mark():
         k=view()
@@ -85,14 +85,14 @@ with sync_playwright() as p:
         if g.locator("[data-stage]").count()!=12: names.add(f"incomplete {i}")
     ok("each of the 29 opens its detail, with six states in two timeframes", len(names)==29 and not any("incomplete" in x for x in names))
     stage=lambda k:g.inner_text(f"[data-stage='{k}']")
-    g.goto(U+"/salud?activo=ETHUSDT"); g.wait_for_selector("[data-stage]"); ok("download, availability, verification and processing are apart: ETH 4h arrived, complete, and is not confirmed", "Al día" in stage("4h-download") and "Completa" in stage("4h-availability") and "1 vela sin confirmar" in stage("4h-verification") and "hoy no válido" in stage("4h-indicators") and "hoy no verificable" in stage("4h-signals") and "Confirmadas" in stage("1d-verification"))
+    g.goto(U+"/salud?activo=ETHUSDT"); g.wait_for_selector("[data-stage]"); ok("download, availability, verification and processing are apart: ETH 4h arrived, lacks some old ones, and is not confirmed", "Al día" in stage("4h-download") and "Incompleta: 14 velas menos" in stage("4h-availability") and "Completa" in stage("1d-availability") and "1 vela sin confirmar" in stage("4h-verification") and "hoy no válido" in stage("4h-indicators") and "hoy no verificable" in stage("4h-signals") and "Confirmadas" in stage("1d-verification"))
     ok("last downloaded and last confirmed are two dates", "18:00 (00:00 UTC)" in stage("4h-download") and "14:00 (20:00 UTC)" in stage("4h-verification"))
-    g.click("section[aria-label='Detalle del activo'] button[aria-haspopup=dialog]"); g.keyboard.type("btc"); g.keyboard.press("Enter"); g.wait_for_timeout(600); m=g.inner_text("section[aria-label='Detalle del activo']"); ok("the picker chooses too, and the address keeps it", "activo=BTCUSDT" in g.url and "3,465" in m and "3 velas de 4 horas" in m); ok("a gap without a documented reason says so","Motivo: sin documentar" in m)
+    g.click("section[aria-label='Detalle del activo'] button[aria-haspopup=dialog]"); g.keyboard.type("btc"); g.keyboard.press("Enter"); g.wait_for_timeout(600); m=g.inner_text("section[aria-label='Detalle del activo']"); ok("the picker chooses too, and the address keeps it", "activo=BTCUSDT" in g.url and "20,520" in m and "3 velas de 4 horas" in m); ok("a gap without a documented reason says so","Motivo: sin documentar" in m)
     def page(change):
         x=c.new_page()
         def give(r): a=r.fetch(); j=a.json(); change(j["data"]); r.fulfill(response=a,json=j)
         x.route("**/api/v1/asset**",give); x.goto(U+"/salud?activo=BTCUSDT"); x.wait_for_selector("[data-stage]"); t_=x.inner_text("section[aria-label='Detalle del activo']"); x.close(); return t_
-    def why(d): d["sides"]["4h"]["gaps"][0]["why"]=dict(text="Mantenimiento de prueba",source="DOCUMENT.md")
+    def why(d): [y.update(why=dict(text="Mantenimiento de prueba",source="DOCUMENT.md")) for y in d["sides"]["4h"]["gaps"]]
     def bare(d):
         d["jobs"]["signals"]=None
         for s_ in d["sides"].values():

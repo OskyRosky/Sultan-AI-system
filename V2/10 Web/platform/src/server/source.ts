@@ -3,7 +3,7 @@ import type { AssetHealth, Health, MarketRow, Overview, Series, Signal, Timefram
 import { demo } from "./demo/source";
 import { operational } from "./operational/source";
 
-/** What each source has to answer. PostgreSQL will be one more source, behind these same questions. Nothing here writes. */
+/** What each source has to answer. PostgreSQL will be one more source, behind these same questions. The prices and their history are apart, in price-source.ts. Nothing here writes. */
 export interface Source {
   readonly synthetic: boolean;
   /** Null when it can answer. Otherwise the reason, in the words of the screen. */
