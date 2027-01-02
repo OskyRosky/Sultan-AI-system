@@ -1,0 +1,51 @@
+Technical measures for the web. Raw output of V2/10 Web/database/test_indicators.py, 2027-01-01 19:06 UTC. Disposable server, real public candles of Binance, no signal.
+postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1). Last candle: 2026-12-31 20:00 UTC.
+OK  14 tests, 0 skipped, 0 failed. Measures calculated by Build: 525,517 of 525,517 candles
+
+Fingerprints:
+9c31e4ce813f1de540b05371a85d3a4be46e94350db0da50397cc091ed9d4730  V2/10 Web/database/indicators.sql
+821d83d9a7e05fff39865ce188b926de7f69b0c132a502167d7a6482ceae57fd  V2/10 Web/database/indicators_remove.sql
+434a35e7472f89065d4bffaaa7072d04e633aff93293726e2e19e9c5fd0982cd  V2/10 Web/database/roles.sql
+ebaa35c50a78ec2cfca9b53a1ef77e323bd5630804a5d3b0e79db71fe99f624b  V2/10 Web/database/prices.sql
+92d0e2c0653280985f588baa0085b1af44911129a11633afca61185638f4aca4  V2/10 Web/database/test_indicators.py
+27cd9773b991081812f0be9a58ce9c03e14ea9bb0e3ab36dc535d4784c615fc5  V2/10 Web/database/disposable.py
+cf877f0ecf51c505dca76b93aeefe609629c8cd30e573fd43e78048e0bb6d376  V2/02 Data Platform/market/schema.sql
+f0ce880c484866f9c1ad85ad294ab82a8d553b3cd1236fc37f8e03a21169184f  V2/02 Data Platform/market/indicators.py
+d111ce889c426ccfa70de2bd18161f624a0016bf1d49f81a6ced90fe45f7582b  V2/02 Data Platform/market/derived.py
+9b30c20ada0823e6b685b3a4be5fca53fc89119c9d8a2bc609614a8f19452725  V2/02 Data Platform/market/load_market.py
+6d310e0dc746d21cd3547925af57d87407ed63a904a6062ff4d018d9d0693845  the 58 files of candles, together
+
+test_a_correction_leaves_it_empty_until_build_calculates (__main__.Measures.test_a_correction_leaves_it_empty_until_build_calculates)
+An old candle is corrected: what was calculated with it is not true any more, in the whole series, and nothing of before is given. ... ok
+test_a_later_candle_changes_none (__main__.Measures.test_a_later_candle_changes_none)
+No look-ahead: the series is cut at five moments and calculated again by Build. What there was of each candle is what there is with all of them. ...       ETHUSDT 1d: 81,153 values, the same ones without the candles that came after
+      SOLUSDT 4h: 319,176 values, the same ones without the candles that came after
+ok
+test_it_adds_one_function_and_nothing_else (__main__.Measures.test_it_adds_one_function_and_nothing_else)
+Everything in the database before and after, and after the way back: tables, views, functions, triggers and permissions. ... ok
+test_it_begins_when_there_is_enough_history (__main__.Measures.test_it_begins_when_there_is_enough_history) ... ok
+test_nothing_of_a_signal (__main__.Measures.test_nothing_of_a_signal)
+Neither in what it gives nor in what it reads. ... ok
+test_other_formulas_give_nothing (__main__.Measures.test_other_formulas_give_nothing) ... ok
+test_permissions (__main__.Measures.test_permissions) ... ok
+test_questions_that_are_not_right (__main__.Measures.test_questions_that_are_not_right) ... ok
+test_spot_and_perpetual_are_never_joined (__main__.Measures.test_spot_and_perpetual_are_never_joined)
+Another market of the same asset, with its own indicators: it is not given, nor mixed. ... ok
+test_the_58_series_whole (__main__.Measures.test_the_58_series_whole)
+What the web receives = the table of Build, to the last bit = another calculation, for every candle. And its pages are those of the candles. ...       525,517 candles, 4,646,626 values: the same ones as the table, and another calculation at 5e-15 at most
+      sma_20 524,415, sma_50 522,675, ema_20 525,517, ema_50 525,517, rsi_14 524,705, macd 524,009, macd_signal 523,545, atr_14 524,763, close_vs_high_52w 451,480
+ok
+test_the_prices_do_not_change (__main__.Measures.test_the_prices_do_not_change)
+The four functions of before answer the same with this one installed, and the schema of the daily job runs over it. ... ok
+test_the_same_pages_as_the_candles (__main__.Measures.test_the_same_pages_as_the_candles)
+The two functions, with the same arguments: the same candles, and the same word about the earlier ones. With gaps too. ... ok
+test_time (__main__.Measures.test_time) ...       web.price_indicators('BTCUSDT', '4h', NULL, 1000): 0.024 s
+      web.price_indicators('BTCUSDT', '4h', '2018-06-01', 1000): 0.013 s
+      web.price_indicators('XMRUSDT', '1d', NULL, 1): 0.003 s
+ok
+test_what_is_not_confirmed_has_none (__main__.Measures.test_what_is_not_confirmed_has_none) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 22.635s
+
+OK

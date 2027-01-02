@@ -1,7 +1,7 @@
 # M-4 — Price of now and candle in progress
 
 - Claude (Web), 2026-12-31. Chosen by the owner that day, at 20:06, before phase 6. It follows [the contract of Build](../../MARKET_DATA/PRICE_CONTRACT.md), approved by ChatGPT (M-6).
-- **What follows is what Claude tested on its own work. It is not an audit.** The one of ChatGPT, with three corrections that are made, is in [02_AUDIT_AND_CORRECTION.md](02_AUDIT_AND_CORRECTION.md), [03_SHARED_REST.md](03_SHARED_REST.md) and [04_KEPT_PRICE.md](04_KEPT_PRICE.md). This page is brought up to date with them.
+- **What follows is what Claude tested on its own work. It is not an audit.** The one of ChatGPT, with three corrections, made and confirmed, is in [02_AUDIT_AND_CORRECTION.md](02_AUDIT_AND_CORRECTION.md), [03_SHARED_REST.md](03_SHARED_REST.md) and [04_KEPT_PRICE.md](04_KEPT_PRICE.md). **Formally accepted by the owner on 2027-01-01, at 12:49: "I formally accept M-4."** This page is brought up to date with them.
 
 ## What the owner sees
 

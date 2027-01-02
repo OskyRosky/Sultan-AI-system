@@ -1,6 +1,6 @@
 # Phase 7 — Technical analysis: proposal
 
-- Claude (Web), 2027-01-01. For ChatGPT's audit. **A proposal. Nothing is built, and it needs the owner's authorization, and one piece of Build.**
+- Claude (Web), 2027-01-01. Reviewed by ChatGPT. **Authorized by the owner on 2027-01-01, at 12:49, and built that day: [implementation and evidence](01_IMPLEMENTATION_AND_EVIDENCE.md). Its function is not installed: [handoff for Build](02_HANDOFF_FOR_BUILD.md).** What follows is the proposal as it was written.
 - Question that it answers: *how is the price moving, said with the usual measures?* It describes. It does not say what to do.
 
 ## What there is already
@@ -62,6 +62,8 @@ It is written and tested by Claude on a disposable database, and installed by Bu
 | 8 | Phases 1 to 6, M-4 and R-1 still pass |
 
 ## For the owner to decide
+
+**Answered on 2027-01-01, at 12:49:** "SMA 20 and 50 visible by default. EMA available through a selector. RSI 14 with discreet 30 and 70 reference lines. MACD available on demand. ATR 14 and descriptive technical information. No recommendations or trading signals." And for Build: "Do not install the new function in production until Build-side audit and separate installation authorization."
 
 1. Does he authorize phase 7 with this scope?
 2. **Does he authorize the new function,** and Build to install it in one of its windows? Without it, only the demonstration can be built.

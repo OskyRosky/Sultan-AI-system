@@ -1,10 +1,14 @@
 # V2 — Audit of Blocks 3 and 4
 
+## To be judged now: technical measures for the web, 2027-01-01
+
+M-7, the function `web.price_indicators`, and M-8, its installer: [session 01](2027-01-01_INDICATORS_SESSION_01.md), part 7. Nothing of it is installed.
+
 ## Market data, 2026-12-31
 
 **M-1, the data and its gaps: approved. M-2, the functions of prices in the owner's database before 3 January: approved.** Relayed by the owner at 18:36. [Session 01](2026-12-31_MARKET_DATA_SESSION_01.md).
 
-**M-6, the contract of the connection and of the price of now: approved,** relayed at 20:05. **M-5.2, a cut in the middle, and M-5.3, the daily job: approved,** relayed at 20:19. **M-5.1, and M-5 as a whole: approved,** relayed at 20:26, with 9 of 9 tests of its own. The audit of the implementation is closed. **Not verified yet: the real installation,** that Oscar runs. What it has to show: [session 05](2026-12-31_MARKET_DATA_SESSION_05.md), part 4.
+**M-6, the contract of the connection and of the price of now: approved,** relayed at 20:05. **M-5.2, a cut in the middle, and M-5.3, the daily job: approved,** relayed at 20:19. **M-5.1, and M-5 as a whole: approved,** relayed at 20:26, with 9 of 9 tests of its own. The audit of the implementation is closed. **The real installation:** run by Oscar on 2026-12-31 at 20:49, and its pages say what [session 05](2026-12-31_MARKET_DATA_SESSION_05.md), part 4, asks for: [installed and verified](MARKET_DATA/PRICES_INSTALLED.md), [reconciliation](MARKET_DATA/POSTGRES_RECONCILIATION.md). Not judged by ChatGPT here.
 
 ## The shared 48 hours: approved, 2026-12-30
 

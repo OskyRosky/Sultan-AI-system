@@ -1,7 +1,7 @@
 # Phase 6 — Volume: implementation and evidence
 
 - Claude (Web), 2027-01-01. Authorized by the owner that day, at 09:13, with the seven capabilities of [the proposal](00_PROPOSAL.md). His decisions: "Default volume unit: base currency (coins). USDT available through the volume selector. Display the 1.50x volume threshold as a descriptive comparison, never as a trading signal."
-- **What follows is what Claude tested on its own work. It is not an audit, and the phase is not formally accepted.**
+- **What follows is what Claude tested on its own work. It is not an audit, and the phase is not formally accepted.** ChatGPT's audit, favorable, and its correction: [02_AUDIT_AND_CORRECTION.md](02_AUDIT_AND_CORRECTION.md).
 
 ## What the owner sees, in the operational view
 

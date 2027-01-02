@@ -1,0 +1,47 @@
+Raw output of test_install_indicators.py. Disposable server, 525,662 real public candles and the measures of Build, no signal.
+OK  11 tests, 0 failed
+
+a60810de204c1642b8e749bf23e498d41b351823bae2bee22437c92ed6278e88  install_indicators.py
+c298de99943e954df8a297c6367910b205e7d69e06bf95dc8f9f8d964cade076  test_install_indicators.py
+fe043b940ac9496daf26b5f2d3ff462ca28229e9d3d28e749db0440b777d317e  install_prices.py
+9c31e4ce813f1de540b05371a85d3a4be46e94350db0da50397cc091ed9d4730  indicators.sql
+ebaa35c50a78ec2cfca9b53a1ef77e323bd5630804a5d3b0e79db71fe99f624b  prices.sql
+
+test_there_and_back_whole (__main__.Measures.test_there_and_back_whole) ...       installation whole: 14 s
+      | What | Found |
+      | --- | --- |
+      | PostgreSQL | 16.15 |
+      | The prices of M-3, by their receipt | 8 of 8 objects, installation 1103363ccfd54427 |
+      | Series calculated by Build, up to date | 58 of 58 |
+      | Candles whose measures the web received | 525,662, of 58 series |
+      | Values equal to the table of Build, to the last bit | 4,647,931 |
+      | The same ones, calculated again from the candles: largest difference | 0e+00 |
+      | The slowest page of 1,000 | 0.016 s |
+      | Forbidden things tried as sultan_web, all refused for want of permission | 7 |
+      | `market`, before and after | the same: 14 tables |
+      | The five functions, the schema, the two roles and the permissions of M-3, before and after | the same |
+      | What the functions of M-3 answer to the web, before and after | the same: 58 last prices, the coverage, and 3 pages of candles |
+      | Permissions added in `market` | 0 |
+      | Receipt | installation 688ce9108a60e0f9: 1 function |
+ok
+test_it_waits_for_the_words_of_the_owner (__main__.Measures.test_it_waits_for_the_words_of_the_owner) ... ok
+test_with_m3 (__main__.Measures.test_with_m3)
+The order: the installer of M-3 stops in front of this function and touches nothing; this one first, and then that one. ... ok
+test_what_stops_it_before_touching_anything (__main__.Measures.test_what_stops_it_before_touching_anything) ... ok
+test_any_fault_takes_it_away_and_the_prices_stay (__main__.Measures.test_any_fault_takes_it_away_and_the_prices_stay) ... ok
+test_values_that_are_not_those_of_build (__main__.Measures.test_values_that_are_not_those_of_build)
+The whole verification, with one value of 525,000 spoiled in the table, and with one candle that was not confirmed. ... ok
+test_only_its_own_is_taken_away (__main__.Measures.test_only_its_own_is_taken_away) ... ok
+test_another_server_or_database_changes_nothing (__main__.Measures.test_another_server_or_database_changes_nothing) ... ok
+test_the_server_stops_in_the_middle (__main__.Measures.test_the_server_stops_in_the_middle) ... ok
+test_the_program_is_killed (__main__.Measures.test_the_program_is_killed) ... ok
+test_the_daily_job (__main__.Measures.test_the_daily_job)
+It never works at once with this, and its schema, of now and with S7, runs over the function. ...       just put back, without ANALYZE, measures: more than 5 s, cut
+      just put back, without ANALYZE, candles, of M-3: 0.01 s
+      after ANALYZE, measures: 0.01 s
+ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 137.329s
+
+OK

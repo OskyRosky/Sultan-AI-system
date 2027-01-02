@@ -1,0 +1,10 @@
+An old candle is corrected, and Build calculates the series again. Does an open page of the web notice? It asks for the last 200 candles and compares the measures of the FIRST one of them (lib/technical.ts, rewritten).
+Not noticed: an older candle has other measures, and that first one has the same. Real public candles, the formulas of indicators.py, a seed of 1. Columns: figure corrected, and how many candles back.
+
+--- what rewritten() of the web sees: only the first candle of the last 200
+('close', 215, 700) not noticed 1 of 60
+('close', 700, 1000) not noticed 6 of 59
+('close', 1000, 2000) not noticed 29 of 59
+('high', 215, 700) not noticed 59 of 60
+('high', 700, 1000) not noticed 60 of 60
+('high', 1000, 2000) not noticed 60 of 60

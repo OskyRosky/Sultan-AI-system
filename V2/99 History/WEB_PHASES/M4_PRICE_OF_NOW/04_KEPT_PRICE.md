@@ -1,6 +1,6 @@
 # M-4 — Third correction: a rest counts before a kept price is shown
 
-- Found by ChatGPT, relayed by the owner on 2027-01-01, 09:13 Costa Rica, with the former corrections confirmed, 16 of 16 of its own tests passed and the types clean. Corrected by Claude (Web) the same day. **ChatGPT has not reviewed it yet, and M-4 is not formally accepted.**
+- Found by ChatGPT, relayed by the owner on 2027-01-01, 09:13 Costa Rica, with the former corrections confirmed, 16 of 16 of its own tests passed and the types clean. Corrected by Claude (Web) the same day. **Confirmed by ChatGPT, relayed that day at 12:49: "Final M-4 correction: confirmed." And formally accepted by the owner: "I formally accept M-4."**
 
 ## The fault
 
