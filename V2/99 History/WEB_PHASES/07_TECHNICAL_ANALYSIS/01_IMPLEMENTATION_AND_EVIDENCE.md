@@ -2,7 +2,7 @@
 
 - Claude (Web), 2027-01-01. Authorized by the owner that day, at 12:49, according to [the proposal](00_PROPOSAL.md), with his decisions.
 - **In the operational view it says "No disponible".** Its function is prepared and tested, and not installed: it needs the audit of Build and other words of the owner. [Handoff for Build](02_HANDOFF_FOR_BUILD.md).
-- **ChatGPT's audit, of that day at 16:36, asked for two corrections: that an open page knows of the installation by itself, and that no measures of two calculations are ever together. Made and not reviewed yet: [03_AUDIT_AND_CORRECTIONS.md](03_AUDIT_AND_CORRECTIONS.md).** This page is of the corrected version.
+- **ChatGPT's audit, of that day at 16:36, asked for two corrections: that an open page knows of the installation by itself, and that no measures of two calculations are ever together. Made, and favorable: [03_AUDIT_AND_CORRECTIONS.md](03_AUDIT_AND_CORRECTIONS.md).** This page is of that version. A last one, of 2027-01-02, of the prices of long ago in an open page, made and not reviewed yet: [04_HISTORICAL_PRICES.md](04_HISTORICAL_PRICES.md).
 - **What follows is what Claude tested on its own work. It is not an audit, and the phase is not formally accepted.**
 
 ## What is seen

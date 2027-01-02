@@ -1,6 +1,6 @@
 # Phase 7 — ChatGPT's audit and the two corrections
 
-- Claude (Web), 2027-01-01. Relayed by the owner that day, at 16:36: TypeScript passed, and six selected tests of its own. Two corrections asked for. **Made, and ChatGPT has not reviewed them yet. The phase is not formally accepted.**
+- Claude (Web), 2027-01-01. Relayed by the owner that day, at 16:36: TypeScript passed, and six selected tests of its own. Two corrections asked for. **Made, and favorable for ChatGPT, relayed on 2027-01-02 at 06:58. The phase is not formally accepted.**
 - **The function of Build does not change: `indicators.sql` is the one that Build and ChatGPT approved, `9c31e4ce…`,** and nothing of its installer has to be judged again.
 - His decision, in the same message: "Keep RSI 14 visible by default, with discreet 30 and 70 reference lines. Preserve candle and volume chart height. MACD remains available on demand." It was already so, and it stays.
 
@@ -83,6 +83,8 @@ Installed that day at 19:12, outside the windows of Build, with the function not
 | The two corrections, with real measures | **Not there yet:** they need the function installed. Once it is, they are looked at again with his data |
 
 ## Found on the way, and not changed
+
+**Corrected on 2027-01-02, asked for by ChatGPT: [04_HISTORICAL_PRICES.md](04_HISTORICAL_PRICES.md).** What follows is how it was.
 
 **The prices have the same limit as long as the function is not installed.** If Binance corrects a candle of more than 200 candles ago, an open page keeps its former price until it is loaded again. On opening a page, it is always right. Build looked at 24 runs of the job, and there was no such correction. Once the measures are installed, a correction that changes them brings the prices again too.
 

@@ -1,6 +1,6 @@
 # Sultan AI Trading System — V2 Master Status
 
-- Document revision: 0.92
+- Document revision: 0.93
 - Created: 2026-12-26 (America/Costa_Rica)
 - Phase: V2 — Minimum Viable Product. PLANNING IN PROGRESS (block V2.0,
   started 2026-12-26); IMPLEMENTATION: V2.1 in
@@ -361,7 +361,7 @@ was altered. Never edit the board by hand; the documents are right.
 | V2.4 | Stage 06: historical measurement of signals | Build | Implementation | First | V2.3 | In progress | In pause until 2027-01-01: the second snapshot, in the owner's normal hours, and then his words for the opening. V2.3: the change of its engine, for the follow-up. A second computer, for criterion 14 | [V2_4_EVALUATION.md](V2_4_EVALUATION.md) |
 | V2.5 | Stage 07: Motor C LLM | Build | Implementation | Outside | None to start; real fusion needs V2.4 | Not started | Not committed | — |
 | V2.6 | Stages 08 + 09: risk and paper runtime | Build | Implementation | Outside | V2.4, V2.5, D3-E | Not started | Not committed | — |
-| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | In progress | ChatGPT: review of the [two corrections](WEB_PHASES/07_TECHNICAL_ANALYSIS/03_AUDIT_AND_CORRECTIONS.md) of phase 7 of the web, Technical analysis, and M-8, the installer of its function. The owner: after M-8, M-9, installing the function; and acceptance of phase 7. Real signals: other words of his, not before 2027-01-06 | [V2_7_WEB.md](V2_7_WEB.md) |
+| V2.7 | Stage 10: web with market view, signals and methodology | Web | Implementation | First | V2.3 for real data; V2.4 for its results | In progress | ChatGPT: review of the [last correction](WEB_PHASES/07_TECHNICAL_ANALYSIS/04_HISTORICAL_PRICES.md) of phase 7 of the web, Technical analysis. The owner: M-9, installing its function, that he has [authorized](2027-01-02_INDICATORS_SESSION_04.md); and acceptance of phase 7. Real signals: other words of his, not before 2027-01-06 | [V2_7_WEB.md](V2_7_WEB.md) |
 
 `Outside` means outside the first delivery and not committed: such a block
 cannot be authorized. The technical dependency column is not authorization.
@@ -404,6 +404,7 @@ factual error, and record the correction in their revision history.
 
 | Rev | Date | Change |
 | --- | --- | --- |
+| 0.93 | 2027-01-02 | V2.7, phase 7, Technical analysis: the two corrections are favorable for ChatGPT, at 06:58. One defect more, made and not reviewed yet: an open page kept the prices, the USDT and the trades of a candle of more than 200 candles ago if they were corrected and no indicator changed. Now what it holds is compared with what there is, after each run of Build and a thousand more each minute, and only the thousand that changed are brought again. With the approved functions of reading, without changing SQL, PostgreSQL nor Build. The block stays In progress; 0 of 12 delivered and 0 of 12 Verified. |
 | 0.92 | 2027-01-02 | Technical measures for the web: ChatGPT approves the function (M-7) and its installer (M-8), and the owner authorizes its installation (M-9). Ready, and not run yet on his Mac. 43 of 56 Verified, as before. |
 | 0.91 | 2027-01-01 | V2.7: the owner formally accepts phase 6 of the web, Volume, at 16:36: "I formally accept Phase 6 — Volume." 7 of its 13 phases accepted. Phase 7, Technical analysis: two corrections of ChatGPT made and not reviewed yet. An open page knows by itself, in a minute at most, that the function of the measures was installed, taken away or changed, and then its values go. And measures of two calculations are never put together, whatever the date of the correction: P7-1 of Build. Solved in the page, **without changing the function that Build and ChatGPT approved.** The function is still not installed, and the operational view says "No disponible". He confirms the RSI in sight on opening. With his page open, what comes before and after the change of day of 00:00 UTC was seen on his Mac, and not the instant itself: of the ten tests of the price contract, 5 on his Mac, 3 in part and 2 only on a disposable server. The block stays In progress; 0 of 12 delivered and 0 of 12 Verified. Nothing of Build changes. |
 | 0.90 | 2027-01-01 | Technical measures for the web: a last correction of the installer (M-8), whole receipts before verifying, made and not judged yet: 13 of 13. M-9 is not authorized. 43 of 56 Verified, as before. |

@@ -1,6 +1,6 @@
 # V2.7 Web — Status of the 13 phases
 
-- Claude (Web), 2027-01-01, 20:10 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
+- Claude (Web), 2027-01-02, 08:36 Costa Rica. The phases are the way of working that the owner chose. **They do not replace the 12 official criteria of [V2_7_WEB.md](../V2_7_WEB.md), which stay at 0 of 12.**
 - Three different things, never one for another: what was **tested or audited**, what the owner **thinks** of it, and what he **formally accepts**, in his words and with a date.
 
 | Phase | Delivered | Audit of ChatGPT | The owner's opinion | Formal acceptance |
@@ -14,7 +14,7 @@
 | M-4. Price of now of Binance, across the phases | [2026-12-31](M4_PRICE_OF_NOW/01_IMPLEMENTATION_AND_EVIDENCE.md). Open on his Mac | Favorable. [One correction](M4_PRICE_OF_NOW/02_AUDIT_AND_CORRECTION.md), and [another one](M4_PRICE_OF_NOW/03_SHARED_REST.md), confirmed, and [a last one](M4_PRICE_OF_NOW/04_KEPT_PRICE.md), all confirmed | — | **Accepted**, 2027-01-01 |
 | R-1. Real prices in Market and in the asset page | [2027-01-01](R1_REAL_PRICES_MARKET_ASSET/01_IMPLEMENTATION_AND_EVIDENCE.md). Open on his Mac | Favorable. Its two corrections, number 6 of the contract and its evidence, made and reviewed | — | **Accepted**, 2027-01-01, "within its real market data integration scope" |
 | 6. Volume | [2027-01-01](06_VOLUME/01_IMPLEMENTATION_AND_EVIDENCE.md). Open on his Mac | Favorable. [One minor correction](06_VOLUME/02_AUDIT_AND_CORRECTION.md), made and confirmed | — | **Accepted**, 2027-01-01 |
-| 7. Technical analysis | [2027-01-01](07_TECHNICAL_ANALYSIS/01_IMPLEMENTATION_AND_EVIDENCE.md). Open on his Mac. In the operational view, "No disponible": [its function](07_TECHNICAL_ANALYSIS/02_HANDOFF_FOR_BUILD.md) is not installed | [Two corrections](07_TECHNICAL_ANALYSIS/03_AUDIT_AND_CORRECTIONS.md), made and not reviewed yet | — | Not given |
+| 7. Technical analysis | [2027-01-01](07_TECHNICAL_ANALYSIS/01_IMPLEMENTATION_AND_EVIDENCE.md). Open on his Mac. In the operational view, "No disponible": [its function](07_TECHNICAL_ANALYSIS/02_HANDOFF_FOR_BUILD.md) is not installed | [Two corrections](07_TECHNICAL_ANALYSIS/03_AUDIT_AND_CORRECTIONS.md), favorable, and [a last one](07_TECHNICAL_ANALYSIS/04_HISTORICAL_PRICES.md), made and not reviewed yet | — | Not given |
 | 8. Signals | Not started | — | — | — |
 | 9. Methodology | Not started | — | — | — |
 | 10. Monitoring | Not started | — | — | — |
@@ -118,4 +118,4 @@ Authorized by the owner on 2027-01-01, at 12:49, with [the proposal](07_TECHNICA
 
 **Its function of reading, `web.price_indicators`, is prepared and not installed.** It needs the audit of Build and other words of the owner: [02_HANDOFF_FOR_BUILD.md](07_TECHNICAL_ANALYSIS/02_HANDOFF_FOR_BUILD.md). Until then the operational view says "No disponible".
 
-ChatGPT, that day at 16:36: two corrections. An open page has to know by itself that the function was installed, taken away or changed; and a correction of long ago has to be seen although the last candles do not change. Made in the page, with the function as it was approved, and not reviewed yet: [03_AUDIT_AND_CORRECTIONS.md](07_TECHNICAL_ANALYSIS/03_AUDIT_AND_CORRECTIONS.md). The owner, that day: "Keep RSI 14 visible by default, with discreet 30 and 70 reference lines. Preserve candle and volume chart height. MACD remains available on demand."
+ChatGPT, that day at 16:36: two corrections. An open page has to know by itself that the function was installed, taken away or changed; and a correction of long ago has to be seen although the last candles do not change. Made in the page, with the function as it was approved, and favorable on 2027-01-02, at 06:58: [03_AUDIT_AND_CORRECTIONS.md](07_TECHNICAL_ANALYSIS/03_AUDIT_AND_CORRECTIONS.md). That day, one defect more: the prices, the USDT and the trades of long ago stayed as they were in an open page, if no indicator changed. Made, and not reviewed yet: [04_HISTORICAL_PRICES.md](07_TECHNICAL_ANALYSIS/04_HISTORICAL_PRICES.md). The owner, that day: "Keep RSI 14 visible by default, with discreet 30 and 70 reference lines. Preserve candle and volume chart height. MACD remains available on demand."
