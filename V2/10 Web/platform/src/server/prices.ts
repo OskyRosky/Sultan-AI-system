@@ -20,7 +20,7 @@ export interface PriceRow {
   pair: string; market: string; timeframe: string; price_state: string; behind: number | null; last_closed_at: string; open_time: string | null; close_time: string | null;
   close: string | null; pending: number; disputed: number;
 }
-export interface StatusRow { at: string; clock_ok: boolean; last_success: string | null; last_status: string | null }
+export interface StatusRow { at: string; clock_ok: boolean; last_success: string | null; last_status: string | null; last_finished: string | null }
 export interface CoverageRow { pair: string; timeframe: string; candles: number; missing: number; first_open: string; last_open: string; gap_from: string | null; gap_until: string | null; gap_candles: number | null }
 
 /** The questions, with the words of the database. The one of the measures is only asked when it is installed and verified. Who connects it only has to give `ask`, as the user `sultan_web`. */
@@ -91,7 +91,7 @@ export function now(prices: PriceRow[], status: StatusRow[], coverage: CoverageR
   must(STATES.includes(r!.price_state as PriceState) && (r!.close === null || FIGURE.test(r!.close)), `A state that is not known: ${pair} ${timeframe}`);
   return {
     pair, market: r!.market, timeframe, state: r!.price_state as PriceState, behind: r!.behind, lastClosed: r!.last_closed_at, openTime: r!.open_time, closeTime: r!.close_time, close: r!.close, pending: r!.pending, disputed: r!.disputed,
-    brought: { lastSuccess: s.last_success, lastStatus: s.last_status }, measures,
+    brought: { lastSuccess: s.last_success, lastStatus: s.last_status, lastEnd: s.last_finished }, measures,
     coverage: mine.length ? { candles: mine[0].candles, missing: mine[0].missing, first: mine[0].first_open, last: mine[0].last_open, gaps: mine.filter((x) => x.gap_from).map((x) => ({ from: x.gap_from!, until: x.gap_until!, candles: x.gap_candles! })) } : null,
   } satisfies PriceNow & { coverage: Coverage | null };
 }

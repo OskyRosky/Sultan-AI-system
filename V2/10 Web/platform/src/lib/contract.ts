@@ -121,7 +121,7 @@ export type PriceState = "current" | "waiting" | "old" | "no data" | "clock";
 export interface Coverage { candles: number; missing: number; first: string; last: string; gaps: { from: string; until: string; candles: number }[] }
 export interface PriceNow {
   pair: string; market: string; timeframe: Timeframe; state: PriceState; behind: number | null; lastClosed: string; openTime: string | null; closeTime: string | null;
-  close: string | null; pending: number; disputed: number; brought: { lastSuccess: string | null; lastStatus: string | null }; coverage: Coverage | null;
+  close: string | null; pending: number; disputed: number; brought: { lastSuccess: string | null; lastStatus: string | null; /** End of the last one, whatever its result. */ lastEnd: string | null }; coverage: Coverage | null;
   /** It is asked each minute, so that an open page knows of an installation, of its removal or of a calculation of any date. */ measures: Measures;
 }
 export type PriceBrief = Pick<PriceNow, "pair" | "market" | "timeframe" | "state" | "close">;

@@ -93,9 +93,9 @@ export const operationalPrices: PriceSource = {
   synthetic: false,
   unavailable: async () => ((await config()) ? null : OFF),
   measured,
-  candles: async (pair, tf, before, count): Promise<Candles> => {
+  candles: async (pair, tf, before, count, bare): Promise<Candles> => {
     const asked = [pair, tf, before, count];
-    const by = await measured();
+    const by = bare ? null : await measured();
     if (!by) return { rows: (await ask<CandleRow>(SQL.candles, asked)).rows, tech: { state: "off", by, rows: [], older: NOTHING } };
     // In the same transaction, so that all of them see the same data. If the measures fail or take long, the candles that came stay.
     const got = await ask<CandleRow, Candles["tech"]>(SQL.candles, asked, async (run) => {

@@ -142,7 +142,7 @@ def main():
                 took = time.time() - t0
                 ok(f"a new candle arrives by itself, without reloading nor touching anything, in {took:.0f} s", close() == new[4] and took < 66 and state() == "current")
                 g.wait_for_timeout(800)
-                asks = [u for u in seen if "/candles" in u]
+                asks = [u for u in seen if "/candles?" in u]
                 ok("only the last 200 candles are asked for, once; the page is not loaded again", len(asks) == 1 and "count=200" in asks[0] and not [u for u in seen if "/_next/" in u or "/precios" in u])
                 print(asks) if len(asks) != 1 else None
                 ok("what was being looked at, and the measure, stay as they were", window() == w0 and text("[data-measure]") == m0)

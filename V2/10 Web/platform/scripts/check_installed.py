@@ -95,7 +95,7 @@ def main():
                     ctx.add_cookies([dict(name="view", value="operational", url=B)])
                     g = opened[name] = ctx.new_page()
                     g.on("pageerror", lambda e: errors.append(str(e)))
-                    g.on("request", lambda x, name=name: asked.append((name, x.url)) if "/api/v1/candles" in x.url else None)
+                    g.on("request", lambda x, name=name: asked.append((name, x.url)) if "/api/v1/candles?" in x.url else None)
                     g.goto(B + path)
                 A, P, M = opened.values()
                 STATE = {"asset": ("() => [...document.querySelectorAll('[data-mean], [data-pane], [data-measure]')].length", lambda n: n > 10), "precios": ("() => [...document.querySelectorAll('[data-mean], [data-pane]')].length", lambda n: n == 3),

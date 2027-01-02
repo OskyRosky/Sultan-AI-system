@@ -9,12 +9,13 @@ import { join as path } from "node:path";
 import test from "node:test";
 import { assetHealth, overview, side } from "../src/server/calculate.ts";
 import { CONTEXT, contextOf, dailyReason, unverified } from "../src/lib/format.ts";
-import { at, before, change, exact, fits, join, leads, measure, minus, ofDate, renew, rounds } from "../src/lib/candles.ts";
+import { at, before, change, exact, fits, join, leads, measure, minus, ofDate, patch, renew, rounds } from "../src/lib/candles.ts";
 import { formed, Live, REST } from "../src/server/live.ts";
 import { inFolder, type Memory, type Rest } from "../src/server/live-rest.ts";
 import { digest, olderThan, print, whole as wholeOf } from "../src/server/digest.ts";
 import { page as rowsToPage, technical, whole } from "../src/server/prices.ts";
 import { closeOf, daysOf } from "../src/lib/days.ts";
+import { printOf } from "../src/lib/print.ts";
 import { add, figures, ordered, usable } from "../src/lib/quotes.ts";
 import { agree, alike, apart, below, FROM, joined, latest, linked, MEASURES, moves, NONE, measuresOf, part as cut, tipOf } from "../src/lib/technical.ts";
 import { EXPLAIN, TOPIC, WORDS } from "../src/lib/technical-words.ts";
@@ -615,6 +616,7 @@ test("Volume: the 58 series of the demonstration, each marked candle against ano
 
 // --- Technical measures
 const IND = ["sma_20", "sma_50", "ema_20", "ema_50", "rsi_14", "macd", "macd_signal", "atr_14", "close_vs_high_52w"] as const, T0 = 1e9 - (1e9 % 14400), hour = (k: number) => new Date((T0 + k * 14400) * 1000).toISOString();
+const cutPage = (p: Any, a: number, z: number): Any => ({ ...p, earlier: a > 0 || p.earlier, ...Object.fromEntries(["t", "o", "h", "l", "c", "base", "usdt", "trades", "missing", "mean"].map((k) => [k, p[k].slice(a, z)])), state: p.state.slice(a, z), tech: cut(p.tech, a, z) });
 const HOUR = 1_798_800_000_000_000, BY = "a".repeat(64);
 const candle = (k: number, x: Any = {}): Any => ({ pair: "BTCUSDT", market: "spot", timeframe: "4h", open_time: hour(k), close_time: hour(k + 1), open: "10", high: "12", low: "9", close: "11", volume_base: "5", volume_usdt: "55", trades: 3, confirmation: "confirmed", missing_before: 0, earlier: true, volume_mean: null, ...x });
 const values = { sma_20: 10, sma_50: 9, ema_20: 10.5, ema_50: 9.5, rsi_14: 61.2, macd: -0.4, macd_signal: 0.1, atr_14: 1.5, close_vs_high_52w: 0.8 }, empty_ = Object.fromEntries(IND.map((k) => [k, null]));
@@ -636,6 +638,24 @@ test("Technical: pages are joined with their measures, and a part without them i
   const half = joined(some(0, 2), 2, { state: "failed", v: null }, 3); assert.equal(half.state, "failed"); assert.deepEqual(half.v!.rsi, [0, 1, null, null, null]);
   assert.deepEqual(joined(NONE, 2, NONE, 3), NONE); assert.equal(joined({ state: "failed", v: null }, 2, NONE, 3).state, "failed");
   assert.equal(alike(some(0, 5), 2, some(2, 3)), true); assert.equal(alike(some(0, 5), 2, some(3, 3)), false); assert.equal(alike(NONE, 2, some(2, 3)), false); assert.equal(alike(NONE, 0, NONE), true);
+});
+test("History: one word says whether some candles are still the same, whatever figure of them changes", () => {
+  const p = rowsToPage(Array.from({ length: 40 }, (_, k) => candle(k)), "BTCUSDT", "4h", null, 1000)!, word = printOf(p, 10, 30); assert.equal(printOf(structuredClone(p), 10, 30), word); assert.equal(printOf({ ...p, t: p.t.slice(10), state: p.state.slice(10), ...Object.fromEntries(["o", "h", "l", "c", "base", "usdt", "trades", "missing", "mean"].map((k) => [k, (p as Any)[k].slice(10)])) } as Any, 0, 20), word, "the same candles in another page");
+  for (const k of ["t", "o", "h", "l", "c", "base", "usdt", "trades", "missing", "mean"]) { const q: Any = structuredClone(p); q[k][17] = typeof q[k][17] === "string" ? `${q[k][17]}1` : (q[k][17] ?? 0) + 1; assert.notEqual(printOf(q, 10, 30), word, k); assert.equal(printOf(q, 18, 30), printOf(p, 18, 30)); }
+  assert.notEqual(printOf({ ...p, state: p.state.slice(0, 17) + "p" + p.state.slice(18) }, 10, 30), word); assert.notEqual(printOf(p, 10, 29), word);
+});
+test("History: only the candles that changed take their place, and the others, and where each one is, stay", () => {
+  const rows = (x: Record<number, Any> = {}, out: number[] = []) => Array.from({ length: 60 }, (_, k) => candle(k, x[k])).filter((_, k) => !out.includes(k)), of = (r: Any[]) => rowsToPage(r, "BTCUSDT", "4h", null, 1000)!;
+  const held = of(rows()), now = of(rows({ 25: { trades: 999, volume_usdt: "123.45" } })), piece = (p: Any, a: number, z: number): Any => cutPage(p, a, z), end = held.t[30];
+  const next = patch(held, piece(now, 20, 30), end)!; assert.equal(next.trades[25], 999); assert.equal(next.usdt[25], "123.45"); assert.deepEqual(next.t, held.t); assert.equal(printOf(next), printOf(now)); assert.equal(next.earlier, held.earlier);
+  assert.equal(printOf(patch(held, piece(of(rows({ 59: { trades: 5 } })), 40, 60), null)!), printOf(of(rows({ 59: { trades: 5 } })))); assert.equal(printOf(patch(held, piece(of(rows({ 2: { trades: 5 } })), 0, 10), held.t[10])!), printOf(of(rows({ 2: { trades: 5 } }))));
+  // A candle that was missing and is there now: the last ones of the piece reach less far back, and nothing is lost.
+  const gap = rows({ 26: { missing_before: 1 } }, [25]), hole = of(gap), full = patch(hole, piece(held, 21, 31), held.t[31])!; assert.equal(full.t.length, 60); assert.equal(printOf(full), printOf(held));
+  assert.equal(printOf(patch(held, piece(hole, 19, 29), held.t[30])!), printOf(hole), "and one that is not there any more");
+  // It does not touch what is held, or the measures are of another calculation: everything is brought again.
+  const loose = piece(now, 20, 30); loose.missing = [3, ...loose.missing.slice(1)]; assert.equal(patch(held, loose, end), null); const t: Any = (by: string) => ({ state: "ok", v: Object.fromEntries(MEASURES.map((k) => [k, Array(60).fill(1)])), mark: { by, rev: Array(60).fill(1), older: { n: 0, sum: "0" } } }), with_ = { ...held, tech: t(BY) };
+  assert.equal(patch(with_, piece({ ...now, tech: t("b") }, 20, 30), end), null); assert.equal(patch(with_, piece(now, 20, 30), end), null); const same = patch(with_, piece({ ...now, tech: t(BY) }, 20, 30), end)!; assert.equal(same.trades[25], 999); assert.deepEqual(same.tech, with_.tech);
+  const moved = t(BY); moved.mark.rev[22] = 7; assert.equal(patch(with_, piece({ ...now, tech: moved }, 20, 30), end), null, "the candles after it say that there was another thing before");
 });
 test("Technical: two parts are put together only if they are of the same calculation. One row of any date, and they are not", () => {
   // A series of 1,500 candles, calculated at one moment, as the function gives it: the hour of each row, and the count and the sum of the ones before the page.

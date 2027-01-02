@@ -43,7 +43,7 @@ export async function quotes(view: View, s: PriceSource, timeframe: Timeframe): 
   for (const r of rows) {
     if (r.timeframe !== timeframe) continue;
     if (!STATES.includes(r.price_state as PriceState) || (r.market !== "spot" && r.market !== "perpetual") || (r.close !== null && !/^\d+(\.\d+)?$/.test(r.close))) throw new Broken(`A price that is not as the contract says: ${r.pair} ${timeframe}`);
-    const key = `${r.market} ${r.pair} ${timeframe}`, mark = JSON.stringify([st.last_success, r.open_time, r.close, r.pending, r.disputed, by]), held = w.done.get(key), good = held?.mark === mark, can = r.close !== null && r.open_time !== null && r.price_state !== "no data" && r.price_state !== "clock";
+    const key = `${r.market} ${r.pair} ${timeframe}`, mark = JSON.stringify([st.last_success, st.last_finished, r.open_time, r.close, r.pending, r.disputed, by]), held = w.done.get(key), good = held?.mark === mark, can = r.close !== null && r.open_time !== null && r.price_state !== "no data" && r.price_state !== "clock";
     if (can) {
       due++;
       const look = good && !!by && performance.now() - held.at > AGAIN;      // what there is stays in sight meanwhile
@@ -53,5 +53,5 @@ export async function quotes(view: View, s: PriceSource, timeframe: Timeframe): 
     out.push({ pair: r.pair, market: r.market, timeframe, state: r.price_state as PriceState, behind: r.behind, lastClosed: r.last_closed_at, closeTime: r.close_time, close: r.close, pending: r.pending, disputed: r.disputed, figures: can && good ? held.figures : null });
   }
   while (w.wanted.size && w.going < Math.min(TOGETHER, w.wanted.size + w.going)) void go(w, s);
-  return { timeframe, quotes: out.sort((a, b) => a.pair.localeCompare(b.pair)), ready, due, series: [count("4h"), count("1d")], brought: { lastSuccess: st.last_success, lastStatus: st.last_status }, clock: st.clock_ok };
+  return { timeframe, quotes: out.sort((a, b) => a.pair.localeCompare(b.pair)), ready, due, series: [count("4h"), count("1d")], brought: { lastSuccess: st.last_success, lastStatus: st.last_status, lastEnd: st.last_finished }, clock: st.clock_ok };
 }

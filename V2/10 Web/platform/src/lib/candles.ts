@@ -104,3 +104,21 @@ export function fits(held: CandlePage, tail: CandlePage): boolean {
   return !n || linked(part(held.tech, 0, n), tail.tech);
 }
 export const leads = (page: CandlePage, held: CandlePage) => !page.t.length || linked(page.tech, held.tech);
+
+/**
+ * Some candles of any date, asked for again, in the place of those that are held from the first one of them until `end` (not included; null, until the last one). The others stay, and so does the place of each one.
+ * Null: they cannot be put there, because the candle after them or the measures are of something else. Then everything is brought again.
+ */
+export function patch(held: CandlePage, fresh: CandlePage, end: number | null): CandlePage | null {
+  alike(fresh, held);
+  const cut = fresh.t.findIndex((x) => x >= held.t[0]);
+  if (cut < 0) return null;
+  const from = fresh.t[cut], upTo = (x: number) => { let n = held.t.length; while (n > 0 && held.t[n - 1] >= x) n--; return n; };
+  const a = upTo(from), z = end === null ? held.t.length : upTo(end), last = fresh.t[fresh.t.length - 1], step = STEP[held.timeframe];
+  if (held.t[held.t.length - 1] > last && end === null) return null;
+  if ((a && (from - held.t[a - 1]) / step - 1 !== fresh.missing[cut]) || (z < held.t.length && (held.t[z] - last) / step - 1 !== held.missing[z])) return null;
+  const older = part(held.tech, 0, a), mine = part(fresh.tech, cut), later = part(held.tech, z), n = fresh.t.length - cut, m = held.t.length - z;
+  if (fresh.tech.state !== held.tech.state || (a && !linked(older, mine)) || (m && !linked(mine, later))) return null;
+  const of = <K extends (typeof LISTS)[number]>(k: K) => (held[k].slice(0, a) as unknown[]).concat(fresh[k].slice(cut), held[k].slice(z)) as CandlePage[K];
+  return { ...held, t: of("t"), o: of("o"), h: of("h"), l: of("l"), c: of("c"), base: of("base"), usdt: of("usdt"), trades: of("trades"), missing: of("missing"), mean: of("mean"), state: held.state.slice(0, a) + fresh.state.slice(cut) + held.state.slice(z), tech: joined(joined(older, a, mine, n), a + n, later, m) };
+}

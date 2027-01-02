@@ -14,7 +14,8 @@ export interface PriceSource {
   measures(pair: string, timeframe: Timeframe): Promise<Measures>;
   /** The same of its last candles alone, for Market. */
   tip(pair: string, timeframe: Timeframe, count: number): Promise<string>;
-  candles(pair: string, timeframe: Timeframe, before: string | null, count: number): Promise<Candles>;
+  /** `bare`: without the measures, that are not asked for. */
+  candles(pair: string, timeframe: Timeframe, before: string | null, count: number, bare?: boolean): Promise<Candles>;
   prices(pair: string | null): Promise<PriceRow[]>;
   status(): Promise<StatusRow[]>;
   coverage(pair: string): Promise<CoverageRow[]>;
