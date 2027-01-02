@@ -1,8 +1,8 @@
 # V2 — Audit of Blocks 3 and 4
 
-## To be judged now: technical measures for the web, 2027-01-01
+## Technical measures for the web, 2027-01-02
 
-**M-7, the function `web.price_indicators`: favorable,** relayed at 18:20. **To be judged now: M-8,** its installer, whose two corrections, the authorization and `verify`, are confirmed, with a last one, the receipts: [session 03](2027-01-01_INDICATORS_SESSION_03.md). M-9 is not authorized, and nothing of it is installed.
+**M-7, the function `web.price_indicators`, and M-8, its installer: approved,** relayed at 06:57. M-9, its installation, authorized by Oscar at the same time. **To be judged once it is there: the evidence of the installation,** [session 04](2027-01-02_INDICATORS_SESSION_04.md), part 3.
 
 ## Market data, 2026-12-31
 

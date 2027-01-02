@@ -1,6 +1,6 @@
 # V2 — Technical measures for the web: the receipts, last correction of M-8. Session 03 (2027-01-01)
 
-**Author: Claude (Build), implementer. M-8: corrected, PENDING INDEPENDENT AUDIT.** ChatGPT confirmed the two corrections of [session 02](2027-01-01_INDICATORS_SESSION_02.md), and found one more, relayed by the owner at 18:36. **M-9: NOT AUTHORIZED. Nothing is installed.** Build stays at 43 of 56. No commit, no push, no cost.
+**Author: Claude (Build), implementer. M-8, and M-7: APPROVED by ChatGPT, and M-9 authorized by Oscar, on 2027-01-02: [session 04](2027-01-02_INDICATORS_SESSION_04.md). The rest of this page is as it was written.** ChatGPT confirmed the two corrections of [session 02](2027-01-01_INDICATORS_SESSION_02.md), and found one more, relayed by the owner at 18:36. **M-9: NOT AUTHORIZED. Nothing is installed.** Build stays at 43 of 56. No commit, no push, no cost.
 
 ## 1. The correction
 
