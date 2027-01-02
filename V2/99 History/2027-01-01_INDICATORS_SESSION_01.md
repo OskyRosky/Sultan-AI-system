@@ -1,6 +1,6 @@
 # V2 — Technical measures for the web: audit of Build and installer. Session 01 (2027-01-01)
 
-**Author: Claude (Build). The SQL is of Web, and Build judges it here. The installer is of Build, and is PENDING INDEPENDENT AUDIT.** Build stays at **43 of 56**. **Nothing is installed.** No commit, no push, no cost.
+**Author: Claude (Build). The SQL is of Web, and Build judges it here. The installer is of Build. M-7: favorable audit of ChatGPT. M-8: two corrections, made in [session 02](2027-01-01_INDICATORS_SESSION_02.md), that rules over this page where they differ, fingerprints included.** Build stays at **43 of 56**. **Nothing is installed.** No commit, no push, no cost.
 
 ## 1. Answer
 

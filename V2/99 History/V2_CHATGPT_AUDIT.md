@@ -2,7 +2,7 @@
 
 ## To be judged now: technical measures for the web, 2027-01-01
 
-M-7, the function `web.price_indicators`, and M-8, its installer: [session 01](2027-01-01_INDICATORS_SESSION_01.md), part 7. Nothing of it is installed.
+**M-7, the function `web.price_indicators`: favorable,** relayed at 18:20. **To be judged now: M-8,** its installer, whose two corrections, the authorization and `verify`, are confirmed, with a last one, the receipts: [session 03](2027-01-01_INDICATORS_SESSION_03.md). M-9 is not authorized, and nothing of it is installed.
 
 ## Market data, 2026-12-31
 

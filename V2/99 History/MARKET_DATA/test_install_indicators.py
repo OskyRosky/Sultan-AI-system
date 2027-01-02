@@ -2,6 +2,7 @@
 with the real candles of the files and the measures of Build. It reads no .env. Writes INDICATORS_TEST_RUN.txt"""
 import getpass
 import io
+import json
 import os
 import re
 import shutil
@@ -23,7 +24,7 @@ import test_install_prices as T  # noqa: E402  its disposable place and its help
 
 import install_indicators as N  # noqa: E402
 
-P, S, PORT = T.I, T.S, T.PORT
+P, S, PORT, write = T.I, T.S, T.PORT, json.dumps
 Base = T.Install                                                          # main() runs only the tests of this file, by name
 
 
@@ -32,10 +33,17 @@ class Measures(Base):
         super().setUp()
         for name, value in (("PAGE", self.folder / "INDICATORS_INSTALLED.md"), ("LAST", self.folder / "INDICATORS_LAST_RUN.md"), ("WORDS", self.folder / "INDICATORS_AUTHORIZATION.md")):
             self.patch(N, name, value)
+        self.patch(P, "now", lambda: datetime(2027, 1, 1, 20, 0, tzinfo=P.CR))
         self.patch(N.mine, "RECEIPT", self.folder / "web/indicator_installation.json")
-        N.WORDS.write_text(f"Invented, of a test: {N.sha(N.__file__)}")
+        N.WORDS.write_text(self.approval())
         self.assertEqual(self.quick()[0], 0)                               # the prices, by the installer of M-3
         self.prices = P.RECEIPT.read_text(), P.ENV.read_text(), (self.folder / "PRICES_INSTALLED.md").read_text()
+
+    def approval(self, **other):
+        """The page of the approval, written here by hand: invented, of a test, and only in its folder."""
+        x = dict(status="AUTHORIZED BY OSCAR", day="2027-01-01", mark=N.sha(N.__file__)) | other
+        return ("# M-9: installation of web.price_indicators\n\n" f"Status: {x['status']}\nDate: {x['day']}\nInstaller: install_indicators.py\nSHA-256: {x['mark']}\n\n"
+                "Oscar authorizes this installation, once M-7 and M-8 are approved, with this installer and no other.\n")
 
     def patch(self, *a):
         p = mock.patch.object(*a)
@@ -82,14 +90,105 @@ class Measures(Base):
         self.assertIn("nothing to take away", self.do("rollback")[1])
         print(f"      installation whole: {took:.0f} s\n" + "\n".join("      " + x for x in page.split("\n") if x.startswith("| ")), file=S["text"])
 
-    def test_it_waits_for_the_words_of_the_owner(self):
-        before = self.state()
-        for text in (None, "yes, go on", "0" * 64):
-            N.WORDS.unlink(missing_ok=True)
-            if text:
-                N.WORDS.write_text(text)
-            code, said = self.do()
-            self.assertEqual((code, "it is not authorized" in said, self.state() == before, N.mine.RECEIPT.exists()), (1, True, True, False))
+    def test_only_the_approval_of_oscar_authorizes(self):
+        """Every one of these, but the first and those of the fingerprint, has the right fingerprint."""
+        before, good, mark = self.state(), self.approval(), N.sha(N.__file__)
+        cases = {"missing": None, "empty": "", "pending": self.approval(status="PENDING"), "rejected": self.approval(status="REJECTED"), "not authorized": self.approval(status="NOT AUTHORIZED"), "draft": self.approval(status="DRAFT"), "authorized, pending": self.approval(status="AUTHORIZED BY OSCAR (PENDING)"),
+                 "lower case": self.approval(status="authorized by Oscar"), "by somebody else": self.approval(status="AUTHORIZED BY CLAUDE"), "a draft on top": "DRAFT\n\n" + good, "a no at the end": good + "\nRevoked.\n", "two states": good.replace("Date:", "Status: PENDING\nDate:"), "without a state": good.replace("Status: AUTHORIZED BY OSCAR\n", ""),
+                 "only the fingerprint": mark, "a sentence with it": f"M-9 is NOT AUTHORIZED for {mark}", "another fingerprint": self.approval(mark="0" * 64), "of another file": self.approval(mark=N.sha(P.__file__)), "half a fingerprint": self.approval(mark=mark[:40]), "two fingerprints": self.approval(mark=f"{'0' * 64} {mark}"),
+                 "no date": self.approval(day="—"), "a day that does not exist": self.approval(day="2026-13-45"), "a day to come": self.approval(day="2027-01-02"), "a day before it was asked for": self.approval(day="2026-12-31")}
+        looked = []
+        for name, text in cases.items():
+            with self.subTest(name):
+                looked.clear()
+                N.WORDS.unlink(missing_ok=True)
+                if text is not None:
+                    N.WORDS.write_text(text)
+                code, said = self.do(install=lambda: looked.append(name))
+                self.assertEqual((code, "it is not authorized" in said, looked), (1, True, []), said)
+        self.assertEqual((self.state() == before, N.mine.RECEIPT.exists(), N.PAGE.exists()), (True, False, False))
+        N.WORDS.write_text(good)
+        self.assertEqual(self.do()[0], 0)                                  # and the right one does
+        self.assertEqual(self.do("rollback")[0], 0)
+
+    def test_verify_has_the_same_guards(self):
+        """Alone, it does not begin to look if the hour, the lock, the place or the receipts are not right. And it changes nothing."""
+        self.assertEqual(self.do()[0], 0)
+        was, looked = self.state(), []
+        look = dict(verify=lambda db: looked.append(1) or [])
+
+        def stops(why):
+            looked.clear()
+            code, said = self.do("verify", **look)
+            self.assertEqual((code, why in said, looked), (1, True, []), said)
+        for hour, minute in ((7, 0), (9, 20), (10, 0), (14, 10), (18, 13)):
+            with self.subTest(f"{hour}:{minute:02d}"), mock.patch.object(P, "now", lambda: datetime(2027, 1, 2, hour, minute, tzinfo=P.CR)):
+                stops("about to start")
+        with self.subTest("the lock"), open(self.folder / "update.lock", "w") as lock:
+            T.fcntl.flock(lock, T.fcntl.LOCK_EX)
+            stops("a download is working")
+        with self.subTest("a run that works"):
+            P.ask(self.db, "INSERT INTO market.runs (job) VALUES ('update')")
+            stops("a download is working")
+            P.ask(self.db, "DELETE FROM market.runs WHERE status = 'running'")
+        for file in (N.mine.RECEIPT, P.RECEIPT):
+            paper = file.read_text()
+            for name, text in (("without it", None), ("of another server", paper.replace(P.identity(self.db)[0], "1")), ("with other numbers", re.sub(r'"objects": \{.*?\n \}', '"objects": {}' if file == N.mine.RECEIPT else '"objects": {"schema web": ["1", "x"]}', paper, flags=re.S))):
+                with self.subTest(f"{file.name}, {name}"):
+                    self.assertNotEqual(text, paper)
+                    file.unlink() if text is None else file.write_text(text)
+                    stops("othing was ")
+            file.write_text(paper)
+        with self.subTest("another mark"):
+            P.ask(self.db, f"COMMENT ON FUNCTION {N.SIGN} IS 'his'")
+            stops("not of this installation")
+            P.ask(self.db, f"COMMENT ON FUNCTION {N.SIGN} IS '{N.mark(N.mine.receipt()['installation'])}'")
+        S["admin"].execute("CREATE DATABASE other TEMPLATE ready OWNER sultan_user")
+        try:
+            for name, socket, port in (("another", S["base2"], PORT + 1), ("other", S["base"], PORT)):
+                with self.subTest(name), mock.patch.dict(os.environ, POSTGRES_PORT=str(port), POSTGRES_DB=name), mock.patch.object(P, "SOCKETS", (socket,)):
+                    stops("of another server or database")
+            key = P.ENV.read_text()
+            P.ENV.write_text(key.replace(f"WEB_DB_NAME={self.name}", "WEB_DB_NAME=other"))      # the key of the web leads somewhere else
+            code, said = self.do("verify", whole=True)
+            self.assertEqual((code, "database.env leads to another" in said), (1, True), said)
+            P.ENV.write_text(key)
+        finally:
+            S["admin"].execute("DROP DATABASE other WITH (FORCE)")
+        seen = []
+        code, said = self.do("verify", verify=lambda db: seen.append((self.download(), P.ask(db, "SHOW transaction_read_only")[0][0])) or [])
+        self.assertEqual((code, [(w, "another update is running" in t, r) for (w, t), r in seen]), (0, [(False, True, "on")]), said)      # the daily job does not begin meanwhile
+        self.assertTrue(self.download()[0])
+        self.assertEqual((self.do("verify", whole=True)[0], self.state() == was), (0, True))
+
+    def test_verify_only_believes_whole_receipts(self):
+        """The eight objects of M-3 and the one of this, of installations that ended verified. With anything less, more or other, it does not begin to look."""
+        self.assertEqual(self.do()[0], 0)
+        was, looked = self.state(), []
+
+        def verify():
+            looked.clear()
+            return self.do("verify", verify=lambda db: looked.append(1) or [])
+        self.assertEqual((verify()[0], looked), (0, [1]))                  # the two that are valid
+        for file, receipt, size in ((P.RECEIPT, P.receipt, 8), (N.mine.RECEIPT, N.mine.receipt, 1)):
+            paper, r = file.read_text(), receipt()
+            o = r["objects"]
+            self.assertEqual((len(o), set(o) == set(N.EIGHT) or size == 1), (size, True))
+            cases = {"no objects": r | {"objects": {}}, "without the word objects": {k: v for k, v in r.items() if k != "objects"}, "one more": r | {"objects": o | {"function web.more()": ["1", None]}}, "objects in a list": r | {"objects": list(o)}, "no number of installation": {k: v for k, v in r.items() if k != "installation"},
+                     "another installation": r | {"installation": "0" * 16}, "no server": {k: v for k, v in r.items() if k != "server"}, "a list": [r], "nothing": None, "without a state": {k: v for k, v in r.items() if k != "state"}}
+            cases |= {f"without {k}": r | {"objects": {x: v for x, v in o.items() if x != k}} for k in o} | {f"only {k}": r | {"objects": {k: o[k]}} for k in o if size > 1}
+            cases |= {f"another number, {k}": r | {"objects": o | {k: ["1", v[1]]}} for k, v in o.items()} | {f"another mark, {k}": r | {"objects": o | {k: [v[0], "his"]}} for k, v in o.items()}
+            cases |= {f"state {x!r}": r | {"state": x} for x in ("preparing", "committing", "in the database, not verified", "taken away", "INSTALLED AND VERIFIED", "", None)}
+            texts = {k: write(v) for k, v in cases.items()} | {"empty": "", "half": paper[:len(paper) // 2], "not a receipt": "installed and verified"}
+            for name, text in texts.items():
+                with self.subTest(f"{file.name}: {name}"):
+                    file.write_text(text)
+                    code, said = verify()
+                    self.assertEqual((code, "Nothing was verified" in said, looked), (1, True, []), said)
+            print(f"      {file.name}: {len(texts)} that are not valid", file=S["text"])
+            file.write_text(paper)
+        self.assertEqual((verify()[0], looked, self.state() == was), (0, [1], True))
+        self.assertEqual(self.do("rollback")[0], 0)
 
     def test_with_m3(self):
         """The order: the installer of M-3 stops in front of this function and touches nothing; this one first, and then that one."""

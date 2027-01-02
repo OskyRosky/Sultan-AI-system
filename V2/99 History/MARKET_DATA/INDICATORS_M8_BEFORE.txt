@@ -1,0 +1,75 @@
+The two new tests of M-8 with the installer of BEFORE the corrections. That they fail is what was expected: it shows the two defects.
+install_indicators.py of before: sha256 a60810de204c1642b8e749bf23e498d41b351823bae2bee22437c92ed6278e88
+
+35 cases fail:
+test_only_the_approval_of_oscar_authorizes [pending]
+test_only_the_approval_of_oscar_authorizes [rejected]
+test_only_the_approval_of_oscar_authorizes [not authorized]
+test_only_the_approval_of_oscar_authorizes [draft]
+test_only_the_approval_of_oscar_authorizes [authorized, pending]
+test_only_the_approval_of_oscar_authorizes [lower case]
+test_only_the_approval_of_oscar_authorizes [by somebody else]
+test_only_the_approval_of_oscar_authorizes [a draft on top]
+test_only_the_approval_of_oscar_authorizes [a no at the end]
+test_only_the_approval_of_oscar_authorizes [two states]
+test_only_the_approval_of_oscar_authorizes [without a state]
+test_only_the_approval_of_oscar_authorizes [only the fingerprint]
+test_only_the_approval_of_oscar_authorizes [a sentence with it]
+test_only_the_approval_of_oscar_authorizes [two fingerprints]
+test_only_the_approval_of_oscar_authorizes [no date]
+test_only_the_approval_of_oscar_authorizes [a day that does not exist]
+test_only_the_approval_of_oscar_authorizes [a day to come]
+test_only_the_approval_of_oscar_authorizes [a day before it was asked for]
+test_verify_has_the_same_guards [7:00]
+test_verify_has_the_same_guards [9:20]
+test_verify_has_the_same_guards [10:00]
+test_verify_has_the_same_guards [14:10]
+test_verify_has_the_same_guards [18:13]
+test_verify_has_the_same_guards [the lock]
+test_verify_has_the_same_guards [a run that works]
+test_verify_has_the_same_guards [indicator_installation.json, without it]
+test_verify_has_the_same_guards [indicator_installation.json, of another server]
+test_verify_has_the_same_guards [indicator_installation.json, with other numbers]
+test_verify_has_the_same_guards [price_installation.json, without it]
+test_verify_has_the_same_guards [price_installation.json, of another server]
+test_verify_has_the_same_guards [price_installation.json, with other numbers]
+test_verify_has_the_same_guards [another mark]
+test_verify_has_the_same_guards [another]
+test_verify_has_the_same_guards [other]
+test_verify_has_the_same_guards
+
+The first one of each, whole:
+
+FAIL: test_only_the_approval_of_oscar_authorizes (__main__.Measures.test_only_the_approval_of_oscar_authorizes) [pending]
+Every one of these, but the first and those of the fingerprint, has the right fingerprint.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/sessions/rcw-01vekwswoyritgpprmsqsxuo/w/tb.py", line 107, in test_only_the_approval_of_oscar_authorizes
+    self.assertEqual((code, "it is not authorized" in said, looked), (1, True, []), said)
+AssertionError: Tuples differ: (0, False, ['pending']) != (1, True, [])
+
+First differing element 0:
+0
+1
+
+- (0, False, ['pending'])
++ (1, True, []) : RESULT: OK
+
+
+FAIL: test_verify_has_the_same_guards (__main__.Measures.test_verify_has_the_same_guards) [7:00]
+Alone, it does not begin to look if the hour, the lock, the place or the receipts are not right. And it changes nothing.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/sessions/rcw-01vekwswoyritgpprmsqsxuo/w/tb.py", line 128, in test_verify_has_the_same_guards
+    stops("about to start")
+  File "/sessions/rcw-01vekwswoyritgpprmsqsxuo/w/tb.py", line 125, in stops
+    self.assertEqual((code, why in said, looked), (1, True, []), said)
+AssertionError: Tuples differ: (0, False, [1]) != (1, True, [])
+
+First differing element 0:
+0
+1
+
+- (0, False, [1])
++ (1, True, []) : RESULT: OK
+

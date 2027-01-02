@@ -1,4 +1,5 @@
-import type { CandlePage, Coverage, MeasureId, PriceNow, PriceState, Technical, Timeframe } from "../lib/contract.ts";
+import { print } from "./digest.ts";
+import type { CandlePage, Coverage, MeasureId, Measures, PriceNow, PriceState, Sum, Technical, Timeframe } from "../lib/contract.ts";
 
 /**
  * The contract of prices of Build, `V2/10 Web/database/prices.sql`, seen from the web. One row is what PostgreSQL gives; here it is checked and put in columns.
@@ -14,7 +15,7 @@ export interface IndicatorRow {
   sma_20: number | null; sma_50: number | null; ema_20: number | null; ema_50: number | null; rsi_14: number | null; macd: number | null; macd_signal: number | null; atr_14: number | null; close_vs_high_52w: number | null;
 }
 /** The candles of a page and, for the same ones, what there is of its measures. */
-export interface Candles { rows: CandleRow[]; tech: { state: Technical["state"]; rows: IndicatorRow[] } }
+export interface Candles { rows: CandleRow[]; tech: { state: Technical["state"]; /** Fingerprint of the SQL that is installed and verified. */ by: string | null; rows: IndicatorRow[]; /** What there is before them: see digest.ts. */ older: Sum } }
 export interface PriceRow {
   pair: string; market: string; timeframe: string; price_state: string; behind: number | null; last_closed_at: string; open_time: string | null; close_time: string | null;
   close: string | null; pending: number; disputed: number;
@@ -67,7 +68,7 @@ export const FORMULAS = 1;
  * A candle that is not confirmed has none, and a value that cannot be is not accepted.
  */
 export function technical(p: CandlePage, got: Candles["tech"]): Technical {
-  if (got.state !== "ok") return { state: got.state, v: null };
+  if (got.state !== "ok" || !got.by) return { state: got.state === "ok" ? "failed" : got.state, v: null };
   const bad = (r: IndicatorRow, i: number) => {
     const all = Object.values(COLUMN).map((c) => r[c] as number | null), on = (x: number | null, ok: (x: number) => boolean) => x === null || ok(x);
     return r.pair !== p.pair || r.market !== p.market || r.timeframe !== p.timeframe || sec(r.open_time) !== p.t[i] || r.earlier !== p.earlier || all.some((x) => x !== null && !(typeof x === "number" && Number.isFinite(x))) || (r.formulas === null ? all.some((x) => x !== null) : r.formulas !== FORMULAS || p.state[i] !== "c")
@@ -75,7 +76,7 @@ export function technical(p: CandlePage, got: Candles["tech"]): Technical {
   };
   const wrong = got.rows.length !== p.t.length ? "another number of candles" : got.rows.findIndex(bad) >= 0 ? `of ${got.rows[got.rows.findIndex(bad)].open_time}` : null;
   if (wrong) { console.error(`The measures of ${p.pair} ${p.timeframe} are not as the contract says: ${wrong}`); return { state: "failed", v: null }; }
-  return { state: "ok", v: Object.fromEntries(Object.entries(COLUMN).map(([k, c]) => [k, got.rows.map((r) => r[c])])) as Technical["v"] };
+  return { state: "ok", v: Object.fromEntries(Object.entries(COLUMN).map(([k, c]) => [k, got.rows.map((r) => r[c])])) as Technical["v"], mark: { by: got.by, rev: got.rows.map(print), older: got.older } };
 }
 /** A page with its measures. */
 export function whole(got: Candles, pair: string, timeframe: Timeframe, before: number | null, count: number, market?: string): CandlePage | null {
@@ -84,13 +85,13 @@ export function whole(got: Candles, pair: string, timeframe: Timeframe, before: 
 }
 
 const STATES: PriceState[] = ["current", "waiting", "old", "no data", "clock"];
-export function now(prices: PriceRow[], status: StatusRow[], coverage: CoverageRow[], pair: string, timeframe: Timeframe): PriceNow {
+export function now(prices: PriceRow[], status: StatusRow[], coverage: CoverageRow[], pair: string, timeframe: Timeframe, measures: Measures = { state: "off" }): PriceNow {
   const r = prices.find((x) => x.pair === pair && x.timeframe === timeframe), s = status[0], mine = coverage.filter((x) => x.pair === pair && x.timeframe === timeframe);
   must(!!r && !!s, `Without state: ${pair} ${timeframe}`);
   must(STATES.includes(r!.price_state as PriceState) && (r!.close === null || FIGURE.test(r!.close)), `A state that is not known: ${pair} ${timeframe}`);
   return {
     pair, market: r!.market, timeframe, state: r!.price_state as PriceState, behind: r!.behind, lastClosed: r!.last_closed_at, openTime: r!.open_time, closeTime: r!.close_time, close: r!.close, pending: r!.pending, disputed: r!.disputed,
-    brought: { lastSuccess: s.last_success, lastStatus: s.last_status },
+    brought: { lastSuccess: s.last_success, lastStatus: s.last_status }, measures,
     coverage: mine.length ? { candles: mine[0].candles, missing: mine[0].missing, first: mine[0].first_open, last: mine[0].last_open, gaps: mine.filter((x) => x.gap_from).map((x) => ({ from: x.gap_from!, until: x.gap_until!, candles: x.gap_candles! })) } : null,
   } satisfies PriceNow & { coverage: Coverage | null };
 }

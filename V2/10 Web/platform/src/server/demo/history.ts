@@ -3,7 +3,9 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
-import type { Timeframe } from "@/lib/contract";
+import type { Measures, Timeframe } from "@/lib/contract";
+import { tipOf } from "@/lib/technical";
+import { type Digest, digest, olderThan, print, whole } from "../digest";
 import type { CandleRow, Candles, CoverageRow, IndicatorRow, PriceRow, StatusRow } from "../prices";
 
 /**
@@ -82,9 +84,12 @@ export function added(pair: string, tf: Timeframe, from: number): { first: numbe
   return { first: tf === "1d" ? Math.floor(start / DAY) * DAY : start, total: n - mine.reduce((s, [, k]) => s + k, 0), gaps: mine.map(([t, k]) => ({ from: iso(t), to: iso(t + (k - 1) * FOUR), missing: k })) };
 }
 
+/** There is no installation here, and they are never calculated again. */
+export const BY = "demo";
+
 /** As web.price_candles: before a moment, at most so many, the oldest first. Anything that is not right, no rows. */
 export async function candles(pair: string, tf: Timeframe, before: string | null, count: number): Promise<Candles> {
-  const nothing: Candles = { rows: [], tech: { state: "ok", rows: [] } };
+  const nothing: Candles = { rows: [], tech: { state: "ok", by: BY, rows: [], older: { n: 0, sum: "0" } } };
   if (!Number.isInteger(count) || count < 1 || count > 1000) return nothing;
   const market = await contract(pair);
   if (!market || !(tf in STEP)) return nothing;
@@ -102,8 +107,15 @@ export async function candles(pair: string, tf: Timeframe, before: string | null
     return { pair, market, timeframe: tf, open_time: iso(t), close_time: iso(t + STEP[tf]), open: z.o[i], high: z.h[i], low: z.l[i], close: z.c[i], volume_base: z.b[i], volume_usdt: z.q[i], trades: z.n[i],
       confirmation: WORD[z.f[i]], missing_before: i ? (t - z.t[i - 1]) / STEP[tf] - 1 : 0, earlier: start > 0, volume_mean: z.m[i] };
   });
-  return { rows, tech: { state: "ok", rows: tech } };
+  return { rows, tech: { state: "ok", by: BY, rows: tech, older: start ? olderThan(await series(pair, tf), z.t.slice(start, end), tech.map(print))! : { n: 0, sum: "0" } } };
 }
+/** The whole series, once: here nothing is calculated again. */
+const series = (pair: string, tf: Timeframe): Promise<Digest> => once(`digest ${pair} ${tf}`, async () => {
+  const z = (await columns(pair))[tf], y = (await technical(pair))[tf], first = z.t.length - y.v.sma_20.length;
+  return digest(z.t, z.t.map((t, i) => { const j = z.f[i] === "c" && t >= y.from ? i - first : -1; return j < 0 ? null : print({ formulas: 1, ...Object.fromEntries(NAMES.map((n) => [n, y.v[n][j]])) } as unknown as IndicatorRow); }));
+});
+export const measures = async (pair: string, tf: Timeframe): Promise<Measures> => ({ state: "ok", by: BY, total: whole(await series(pair, tf)) });
+export const tip = async (pair: string, tf: Timeframe, count: number) => tipOf(BY, (await series(pair, tf)).rev.slice(-count));
 export const prices = async (pair: string | null) => (await last()).prices.filter((r) => pair === null || r.pair === pair);
 export const status = async () => [(await last()).status];
 /** As web.price_coverage. */

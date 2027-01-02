@@ -1,0 +1,61 @@
+The new test of the receipts with the installer of BEFORE the correction. 75 receipts that are not valid. That it fails is what was expected: it shows the defect.
+install_indicators.py of before: sha256 2527360c8d373c1facd6b09cda7ab95237cfd72d1d3bd589a5750a87ac433fa0
+
+38 were believed, and the verification began:
+price_installation.json: no objects
+price_installation.json: no number of installation
+price_installation.json: another installation
+price_installation.json: without a state
+price_installation.json: without role sultan_web_owner
+price_installation.json: without role sultan_web
+price_installation.json: without schema web
+price_installation.json: without function web.clock()
+price_installation.json: without function web.price_status()
+price_installation.json: without function web.prices(text)
+price_installation.json: without function web.price_candles(text,text,timestamp with time zone,integer)
+price_installation.json: without function web.price_coverage(text)
+price_installation.json: only role sultan_web_owner
+price_installation.json: only role sultan_web
+price_installation.json: only schema web
+price_installation.json: only function web.clock()
+price_installation.json: only function web.price_status()
+price_installation.json: only function web.prices(text)
+price_installation.json: only function web.price_candles(text,text,timestamp with time zone,integer)
+price_installation.json: only function web.price_coverage(text)
+price_installation.json: state 'preparing'
+price_installation.json: state 'committing'
+price_installation.json: state 'in the database, not verified'
+price_installation.json: state 'taken away'
+price_installation.json: state 'INSTALLED AND VERIFIED'
+price_installation.json: state ''
+price_installation.json: state None
+indicator_installation.json: one more
+indicator_installation.json: no number of installation
+indicator_installation.json: another installation
+indicator_installation.json: without a state
+indicator_installation.json: state 'preparing'
+indicator_installation.json: state 'committing'
+indicator_installation.json: state 'in the database, not verified'
+indicator_installation.json: state 'taken away'
+indicator_installation.json: state 'INSTALLED AND VERIFIED'
+indicator_installation.json: state ''
+indicator_installation.json: state None
+
+2 stopped, with the words of another reason:
+price_installation.json: no server
+indicator_installation.json: no server
+
+11 ended with an error of Python, without verifying nor saying why:
+price_installation.json: without the word objects
+price_installation.json: a list
+price_installation.json: empty
+price_installation.json: half
+price_installation.json: not a receipt
+indicator_installation.json: without the word objects
+indicator_installation.json: objects in a list
+indicator_installation.json: a list
+indicator_installation.json: empty
+indicator_installation.json: half
+indicator_installation.json: not a receipt
+
+The other 24 were already refused.

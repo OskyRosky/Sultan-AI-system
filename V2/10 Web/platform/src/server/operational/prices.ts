@@ -2,8 +2,11 @@ import "server-only";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { Pool, type PoolConfig } from "pg";
+import type { Measures, Timeframe } from "@/lib/contract";
+import { tipOf } from "@/lib/technical";
+import { type Digest, digest, olderThan, print, whole } from "../digest";
 import type { PriceSource } from "../price-source";
-import { type CandleRow, type Candles, type CoverageRow, type IndicatorRow, type PriceRow, SQL, type StatusRow } from "../prices";
+import { type CandleRow, type Candles, type CoverageRow, FORMULAS, type IndicatorRow, MOST, type PriceRow, SQL, type StatusRow } from "../prices";
 import { measured } from "./measured";
 
 /**
@@ -64,19 +67,68 @@ async function ask<T, U = null>(text: string, values: unknown[] = [], then?: (ru
   } catch (e) { throw new Error(`The database of the prices did not answer: ${code(e)}`); }
 }
 
+/**
+ * The measures of a whole series, read once more, from its last candle to its first one, and kept only as fingerprints (digest.ts). Each minute for each chart that is open: some 21 short questions in 4h and 4 in 1D.
+ * So a correction of any date is seen, with or without a download, and without asking Build for anything that its function does not give.
+ */
+type Run = (text: string, values?: unknown[]) => Promise<unknown[]>;
+const seen = new Map<string, { by: string; at: number; d: Digest }>(), looking = new Map<string, Promise<Digest>>(), FRESH = 5000, LATE = 1500, NOTHING = { n: 0, sum: "0" };
+async function look(run: Run, pair: string, tf: Timeframe, by: string): Promise<Digest> {
+  const t: number[] = [], rev: (number | null)[] = [];
+  let before: string | null = null;
+  for (;;) {
+    const page: IndicatorRow[] = (await run(SQL.indicators, [pair, tf, before, MOST])) as IndicatorRow[];
+    if (!page.length) break;
+    if (page.some((r, i) => r.pair !== pair || r.timeframe !== tf || (r.formulas !== null && r.formulas !== FORMULAS) || (i > 0 && r.open_time <= page[i - 1].open_time)) || (before !== null && page[page.length - 1].open_time >= before)) throw new Error("Measures of another series, or out of order");
+    for (let i = page.length - 1; i >= 0; i--) { t.push(Date.parse(page[i].open_time) / 1000); rev.push(print(page[i])); }
+    if (!page[0].earlier) break;
+    before = page[0].open_time;
+  }
+  const d = digest(t.reverse(), rev.reverse());
+  seen.set(`${pair} ${tf}`, { by, at: performance.now(), d });
+  return d;
+}
+
 export const operationalPrices: PriceSource = {
   synthetic: false,
   unavailable: async () => ((await config()) ? null : OFF),
   measured,
   candles: async (pair, tf, before, count): Promise<Candles> => {
     const asked = [pair, tf, before, count];
-    if (!(await measured())) return { rows: (await ask<CandleRow>(SQL.candles, asked)).rows, tech: { state: "off", rows: [] } };
-    // In the same transaction, so that the two see the same data. If the measures fail or take long, the candles that came stay.
+    const by = await measured();
+    if (!by) return { rows: (await ask<CandleRow>(SQL.candles, asked)).rows, tech: { state: "off", by, rows: [], older: NOTHING } };
+    // In the same transaction, so that all of them see the same data. If the measures fail or take long, the candles that came stay.
     const got = await ask<CandleRow, Candles["tech"]>(SQL.candles, asked, async (run) => {
       await run("SAVEPOINT measures");
-      try { await run("SET LOCAL statement_timeout = '2s'"); return { state: "ok", rows: (await run(SQL.indicators, asked)) as IndicatorRow[] }; } catch (e) { console.error(`The measures did not answer: ${code(e)}`); await run("ROLLBACK TO SAVEPOINT measures"); return { state: "failed", rows: [] }; }
+      try {
+        await run("SET LOCAL statement_timeout = '2s'");
+        const rows = (await run(SQL.indicators, asked)) as IndicatorRow[], t = rows.map((r) => Date.parse(r.open_time) / 1000), rev = rows.map(print), held = seen.get(`${pair} ${tf}`);
+        // What there is before them comes from the last look at the whole series, if these are still the ones that it saw. If not, it is looked at again, here.
+        const older = (held?.by === by && olderThan(held.d, t, rev)) || olderThan(await look(run, pair, tf, by), t, rev);
+        if (!older) throw new Error("The page is not in its series");
+        return { state: "ok", by, rows, older };
+      } catch (e) { console.error(`The measures did not answer: ${code(e)}`); await run("ROLLBACK TO SAVEPOINT measures"); return { state: "failed", by, rows: [], older: NOTHING }; }
     });
     return { rows: got.rows, tech: got.more! };
+  },
+  measures: async (pair, tf) => {
+    const by = await measured(), key = `${pair} ${tf}`;
+    if (!by) return { state: "off" };
+    const held = seen.get(key), now = (d: Digest): Measures => ({ state: "ok", by, total: whole(d) });
+    if (held?.by === by && performance.now() - held.at < FRESH) return now(held.d);
+    let mine = looking.get(`${by} ${key}`);
+    if (!mine) {
+      mine = ask("SELECT 1", [], async (run) => { await run("SET LOCAL statement_timeout = '2s'"); return look(run, pair, tf, by); }).then((x) => x.more!).finally(() => looking.delete(`${by} ${key}`));
+      looking.set(`${by} ${key}`, mine);
+    }
+    const good = mine.then(now, (e): Measures => { console.error(e instanceof Error ? e.message : "The measures did not answer"); return { state: "failed" }; });
+    // A price does not wait for it: after a while, what was seen the last time is said, and the next answer brings the new one.
+    return held?.by === by ? Promise.race([good, new Promise<Measures>((ok) => setTimeout(() => ok(now(held.d)), LATE))]) : good;
+  },
+  tip: async (pair, tf, count) => {
+    const by = await measured();
+    if (!by) return "off";
+    try { return tipOf(by, (await ask<IndicatorRow>(SQL.indicators, [pair, tf, null, count])).rows.map(print)); } catch (e) { console.error(e instanceof Error ? e.message : "The measures did not answer"); return "failed"; }
   },
   prices: async (pair) => (await ask<PriceRow>(SQL.prices, [pair])).rows,
   status: async () => (await ask<StatusRow>(SQL.status)).rows,

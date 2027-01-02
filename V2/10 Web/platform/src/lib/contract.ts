@@ -110,12 +110,19 @@ export type MeasureId = "sma20" | "sma50" | "ema20" | "ema50" | "rsi" | "macd" |
  * What `web.price_indicators` gives for the same candles (V2/10 Web/database/indicators.sql). Nothing here is calculated by the web. Null in a candle: it is not confirmed, Build has not calculated it, or there is not enough history.
  * `off`: the function is not installed and verified in this database. `failed`: it is, and it did not answer, or its answer was not for these candles. In both, `v` is null: nothing takes its place.
  */
-export interface Technical { state: "ok" | "off" | "failed"; v: Record<MeasureId, (number | null)[]> | null }
+export interface Technical { state: "ok" | "off" | "failed"; v: Record<MeasureId, (number | null)[]> | null; /** Of which calculation they are. Only with `ok`. */ mark?: Mark }
+/** Rows with measures, and the sum of the fingerprints of their values (server/digest.ts). If one value of any date changes, appears or goes, the sum is another one. */
+export interface Sum { n: number; sum: string }
+/** `by`: fingerprint of the SQL that was installed and verified. `rev`: fingerprint of the nine values of each candle, null without measures. `older`: the rows of the series before the first candle. */
+export interface Mark { by: string; rev: (number | null)[]; older: Sum }
+/** What there is now of the measures of one series, without bringing them. `total`: all its rows, of any date. */
+export type Measures = { state: "off" } | { state: "failed" } | { state: "ok"; by: string; total: Sum }
 export type PriceState = "current" | "waiting" | "old" | "no data" | "clock";
 export interface Coverage { candles: number; missing: number; first: string; last: string; gaps: { from: string; until: string; candles: number }[] }
 export interface PriceNow {
   pair: string; market: string; timeframe: Timeframe; state: PriceState; behind: number | null; lastClosed: string; openTime: string | null; closeTime: string | null;
   close: string | null; pending: number; disputed: number; brought: { lastSuccess: string | null; lastStatus: string | null }; coverage: Coverage | null;
+  /** It is asked each minute, so that an open page knows of an installation, of its removal or of a calculation of any date. */ measures: Measures;
 }
 export type PriceBrief = Pick<PriceNow, "pair" | "market" | "timeframe" | "state" | "close">;
 
@@ -133,7 +140,7 @@ export interface Figures { d1: Shift; d7: Shift; d30: Shift; day: { base: string
 export interface Latest { state: Technical["state"]; v: Record<MeasureId, number | null> | null }
 /** One series in Market. `figures`: null while they are being worked out, or if it has no price that can be used. */
 export interface Quote { pair: string; market: string; timeframe: Timeframe; state: PriceState; behind: number | null; lastClosed: string; closeTime: string | null; close: string | null; pending: number; disputed: number; figures: Figures | null }
-/** `quotes`: the 29 in one timeframe. `series`: the state of the 58. `ready`: of how many the figures are there already. */
+/** `quotes`: the 29 in one timeframe. `series`: the state of the 58. `ready`: of how many the figures are there already, and were looked at in the last minute. */
 export interface Quotes { timeframe: Timeframe; quotes: Quote[]; ready: number; due: number; series: { timeframe: Timeframe; total: number; current: number; waiting: number; old: number; none: number }[]; brought: PriceNow["brought"]; clock: boolean }
 /** The price of now of all of them, for Market. */
 export interface LiveAll { prices: Record<string, Pick<Forming, "market" | "c" | "at" | "age" | "left"> | null> }

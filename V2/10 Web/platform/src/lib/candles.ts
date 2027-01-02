@@ -1,5 +1,5 @@
 import type { CandlePage, Timeframe } from "./contract.ts";
-import { alike as same, joined, part } from "./technical.ts";
+import { alike as same, joined, linked, part } from "./technical.ts";
 
 /** Prices as they are stored: text. Nothing here rounds, fills nor guesses. */
 export const STEP: Record<Timeframe, number> = { "4h": 14400, "1d": 86400 };
@@ -96,3 +96,11 @@ export function rounds(lo: number, hi: number): number[] {
   }
   return out.filter((x) => x >= lo && x <= hi);
 }
+
+/** Whether the candles that were asked for again, or an earlier page, can be put with those that are held: their measures are of the same calculation (lib/technical.ts). If not, everything is brought again. */
+export function fits(held: CandlePage, tail: CandlePage): boolean {
+  let n = held.t.length;
+  while (n > 0 && held.t[n - 1] >= tail.t[0]) n--;
+  return !n || linked(part(held.tech, 0, n), tail.tech);
+}
+export const leads = (page: CandlePage, held: CandlePage) => !page.t.length || linked(page.tech, held.tech);

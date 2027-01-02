@@ -5,7 +5,8 @@
 
   install_indicators.py install | verify | rollback
 
-**It does not install without INDICATORS_AUTHORIZATION.md,** with the fingerprint of this file and the words of Oscar.
+**It does not install without INDICATORS_AUTHORIZATION.md,** the approval of Oscar (M-9) for this very file. The whole page is compared, and not looked for words in it: see approval().
+`verify` changes nothing and has the same guards as the other two: the hours, the lock of the daily job, the receipt, and the server and database.
 
 The prices of M-3 stay as they were approved: neither its installer, its receipt, its key, its roles nor its five functions change. This one has its own receipt, _local/web/indicator_installation.json,
 and its own way back. Its guards are the ones of install_prices.py, used from there and not copied: the same server and database, the lock of the daily job, the hours, one COMMIT, and looking again after a cut.
@@ -17,10 +18,12 @@ import contextlib
 import hashlib
 import importlib.util
 import os
+import re
 import secrets
 import signal
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 import psycopg2
@@ -49,6 +52,7 @@ WORDS, PAGE, LAST = HERE / "INDICATORS_AUTHORIZATION.md", HERE / "INDICATORS_INS
 TITLE = "# The technical measures in the owner's database: installed and verified"      # to the letter: the web compares it
 NAME = "price_indicators"
 SIGN = f"web.{NAME}(text,text,timestamp with time zone,integer)"
+EIGHT = ("role sultan_web", "role sultan_web_owner", "schema web", "function web.clock()", "function web.price_status()", "function web.prices(text)", "function web.price_coverage(text)", "function web.price_candles(text,text,timestamp with time zone,integer)")      # what M-3 installs: the first three carry its mark
 NAMES = ("sma_20", "sma_50", "ema_20", "ema_50", "rsi_14", "macd", "macd_signal", "atr_14", "close_vs_high_52w")
 AGAIN = "Nothing is known for sure until it is looked at. With PostgreSQL working, a double click on ROLLBACK_INDICATORS.command: it takes away only this function, and can be repeated"
 
@@ -75,10 +79,29 @@ def schema_web(db):
                           UNION ALL SELECT 'role', r.oid::text, r.rolname, r.rolconfig::text, concat(r.rolcanlogin, r.rolsuper, r.rolcreaterole, r.rolcreatedb, r.rolreplication, r.rolbypassrls, r.rolinherit, r.rolconnlimit), shobj_description(r.oid, 'pg_authid') FROM pg_roles r WHERE r.rolname LIKE 'sultan_web%%'"""))
 
 
+def approval(day):
+    """The only page that authorizes, to the letter. There is no place in it for a condition, a draft nor a pending state. It is written only after Oscar has said it."""
+    return f"""# M-9: installation of web.price_indicators
+
+Status: AUTHORIZED BY OSCAR
+Date: {day}
+Installer: install_indicators.py
+SHA-256: {sha(__file__)}
+
+Oscar authorizes this installation, once M-7 and M-8 are approved, with this installer and no other.
+"""
+
+
 def authorized():
+    """Anything that is not that page, whole, is a no: another state, another fingerprint, one word more or less, or a date that is not one."""
     text = WORDS.read_text(encoding="utf-8") if WORDS.is_file() else ""
-    if sha(__file__) not in text:
-        raise Stop("it is not authorized: INDICATORS_AUTHORIZATION.md is not there, or is of another version of this file. Nothing was looked at")
+    day = re.search(r"^Date: (\d{4}-\d\d-\d\d)$", text, re.M)
+    try:
+        good = bool(day) and text == approval(day[1]) and date(2027, 1, 1) <= date.fromisoformat(day[1]) <= P.now().date()
+    except ValueError:
+        good = False
+    if not good:
+        raise Stop("it is not authorized: INDICATORS_AUTHORIZATION.md is not there, or is not the approval of Oscar for this very file. Nothing was looked at")
 
 
 def before(db):
@@ -128,6 +151,57 @@ def prices():
         db.close()
 
 
+def same_for_the_web(admin):
+    """The key of the web leads to the same running server and database as this connection."""
+    q, db = "SELECT pg_postmaster_start_time(), (SELECT oid FROM pg_database WHERE datname = current_database()), current_user::text", P.as_web()
+    try:
+        a, b = ask(admin, q)[0], ask(db, q)[0]
+    finally:
+        db.close()
+    if a[:2] != b[:2] or b[2] != "sultan_web":
+        raise Stop("database.env leads to another server, database or user")
+
+
+def whole(read, what, names, marked, sign):
+    """A receipt that can be believed: of an installation that ended and was verified, with exactly these objects, each one with its number, and the mark of that installation on those that carry one."""
+    try:
+        r = read()
+        good = (r["state"] == "installed and verified" and isinstance(r["installation"], str) and bool(r["installation"]) and len(r["server"]) == 3 and set(r["objects"]) == set(names)
+                and all(len(v) == 2 and isinstance(v[0], str) and v[0].isdigit() and v[1] == (sign(r["installation"]) if k in marked else None) for k, v in r["objects"].items()))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):      # it is not there, or is not a receipt
+        good = False
+    if not good:
+        raise Stop(f"the receipt of {what} is not there, or is not whole, or is of an installation that did not end verified. Nothing was verified")
+    return r
+
+
+def owned(db):
+    """This is the place of the two receipts, the two are whole, and what is there is, one by one, what they say. Before looking at anything else."""
+    r, m3 = whole(mine.receipt, "the function", [f"function {SIGN}"], [f"function {SIGN}"], mark), whole(P.receipt, "the prices, M-3", EIGHT, EIGHT[:3], P.mark)
+    mine.same_place(db)
+    P.same_place(db)
+    if not found(db) or found(db) != r["objects"][f"function {SIGN}"]:
+        raise Stop("the function is not there, or is not of this installation. Nothing was verified")
+    there = P.objects(db)
+    there.pop(f"function {SIGN}", None)
+    if there != m3["objects"]:
+        raise Stop("the prices that are there are not, all eight and only they, those of the receipt of M-3. Nothing was verified")
+
+
+def check():
+    """verify by itself. It only reads, and the server sees to it."""
+    db = P.administrator()
+    try:
+        ask(db, "SET default_transaction_read_only = on")
+        ask(db, "SET statement_timeout = '60s'")
+        owned(db)
+        P.quiet(db)
+        for a, b in verify(db):
+            say(f"OK  {a}: {b}")
+    finally:
+        db.close()
+
+
 def verify(admin):
     """As sultan_web and with its key: the measures of the 58 series whole against the table of Build, and calculated again. And what it cannot do. [(what, what was found)], or it stops."""
     made = ask(admin, "SELECT p.proowner::regrole::text, p.prosecdef, p.provolatile::text, p.proconfig, p.prosrc, p.proretset, (SELECT array_agg(concat(x.grantee::regrole, ' ', x.privilege_type, ' ', x.is_grantable) ORDER BY x.grantee::regrole::text) FROM aclexplode(p.proacl) x) FROM pg_proc p WHERE p.oid = to_regprocedure(%s)", SIGN)
@@ -136,6 +210,7 @@ def verify(admin):
     owner, definer, volatile, config, source, _, allowed = made[0]
     if (owner, definer, volatile, config, allowed) != ("sultan_web_owner", True, "s", ["search_path=pg_catalog, pg_temp", "jit=off"], ["sultan_web EXECUTE f", "sultan_web_owner EXECUTE f"]) or source not in (WEB / "indicators.sql").read_text(encoding="utf-8"):
         raise Stop("the function is not the approved one, or somebody else can execute it")
+    same_for_the_web(admin)
     db, candles, values, slow, far = P.as_web(), 0, 0, 0.0, 0.0
     try:
         for pair, mkt, tf, _ in P.market.files():
@@ -319,12 +394,8 @@ def main(args):
             with P.hold():
                 install()
         elif args == ["verify"]:
-            db = P.administrator()
-            try:
-                for a, b in verify(db):
-                    say(f"OK  {a}: {b}")
-            finally:
-                db.close()
+            with P.hold():
+                check()
         elif args == ["rollback"]:
             with P.hold():
                 rollback()

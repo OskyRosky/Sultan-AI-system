@@ -9,13 +9,14 @@ import { join as path } from "node:path";
 import test from "node:test";
 import { assetHealth, overview, side } from "../src/server/calculate.ts";
 import { CONTEXT, contextOf, dailyReason, unverified } from "../src/lib/format.ts";
-import { at, before, change, exact, join, measure, minus, ofDate, renew, rounds } from "../src/lib/candles.ts";
+import { at, before, change, exact, fits, join, leads, measure, minus, ofDate, renew, rounds } from "../src/lib/candles.ts";
 import { formed, Live, REST } from "../src/server/live.ts";
 import { inFolder, type Memory, type Rest } from "../src/server/live-rest.ts";
+import { digest, olderThan, print, whole as wholeOf } from "../src/server/digest.ts";
 import { page as rowsToPage, technical, whole } from "../src/server/prices.ts";
 import { closeOf, daysOf } from "../src/lib/days.ts";
 import { add, figures, ordered, usable } from "../src/lib/quotes.ts";
-import { alike, apart, below, FROM, joined, lacks, latest, MEASURES, moves, NONE, part as cut, rewritten } from "../src/lib/technical.ts";
+import { agree, alike, apart, below, FROM, joined, latest, linked, MEASURES, moves, NONE, measuresOf, part as cut, tipOf } from "../src/lib/technical.ts";
 import { EXPLAIN, TOPIC, WORDS } from "../src/lib/technical-words.ts";
 import { compare, lacking, place, reaches, share, times, top } from "../src/lib/volume.ts";
 import { called, doubtful, FILTER, listed, match, NAME, pageOf, read, SORTS, sorted, START, valid, worth, write } from "../src/lib/market.ts";
@@ -614,36 +615,55 @@ test("Volume: the 58 series of the demonstration, each marked candle against ano
 
 // --- Technical measures
 const IND = ["sma_20", "sma_50", "ema_20", "ema_50", "rsi_14", "macd", "macd_signal", "atr_14", "close_vs_high_52w"] as const, T0 = 1e9 - (1e9 % 14400), hour = (k: number) => new Date((T0 + k * 14400) * 1000).toISOString();
+const HOUR = 1_798_800_000_000_000, BY = "a".repeat(64);
 const candle = (k: number, x: Any = {}): Any => ({ pair: "BTCUSDT", market: "spot", timeframe: "4h", open_time: hour(k), close_time: hour(k + 1), open: "10", high: "12", low: "9", close: "11", volume_base: "5", volume_usdt: "55", trades: 3, confirmation: "confirmed", missing_before: 0, earlier: true, volume_mean: null, ...x });
 const values = { sma_20: 10, sma_50: 9, ema_20: 10.5, ema_50: 9.5, rsi_14: 61.2, macd: -0.4, macd_signal: 0.1, atr_14: 1.5, close_vs_high_52w: 0.8 }, empty_ = Object.fromEntries(IND.map((k) => [k, null]));
 const measured = (k: number, x: Any = {}): Any => ({ pair: "BTCUSDT", market: "spot", timeframe: "4h", open_time: hour(k), earlier: true, formulas: 1, ...values, ...x });
 const silent = <T,>(f: () => T): [T, string[]] => { const was = console.error, said: string[] = []; console.error = (x: unknown) => { said.push(String(x)); }; try { return [f(), said]; } finally { console.error = was; } };
 test("Technical: the measures go with their own candle, by asset, market, timeframe and hour. One out of its place, and none is shown, and the prices stay", () => {
-  const rows = [candle(0), candle(1), candle(2, { confirmation: "pending" })], good = [measured(0), measured(1), measured(2, { formulas: null, ...empty_ })], of = (t: Any[], state: Any = "ok") => whole({ rows, tech: { state, rows: t } }, "BTCUSDT", "4h", null, 1000)!;
-  const p = of(good); assert.equal(p.tech.state, "ok"); assert.deepEqual(p.tech.v!.sma20, [10, 10, null]); assert.deepEqual([p.tech.v!.macdMean[0], p.tech.v!.high52[0]], [0.1, 0.8]); assert.deepEqual(latest(p, 1).v!.rsi, 61.2); assert.equal(latest(p, 2).v, null, "the one that is not confirmed has none");
+  const rows = [candle(0), candle(1), candle(2, { confirmation: "pending" })], good = [measured(0), measured(1), measured(2, { formulas: null, ...empty_ })], of = (t: Any[], state: Any = "ok") => whole({ rows, tech: { state, by: BY, rows: t, older: { n: 7, sum: "12345678901234567890" } } }, "BTCUSDT", "4h", null, 1000)!;
+  const p = of(good); assert.equal(p.tech.state, "ok"); assert.deepEqual(p.tech.mark, { by: BY, rev: [print(good[0]), print(good[1]), null], older: { n: 7, sum: "12345678901234567890" } }); assert.deepEqual(p.tech.v!.sma20, [10, 10, null]); assert.deepEqual([p.tech.v!.macdMean[0], p.tech.v!.high52[0]], [0.1, 0.8]); assert.deepEqual(latest(p, 1).v!.rsi, 61.2); assert.equal(latest(p, 2).v, null, "the one that is not confirmed has none");
   const bad: [string, Any[]][] = [["one less", good.slice(1)], ["another order", [good[1], good[0], good[2]]], ["another asset", [measured(0, { pair: "ETHUSDT" }), ...good.slice(1)]], ["another market", [measured(0, { market: "perpetual" }), ...good.slice(1)]], ["another timeframe", [measured(0, { timeframe: "1d" }), ...good.slice(1)]], ["another hour", [measured(7), ...good.slice(1)]],
     ["another word about the earlier ones", [measured(0, { earlier: false }), ...good.slice(1)]], ["other formulas", [measured(0, { formulas: 2 }), ...good.slice(1)]], ["a value without formulas", [measured(0, { formulas: null }), ...good.slice(1)]], ["a candle that is not confirmed, with measures", [good[0], good[1], measured(2)]],
     ["an RSI of 101", [measured(0, { rsi_14: 101 }), ...good.slice(1)]], ["a mean below zero", [measured(0, { ema_20: -1 }), ...good.slice(1)]], ["over its own highest", [measured(0, { close_vs_high_52w: 1.01 }), ...good.slice(1)]], ["not a number", [measured(0, { macd: NaN }), ...good.slice(1)]], ["text", [measured(0, { macd: "1" }), ...good.slice(1)]]];
   for (const [what, t] of bad) { const [x, said] = silent(() => of(t)); assert.deepEqual(x.tech, { state: "failed", v: null }, what); assert.deepEqual([x.t.length, x.c, said.length], [3, ["11", "11", "11"], 1], what); }
   for (const s_ of ["off", "failed"]) assert.deepEqual(of(good, s_).tech, { state: s_, v: null });
-  assert.deepEqual(technical(rowsToPage(rows, "BTCUSDT", "4h", null, 1000)!, { state: "ok", rows: good }).v!.atr, [1.5, 1.5, null]);
+  assert.deepEqual(technical(rowsToPage(rows, "BTCUSDT", "4h", null, 1000)!, { state: "ok", by: BY, rows: good, older: { n: 0, sum: "0" } }).v!.atr, [1.5, 1.5, null]);
 });
 test("Technical: pages are joined with their measures, and a part without them is never filled nor hidden", () => {
-  const some = (a: number, n: number): Any => ({ state: "ok", v: Object.fromEntries(MEASURES.map((k) => [k, Array.from({ length: n }, (_, i) => a + i)])) });
+  const some = (a: number, n: number): Any => ({ state: "ok", v: Object.fromEntries(MEASURES.map((k) => [k, Array.from({ length: n }, (_, i) => a + i)])), mark: { by: BY, rev: Array(n).fill(1), older: { n: a, sum: String(a) } } });
   assert.deepEqual(joined(some(0, 2), 2, some(2, 3), 3), some(0, 5)); assert.deepEqual(cut(some(0, 5), 1, 4), some(1, 3)); assert.equal(joined(undefined, 0, some(0, 1), 1).state, "ok");
   const half = joined(some(0, 2), 2, { state: "failed", v: null }, 3); assert.equal(half.state, "failed"); assert.deepEqual(half.v!.rsi, [0, 1, null, null, null]);
   assert.deepEqual(joined(NONE, 2, NONE, 3), NONE); assert.equal(joined({ state: "failed", v: null }, 2, NONE, 3).state, "failed");
   assert.equal(alike(some(0, 5), 2, some(2, 3)), true); assert.equal(alike(some(0, 5), 2, some(3, 3)), false); assert.equal(alike(NONE, 2, some(2, 3)), false); assert.equal(alike(NONE, 0, NONE), true);
 });
-test("Technical: what has to be asked for again, and when a series was calculated again from further back", () => {
-  const some = (from: number, n: number, over: Any = {}): Any => ({ t: Array.from({ length: n }, (_, i) => from + i), state: "c".repeat(n), tech: { state: "ok", v: Object.fromEntries(MEASURES.map((k) => [k, Array.from({ length: n }, (_, i) => from + i)])) }, ...over });
-  const empty = (n: number): Any => ({ state: "ok", v: Object.fromEntries(MEASURES.map((k) => [k, Array(n).fill(null)])) });
-  assert.deepEqual([latest(some(1, 2), 1), latest({ state: "cc", tech: empty(2) }, 1), latest({ state: "cc", tech: { state: "failed", v: null } }, 1), latest({ state: "cc", tech: NONE }, 1), latest({ state: "cp", tech: empty(2) }, 1)].map(lacks), [false, true, true, false, false]);
-  assert.equal(rewritten(some(0, 5), some(3, 4)), false);                                                   // the same, and two more
-  const other = some(3, 4); other.tech.v.atr[0] = 9; assert.equal(rewritten(some(0, 5), other), true);      // the first one that both have is another
-  const after = some(3, 4); after.tech.v.atr[1] = 9; assert.equal(rewritten(some(0, 5), after), false);     // only from the second on: the tail brings them all
-  assert.equal(rewritten(some(0, 5), { ...some(3, 4), tech: empty(4) }), true);                            // taken away from the whole series
-  assert.equal(rewritten(some(0, 5), some(0, 6)), false); assert.equal(rewritten(some(0, 5, { state: "cccpc" }), other), false); assert.equal(rewritten(some(0, 5, { tech: NONE }), other), false);
+test("Technical: two parts are put together only if they are of the same calculation. One row of any date, and they are not", () => {
+  // A series of 1,500 candles, calculated at one moment, as the function gives it: the hour of each row, and the count and the sum of the ones before the page.
+  const hours = (n: number, h = HOUR) => Array.from({ length: n }, () => h), page = (all: (number | null)[], a: number, z: number, x: Any = {}): Any => { const old = all.slice(0, a).filter((y) => y !== null) as number[];
+    return { pair: "BTCUSDT", market: "spot", timeframe: "4h", earlier: a > 0, ...Object.fromEntries(["o", "h", "l", "c", "base", "usdt"].map((k) => [k, Array(z - a).fill("1")])), trades: Array(z - a).fill(1), missing: Array(z - a).fill(0), mean: Array(z - a).fill(1), t: Array.from({ length: z - a }, (_, i) => T0 + (a + i) * 14400), state: "c".repeat(z - a),
+      tech: { state: "ok", v: Object.fromEntries(MEASURES.map((k) => [k, all.slice(a, z).map((y) => (y === null ? null : 5))])), mark: { by: BY, rev: all.slice(a, z), older: { n: old.length, sum: String(old.reduce((u, y) => u + BigInt(y), BigInt(0))) } } }, ...x }; };
+  const was = hours(1500), held = join(page(was, 0, 500), page(was, 500, 1500)); assert.ok(leads(page(was, 0, 500), page(was, 500, 1500))); assert.deepEqual(measuresOf(held.tech), { state: "ok", by: BY, total: { n: 1500, sum: String(BigInt(HOUR) * BigInt(1500)) } });
+  const total = (all: (number | null)[]) => measuresOf(page(all, all.length - 1, all.length).tech);      // what one candle says of the whole series
+  assert.ok(agree(measuresOf(held.tech), total(was)));
+  // The case of ChatGPT: a correction of long ago. The last 200 are the same ones, with the same values.
+  for (const from of [0, 499, 500, 1299]) { const now = [...was]; now[from] = HOUR + 60_000_000; assert.deepEqual(page(now, 1300, 1500).tech.v, page(was, 1300, 1500).tech.v); assert.deepEqual(page(now, 1300, 1500).tech.mark.rev, page(was, 1300, 1500).tech.mark.rev); assert.equal(agree(measuresOf(held.tech), total(now)), false); assert.equal(fits(held, page(now, 1300, 1500)), false, `row ${from}`); }
+  const near = [...was]; near[1400] = HOUR + 1; assert.equal(agree(measuresOf(held.tech), total(near)), false); assert.ok(fits(held, page(near, 1300, 1500)), "only in the last ones: they take their place"); assert.ok(agree(measuresOf(renew(held, page(near, 1300, 1500)).tech), total(near)));
+  const more = [...was, HOUR + 9, HOUR + 9]; assert.ok(fits(held, page(more, 1302, 1502)), "two new candles do not bring the history again"); assert.ok(agree(measuresOf(renew(held, page(more, 1302, 1502)).tech), total(more)));
+  const none = was.map(() => null); assert.equal(agree(measuresOf(held.tech), total(none)), false, "taken away until Build calculates"); assert.equal(fits(held, page(none, 1300, 1500)), false); assert.ok(agree(measuresOf(page(none, 500, 1500).tech), total(none)));
+  const moved = [...was]; moved[3] = HOUR + 5; assert.equal(leads(page(moved, 0, 500), page(was, 500, 1500)), false, "an earlier page of another calculation"); assert.ok(leads(page(moved, 0, 500), page(moved, 500, 1500)));
+  // Another SQL, not installed, or without an answer.
+  const other = page(was, 1300, 1500); other.tech.mark.by = "b".repeat(64); assert.equal(fits(held, other), false); assert.equal(agree(measuresOf(held.tech), measuresOf(page(was, 0, 1500, { tech: { ...held.tech, mark: { ...held.tech.mark!, by: "b" } } }).tech)), false);
+  const off: Any = { state: "off", v: null }, bad: Any = { state: "failed", v: null }; assert.deepEqual([linked(off, held.tech), linked(held.tech, off), linked(off, off), linked(bad, held.tech), linked(held.tech, bad)], [false, false, true, true, true]);
+  assert.deepEqual([agree({ state: "off" }, { state: "off" }), agree({ state: "off" }, total(was)), agree({ state: "failed" }, { state: "off" })], [true, false, false]);
+  assert.deepEqual(measuresOf(cut(held.tech, 700, 900)), { state: "ok", by: BY, total: { n: 900, sum: String(BigInt(HOUR) * BigInt(900)) } }); assert.deepEqual(before(held, T0 + 900 * 14400).tech.mark, { by: BY, rev: was.slice(0, 900), older: { n: 0, sum: "0" } });
+});
+test("Technical: the fingerprint of a candle is the one of its nine values, to the last bit, and a page finds its place in the series only if it is the same one", () => {
+  const a = measured(0), one = print(a)!; assert.ok(Number.isSafeInteger(one) && one >= 0); assert.equal(print(measured(5)), one, "only its values"); assert.equal(print(measured(0, { formulas: null, ...empty_ })), null);
+  for (const k of IND) { assert.notEqual(print({ ...a, [k]: null }), one, k); assert.notEqual(print({ ...a, [k]: a[k] * (1 + 2 ** -52) }), one, `${k}, its last bit`); } assert.notEqual(print({ ...a, macd: null, macd_signal: a.macd }), print({ ...a, macd_signal: null }), "each one in its place");
+  const t = Array.from({ length: 1500 }, (_, i) => i * 10), rev = t.map((x) => (x < 100 ? null : 1000 + x)), d = digest(t, rev), sum = (to: number) => ({ n: rev.slice(0, to).filter((x) => x !== null).length, sum: String(rev.slice(0, to).reduce((u: number, x) => u + (x ?? 0), 0)) });
+  assert.deepEqual(wholeOf(d), sum(1500)); for (const k of [0, 5, 10, 700, 1499]) assert.deepEqual(olderThan(d, t.slice(k, k + 300), rev.slice(k, k + 300)), sum(k), String(k));
+  const other = rev.slice(700, 1000); other[299] = 1; assert.equal(olderThan(d, t.slice(700, 1000), other), null, "another value"); assert.equal(olderThan(d, t.slice(700, 1000).map((x, i) => (i > 5 ? x + 10 : x)), rev.slice(700, 1000)), null, "another candle"); assert.equal(olderThan(d, [15000], [1]), null, "a newer one"); assert.equal(olderThan(d, [], []), null);
+  assert.deepEqual(measuresOf({ state: "ok", v: null, mark: { by: BY, rev: rev.slice(700), older: olderThan(d, t.slice(700), rev.slice(700))! } }), { state: "ok", by: BY, total: wholeOf(d) }); assert.notEqual(tipOf(BY, [1, null]), tipOf(BY, [null, 1]));
 });
 test("Technical: the distances, and nothing where there is no figure", () => {
   assert.deepEqual([apart(110, 100)!.toFixed(6), apart(90, 100)!.toFixed(6), apart(1, null), apart(null, 1), apart(1, 0)], ["10.000000", "-10.000000", null, null, null]);
@@ -684,6 +704,6 @@ test("Technical: each measure is explained from the code of Build, and the page 
 });
 test("Technical: the function of Build is only asked for when its page says that it is installed and verified", () => {
   const gate = readFileSync(new URL("../src/server/operational/measured.ts", import.meta.url), "utf-8"), asks = readFileSync(new URL("../src/server/operational/prices.ts", import.meta.url), "utf-8"), sql = readFileSync(new URL("../../database/indicators.sql", import.meta.url), "utf-8");
-  assert.match(gate, /INDICATORS_INSTALLED\.md/); assert.match(asks, /if \(!\(await measured\(\)\)\) return/); assert.equal(asks.split("SQL.indicators").length, 2);
+  assert.match(gate, /INDICATORS_INSTALLED\.md/); const body_ = asks.slice(asks.indexOf("export const operationalPrices")); for (const name of ["candles", "measures", "tip"]) { const f = body_.slice(body_.indexOf(`  ${name}: async`)), g = f.indexOf("await measured()"), h = f.search(/if \(!by\) return/); assert.ok(g > 0 && h > g && h < f.search(/SQL\.indicators|look\(run/), `${name}: it asks only after looking at the page`); }
   const body = sql.slice(sql.indexOf("AS $$"), sql.indexOf("$$;")).replace(/--.*/g, ""); assert.doesNotMatch(body.replace(/macd_signal/g, ""), /pivot|signal|zone|structure|volume|condition/i); assert.deepEqual([...new Set(body.match(/(?<=(FROM|JOIN) )market\.\w+/g))].sort(), ["market.assets", "market.candles", "market.indicators_final"]);
 });
