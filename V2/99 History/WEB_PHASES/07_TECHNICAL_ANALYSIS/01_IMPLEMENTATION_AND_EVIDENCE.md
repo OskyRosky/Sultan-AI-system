@@ -2,6 +2,7 @@
 
 - Claude (Web), 2027-01-01. Authorized by the owner that day, at 12:49, according to [the proposal](00_PROPOSAL.md), with his decisions.
 - **In the operational view it says "No disponible".** Its function is prepared and tested, and not installed: it needs the audit of Build and other words of the owner. [Handoff for Build](02_HANDOFF_FOR_BUILD.md).
+- **ChatGPT's audit, of that day at 16:36, asked for two corrections: that an open page knows of the installation by itself, and that no measures of two calculations are ever together. Made and not reviewed yet: [03_AUDIT_AND_CORRECTIONS.md](03_AUDIT_AND_CORRECTIONS.md).** This page is of the corrected version.
 - **What follows is what Claude tested on its own work. It is not an audit, and the phase is not formally accepted.**
 
 ## What is seen
@@ -24,20 +25,21 @@
 
 Pictures. Disposable server, with real candles: [asset page](screenshots/1_disposable_asset.jpg), [Precios](screenshots/2_disposable_precios.jpg), [Market](screenshots/3_disposable_market.jpg). His Mac, that day: [operational](screenshots/4_mac_operational.jpg) and [demonstration](screenshots/5_mac_demo.jpg).
 
-**An interpretation of Claude, for him to confirm.** His words name the RSI with its lines, and only the MACD "on demand". So the RSI is open on opening, and MACD takes its place. One click takes it away. The candles and the volume keep their size: the chart is 120 pixels taller.
+**The RSI is open on opening, and MACD takes its place. One click takes it away.** Confirmed by the owner that day at 16:36: "Keep RSI 14 visible by default, with discreet 30 and 70 reference lines. Preserve candle and volume chart height. MACD remains available on demand." The chart is 120 pixels taller, so that the candles and the volume keep their size.
 
 ## Where each figure comes from
 
 | Matter | Rule |
 | --- | --- |
 | Source | Only `market.indicators_final`, through `web.price_indicators`. The page calculates none. It works out how far the close is from one of them |
-| Whether it is asked for | Only if `MARKET_DATA/INDICATORS_INSTALLED.md` says "installed and verified" and has the fingerprint of the SQL of the repository. Without it, nothing is asked. It is looked at each time: nobody opens the web again |
+| Whether it is asked for | Only if `MARKET_DATA/INDICATORS_INSTALLED.md` says "installed and verified" and has the fingerprint of the SQL of the repository. Without it, nothing is asked. It is looked at each time, and an open page knows it in a minute at most, by itself: if it stops being so, its values go |
 | Candles and measures | In one transaction, so that they are of the same moment. If the measures fail or take more than 2 seconds, the prices stay |
 | Candle in progress, read once or in dispute | None |
 | Not enough history | "Faltan 65 velas" |
 | Gap | The line is cut, with the candles |
 | A value that cannot be, like an RSI of 101 | None is shown, and the prices stay |
 | Build changes a formula | Nothing is shown until both, the function and the explanations, are reviewed. If `indicators.py` changes by one letter, the explanation says so |
+| Build calculates again, whatever the date | Each candle has the fingerprint of its values, and each series the sum of them. What is held and what is brought are put together only if they are of the same calculation: [03_AUDIT_AND_CORRECTIONS.md](03_AUDIT_AND_CORRECTIONS.md) |
 | After a download | Build saves the candles first and their measures after. Meanwhile, "No disponible", and not those of the candle before. They come by themselves in a minute at most |
 
 ## The formulas, as they are in `indicators.py`
@@ -55,7 +57,7 @@ Pictures. Disposable server, with real candles: [asset page](screenshots/1_dispo
 
 ## The eight criteria
 
-`test_indicators.py`, the SQL: 14 of 14, [raw output](SQL_TEST_RUN.txt). `check_technical.py`, the page: 28 of 28. Both on a disposable PostgreSQL, with the 58 real files and the code of Build as it is.
+`test_indicators.py`, the SQL, that has not changed: 14 of 14, [raw output](SQL_TEST_RUN.txt). `check_technical.py`, the page: 28 of 28. `check_installed.py`, pages that were already open: 21 of 21. All on a disposable PostgreSQL, with the 58 real files and the code of Build as it is.
 
 | # | Criterion | Evidence | State |
 | --- | --- | --- | --- |
@@ -65,14 +67,14 @@ Pictures. Disposable server, with real candles: [asset page](screenshots/1_dispo
 | 4 | The candle in progress has none | In the line over the chart, the box and the reading. The same with one that is read once | Passed, disposable |
 | 5 | Neither pivots nor anything of signals, and its user can do nothing else | What it reads and what it gives, looked at. One function more, and no permission more in `market`. Taken away: everything as before | Passed, disposable |
 | 6 | No word of advice, and the sentence of the rule | Words looked for in the chart, the menu, the reading, the explanation and Market | Passed |
-| 7 | Mouse, keyboard, finger, phone, dark and light, whole history | 360 to 2560 pixels, both colours. Candles and volume, of the same size as before, and the candles more than half. Whole history of BTC in 4h: with them 5.5 s, another pane 0.5 s, without 4.9 s. **Not with a real phone** | Passed |
+| 7 | Mouse, keyboard, finger, phone, dark and light, whole history | 360 to 2560 pixels, both colours. Candles and volume, of the same size as before, and the candles more than half. Whole history of BTC in 4h: with them 8.1 s, another pane 0.9 s, without 6.5 s. **Not with a real phone** | Passed |
 | 8 | Phases 1 to 6, M-4 and R-1 still pass | Next table | Passed |
 
 **None is certified in his database: the function is not there.** Once Build installs it, 1, 2, 4 and 5 are looked at again with his own data.
 
 | Regression | Result |
 | --- | --- |
-| Backend, `npm test` | 75 of 75: nine are new, one of phase 6 and eight of this one |
+| Backend, `npm test` | 76 of 76: ten are new, one of phase 6 and nine of this one |
 | Phases 1 to 3; phase 4; reserve | 142 of 142; 36 of 36; 2 of 2 |
 | Phase 5, chart | 43 of 43 |
 | Phase 6, `check_volume.py` | 22 of 22 |
@@ -82,7 +84,7 @@ Pictures. Disposable server, with real candles: [asset page](screenshots/1_dispo
 
 ## On his Mac
 
-Installed on 2027-01-01, at 16:25, outside the windows of Build. Chrome of his Mac. Nothing was changed in his PostgreSQL.
+Installed on 2027-01-01, last version at 19:12, outside the windows of Build. Chrome of his Mac. Nothing was changed in his PostgreSQL.
 
 | What | Result |
 | --- | --- |
@@ -99,7 +101,7 @@ Installed on 2027-01-01, at 16:25, outside the windows of Build. Chrome of his M
 | --- | --- |
 | The first version of the function took 0.5 s for each call: PostgreSQL looked at the 58 series to give one | It looks at one: 0.02 s with 1,000 candles. `web.price_candles` has the same, and it is told to Build |
 | Market could keep the measures of the candle before, or none, until the next download, if it asked between the candles and the measures of Build | It asks again each minute for what is lacking |
-| If Build calculated a series again, an open page with the whole history would have kept the former measures in the old part | It notices, and brings the series from the beginning |
+| If Build calculated a series again, an open page with the whole history would have kept the former measures in the old part | The first answer was not enough, as ChatGPT found. Now, with the revision, it is |
 | With the keyboard, choosing one lost the place in the menu | It keeps it |
 
 ## Limits
@@ -111,8 +113,8 @@ Installed on 2027-01-01, at 16:25, outside the windows of Build. Chrome of his M
 ## For ChatGPT
 
 - Judge: `database/indicators.sql`, `src/server/operational/measured.ts`, `src/server/prices.ts` (`technical`) and `src/lib/technical-words.ts` against `indicators.py`. Can a measure be seen of a candle that is not confirmed, of other formulas, or before the function is verified?
-- Repeat, in `V2/10 Web`: `python3 -B database/test_indicators.py --files DIR`, half a minute; and in `platform`, `npm test` and `python3 -B scripts/check_technical.py --files DIR`, about ten minutes, with the public candles of Binance as `BTCUSDT_4h.csv`. None reaches Binance nor his database.
-- Git: no commit nor push by Claude. The owner's commit `34bf8d3`, of that day at 16:16, has the code of this phase and of the correction of phase 6. **These documents came after it.** To publish: `WEB_PHASES`, `MASTER_STATUS.md`, `V2_7_WEB.md`, `V2_DECISION_LOG.md` and `V2/STATUS_BOARD.html`. Not `.claude/` nor `_local/`.
+- Repeat, in `V2/10 Web`: `python3 -B database/test_indicators.py --files DIR`, half a minute; and in `platform`, `npm test`, `python3 -B scripts/check_technical.py --files DIR`, about ten minutes, and `python3 -B scripts/check_installed.py --files DIR`, a quarter of an hour, with the public candles of Binance as `BTCUSDT_4h.csv`. None reaches Binance nor his database.
+- Git: no commit nor push by Claude. The owner's commit `2b1d2d3`, of that day at 19:01, has all the code of this version, and the SQL as it was approved. **These documents came after it.** To publish: `WEB_PHASES`, `MASTER_STATUS.md`, `V2_7_WEB.md`, `V2_DECISION_LOG.md` and `V2/STATUS_BOARD.html`. Not `.claude/` nor `_local/`.
 
 ## Output
 
@@ -123,7 +125,7 @@ ok   operational, not installed: 'No disponible' over both charts, in the readin
 ok   and in Market, the technical view says it too, without a figure
 ok   5. the function is there, and has not been asked for even once
 ok   with the page of its installation, they are there without opening the web again
-ok   1. the nine measures of the 58 series, whole, as the page receives them: 525,517 candles and 4,646,626 values, equal to another calculation. The slowest page of 1,000, 0.61 s
+ok   1. the nine measures of the 58 series, whole, as the page receives them: 525,517 candles and 4,646,626 values, equal to another calculation. The slowest page of 1,000, 1.09 s
 ok   1. 29 asset pages, in 4h and 1D: the nine of the reading, in words, and those over the chart
 ok   7. it opens with the simple means and the RSI. The candles and the volume keep their size, 278 99 0 and 278 99 90 pixels, and the candles are more than half of the three
 ok   2. under the pointer, 16 and 16 candles: the line, the pane and the box say the ones of that candle, with SMA and RSI, and with EMA and MACD, chosen with the keyboard
@@ -131,7 +133,7 @@ ok   4. the candle in progress has none of them: neither a figure nor an invente
 ok   they can be taken away and put back, and each one is explained with its source, as it is
 ok   6. Market: the 29 in 4h and 1D, five measures, and each order in both directions, against another calculation
 ok   6. neither a word of advice, of a signal nor of the demonstration. The sentence about rule 1.0 is beside them
-ok   7. the whole history of BTC in 4h, 20,000 candles: with them 5.5 s, another pane 0.5 s, without 4.9 s
+ok   7. the whole history of BTC in 4h, 20,000 candles: with them 8.1 s, another pane 0.9 s, without 6.5 s
 ok   7. five widths, dark and light: nothing is wider than the screen, the menu neither, and the chart keeps its place
 ok   7. with a finger, on a phone
 ok   the candles are saved and the measures not yet: 'No disponible' in the page and in Market, and not those of the candle before

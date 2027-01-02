@@ -52,12 +52,12 @@ Files: `src/lib/quotes.ts`, `src/server/quotes.ts`, `src/app/api/v1/quotes`, `sr
 | 4. Old, `waiting`, clock behind | **In part:** `waiting`, by itself, in the 29 of 4h, at 00:30; and `current` in the 58 after the download of 7:10. At 10:00 and 10:11, the two states one after the other, with the page open. An old one and a clock behind, not seen | Passed |
 | 5. Binance fails | **Not done there,** and it must not be provoked | Passed |
 | 6. Ten pages for a minute | **Passed,** with ten independent tabs of his Chrome. Next table | Passed, with ten independent pages |
-| 7. Change of candle at 00:00 UTC | **Pending,** to be seen when it happens. The one of 16:00 UTC, only of 4h, was seen: below | Passed |
+| 7. Change of candle at 00:00 UTC | **In part,** in Precios, on 2027-01-01: before and after it, and not the instant itself. [Detail](../M4_PRICE_OF_NOW/01_IMPLEMENTATION_AND_EVIDENCE.md). The one of 16:00 UTC, only of 4h, was seen: below | Passed |
 | 8. No price of the demonstration | **Passed,** in the five sections | Passed |
 | 9. The key, the address and the errors | **Passed** in the browser: 12 answers, 6 pages and 21 scripts | Passed, log included |
 | 10. The tables of `market` | **In part:** the 525,517 candles are the same as before the installation of this part. The web cannot look at the other tables | Passed |
 
-**5 pass on his Mac (1, 2, 6, 8, 9), 2 in part (4, 10), and 3 only on a disposable server (3, 5, 7), that are not certified in production.** None fails.
+**5 pass on his Mac (1, 2, 6, 8, 9), 3 in part (4, 7, 10), and 2 only on a disposable server (3, 5), that are not certified in production.** None fails.
 
 ### Number 6: ten independent pages, one backend
 
@@ -107,7 +107,7 @@ On his Mac, the count is of the hours that Binance's answers bring, gathered fro
 
 | | When |
 | --- | --- |
-| Number 7: the change of candle at 00:00 UTC | 18:00 of Costa Rica, if his Mac is on |
+| Number 7: the instant of 00:00 UTC | 18:00 of Costa Rica, if his Mac is on and the page in sight |
 | An old series, or a real change of the history | If it happens one day |
 
 Neither is provoked, and his Mac does not have to stay on.

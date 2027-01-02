@@ -1,7 +1,9 @@
 # Phase 7 — Handoff for the Build chat: `web.price_indicators`
 
 - Claude (Web), 2027-01-01. **Prepared and tested on a disposable server. Not installed.** The owner authorized its preparation at 12:49, in these words: "Do not install the new function in production until Build-side audit and separate installation authorization."
-- Two things are asked of Build: **audit this SQL, and prepare its installation.** To install it, the owner has to say so, apart.
+- **Done by Build that day:** the function is right, [session 01](../../2027-01-01_INDICATORS_SESSION_01.md), and favorable for ChatGPT, M-7. Its installer, M-8: sessions [02](../../2027-01-01_INDICATORS_SESSION_02.md) and [03](../../2027-01-01_INDICATORS_SESSION_03.md). Not authorized, M-9. **The SQL of this page has not changed.**
+- **P7-1, that Build left to Web, is solved in the page, with the function as it is:** [03_AUDIT_AND_CORRECTIONS.md](03_AUDIT_AND_CORRECTIONS.md). M-7 and M-8 do not have to be judged again for it.
+- Two things were asked of Build: **audit this SQL, and prepare its installation.** To install it, the owner has to say so, apart.
 
 ## What it is
 
@@ -63,7 +65,7 @@ The web looks at that page in each question. With it, the measures appear withou
 | Matter | |
 | --- | --- |
 | A change of formula | On raising `FORMULAS`, the function gives nothing, and the page says "No disponible". Web reviews its explanations and the function, and it is installed again. If only `indicators.py` changes, the explanation says that it has to be reviewed |
-| Load | One question with each page of candles, in the same transaction, 2 seconds at most, three connections as before. In Market, the 29 of one timeframe after each download, two at once. If something is lacking, once more each minute, only with the page open |
+| Load | One question with each page of candles, in the same transaction, 2 seconds at most, three connections as before. **For P7-1, each minute and only with the page open:** the measures of each open series whole, some 21 questions in 4h and 4 in 1D, and one for each of the 29 of Market, two at once. With the three pages open, 54 short questions of measures and 0.7 s of the database a minute on the disposable server. Does Build agree? |
 | `web.price_candles` | It has the slowness that Web found here: the join with `indicators_final` makes PostgreSQL look at the 58 series. With two more conditions that say nothing new, `i.pair = p_pair AND i.timeframe = p_timeframe`, this function went from 0.5 s to 0.02 on the disposable server. **Optional, and not changed:** `prices.sql` is approved and installed |
 
 Web does not touch PostgreSQL, the job nor `MARKET_DATA`.

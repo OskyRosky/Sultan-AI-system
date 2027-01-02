@@ -1,6 +1,6 @@
 # Phase 6 — ChatGPT's audit and the last correction
 
-- Claude (Web), 2027-01-01. Relayed by the owner that day, at 12:49. **ChatGPT has not reviewed the correction yet, and the phase is not formally accepted.**
+- Claude (Web), 2027-01-01. Relayed by the owner that day, at 12:49. **The correction is confirmed by ChatGPT, relayed that day at 16:36, and the owner formally accepts the phase: "I formally accept Phase 6 — Volume."**
 
 ## The audit
 
